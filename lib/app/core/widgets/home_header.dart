@@ -17,8 +17,7 @@ class HomeHeader extends GetView<MainController> {
   }
 
   Widget _buildLocationHeader() {
-    // Find HomeController directly for location state
-    final homeController = Get.isRegistered<HomeController>() ? Get.find<HomeController>() : Get.put(HomeController());
+    final hasHomeController = Get.isRegistered<HomeController>();
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -27,7 +26,11 @@ class HomeHeader extends GetView<MainController> {
         children: [
           Expanded(
             child: InkWell(
-              onTap: () => homeController.openLocationList(),
+              onTap: () {
+                if (hasHomeController) {
+                  Get.find<HomeController>().openLocationList();
+                }
+              },
               borderRadius: BorderRadius.circular(8),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4.0),
@@ -47,19 +50,30 @@ class HomeHeader extends GetView<MainController> {
                           Row(
                             children: [
                               Flexible(
-                                child: Obx(
-                                  () => Text(
-                                    homeController.currentAddress.value,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                ),
+                                child: hasHomeController
+                                    ? Obx(
+                                        () => Text(
+                                          Get.find<HomeController>().currentAddress.value,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 24,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                      )
+                                    : const Text(
+                                        'Your Location',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.black,
+                                        ),
+                                      ),
                               ),
-                              const Icon(Icons.keyboard_arrow_down, size: 20),
+                              if (hasHomeController)
+                                const Icon(Icons.keyboard_arrow_down, size: 20),
                             ],
                           ),
                           Text(

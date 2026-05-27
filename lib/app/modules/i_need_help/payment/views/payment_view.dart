@@ -8,7 +8,7 @@ import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 
 import '../../../../core/widgets/contextual_warning_banner.dart';
 import '../../../message/controllers/message_controller.dart';
-import '../../order/controllers/order_controller.dart';
+import '../../../../data/models/order_model.dart';
 import 'payment_success_view.dart';
 
 class PaymentView extends StatelessWidget {
@@ -23,7 +23,7 @@ class PaymentView extends StatelessWidget {
 
     if (args != null) {
       if (args is OrderModel) {
-        amount = args.priceRange;
+        amount = '\$${(args.amount ?? 0).toStringAsFixed(0)}';
         if (args.title == "Negotiated Task") cameFromChat = true;
       } else if (args is Map && args.containsKey('message')) {
         cameFromChat = true;

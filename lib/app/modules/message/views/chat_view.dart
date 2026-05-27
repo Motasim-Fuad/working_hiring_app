@@ -411,7 +411,7 @@ class ChatView extends GetView<MessageController> {
                         vertical: 10,
                       ),
                     ),
-                    onSubmitted: (val) => controller.sendMessage(val),
+                    onSubmitted: (val) => controller.sendMessage(chat, val),
                   );
                 }),
               ),

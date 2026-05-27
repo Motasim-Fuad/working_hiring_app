@@ -1,48 +1,40 @@
 import 'package:get/get.dart';
-import '../../../../data/models/helper_model.dart';
+import '../../../../../app/data/repositories/helper_repository.dart';
+import '../../../../../app/service/api_service.dart';
 
 class HelperProfileController extends GetxController {
-  late final HelperModel helper;
+  final HelperRepository _helperRepo;
+
+  HelperProfileController(this._helperRepo);
+
+  HelperDetailModel? helper;
+  final RxBool isLoading = false.obs;
 
   @override
   void onInit() {
     super.onInit();
-    // Retrieve the passed helper object
-    if (Get.arguments is HelperModel) {
-      helper = Get.arguments as HelperModel;
-    } else {
-      // Fallback or error handling
-      throw Exception('HelperProfileController needs a HelperModel argument.');
+    if (Get.arguments is HelperListModel) {
+      final helperData = Get.arguments as HelperListModel;
+      loadHelperDetail(helperData.id);
+    } else if (Get.arguments is int) {
+      loadHelperDetail(Get.arguments as int);
     }
   }
 
-  // Double-Blind Review Filter
-  List<ReviewModel> get visibleReviews {
-    return helper.reviews.where((r) => r.isVisible).toList();
+  Future<void> loadHelperDetail(int id) async {
+    isLoading.value = true;
+    try {
+      helper = await _helperRepo.getHelperDetail(id, profileType: 'customer');
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (_) {
+      // keep null
+    } finally {
+      isLoading.value = false;
+    }
   }
 
-  // Calculate review progress bar stats
-  Map<int, double> getRatingPercentages() {
-    final reviewsToCount = visibleReviews;
-    if (reviewsToCount.isEmpty) {
-       return {5: 0, 4: 0, 3: 0, 2: 0, 1: 0};
-    }
-
-    final Map<int, int> counts = {5: 0, 4: 0, 3: 0, 2: 0, 1: 0};
-    for (var review in reviewsToCount) {
-      int score = review.rating.round();
-      if (counts.containsKey(score)) {
-        counts[score] = counts[score]! + 1;
-      }
-    }
-
-    int total = reviewsToCount.length;
-    return {
-      5: counts[5]! / total,
-      4: counts[4]! / total,
-      3: counts[3]! / total,
-      2: counts[2]! / total,
-      1: counts[1]! / total,
-    };
-  }
+  double get rating => helper?.rating ?? 0.0;
+  int get totalTasks => helper?.totalTasks ?? 0;
+  int get reviewCount => helper?.reviews?.length ?? 0;
 }

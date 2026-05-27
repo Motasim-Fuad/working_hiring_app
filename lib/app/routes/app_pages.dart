@@ -31,6 +31,7 @@ import '../modules/main/bindings/main_binding.dart';
 import '../modules/main/views/main_view.dart';
 import '../modules/i_want_to_work/profile/views/worker_profile_view.dart';
 import '../modules/i_want_to_work/profile/bindings/worker_profile_binding.dart';
+import '../modules/i_want_to_work/profile/create_helper_profile_view.dart';
 import '../modules/i_want_to_work/profile/views/worker_account_verification_view.dart';
 import '../modules/i_want_to_work/profile/bindings/worker_account_verification_binding.dart';
 import '../modules/common/about/bindings/about_binding.dart';
@@ -201,6 +202,11 @@ class AppPages {
     GetPage(
       name: _Paths.WORKER_SETTINGS,
       page: () => const WorkerSettingsView(),
+    ),
+    GetPage(
+      name: _Paths.CREATE_HELPER_PROFILE,
+      page: () => const CreateHelperProfileView(),
+      binding: WorkerProfileBinding(),
     ),
     GetPage(name: _Paths.CHECKOUT, page: () => const PaymentView()),
   ];

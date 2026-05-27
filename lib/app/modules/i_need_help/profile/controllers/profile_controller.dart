@@ -1,25 +1,79 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import '../../../../data/repositories/user_repository.dart';
+import '../../../../data/models/user_model.dart';
+import '../../../../service/api_service.dart';
+import '../../../../service/shared_prefs_helper.dart';
+import '../../../../core/constants/app_images.dart';
 import '../../../../routes/app_pages.dart';
 
-import '../../../../core/constants/app_images.dart';
-
-
 class ProfileController extends GetxController {
-  final nameController = TextEditingController(text: "Justin Leo");
-  final emailController = TextEditingController(
-    text: "justinleo@gmail.com",
-  ); // readonly usually
-  final phoneController = TextEditingController(text: "+1 658 145 0124");
-  final cityController = TextEditingController(
-    text: "San Francisco CA",
-  ); // Keeping design typo "Farncisco" or fixing? Fixing to Francisco.
+  final UserRepository _userRepo;
 
-  // Mock Avatar
-  var avatar = AppImages
-      .alexSmith
-      .obs; // Using generic, or specific justin if added. Using alexSmith as placeholder.
+  ProfileController(this._userRepo);
+
+  final nameController = TextEditingController();
+  final emailController = TextEditingController();
+  final phoneController = TextEditingController();
+  final cityController = TextEditingController();
+
+  var avatar = AppImages.alexSmith.obs;
+  final RxBool isLoading = false.obs;
+  UserModel? _user;
+
+  @override
+  void onInit() {
+    super.onInit();
+    loadProfile();
+  }
+
+  Future<void> loadProfile() async {
+    isLoading.value = true;
+    try {
+      _user = await _userRepo.getCurrentUser(profileType: 'customer');
+      nameController.text = '${_user!.firstName ?? ''} ${_user!.lastName ?? ''}'.trim();
+      emailController.text = _user!.email ?? '';
+      phoneController.text = _user!.phone ?? '';
+      cityController.text = _user!.address?.city ?? '';
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (e) {
+      // Silently fail — use defaults
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> onUpdateProfile() async {
+    try {
+      final parts = nameController.text.trim().split(' ');
+      final firstName = parts.isNotEmpty ? parts.first : '';
+      final lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
+
+      await _userRepo.updateCurrentUser({
+        'first_name': firstName,
+        'last_name': lastName,
+        'phone': phoneController.text.trim(),
+      }, profileType: 'customer');
+      Get.back();
+      Get.snackbar("Success", "Profile updated");
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (e) {
+      Get.snackbar("Error", "Something went wrong");
+    }
+  }
+
+  Future<void> signOut() async {
+    await SharedPrefsHelper.clearAll();
+    Get.offAllNamed(Routes.SIGN_IN);
+  }
+
+  void updateLanguage(String langCode) {
+    try {
+      _userRepo.setLanguage(langCode);
+    } catch (_) {}
+  }
 
   @override
   void onClose() {
@@ -28,27 +82,5 @@ class ProfileController extends GetxController {
     phoneController.dispose();
     cityController.dispose();
     super.onClose();
-  }
-
-  void onUpdateProfile() {
-    Get.back();
-    Get.snackbar("Success", "Profile updated");
-  }
-
-  void signOut() {
-    // Clear local storage/session data
-    GetStorage().erase();
-    
-    // Redirect to login page
-    Get.offAllNamed(Routes.SIGN_IN);
-  }
-
-  void updateLanguage(String langCode) {
-    try {
-      GetStorage().write('lang', langCode);
-    } catch (e) {
-      // In case GetStorage instance issue, but main.dart has GetStorage.init();
-      debugPrint("Storage error: $e");
-    }
   }
 }

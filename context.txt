@@ -1,0 +1,15 @@
+@graphify-out
+also read @lib/app/service/api_service.dart
+Task: Implement global API response logging for the  network layer.
+
+Requirements:
+
+    Automatic Logging: Every single API call result/response must be printed to the terminal.
+
+    Implementation: Use a network interceptor or a centralized logging mechanism if available within the package/client setup.
+
+    Constraint 1: Ensure every endpoint call is captured without manually adding print statements to individual functions.
+
+    Constraint 2: Do not change or refactor any other logic. Existing data parsing, error handling, and state management must remain exactly the same.
+
+    

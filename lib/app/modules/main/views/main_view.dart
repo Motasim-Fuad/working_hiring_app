@@ -12,12 +12,15 @@ class MainView extends GetView<MainController> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Obx(
-          () => IndexedStack(
-            index: controller.activePhase.value - 1,
-            children: const [DashboardView(), WorkerDashboardView()],
-          ),
-        ),
+        child: Obx(() {
+          if (!controller.isReady.value) {
+            return const SizedBox.shrink();
+          }
+          if (controller.activePhase.value == 2) {
+            return const WorkerDashboardView();
+          }
+          return const DashboardView();
+        }),
       ),
     );
   }

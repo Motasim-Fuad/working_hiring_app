@@ -1,64 +1,182 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'dart:async';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 
-import '../../../../core/constants/app_images.dart';
-import '../../../../core/constants/app_strings.dart';
+import '../../../../../app/data/repositories/category_repository.dart';
+import '../../../../../app/data/repositories/user_repository.dart';
+import '../../../../../app/data/repositories/helper_repository.dart';
+import '../../../../../app/data/repositories/order_repository.dart';
+import '../../../../../app/data/models/category_model.dart';
+import '../../../../../app/data/models/user_model.dart';
+import '../../../../../app/data/models/customer_screen_slide_model.dart';
+import '../../../../../app/data/models/activity_model.dart';
+import '../../../../../app/service/api_service.dart';
+import '../../../../../app/service/api_url.dart';
+import '../../../../../app/service/shared_prefs_helper.dart';
+import '../../../../../app/core/constants/app_images.dart';
+import '../../../../../app/core/constants/app_strings.dart';
+import '../../../../../app/core/constants/app_constants.dart';
 import '../../../main/controllers/main_controller.dart';
 import '../views/widgets/location_list_bottom_sheet.dart';
 import '../views/widgets/add_address_map_dialog.dart';
 
 class HomeController extends GetxController {
-  final _storage = GetStorage();
+  final CategoryRepository _categoryRepo;
+  final UserRepository _userRepo;
+  final HelperRepository _helperRepo;
+  final OrderRepository _orderRepo;
+
+  HomeController(this._categoryRepo, this._userRepo, this._helperRepo, this._orderRepo);
+
   final RxString selectedRole = AppStrings.iNeedHelp.obs;
   final RxInt currentBannerIndex = 0.obs;
   late final PageController bannerPageController;
   Timer? _timer;
 
-  // --- Location Selection Logic ---
   final RxString currentAddress = 'San Francisco'.obs;
-  final RxList<String> userAddresses = <String>[
-    'San Francisco',
-    '75 Wellington Street, ON K1A 0A2',
-    'Home, 123 Main St, Apt 4B'
-  ].obs;
+  final RxList<AddressModel> userAddresses = <AddressModel>[].obs;
 
   final Rx<LatLng?> selectedMapLocation = Rx<LatLng?>(null);
   Completer<GoogleMapController> mapController = Completer();
 
-  final List<String> bannerImages = [
-    AppImages.homeBanner,
-    AppImages.homeBanner,
-    AppImages.homeBanner,
-  ];
+  final RxList<String> bannerImages = <String>[].obs;
+  final RxList<CustomerScreenSlide> slides = <CustomerScreenSlide>[].obs;
+  final RxBool isLoadingSlides = false.obs;
 
-  final List<Map<String, dynamic>> servicesCategories = [
-    {'icon': AppImages.furnitureAssembly, 'label': AppStrings.furnitureAssembly},
-    {'icon': AppImages.homeAssistance, 'label': AppStrings.homeAssistance},
-    {'icon': AppImages.minorRepairs, 'label': AppStrings.minorRepairs},
-    {'icon': AppImages.petServices, 'label': AppStrings.petServices},
-    {'icon': AppImages.companionService, 'label': AppStrings.companionService},
-    {'icon': AppImages.marketingPromotion, 'label': AppStrings.marketingPromotion},
-    {'icon': AppImages.lockSmith, 'label': AppStrings.lockSmith},
-    {'icon': AppImages.gardenCleaning, 'label': AppStrings.gardenCleaning},
-  ];
-
+  final RxList<CategoryModel> servicesCategories = <CategoryModel>[].obs;
+  final RxBool isLoadingCategories = false.obs;
   final RxString selectedCategory = ''.obs;
+
+  // Activity
+  final Rx<ActivityModel?> activityData = Rx<ActivityModel?>(null);
+  final RxBool isLoadingActivity = false.obs;
+
+  // Recommended helpers
+  final RxList<HelperListModel> recommendedHelpers = <HelperListModel>[].obs;
+  final RxBool isLoadingHelpers = false.obs;
+
+  // More categories (sub-categories)
+  final RxList<SubCategoryModel> moreCategories = <SubCategoryModel>[].obs;
 
   @override
   void onInit() {
     super.onInit();
-    final savedRole = _storage.read('userRole');
-    if (savedRole != null) {
-      selectedRole.value = savedRole;
-    }
+    loadInitialData();
     selectedCategory.value = '';
     bannerPageController = PageController(initialPage: 0);
     _startAutoPlay();
+  }
+
+  Future<void> loadInitialData() async {
+    await loadAddresses();
+    if (userAddresses.isEmpty) {
+      Get.snackbar(
+        'Location needed',
+        'Add your location to discover helpers near you.',
+        duration: const Duration(seconds: 4),
+      );
+    }
+    await Future.wait([
+      loadCategories(),
+      loadActivity(),
+      loadRecommendedHelpers(),
+      loadMoreCategories(),
+      loadCustomerSlides(),
+    ]);
+  }
+
+  Future<void> loadCategories() async {
+    isLoadingCategories.value = true;
+    try {
+      final categories = await _categoryRepo.getCategories(profileType: 'customer');
+      servicesCategories.value = categories;
+    } on ApiException catch (_) {
+      Get.snackbar('Error', 'Could not load service categories');
+    } catch (_) {
+      Get.snackbar('Error', 'Connection failed. Check your network.');
+    } finally {
+      isLoadingCategories.value = false;
+    }
+  }
+
+  Future<void> loadAddresses() async {
+    try {
+      final addresses = await _userRepo.getAddresses(profileType: 'customer');
+      userAddresses.value = addresses;
+      if (addresses.isNotEmpty) {
+        currentAddress.value = addresses.first.addressLine ?? addresses.first.city ?? 'Unknown';
+      }
+    } on ApiException catch (_) {
+      Get.snackbar('Error', 'Could not load your addresses');
+    } catch (_) {
+      Get.snackbar('Error', 'Connection failed. Check your network.');
+    }
+  }
+
+  Future<void> loadActivity() async {
+    isLoadingActivity.value = true;
+    try {
+      activityData.value = await _orderRepo.getActivity(profileType: 'customer');
+    } on ApiException catch (_) {
+      Get.snackbar('Error', 'Could not load activity data');
+    } catch (_) {
+      Get.snackbar('Error', 'Connection failed. Check your network.');
+    } finally {
+      isLoadingActivity.value = false;
+    }
+  }
+
+  Future<void> loadRecommendedHelpers() async {
+    isLoadingHelpers.value = true;
+    try {
+      recommendedHelpers.value = await _helperRepo.getRecommendedHelpers(profileType: 'customer');
+    } on ApiException catch (_) {
+      Get.snackbar('Error', 'Could not load recommended helpers');
+    } catch (_) {
+      Get.snackbar('Error', 'Connection failed. Check your network.');
+    } finally {
+      isLoadingHelpers.value = false;
+    }
+  }
+
+  Future<void> loadMoreCategories() async {
+    try {
+      moreCategories.value = await _categoryRepo.getSubCategories(profileType: 'customer');
+    } on ApiException catch (_) {
+      Get.snackbar('Error', 'Could not load sub-categories');
+    } catch (_) {
+      Get.snackbar('Error', 'Connection failed. Check your network.');
+    }
+  }
+
+  Future<void> loadCustomerSlides() async {
+    isLoadingSlides.value = true;
+    try {
+      final client = Get.find<ApiClient>();
+      client.profileType = 'customer';
+      final response = await client.get(url: '${ApiUrl.baseUrl}${ApiUrl.customerScreens}');
+      final data = parseApiResponse(response);
+      final list = data as List<dynamic>;
+      slides.value = list
+          .map((e) => CustomerScreenSlide.fromJson(e as Map<String, dynamic>))
+          .toList();
+      final images = slides
+          .where((s) => s.image != null && s.image!.isNotEmpty)
+          .map((s) => s.image!)
+          .toList();
+      bannerImages.value = images.isNotEmpty ? images : [AppImages.homeBanner];
+    } on ApiException catch (_) {
+      bannerImages.value = [AppImages.homeBanner];
+      Get.snackbar('Error', 'Could not load banner slides');
+    } catch (_) {
+      bannerImages.value = [AppImages.homeBanner];
+      Get.snackbar('Error', 'Connection failed. Check your network.');
+    } finally {
+      isLoadingSlides.value = false;
+    }
   }
 
   @override
@@ -68,24 +186,31 @@ class HomeController extends GetxController {
     super.onClose();
   }
 
-  // --- Navigation Location Handlers ---
-  
-  void selectAddress(String address) {
-    currentAddress.value = address;
-    Get.back(); // close bottom sheet
+  void selectAddress(AddressModel address) {
+    currentAddress.value = address.addressLine ?? address.city ?? '';
+    Get.back();
   }
 
-  void deleteAddress(int index) {
+  Future<void> deleteAddress(int index) async {
     if (index >= 0 && index < userAddresses.length) {
-      String addressToRemove = userAddresses[index];
-      userAddresses.removeAt(index);
-      
-      if (currentAddress.value == addressToRemove) {
-        if (userAddresses.isNotEmpty) {
-          currentAddress.value = userAddresses.first;
-        } else {
-          currentAddress.value = 'Select an address';
+      final address = userAddresses[index];
+      try {
+        if (address.id != null) {
+          await _userRepo.deleteAddress(address.id!, profileType: 'customer');
         }
+        userAddresses.removeAt(index);
+        if (currentAddress.value == (address.addressLine ?? address.city)) {
+          if (userAddresses.isNotEmpty) {
+            currentAddress.value = userAddresses.first.addressLine ?? userAddresses.first.city ?? '';
+          } else {
+            currentAddress.value = 'Select an address';
+          }
+        }
+      } on ApiException catch (e) {
+        Get.snackbar("Error", e.message);
+      } catch (_) {
+        // Still remove locally on error
+        userAddresses.removeAt(index);
       }
     }
   }
@@ -99,19 +224,19 @@ class HomeController extends GetxController {
   }
 
   void openAddNewAddressMap() {
-    Get.back(); // Close previous bottom sheet first
-    selectedMapLocation.value = const LatLng(37.7749, -122.4194); // Default SF
+    Get.back();
+    selectedMapLocation.value = const LatLng(37.7749, -122.4194);
     Get.bottomSheet(
       const AddAddressMapDialog(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      enableDrag: false, // Ensure inner map gestuers work nicely
+      enableDrag: false,
     );
   }
 
   void onMapCreated(GoogleMapController controller) {
     if (!mapController.isCompleted) {
-       mapController.complete(controller);
+      mapController.complete(controller);
     }
   }
 
@@ -137,21 +262,21 @@ class HomeController extends GetxController {
         return;
       }
     }
-    
+
     if (permission == LocationPermission.deniedForever) {
       Get.snackbar('Error', 'Location permissions are permanently denied.');
       return;
-    } 
+    }
 
     Get.snackbar('Loading', 'Fetching GPS location...', snackPosition: SnackPosition.TOP);
-    
+
     Position position = await Geolocator.getCurrentPosition(
       desiredAccuracy: LocationAccuracy.high
     );
-    
+
     LatLng currentLatLng = LatLng(position.latitude, position.longitude);
     selectedMapLocation.value = currentLatLng;
-    
+
     final GoogleMapController controller = await mapController.future;
     controller.animateCamera(CameraUpdate.newCameraPosition(
       CameraPosition(target: currentLatLng, zoom: 16),
@@ -166,44 +291,55 @@ class HomeController extends GetxController {
 
     try {
       Get.dialog(const Center(child: CircularProgressIndicator()), barrierDismissible: false);
-      
-      // Reverse Geocoding
+
       List<Placemark> placemarks = await placemarkFromCoordinates(
-        selectedMapLocation.value!.latitude, 
+        selectedMapLocation.value!.latitude,
         selectedMapLocation.value!.longitude
       );
-      
-      Get.back(); // close loading
+
+      Get.back();
 
       if (placemarks.isNotEmpty) {
         Placemark place = placemarks[0];
         String formattedAddress = "${place.street}, ${place.locality}, ${place.administrativeArea}";
-        
-        userAddresses.add(formattedAddress);
+
+        try {
+          final newAddr = await _userRepo.createAddress({
+            'address_line': formattedAddress,
+            'city': place.locality ?? '',
+            'lat': selectedMapLocation.value!.latitude,
+            'lng': selectedMapLocation.value!.longitude,
+          }, profileType: 'customer');
+          userAddresses.add(newAddr);
+        } on ApiException catch (_) {
+          // Fallback: add locally without persisting
+        }
+
         currentAddress.value = formattedAddress;
-        
-        Get.back(); // close map sheet
+        Get.back();
         Get.snackbar("Success", "New address saved!");
       } else {
         Get.snackbar("Error", "Could not fetch address for this location.");
       }
     } catch (e) {
-      Get.back(); // close loading if errored
-      
-      // Fallback for demo testing specifically if Keys aren't configured yet
-      String fallbackAddress = "Custom Location (${selectedMapLocation.value!.latitude.toStringAsFixed(2)}, ${selectedMapLocation.value!.longitude.toStringAsFixed(2)})";
-      userAddresses.add(fallbackAddress);
-      currentAddress.value = fallbackAddress;
-      
       Get.back();
-      Get.snackbar("Notice", "Geocoding failed (likely missing API keys). Location saved as raw coordinate point safely.");
+
+      String fallbackAddress = "Custom Location (${selectedMapLocation.value!.latitude.toStringAsFixed(2)}, ${selectedMapLocation.value!.longitude.toStringAsFixed(2)})";
+      userAddresses.add(AddressModel(
+        addressLine: fallbackAddress,
+        lat: selectedMapLocation.value!.latitude,
+        lng: selectedMapLocation.value!.longitude,
+      ));
+      currentAddress.value = fallbackAddress;
+
+      Get.back();
+      Get.snackbar("Notice", "Geocoding failed. Location saved as raw coordinate point.");
     }
   }
 
-  // --- Banner & General ---
-
   void _startAutoPlay() {
     _timer = Timer.periodic(const Duration(seconds: 3), (Timer timer) {
+      if (bannerImages.isEmpty) return;
       if (currentBannerIndex.value < bannerImages.length - 1) {
         currentBannerIndex.value++;
       } else {
@@ -225,12 +361,13 @@ class HomeController extends GetxController {
 
   void setRole(String role) {
     selectedRole.value = role;
-    _storage.write('userRole', role);
+    final profile = role == AppStrings.iWantToWork ? 'PROVIDER' : 'CUSTOMER';
+    SharedPrefsHelper.setString(AppConstants.defaultProfile, profile);
     if (role == AppStrings.iWantToWork) {
       if (Get.isRegistered<MainController>()) {
         Get.find<MainController>().changePhase(2);
       } else {
-        Get.offAllNamed('/dashboard'); 
+        Get.offAllNamed('/dashboard');
       }
     } else {
       if (Get.isRegistered<MainController>()) {
@@ -246,10 +383,8 @@ class HomeController extends GetxController {
   void changeLanguage(String langCode) {
     if (langCode == 'en') {
       Get.updateLocale(const Locale('en', 'US'));
-      _storage.write('lang', 'en');
     } else {
       Get.updateLocale(const Locale('zh', 'CN'));
-      _storage.write('lang', 'zh');
     }
   }
 

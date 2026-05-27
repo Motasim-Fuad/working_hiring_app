@@ -1,0 +1,70 @@
+class WeeklyDayAvailability {
+  final int id;
+  final String day;
+  final String dayStatus;
+  final String? startTime;
+  final String? endTime;
+
+  const WeeklyDayAvailability({
+    required this.id,
+    this.day = '',
+    this.dayStatus = 'OFF',
+    this.startTime,
+    this.endTime,
+  });
+
+  bool get isAvailable => dayStatus == 'AVAILABLE';
+
+  factory WeeklyDayAvailability.fromJson(Map<String, dynamic> json) {
+    return WeeklyDayAvailability(
+      id: json['id'] as int,
+      day: json['day'] as String? ?? '',
+      dayStatus: json['day_status'] as String? ?? 'OFF',
+      startTime: json['start_time'] as String?,
+      endTime: json['end_time'] as String?,
+    );
+  }
+}
+
+class DateSlot {
+  final String slot;
+  final String status;
+
+  const DateSlot({
+    required this.slot,
+    this.status = 'UNAVAILABLE',
+  });
+
+  bool get isBooked => status == 'BOOKED';
+  bool get isAvailable => status == 'AVAILABLE';
+
+  factory DateSlot.fromJson(Map<String, dynamic> json) {
+    return DateSlot(
+      slot: json['slot'] as String,
+      status: json['status'] as String? ?? 'UNAVAILABLE',
+    );
+  }
+}
+
+class SlotException {
+  final String date;
+  final String? startTime;
+  final String? endTime;
+  final bool isAvailable;
+
+  const SlotException({
+    required this.date,
+    this.startTime,
+    this.endTime,
+    this.isAvailable = false,
+  });
+
+  factory SlotException.fromJson(Map<String, dynamic> json) {
+    return SlotException(
+      date: json['date'] as String,
+      startTime: json['start_time'] as String?,
+      endTime: json['end_time'] as String?,
+      isAvailable: json['is_available'] as bool? ?? false,
+    );
+  }
+}

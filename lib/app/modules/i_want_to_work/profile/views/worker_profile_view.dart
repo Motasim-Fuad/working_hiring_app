@@ -23,7 +23,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
 
   @override
   Widget build(BuildContext context) {
-    final helperController = Get.put(HelperProfileController());
+    final helperController = Get.find<HelperProfileController>();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -287,6 +287,59 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
           ),
         ),
         const SizedBox(height: 12),
+        // Verification status banner
+        Obx(() {
+          if (!controller.isVerified.value) {
+            return Container(
+              padding: const EdgeInsets.all(16),
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                color: Colors.orange.shade50,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.orange.shade200),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.verified_user_outlined,
+                      color: Colors.orange, size: 24),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Identity Verification Required',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Verify your account to start receiving jobs.',
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                      ],
+                    ),
+                  ),
+                  ElevatedButton(
+                    onPressed: () =>
+                        Get.toNamed(Routes.WORKER_ACCOUNT_VERIFICATION),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.orange,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: const Text('Verify',
+                        style: TextStyle(color: Colors.white, fontSize: 12)),
+                  ),
+                ],
+              ),
+            );
+          }
+          return const SizedBox.shrink();
+        }),
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(

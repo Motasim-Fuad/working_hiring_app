@@ -4,26 +4,26 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../controllers/request_controller.dart';
-import 'request_detail_view.dart';
 
 class RequestListView extends GetView<RequestController> {
   const RequestListView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    Get.put(RequestController()); // Ensure controller is ready
-
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: CustomAppBar(title: AppStrings.requestTitle.tr),
       body: Obx(() {
+        if (controller.isLoading.value) {
+          return const Center(child: CircularProgressIndicator());
+        }
         if (controller.candidates.isEmpty) {
           return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.volunteer_activism_outlined,
-                    size: 64, color: const Color(0xFF6CA34D).withOpacity(0.5)),
+                    size: 64, color: const Color(0xFF6CA34D).withValues(alpha: 0.5)),
                 const SizedBox(height: 16),
                 Text(
                   AppStrings.beFirstToHelp.tr,
@@ -49,29 +49,31 @@ class RequestListView extends GetView<RequestController> {
           itemBuilder: (context, index) {
             final tasker = controller.candidates[index];
             return Container(
-              padding: EdgeInsets.only(top: 2, left: 16, bottom: 16, right: 16),
+              padding: const EdgeInsets.only(top: 2, left: 16, bottom: 16, right: 16),
               decoration: BoxDecoration(
                 color: Colors.white,
-                // Design seems to have them as cards or just list items separated. Assume clean list.
-                // Shadow or border? Design screenshot shows clean items.
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Center(
+                  const Center(
                     child: Text(
                       "Assemble an IKEA Desk",
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                     ),
                   ),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 20),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       CircleAvatar(
                         radius: 24,
-                        backgroundImage: AssetImage(tasker.avatar),
+                        backgroundImage: tasker.photo != null
+                            ? NetworkImage(tasker.photo!)
+                            : null,
+                        child: tasker.photo == null
+                            ? const Icon(Icons.person, size: 24)
+                            : null,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -82,15 +84,15 @@ class RequestListView extends GetView<RequestController> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  tasker.name,
+                                  tasker.companyName ?? 'Helper',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
                                   ),
                                 ),
-                                Text(
-                                  tasker.timeAgo,
-                                  style: const TextStyle(
+                                const Text(
+                                  '',
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 12,
                                   ),
@@ -101,7 +103,7 @@ class RequestListView extends GetView<RequestController> {
                             Row(
                               children: [
                                 Text(
-                                  "${tasker.rating}",
+                                  "${tasker.rating ?? 0}",
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 14,
@@ -113,7 +115,7 @@ class RequestListView extends GetView<RequestController> {
                                   size: 16,
                                 ),
                                 Text(
-                                  " (${tasker.completedTasks} ${AppStrings.tasks.tr})",
+                                  " (${tasker.totalTasks ?? 0} ${AppStrings.tasks.tr})",
                                   style: const TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 12,
@@ -127,10 +129,10 @@ class RequestListView extends GetView<RequestController> {
                                 const Icon(Icons.location_on,
                                     size: 14, color: Color(0xFFFF3B30)),
                                 const SizedBox(width: 4),
-                                const Expanded(
+                                Expanded(
                                   child: Text(
-                                    "San Francisco CA • 1.8 km away",
-                                    style: TextStyle(
+                                    tasker.location ?? '',
+                                    style: const TextStyle(
                                         fontSize: 13, color: Colors.black87),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -148,12 +150,11 @@ class RequestListView extends GetView<RequestController> {
 
                   Row(
                     children: [
-                      // Icon for date/time - mock same as order usually or just generic
                       const Icon(
                         Icons.calendar_today_outlined,
                         size: 14,
                         color: AppColors.textSecondary,
-                      ), // generic
+                      ),
                       const SizedBox(width: 4),
                       const Text(
                         "12 Jan, 2026",
@@ -178,37 +179,13 @@ class RequestListView extends GetView<RequestController> {
                       ),
                       const Spacer(),
                       Text(
-                        tasker.price,
+                        '\$${(tasker.hourlyRate ?? 0).toStringAsFixed(0)}',
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ],
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  Text(
-                    tasker.description,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 14,
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () =>
-                        Get.to(() => RequestDetailView(tasker: tasker)),
-                    child: Text(
-                      AppStrings.seeMore.tr,
-                      style: const TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                      ),
-                    ),
                   ),
 
                   const SizedBox(height: 16),
@@ -219,16 +196,14 @@ class RequestListView extends GetView<RequestController> {
                         child: OutlinedButton(
                           onPressed: () => controller.onMessage(tasker),
                           style: OutlinedButton.styleFrom(
-                            side:
-                                const BorderSide(color: AppColors.textPrimary),
+                            side: const BorderSide(color: AppColors.textPrimary),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
                           child: Text(
-                            AppStrings.message
-                                .tr, // Ensure 'message' key exists
+                            AppStrings.message.tr,
                             style: const TextStyle(
                               color: AppColors.textPrimary,
                               fontWeight: FontWeight.w600,

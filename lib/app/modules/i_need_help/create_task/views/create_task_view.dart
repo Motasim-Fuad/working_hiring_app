@@ -23,7 +23,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        leading: const SizedBox(), // Hide default back to align X
+        leading: const SizedBox(),
         title: const Text(
           "Find Helpers",
           style: TextStyle(
@@ -48,7 +48,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
               padding: const EdgeInsets.all(16),
               margin: const EdgeInsets.only(bottom: 20),
               decoration: BoxDecoration(
-                color: const Color(0xFFE8F5E9), // Very light green
+                color: const Color(0xFFE8F5E9),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: const Color(0xFFCBEFB6)),
               ),
@@ -115,7 +115,6 @@ class CreateTaskView extends GetView<CreateTaskController> {
                 Get.dialog(
                   LocationPickerDialog(
                     onLocationSelected: () {
-                      // Simulating address selection
                       controller.addressController.text = "San Francisco CA";
                       Get.back();
                     },
@@ -180,8 +179,8 @@ class CreateTaskView extends GetView<CreateTaskController> {
           child: SizedBox(
             width: double.infinity,
             height: 52,
-            child: ElevatedButton(
-              onPressed: controller.onPostTask,
+            child: Obx(() => ElevatedButton(
+              onPressed: controller.isSubmitting.value ? null : controller.onPostTask,
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF6CA34D),
                 shape: RoundedRectangleBorder(
@@ -189,15 +188,17 @@ class CreateTaskView extends GetView<CreateTaskController> {
                 ),
                 elevation: 0,
               ),
-              child: const Text(
-                "Find Helpers",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
+              child: controller.isSubmitting.value
+                  ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                  : const Text(
+                      "Find Helpers",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+            )),
           ),
         ),
       ),
@@ -308,13 +309,15 @@ class CreateTaskView extends GetView<CreateTaskController> {
       Widget? leadingIcon;
       String? displayValue;
 
-      if (controller.selectedCategory.value.isNotEmpty) {
+      if (controller.selectedCategory.value.isNotEmpty && controller.categories.isNotEmpty) {
         final cat = controller.categories.firstWhere(
-          (e) => e.label == controller.selectedCategory.value,
+          (e) => (e.title ?? '') == controller.selectedCategory.value,
           orElse: () => controller.categories.first,
         );
-        displayValue = cat.label.tr;
-        leadingIcon = SvgPicture.asset(cat.icon, width: 20, height: 20);
+        displayValue = (cat.title ?? '').tr;
+        if (cat.icon != null && cat.icon!.isNotEmpty) {
+          leadingIcon = SvgPicture.asset(cat.icon!, width: 20, height: 20);
+        }
       }
 
       return _buildDropdownLikeField(
@@ -402,9 +405,11 @@ class CreateTaskView extends GetView<CreateTaskController> {
           children: controller.categories
               .map(
                 (cat) => ListTile(
-                  leading: SvgPicture.asset(cat.icon, width: 24),
-                  title: Text(cat.label.tr),
-                  onTap: () => controller.selectCategory(cat.label),
+                  leading: cat.icon != null && cat.icon!.isNotEmpty
+                      ? SvgPicture.asset(cat.icon!, width: 24)
+                      : null,
+                  title: Text((cat.title ?? '').tr),
+                  onTap: () => controller.selectCategory(cat.title ?? '', cat.id),
                 ),
               )
               .toList(),
@@ -427,8 +432,8 @@ class CreateTaskView extends GetView<CreateTaskController> {
           children: controller.subCategories
               .map(
                 (subCat) => ListTile(
-                  title: Text(subCat),
-                  onTap: () => controller.selectSubCategory(subCat),
+                  title: Text(subCat.title ?? ''),
+                  onTap: () => controller.selectSubCategory(subCat.title ?? '', subCat.id),
                 ),
               )
               .toList(),

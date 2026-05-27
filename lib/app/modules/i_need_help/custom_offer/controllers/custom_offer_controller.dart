@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../data/repositories/chat_repository.dart';
+import '../../../../service/api_service.dart';
 import '../../../message/controllers/message_controller.dart';
 import '../../../message/views/chat_view.dart';
 class CustomOfferController extends GetxController {
@@ -73,7 +75,13 @@ class CustomOfferController extends GetxController {
       return;
     }
 
-    final msgCtrl = Get.put(MessageController());
+    if (!Get.isRegistered<MessageController>()) {
+      if (!Get.isRegistered<ChatRepository>()) {
+        Get.put(ChatRepository(Get.find<ApiClient>()), permanent: true);
+      }
+      Get.put(MessageController(Get.find<ChatRepository>()));
+    }
+    final msgCtrl = Get.find<MessageController>();
 
     // Find or create chat
     ChatModel chat;

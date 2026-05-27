@@ -66,7 +66,8 @@ class LocationListBottomSheet extends GetView<HomeController> {
         separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFEEEEEE)),
         itemBuilder: (context, index) {
           final address = controller.userAddresses[index];
-          final isSelected = address == controller.currentAddress.value;
+          final addressText = address.addressLine ?? address.city ?? '';
+          final isSelected = addressText == controller.currentAddress.value;
           return ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(
@@ -74,7 +75,7 @@ class LocationListBottomSheet extends GetView<HomeController> {
               color: isSelected ? const Color(0xFF6CA34D) : Colors.grey.shade400
             ),
             title: Text(
-              address, 
+              addressText,
               style: TextStyle(
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                 color: isSelected ? Colors.black : Colors.black87

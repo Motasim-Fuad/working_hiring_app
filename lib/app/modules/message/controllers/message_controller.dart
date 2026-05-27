@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/constants/app_images.dart';
-import '../../../core/constants/app_strings.dart';
-import '../../i_need_help/order/controllers/order_controller.dart';
+import '../../../data/repositories/chat_repository.dart';
+import '../../../service/api_service.dart';
 import '../../i_need_help/payment/views/payment_view.dart';
 
 enum MessageType { text, offer, quote }
@@ -15,6 +15,7 @@ class ChatModel {
   final String timeAgo;
   final bool isOnline;
   final bool hasUnread;
+  final String? roomUuid;
 
   final RxList<MessageModel> messages;
 
@@ -25,6 +26,7 @@ class ChatModel {
     required this.timeAgo,
     this.isOnline = false,
     this.hasUnread = false,
+    this.roomUuid,
     List<MessageModel> messages = const [],
   }) : messages = messages.obs;
 }
@@ -32,7 +34,7 @@ class ChatModel {
 class MessageModel {
   final String text;
   final bool isMe;
-  final String senderRole; // 'client' or 'worker'
+  final String senderRole;
   final String time;
   final MessageType type;
 
@@ -46,7 +48,6 @@ class MessageModel {
   double? budget;
   double? proposedBudget;
 
-  // 🎯 FIX: Added Missing Time Change Request Fields
   bool isRescheduleRequest;
   DateTime? proposedDate;
   String? proposedTimeSlot;
@@ -59,13 +60,13 @@ class MessageModel {
   String? description;
   String? photoUrl;
   double? clientRating;
-  String? cancellationReason; // For cancellation fix
-  String? counterMessage; // For counter offer message fix
+  String? cancellationReason;
+  String? counterMessage;
 
   MessageModel({
     required this.text,
     required this.isMe,
-    this.senderRole = 'client', // Default is client
+    this.senderRole = 'client',
     required this.time,
     this.type = MessageType.text,
     this.taskTitle,
@@ -75,12 +76,9 @@ class MessageModel {
     this.offerStatus = 'pending',
     this.budget,
     this.proposedBudget,
-
-    // 🎯 FIX: Added to constructor
     this.isRescheduleRequest = false,
     this.proposedDate,
     this.proposedTimeSlot,
-
     this.laborCost,
     this.materialsCost,
     this.duration,
@@ -104,40 +102,98 @@ class MessageModel {
 }
 
 class MessageController extends GetxController {
-  final List<ChatModel> chats = [
-    ChatModel(
-      name: 'Alex Smith',
-      avatar: AppImages.alexSmith,
-      lastMessage: 'Request sent to Alex...',
-      timeAgo: 'Now',
-      isOnline: true,
-      messages: [],
-    ),
-  ];
+  final ChatRepository _chatRepo;
+
+  MessageController(this._chatRepo);
+
+  final RxList<ChatModel> chats = <ChatModel>[].obs;
+  final RxBool isLoadingRooms = false.obs;
+
+  RxBool isDeclined = false.obs;
+  RxBool isJobUnderNegotiation = false.obs;
 
   @override
   void onInit() {
     super.onInit();
-    // Add mock paid message for demonstration purposes
-    chats[0].messages.add(
-      MessageModel(
-        text: "Payment of \$50.00 confirmed.",
-        isMe: false,
-        time: "10:30 AM",
-        type: MessageType.quote,
-        offerStatus: 'paid',
-        taskTitle: "Furniture Assembly",
-        date: DateTime(2026, 4, 17),
-        duration: "3 hrs",
-        description:
-            "This job involves assembling a large IKEA Bekant corner desk. All tools are provided, but experience with furniture assembly is preferred.",
-        clientRating: 4.8,
-      ),
-    );
+    loadRooms();
   }
 
-  RxBool isDeclined = false.obs;
-  RxBool isJobUnderNegotiation = false.obs;
+  Future<void> loadRooms() async {
+    isLoadingRooms.value = true;
+    try {
+      final rooms = await _chatRepo.getCustomerRooms();
+      chats.value = rooms.map((r) => ChatModel(
+        name: r.name ?? 'User',
+        avatar: r.photo ?? AppImages.alexSmith,
+        lastMessage: r.lastMessage ?? '',
+        timeAgo: r.lastMessageTime ?? '',
+        isOnline: r.isOnline ?? false,
+        hasUnread: (r.unreadCount ?? 0) > 0,
+        roomUuid: r.uuid,
+      )).toList();
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (_) {}
+    isLoadingRooms.value = false;
+  }
+
+  Future<void> loadMessages(ChatModel chat) async {
+    if (chat.roomUuid == null) return;
+    try {
+      final msgs = await _chatRepo.getMessages(chat.roomUuid!);
+      chat.messages.value = msgs.map((m) => MessageModel(
+        text: m.text ?? '',
+        isMe: m.isMe ?? false,
+        senderRole: 'client',
+        time: m.createdAt ?? '',
+        type: MessageType.text,
+      )).toList();
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (_) {}
+  }
+
+  Future<void> sendMessage(ChatModel chat, String text) async {
+    if (chat.roomUuid == null) return;
+    final sentMsg = MessageModel(
+      text: text,
+      isMe: true,
+      senderRole: 'client',
+      time: 'Now',
+      type: MessageType.text,
+    );
+    chat.messages.add(sentMsg);
+    chat.messages.refresh();
+    try {
+      await _chatRepo.sendMessage(chat.roomUuid!, text);
+    } on ApiException catch (e) {
+      chat.messages.remove(sentMsg);
+      chat.messages.refresh();
+      Get.snackbar("Error", e.message);
+    } catch (_) {
+      chat.messages.remove(sentMsg);
+      chat.messages.refresh();
+      Get.snackbar("Error", "Message failed to send. Please try again.");
+    }
+  }
+
+  Future<ChatModel> startChat(int providerId, String name, {String? photo}) async {
+    try {
+      final room = await _chatRepo.startChat(providerId);
+      final chat = ChatModel(
+        name: name,
+        avatar: photo ?? AppImages.alexSmith,
+        lastMessage: '',
+        timeAgo: '',
+        roomUuid: room.uuid,
+      );
+      chats.add(chat);
+      return chat;
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+      rethrow;
+    }
+  }
 
   void onAcceptQuote(MessageModel quote, ChatModel chat) {
     quote.offerStatus = 'accepted';
@@ -151,7 +207,6 @@ class MessageController extends GetxController {
     );
   }
 
-  // Updated to receive the message string
   void sendCounterOffer(
     ChatModel chat,
     MessageModel originalQuote,
@@ -168,13 +223,11 @@ class MessageController extends GetxController {
       senderRole: currentRole,
       time: "Now",
       type: MessageType.quote,
-
       taskTitle: originalQuote.taskTitle,
       category: originalQuote.category,
       address: originalQuote.address,
       date: originalQuote.date,
       timeSlot: originalQuote.timeSlot,
-
       proposedBudget: newPrice,
       laborCost: newPrice,
       materialsCost: 0,
@@ -183,7 +236,7 @@ class MessageController extends GetxController {
       description: originalQuote.description,
       photoUrl: originalQuote.photoUrl,
       clientRating: originalQuote.clientRating,
-      counterMessage: message, // Saving the counter message
+      counterMessage: message,
     );
 
     chat.messages.add(counterMsg);
@@ -193,50 +246,20 @@ class MessageController extends GetxController {
   void onDeclineQuote(MessageModel quote, ChatModel chat) {
     quote.offerStatus = 'declined';
     chat.messages.refresh();
-    Get.snackbar(
-      "Declined",
-      "You have declined the offer.",
-      backgroundColor: Colors.red.shade100,
-    );
+    Get.snackbar("Declined", "You have declined the offer.", backgroundColor: Colors.red.shade100);
   }
 
-  // Updated to receive an optional reason string
-  void cancelRequest(
-    MessageModel msg,
-    ChatModel chat, {
-    String reason = "Client changed requirement",
-  }) {
+  void cancelRequest(MessageModel msg, ChatModel chat, {String reason = "Client changed requirement"}) {
     msg.offerStatus = 'cancelled';
     msg.cancellationReason = reason;
     chat.messages.refresh();
-    Get.snackbar(
-      "Cancelled",
-      "Request cancelled successfully.",
-      backgroundColor: Colors.grey.shade200,
-    );
-  }
-
-  void sendMessage(String text) {
-    Get.snackbar("Sent", text);
+    Get.snackbar("Cancelled", "Request cancelled successfully.", backgroundColor: Colors.grey.shade200);
   }
 
   void processPayment(MessageModel offerMessage, ChatModel chat) {
-    final double total =
-        offerMessage.proposedBudget ?? offerMessage.budget ?? 0.0;
-
-    // Create a mock OrderModel to satisfy PaymentView's structure
-    final mockOrder = OrderModel(
-      title: offerMessage.taskTitle ?? "Negotiated Task",
-      categoryIcon: AppImages.homeAssistance,
-      categoryName: offerMessage.category ?? "Services",
-      location: offerMessage.address ?? "San Francisco",
-      date: offerMessage.date ?? DateTime.now(),
-      time: const TimeOfDay(hour: 10, minute: 0),
-      priceRange: "\$${total.toStringAsFixed(2)}",
-      status: OrderStatus.confirmed,
-    );
-
-    Get.to(() => const PaymentView(), arguments: mockOrder)?.then((result) {
+    Get.to(() => const PaymentView(), arguments: {
+      'message': offerMessage,
+    })?.then((result) {
       if (result == true) {
         offerMessage.offerStatus = 'paid';
         chat.messages.refresh();

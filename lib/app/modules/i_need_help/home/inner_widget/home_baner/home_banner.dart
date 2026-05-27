@@ -29,10 +29,16 @@ class HomeBanner extends GetView<HomeController> {
                 return Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.asset(
-                      controller.bannerImages[index],
-                      fit: BoxFit.cover, // Ensures the banner area is fully filled
-                    ),
+                    controller.bannerImages[index].startsWith('http')
+                        ? Image.network(
+                            controller.bannerImages[index],
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(color: Colors.blueGrey.shade100),
+                          )
+                        : Image.asset(
+                            controller.bannerImages[index],
+                            fit: BoxFit.cover,
+                          ),
                     Container(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(

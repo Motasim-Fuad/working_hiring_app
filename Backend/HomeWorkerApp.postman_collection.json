@@ -7,1337 +7,7 @@
     "_collection_link": "https://go.postman.co/collection/42555515-44f53d00-91d6-423c-9c73-ff9b98f26afa?source=collection_link"
   },
   "item": [
-    {
-      "name": "Admin",
-      "item": [
-        {
-          "name": "Order",
-          "item": [
-            {
-              "name": "list",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{base_url}}/admin/order/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "order",
-                    ""
-                  ],
-                  "query": [
-                    {
-                      "key": "status",
-                      "value": "refund",
-                      "disabled": true
-                    }
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "get",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{base_url}}/admin/order/4/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "order",
-                    "4",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "get-order-transaction",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{base_url}}/admin/order/4/transactions",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "order",
-                    "4",
-                    "transactions"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "get-order-change-requests",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{base_url}}/admin/order/33/change-requests/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "order",
-                    "33",
-                    "change-requests",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "get-order-attachments",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{base_url}}/admin/order/4/attachments/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "order",
-                    "4",
-                    "attachments",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "pay-provider",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "formdata",
-                  "formdata": [
-                    {
-                      "key": "transaction_id",
-                      "value": "asdfasdfasdf",
-                      "type": "text",
-                      "uuid": "43da7120-8968-4cc8-9222-2b4e35748a7b"
-                    }
-                  ]
-                },
-                "url": {
-                  "raw": "{{base_url}}/admin/order/5/pay-provider/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "order",
-                    "5",
-                    "pay-provider",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            }
-          ]
-        },
-        {
-          "name": "All Category (not update for admin)",
-          "item": [
-            {
-              "name": "Main-Category",
-              "item": [
-                {
-                  "name": "list",
-                  "request": {
-                    "method": "GET",
-                    "header": [],
-                    "url": {
-                      "raw": "{{base_url}}/category/",
-                      "host": [
-                        "{{base_url}}"
-                      ],
-                      "path": [
-                        "category",
-                        ""
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "get",
-                  "request": {
-                    "method": "GET",
-                    "header": [],
-                    "url": {
-                      "raw": "{{base_url}}/category/2/",
-                      "host": [
-                        "{{base_url}}"
-                      ],
-                      "path": [
-                        "category",
-                        "2",
-                        ""
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "create",
-                  "request": {
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [
-                        {
-                          "key": "token",
-                          "value": "{{admin_token}}",
-                          "type": "string"
-                        }
-                      ]
-                    },
-                    "method": "POST",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\r\n    \"title\": \"New Category\"\r\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{base_url}}/category/",
-                      "host": [
-                        "{{base_url}}"
-                      ],
-                      "path": [
-                        "category",
-                        ""
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "update",
-                  "request": {
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [
-                        {
-                          "key": "token",
-                          "value": "{{admin_token}}",
-                          "type": "string"
-                        }
-                      ]
-                    },
-                    "method": "PATCH",
-                    "header": [],
-                    "url": {
-                      "raw": "{{base_url}}/category/2/",
-                      "host": [
-                        "{{base_url}}"
-                      ],
-                      "path": [
-                        "category",
-                        "2",
-                        ""
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "delete",
-                  "request": {
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [
-                        {
-                          "key": "token",
-                          "value": "{{admin_token}}",
-                          "type": "string"
-                        }
-                      ]
-                    },
-                    "method": "DELETE",
-                    "header": [],
-                    "url": {
-                      "raw": "{{base_url}}/category/2/",
-                      "host": [
-                        "{{base_url}}"
-                      ],
-                      "path": [
-                        "category",
-                        "2",
-                        ""
-                      ]
-                    }
-                  },
-                  "response": []
-                }
-              ]
-            },
-            {
-              "name": "Sub Category",
-              "item": [
-                {
-                  "name": "get",
-                  "request": {
-                    "method": "GET",
-                    "header": [],
-                    "url": {
-                      "raw": "{{base_url}}/sub-category/2/",
-                      "host": [
-                        "{{base_url}}"
-                      ],
-                      "path": [
-                        "sub-category",
-                        "2",
-                        ""
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "list",
-                  "request": {
-                    "method": "GET",
-                    "header": [],
-                    "url": {
-                      "raw": "{{base_url}}/sub-category/",
-                      "host": [
-                        "{{base_url}}"
-                      ],
-                      "path": [
-                        "sub-category",
-                        ""
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "create",
-                  "request": {
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [
-                        {
-                          "key": "token",
-                          "value": "{{admin_token}}",
-                          "type": "string"
-                        }
-                      ]
-                    },
-                    "method": "POST",
-                    "header": [],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\r\n    \"category\": \"1\",\r\n    \"title\": \"New Category\"\r\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    },
-                    "url": {
-                      "raw": "{{base_url}}/sub-category/",
-                      "host": [
-                        "{{base_url}}"
-                      ],
-                      "path": [
-                        "sub-category",
-                        ""
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "update",
-                  "request": {
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [
-                        {
-                          "key": "token",
-                          "value": "{{admin_token}}",
-                          "type": "string"
-                        }
-                      ]
-                    },
-                    "method": "PATCH",
-                    "header": [],
-                    "url": {
-                      "raw": "{{base_url}}/sub-category/2/",
-                      "host": [
-                        "{{base_url}}"
-                      ],
-                      "path": [
-                        "sub-category",
-                        "2",
-                        ""
-                      ]
-                    }
-                  },
-                  "response": []
-                },
-                {
-                  "name": "delete",
-                  "request": {
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [
-                        {
-                          "key": "token",
-                          "value": "{{admin_token}}",
-                          "type": "string"
-                        }
-                      ]
-                    },
-                    "method": "DELETE",
-                    "header": [],
-                    "url": {
-                      "raw": "{{base_url}}/sub-category/3/",
-                      "host": [
-                        "{{base_url}}"
-                      ],
-                      "path": [
-                        "sub-category",
-                        "3",
-                        ""
-                      ]
-                    }
-                  },
-                  "response": []
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Payment-Transaction",
-          "item": [
-            {
-              "name": "list",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [
-                  {
-                    "key": "profile-type",
-                    "value": "CUSTOMER",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "{{base_url}}/admin/payment-transaction/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "payment-transaction",
-                    ""
-                  ],
-                  "query": [
-                    {
-                      "key": "type",
-                      "value": "CREDIT",
-                      "disabled": true
-                    },
-                    {
-                      "key": "type",
-                      "value": "DEBIT",
-                      "disabled": true
-                    }
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "get",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{base_url}}/admin/payment-transaction/6/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "payment-transaction",
-                    "6",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "refund",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{base_url}}/admin/order-refund/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "order-refund",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "refund-get",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{base_url}}/admin/order-refund/6/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "order-refund",
-                    "6",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "refund-action",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "formdata",
-                  "formdata": [
-                    {
-                      "key": "status",
-                      "value": "COMPLETED",
-                      "type": "text",
-                      "uuid": "90600e59-cdd1-453d-8d14-2fbf875bd048"
-                    },
-                    {
-                      "key": "trnx_id",
-                      "value": "ASDFASDF",
-                      "type": "text",
-                      "uuid": "bb31357a-bc58-4b52-8d22-cf2b1f402dc2"
-                    }
-                  ]
-                },
-                "url": {
-                  "raw": "{{base_url}}/admin/order-refund/6/action/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "order-refund",
-                    "6",
-                    "action",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            }
-          ]
-        },
-        {
-          "name": "Provider",
-          "item": [
-            {
-              "name": "list",
-              "protocolProfileBehavior": {
-                "disableBodyPruning": true
-              },
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "formdata",
-                  "formdata": []
-                },
-                "url": {
-                  "raw": "{{base_url}}/admin/provider/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "provider",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "get",
-              "protocolProfileBehavior": {
-                "disableBodyPruning": true
-              },
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "formdata",
-                  "formdata": []
-                },
-                "url": {
-                  "raw": "{{base_url}}/admin/provider/3/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "provider",
-                    "3",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            }
-          ]
-        },
-        {
-          "name": "Customer",
-          "item": [
-            {
-              "name": "list",
-              "protocolProfileBehavior": {
-                "disableBodyPruning": true
-              },
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "formdata",
-                  "formdata": []
-                },
-                "url": {
-                  "raw": "{{base_url}}/admin/customer/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "customer",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "get",
-              "protocolProfileBehavior": {
-                "disableBodyPruning": true
-              },
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "formdata",
-                  "formdata": []
-                },
-                "url": {
-                  "raw": "{{base_url}}/admin/customer/3/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "customer",
-                    "3",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            }
-          ]
-        },
-        {
-          "name": "User",
-          "item": [
-            {
-              "name": "create",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "formdata",
-                  "formdata": [
-                    {
-                      "key": "first_name",
-                      "value": "admin2",
-                      "type": "text",
-                      "uuid": "1fda62f2-a679-4c47-a9a5-f7f97445ea7f"
-                    },
-                    {
-                      "key": "last_name",
-                      "value": "admin2",
-                      "type": "text",
-                      "uuid": "a9a24bc9-fe07-4447-b641-e72371abddfb"
-                    },
-                    {
-                      "key": "email",
-                      "value": "admin2@gmail.com",
-                      "type": "text",
-                      "uuid": "a3c01562-3eba-4349-8d7c-6cd5c15700ae"
-                    },
-                    {
-                      "key": "password",
-                      "value": "admin2",
-                      "type": "text",
-                      "uuid": "d96bbb6a-edbc-4112-9595-1e46a91da076"
-                    }
-                  ]
-                },
-                "url": {
-                  "raw": "{{base_url}}/admin/user/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "user",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "list",
-              "protocolProfileBehavior": {
-                "disableBodyPruning": true
-              },
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "formdata",
-                  "formdata": []
-                },
-                "url": {
-                  "raw": "{{base_url}}/admin/user/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "user",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "get",
-              "protocolProfileBehavior": {
-                "disableBodyPruning": true
-              },
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [],
-                "body": {
-                  "mode": "formdata",
-                  "formdata": []
-                },
-                "url": {
-                  "raw": "{{base_url}}/admin/user/1/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "user",
-                    "1",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "update",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "PATCH",
-                "header": [],
-                "body": {
-                  "mode": "formdata",
-                  "formdata": [
-                    {
-                      "key": "first_name",
-                      "value": "admin2",
-                      "type": "text",
-                      "uuid": "1fda62f2-a679-4c47-a9a5-f7f97445ea7f"
-                    },
-                    {
-                      "key": "last_name",
-                      "value": "user",
-                      "type": "text",
-                      "uuid": "a9a24bc9-fe07-4447-b641-e72371abddfb"
-                    },
-                    {
-                      "key": "email",
-                      "value": "admin2@gmail.com",
-                      "type": "text",
-                      "uuid": "a3c01562-3eba-4349-8d7c-6cd5c15700ae",
-                      "disabled": true
-                    },
-                    {
-                      "key": "password",
-                      "value": "admin2",
-                      "type": "text",
-                      "uuid": "d96bbb6a-edbc-4112-9595-1e46a91da076",
-                      "disabled": true
-                    }
-                  ]
-                },
-                "url": {
-                  "raw": "{{base_url}}/admin/user/11/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "user",
-                    "11",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "delete",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "DELETE",
-                "header": [],
-                "body": {
-                  "mode": "formdata",
-                  "formdata": [
-                    {
-                      "key": "first_name",
-                      "value": "admin2",
-                      "type": "text",
-                      "uuid": "1fda62f2-a679-4c47-a9a5-f7f97445ea7f"
-                    },
-                    {
-                      "key": "last_name",
-                      "value": "user",
-                      "type": "text",
-                      "uuid": "a9a24bc9-fe07-4447-b641-e72371abddfb"
-                    },
-                    {
-                      "key": "email",
-                      "value": "admin2@gmail.com",
-                      "type": "text",
-                      "uuid": "a3c01562-3eba-4349-8d7c-6cd5c15700ae",
-                      "disabled": true
-                    },
-                    {
-                      "key": "password",
-                      "value": "admin2",
-                      "type": "text",
-                      "uuid": "d96bbb6a-edbc-4112-9595-1e46a91da076",
-                      "disabled": true
-                    }
-                  ]
-                },
-                "url": {
-                  "raw": "{{base_url}}/admin/user/11/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "admin",
-                    "user",
-                    "11",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            }
-          ]
-        },
-        {
-          "name": "Support Ticket & History",
-          "item": [
-            {
-              "name": "list",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [
-                  {
-                    "key": "profile-type",
-                    "value": "CUSTOMER",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "{{base_url}}/tickets/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "tickets",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "get",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "GET",
-                "header": [
-                  {
-                    "key": "profile-type",
-                    "value": "CUSTOMER",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "{{base_url}}/tickets/12/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "tickets",
-                    "12",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "reply",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "profile-type",
-                    "value": "CUSTOMER",
-                    "type": "text"
-                  }
-                ],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n    \"message\": \"replyl message\"\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{base_url}}/tickets/12/reply/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "tickets",
-                    "12",
-                    "reply",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "close",
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{admin_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "profile-type",
-                    "value": "CUSTOMER",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "{{base_url}}/tickets/12/close/",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "tickets",
-                    "12",
-                    "close",
-                    ""
-                  ]
-                }
-              },
-              "response": []
-            }
-          ]
-        },
-        {
-          "name": "admin-wallet",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{admin_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/core/admin-wallet/",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "core",
-                "admin-wallet",
-                ""
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "auth",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "email",
-                  "value": "admin@gmail.com",
-                  "type": "text",
-                  "uuid": "abd7d82c-7aab-4ccc-b497-8ebfdcb93a34"
-                },
-                {
-                  "key": "password",
-                  "value": "admin",
-                  "type": "text",
-                  "uuid": "1f4bef31-c70d-4bb6-b536-cb2806b8fc17"
-                }
-              ]
-            },
-            "url": {
-              "raw": "{{base_url}}/admin/token/auth/",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "admin",
-                "token",
-                "auth",
-                ""
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "dashboard",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/dashboard/",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "dashboard",
-                ""
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
+    
     {
       "name": "Sign/Signup",
       "item": [
@@ -1351,7 +21,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"first_name\": \"Maruf\",\r\n    \"last_name\": \"Maruf\",\r\n    \"email\": \"maruf@gmail.com\",\r\n    \"phone\": \"01811223366\",\r\n    \"password\": \"maruf\",\r\n    \"address\": {\r\n        \"address_line\": \"Mirpur Road, Mohammadpur, Dhaka - 1207, Bangladesh\",\r\n        \"city\": \"Dhaka\",\r\n        \"lat\": \"23.758353\",\r\n        \"lng\": \"90.374057\"\r\n    },\r\n    \"referral_code\": \"IY1WAG1D\"\r\n}",
+                  "raw": "{\r\n    \"first_name\": \"Provider\",\r\n    \"last_name\": \"Provider\",\r\n    \"email\": \"provider@gmail.com\",\r\n    \"phone\": \"01888888888\",\r\n    \"password\": \"provider\",\r\n    \"address\": {\r\n        \"address_line\": \"Zia Sarani Road, Shonir Akhra, Dhaka - 1236, Bangladesh\",\r\n        \"city\": \"Dhaka\",\r\n        \"lat\": \"23.70229\",\r\n        \"lng\": \"90.450257\"\r\n    },\r\n    \"referral_code\": \"DJQPNN8Q\"\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1379,7 +49,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"email\": \"maruf@gmail.com\",\r\n    \"otp\": \"525175\"\r\n}",
+                  "raw": "{\r\n    \"email\": \"provider@gmail.com\",\r\n    \"otp\": \"183934\"\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1408,7 +78,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"email\": \"maruf@gmail.com\"\r\n}",
+                  "raw": "{\r\n    \"email\": \"Samim@gmail.com\"\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1442,7 +112,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"email\": \"maruf@gmail.com\",\r\n    \"otp\": \"098464\"\r\n}",
+                  "raw": "{\r\n    \"email\": \"provider@gmail.com\",\r\n    \"otp\": \"824058\"\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1471,7 +141,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"email\": \"maruf@gmail.com\"\r\n}",
+                  "raw": "{\r\n    \"email\": \"provider@gmail.com\"\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1500,7 +170,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"email\": \"sabuj@gmail.com\",\r\n    \"password\": \"sabuj\"\r\n}",
+                  "raw": "{\r\n    \"email\": \"provider@gmail.com\",\r\n    \"password\": \"provider\"\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1508,9 +178,9 @@
                   }
                 },
                 "url": {
-                  "raw": "{{base_url}}/token/auth/",
+                  "raw": "{{local_base_url}}/token/auth/",
                   "host": [
-                    "{{base_url}}"
+                    "{{local_base_url}}"
                   ],
                   "path": [
                     "token",
@@ -1562,7 +232,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"token\": \"{{vault:json-web-token}}\"\r\n}",
+                  "raw": "{\r\n    \"token\": \"{{Samim_token}}\"\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1687,7 +357,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{osman_token}}",
+                      "value": "{{client_token}}",
                       "type": "string"
                     }
                   ]
@@ -1715,7 +385,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{osman_token}}",
+                      "value": "{{live_client_token}}",
                       "type": "string"
                     }
                   ]
@@ -1723,14 +393,41 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{base_url}}/user/recommended-helpers/8/",
+                  "raw": "{{base_url}}/user/recommended-helpers/",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "user",
                     "recommended-helpers",
-                    "8",
+                    ""
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "customer-screen",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{client_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/customer-screen/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "customer-screen",
                     ""
                   ]
                 }
@@ -1745,7 +442,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{maruf_token}}",
+                      "value": "{{client_token}}",
                       "type": "string"
                     }
                   ]
@@ -1753,7 +450,7 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{base_url}}/helper/?q=safa",
+                  "raw": "{{base_url}}/helper/?q=wo",
                   "host": [
                     "{{base_url}}"
                   ],
@@ -1764,7 +461,7 @@
                   "query": [
                     {
                       "key": "q",
-                      "value": "safa"
+                      "value": "wo"
                     }
                   ]
                 }
@@ -1795,13 +492,13 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{base_url}}/category/2/",
+                  "raw": "{{base_url}}/category/1/",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "category",
-                    "2",
+                    "1",
                     ""
                   ]
                 }
@@ -1858,7 +555,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{osman_token}}",
+                      "value": "{{client_token}}",
                       "type": "string"
                     }
                   ]
@@ -1866,9 +563,9 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{base_url}}/helper/?q=safa",
+                  "raw": "{{local_base_url}}/helper/",
                   "host": [
-                    "{{base_url}}"
+                    "{{local_base_url}}"
                   ],
                   "path": [
                     "helper",
@@ -1907,11 +604,17 @@
                     },
                     {
                       "key": "q",
-                      "value": "safa"
+                      "value": "safa",
+                      "disabled": true
                     },
                     {
                       "key": "sort_by",
                       "value": "distance",
+                      "disabled": true
+                    },
+                    {
+                      "key": "availability",
+                      "value": "False",
                       "disabled": true
                     }
                   ]
@@ -2001,7 +704,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{osman_token}}",
+                          "value": "{{Samim_token}}",
                           "type": "string"
                         }
                       ]
@@ -2040,7 +743,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{osman_token}}",
+                          "value": "{{Samim_token}}",
                           "type": "string"
                         }
                       ]
@@ -2070,7 +773,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{osman_token}}",
+                          "value": "{{Samim_token}}",
                           "type": "string"
                         }
                       ]
@@ -2209,7 +912,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{osman_token}}",
+                          "value": "{{client_token}}",
                           "type": "string"
                         }
                       ]
@@ -2217,9 +920,9 @@
                     "method": "POST",
                     "header": [],
                     "url": {
-                      "raw": "{{base_url}}/user/customer/save-helper/add-helper/3/",
+                      "raw": "{{local_base_url}}/user/customer/save-helper/add-helper/3/",
                       "host": [
-                        "{{base_url}}"
+                        "{{local_base_url}}"
                       ],
                       "path": [
                         "user",
@@ -2241,7 +944,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{osman_token}}",
+                          "value": "{{live_client_token}}",
                           "type": "string"
                         }
                       ]
@@ -2302,7 +1005,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{osman_token}}",
+                          "value": "{{client_token}}",
                           "type": "string"
                         }
                       ]
@@ -2310,7 +1013,7 @@
                     "method": "DELETE",
                     "header": [],
                     "url": {
-                      "raw": "{{base_url}}/user/customer/save-helper/5/remove-helper/",
+                      "raw": "{{base_url}}/user/customer/save-helper/2/remove-helper/",
                       "host": [
                         "{{base_url}}"
                       ],
@@ -2318,7 +1021,7 @@
                         "user",
                         "customer",
                         "save-helper",
-                        "5",
+                        "2",
                         "remove-helper",
                         ""
                       ]
@@ -2342,7 +1045,7 @@
                           "bearer": [
                             {
                               "key": "token",
-                              "value": "{{osman_token}}",
+                              "value": "{{live_client_token}}",
                               "type": "string"
                             }
                           ]
@@ -2371,7 +1074,7 @@
                           "bearer": [
                             {
                               "key": "token",
-                              "value": "{{osman_token}}",
+                              "value": "{{live_client_token}}",
                               "type": "string"
                             }
                           ]
@@ -2406,7 +1109,7 @@
                           "bearer": [
                             {
                               "key": "token",
-                              "value": "{{samim_token}}",
+                              "value": "{{client_token}}",
                               "type": "string"
                             }
                           ]
@@ -2414,9 +1117,9 @@
                         "method": "GET",
                         "header": [],
                         "url": {
-                          "raw": "{{base_url}}/user/my-vouchers/",
+                          "raw": "{{local_base_url}}/user/my-vouchers/",
                           "host": [
-                            "{{base_url}}"
+                            "{{local_base_url}}"
                           ],
                           "path": [
                             "user",
@@ -2435,7 +1138,7 @@
                           "bearer": [
                             {
                               "key": "token",
-                              "value": "{{osman_token}}",
+                              "value": "{{live_client_token}}",
                               "type": "string"
                             }
                           ]
@@ -2443,14 +1146,14 @@
                         "method": "GET",
                         "header": [],
                         "url": {
-                          "raw": "{{base_url}}/user/my-vouchers/5/",
+                          "raw": "{{base_url}}/user/my-vouchers/8/",
                           "host": [
                             "{{base_url}}"
                           ],
                           "path": [
                             "user",
                             "my-vouchers",
-                            "5",
+                            "8",
                             ""
                           ]
                         }
@@ -2465,7 +1168,7 @@
                           "bearer": [
                             {
                               "key": "token",
-                              "value": "{{maruf_token}}",
+                              "value": "{{client_token}}",
                               "type": "string"
                             }
                           ]
@@ -2482,9 +1185,9 @@
                           }
                         },
                         "url": {
-                          "raw": "{{base_url}}/user/my-vouchers/add-voucher/",
+                          "raw": "{{local_base_url}}/user/my-vouchers/add-voucher/",
                           "host": [
-                            "{{base_url}}"
+                            "{{local_base_url}}"
                           ],
                           "path": [
                             "user",
@@ -2506,7 +1209,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{osman_token}}",
+                          "value": "{{live_client_token}}",
                           "type": "string"
                         }
                       ]
@@ -2515,7 +1218,7 @@
                     "header": [],
                     "body": {
                       "mode": "raw",
-                      "raw": "{\r\n    \"code\": \"NEWUSER100\",\r\n    \"order_amount\": \"100\"\r\n}",
+                      "raw": "{\r\n    \"code\": \"GPGET75\",\r\n    \"order_amount\": \"200\"\r\n}",
                       "options": {
                         "raw": {
                           "language": "json"
@@ -2615,7 +1318,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{maruf_token}}",
+                          "value": "{{live_client_token}}",
                           "type": "string"
                         }
                       ]
@@ -2647,7 +1350,7 @@
                           "key": "attachment",
                           "type": "file",
                           "uuid": "b080bcd9-2613-40a2-8f73-38947a1102d9",
-                          "src": "/C:/Users/samim/Downloads/UV_ID_Card_-_Frontend.jpg",
+                          "value": null,
                           "disabled": true
                         }
                       ]
@@ -2673,7 +1376,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{maruf_token}}",
+                          "value": "{{live_client_token}}",
                           "type": "string"
                         }
                       ]
@@ -2707,7 +1410,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{osman_token}}",
+                          "value": "{{live_client_token}}",
                           "type": "string"
                         }
                       ]
@@ -2721,13 +1424,13 @@
                       }
                     ],
                     "url": {
-                      "raw": "{{base_url}}/tickets/8/",
+                      "raw": "{{base_url}}/tickets/2/",
                       "host": [
                         "{{base_url}}"
                       ],
                       "path": [
                         "tickets",
-                        "8",
+                        "2",
                         ""
                       ]
                     }
@@ -2742,7 +1445,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{osman_token}}",
+                          "value": "{{live_client_token}}",
                           "type": "string"
                         }
                       ]
@@ -2765,13 +1468,13 @@
                       }
                     },
                     "url": {
-                      "raw": "{{base_url}}/tickets/8/reply/",
+                      "raw": "{{base_url}}/tickets/2/reply/",
                       "host": [
                         "{{base_url}}"
                       ],
                       "path": [
                         "tickets",
-                        "8",
+                        "2",
                         "reply",
                         ""
                       ]
@@ -2787,7 +1490,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{osman_token}}",
+                          "value": "{{live_client_token}}",
                           "type": "string"
                         }
                       ]
@@ -2801,13 +1504,13 @@
                       }
                     ],
                     "url": {
-                      "raw": "{{base_url}}/tickets/8/close/",
+                      "raw": "{{base_url}}/tickets/2/close/",
                       "host": [
                         "{{base_url}}"
                       ],
                       "path": [
                         "tickets",
-                        "8",
+                        "2",
                         "close",
                         ""
                       ]
@@ -2828,7 +1531,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{sabuj_token}}",
+                          "value": "{{live_client_token}}",
                           "type": "string"
                         }
                       ]
@@ -2899,7 +1602,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{maruf_token}}",
+                      "value": "{{live_client_token}}",
                       "type": "string"
                     }
                   ]
@@ -2908,7 +1611,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    // \"first_name\": \"sabuj\",\r\n    \"last_name\": \"Ahmed\"\r\n    // \"username\": \"sabujsabuj\",\r\n    // \"email\": \"sabuj@gmail.com\",\r\n    // \"phone\": \"01811223344\"\r\n    // \"photo\": null,\r\n    // \"language\": \"en\"\r\n}",
+                  "raw": "{\r\n    // \"first_name\": \"sabuj\",\r\n    \"last_name\": \"Original\"\r\n    // \"username\": \"sabujsabuj\",\r\n    // \"email\": \"sabuj@gmail.com\",\r\n    // \"phone\": \"01811223344\"\r\n    // \"photo\": null,\r\n    // \"language\": \"en\"\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -2945,7 +1648,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{sabuj_token}}",
+                      "value": "{{client_token}}",
                       "type": "string"
                     }
                   ]
@@ -2988,7 +1691,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{osman_token}}",
+                      "value": "{{client_token}}",
                       "type": "string"
                     }
                   ]
@@ -3060,7 +1763,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{maruf_token}}",
+                      "value": "{{provider_token}}",
                       "type": "string"
                     }
                   ]
@@ -3098,7 +1801,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{osman_token}}",
+                      "value": "{{provider_token}}",
                       "type": "string"
                     }
                   ]
@@ -3762,7 +2465,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{sabuj_token}}",
+                          "value": "{{provider_token}}",
                           "type": "string"
                         }
                       ]
@@ -3770,9 +2473,9 @@
                     "method": "GET",
                     "header": [],
                     "url": {
-                      "raw": "{{base_url}}/user/helper-weekly-availability/weekly-day-list/",
+                      "raw": "{{local_base_url}}/user/helper-weekly-availability/weekly-day-list/",
                       "host": [
-                        "{{base_url}}"
+                        "{{local_base_url}}"
                       ],
                       "path": [
                         "user",
@@ -3792,7 +2495,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{sabuj_token}}",
+                          "value": "{{provider_token}}",
                           "type": "string"
                         }
                       ]
@@ -3800,9 +2503,9 @@
                     "method": "GET",
                     "header": [],
                     "url": {
-                      "raw": "{{base_url}}/user/helper-weekly-availability/",
+                      "raw": "{{local_base_url}}/user/helper-weekly-availability/",
                       "host": [
-                        "{{base_url}}"
+                        "{{local_base_url}}"
                       ],
                       "path": [
                         "user",
@@ -3821,7 +2524,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{maruf_token}}",
+                          "value": "{{provider_token}}",
                           "type": "string"
                         }
                       ]
@@ -3838,9 +2541,9 @@
                       }
                     },
                     "url": {
-                      "raw": "{{base_url}}/user/helper-weekly-availability/set-weekly-availability/",
+                      "raw": "{{local_base_url}}/user/helper-weekly-availability/set-weekly-availability/",
                       "host": [
-                        "{{base_url}}"
+                        "{{local_base_url}}"
                       ],
                       "path": [
                         "user",
@@ -3860,7 +2563,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{sabuj_token}}",
+                          "value": "{{provider_token}}",
                           "type": "string"
                         }
                       ]
@@ -3869,7 +2572,7 @@
                     "header": [],
                     "body": {
                       "mode": "raw",
-                      "raw": "{\r\n    \"start_time\": \"09:00 AM\",\r\n    \"end_time\": \"03:00 PM\"\r\n}",
+                      "raw": "{\r\n    \"start_time\": \"09:00 AM\",\r\n    \"end_time\": \"02:00 PM\"\r\n}",
                       "options": {
                         "raw": {
                           "language": "json"
@@ -3877,7 +2580,7 @@
                       }
                     },
                     "url": {
-                      "raw": "{{base_url}}/user/helper-weekly-availability/update-availability/Wed/",
+                      "raw": "{{base_url}}/user/helper-weekly-availability/update-availability/Sun/",
                       "host": [
                         "{{base_url}}"
                       ],
@@ -3885,7 +2588,7 @@
                         "user",
                         "helper-weekly-availability",
                         "update-availability",
-                        "Wed",
+                        "Sun",
                         ""
                       ]
                     }
@@ -3900,7 +2603,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{sabuj_token}}",
+                          "value": "{{provider_token}}",
                           "type": "string"
                         }
                       ]
@@ -3908,7 +2611,7 @@
                     "method": "GET",
                     "header": [],
                     "url": {
-                      "raw": "{{base_url}}/user/helper-weekly-availability/date-slot-list/05-05-2026/",
+                      "raw": "{{base_url}}/user/helper-weekly-availability/date-slot-list/29-05-2026/",
                       "host": [
                         "{{base_url}}"
                       ],
@@ -3916,7 +2619,7 @@
                         "user",
                         "helper-weekly-availability",
                         "date-slot-list",
-                        "05-05-2026",
+                        "29-05-2026",
                         ""
                       ]
                     }
@@ -3931,7 +2634,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{sabuj_token}}",
+                          "value": "{{provider_token}}",
                           "type": "string"
                         }
                       ]
@@ -3940,7 +2643,7 @@
                     "header": [],
                     "body": {
                       "mode": "raw",
-                      "raw": "{\r\n    \"date_status\": \"available\",\r\n    \"start_time\": \"01:00 AM\",\r\n    \"end_time\": \"06:00 PM\"\r\n}",
+                      "raw": "{\r\n    \"date_status\": \"available\",\r\n    \"start_time\": \"07:00 AM\",\r\n    \"end_time\": \"08:00 PM\"\r\n}",
                       "options": {
                         "raw": {
                           "language": "json"
@@ -3948,7 +2651,7 @@
                       }
                     },
                     "url": {
-                      "raw": "{{base_url}}/user/helper-weekly-availability/special-date/02-05-2026/",
+                      "raw": "{{base_url}}/user/helper-weekly-availability/special-date/29-05-2026/",
                       "host": [
                         "{{base_url}}"
                       ],
@@ -3956,7 +2659,7 @@
                         "user",
                         "helper-weekly-availability",
                         "special-date",
-                        "02-05-2026",
+                        "29-05-2026",
                         ""
                       ]
                     }
@@ -3971,7 +2674,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{maruf_token}}",
+                          "value": "{{provider_token}}",
                           "type": "string"
                         }
                       ]
@@ -3980,7 +2683,7 @@
                     "header": [],
                     "body": {
                       "mode": "raw",
-                      "raw": "{\r\n    \"is_available\": true,\r\n    \"start_time\": \"01:00 AM\",\r\n    \"end_time\": \"02:00 AM\"\r\n}",
+                      "raw": "{\r\n    \"is_available\": false,\r\n    \"start_time\": \"08:00 AM\",\r\n    \"end_time\": \"09:00 AM\"\r\n}",
                       "options": {
                         "raw": {
                           "language": "json"
@@ -3988,7 +2691,7 @@
                       }
                     },
                     "url": {
-                      "raw": "{{base_url}}/user/helper-weekly-availability/slot-exception/02-05-2026/",
+                      "raw": "{{base_url}}/user/helper-weekly-availability/slot-exception/29-05-2026/",
                       "host": [
                         "{{base_url}}"
                       ],
@@ -3996,7 +2699,7 @@
                         "user",
                         "helper-weekly-availability",
                         "slot-exception",
-                        "02-05-2026",
+                        "29-05-2026",
                         ""
                       ]
                     }
@@ -4013,7 +2716,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{maruf_token}}",
+                      "value": "{{provider_token}}",
                       "type": "string"
                     }
                   ]
@@ -4033,7 +2736,7 @@
                       "key": "document",
                       "type": "file",
                       "uuid": "f815066e-b603-4fdb-a439-ce7183210453",
-                      "src": "/C:/Users/samim/Downloads/IMG_20201102_0001.jpg"
+                      "src": "8jr0diUlq/WhatsApp Image 2026-05-18 at 5.56.07 PM.jpeg"
                     }
                   ]
                 },
@@ -4092,7 +2795,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{sabuj_token}}",
+                      "value": "{{provider_token}}",
                       "type": "string"
                     }
                   ]
@@ -4120,7 +2823,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{maruf_token}}",
+                      "value": "{{provider_token}}",
                       "type": "string"
                     }
                   ]
@@ -4157,7 +2860,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{maruf_token}}",
+                      "value": "{{provider_token}}",
                       "type": "string"
                     }
                   ]
@@ -4166,7 +2869,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n    \"address_object_id\": 15\r\n}",
+                  "raw": "{\r\n    \"address_object_id\": 10\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -4202,7 +2905,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{sabuj_token}}",
+                          "value": "{{provider_token}}",
                           "type": "string"
                         }
                       ]
@@ -4230,7 +2933,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{maruf_token}}",
+                          "value": "{{provider_token}}",
                           "type": "string"
                         }
                       ]
@@ -4250,14 +2953,36 @@
                           "key": "document",
                           "type": "file",
                           "uuid": "f815066e-b603-4fdb-a439-ce7183210453",
-                          "src": "/C:/Users/samim/Downloads/IMG_20201102_0001.jpg"
+                          "fileUploadError": "",
+                          "src": [
+                            "c:\\Users\\samim\\Downloads\\WhatsApp Image 2026-05-18 at 5.56.07 PM.jpeg",
+                            "gFHBTnBH0/WhatsApp Image 2026-05-18 at 5.56.07 PM.jpeg"
+                          ]
+                        },
+                        {
+                          "key": "full_name",
+                          "value": "samim",
+                          "type": "text",
+                          "disabled": true
+                        },
+                        {
+                          "key": "dob",
+                          "value": "18-04-2003",
+                          "type": "text",
+                          "disabled": true
+                        },
+                        {
+                          "key": "document_id",
+                          "value": "55555",
+                          "type": "text",
+                          "disabled": true
                         }
                       ]
                     },
                     "url": {
-                      "raw": "{{base_url}}/provider-verification/",
+                      "raw": "{{local_base_url}}/provider-verification/",
                       "host": [
-                        "{{base_url}}"
+                        "{{local_base_url}}"
                       ],
                       "path": [
                         "provider-verification",
@@ -4280,7 +3005,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{sabuj_token}}",
+                          "value": "{{provider_token}}",
                           "type": "string"
                         }
                       ]
@@ -4319,7 +3044,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{sabuj_token}}",
+                          "value": "{{provider_token}}",
                           "type": "string"
                         }
                       ]
@@ -4488,7 +3213,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{sabuj_token}}",
+                          "value": "{{provider_token}}",
                           "type": "string"
                         }
                       ]
@@ -4517,7 +3242,7 @@
                       "bearer": [
                         {
                           "key": "token",
-                          "value": "{{sabuj_token}}",
+                          "value": "{{provider_token}}",
                           "type": "string"
                         }
                       ]
@@ -4953,7 +3678,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{maruf_token}}",
+                      "value": "{{provider_token}}",
                       "type": "string"
                     }
                   ]
@@ -5039,7 +3764,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{osman_token}}",
+                      "value": "{{provider_token}}",
                       "type": "string"
                     }
                   ]
@@ -5738,7 +4463,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{maruf_token}}",
+                  "value": "{{provider_token}}",
                   "type": "string"
                 }
               ]
@@ -5747,7 +4472,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"company_name\": \"Safa World Maruf\",\r\n    \"hourly_rate\": \"80\",\r\n    \"min_booking_hours\": \"1\",\r\n    \"service_category\": [1]\r\n}",
+              "raw": "{\r\n    \"company_name\": \"Provider Profile Home\",\r\n    \"hourly_rate\": \"50\",\r\n    \"min_booking_hours\": \"1\",\r\n    \"service_category\": [1]\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5755,9 +4480,9 @@
               }
             },
             "url": {
-              "raw": "{{base_url}}/create-helper-profile/",
+              "raw": "{{local_base_url}}/create-helper-profile/",
               "host": [
-                "{{base_url}}"
+                "{{local_base_url}}"
               ],
               "path": [
                 "create-helper-profile",

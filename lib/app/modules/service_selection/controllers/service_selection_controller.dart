@@ -1,67 +1,54 @@
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
-import '../../../core/constants/app_images.dart';
+import '../../../../app/data/repositories/category_repository.dart';
+import '../../../../app/data/models/category_model.dart';
+import '../../../../app/service/api_service.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../routes/app_pages.dart';
 
-class ServiceModel {
-  final String icon;
-  final String label;
-
-  ServiceModel({required this.icon, required this.label});
-}
-
 class ServiceSelectionController extends GetxController {
-  final _storage = GetStorage();
+  final CategoryRepository _categoryRepo;
 
-  final List<ServiceModel> services = [
-    ServiceModel(
-      icon: AppImages.furnitureAssembly,
-      label: AppStrings.furnitureAssembly,
-    ),
-    ServiceModel(
-      icon: AppImages.homeAssistance,
-      label: AppStrings.homeAssistance,
-    ),
-    ServiceModel(icon: AppImages.minorRepairs, label: AppStrings.minorRepairs),
-    ServiceModel(icon: AppImages.petServices, label: AppStrings.petServices),
-    ServiceModel(
-      icon: AppImages.companionService,
-      label: AppStrings.companionService,
-    ),
-    ServiceModel(
-      icon: AppImages.marketingPromotion,
-      label: AppStrings.marketingPromotion,
-    ),
-    ServiceModel(icon: AppImages.lockSmith, label: AppStrings.lockSmith),
-  ];
+  ServiceSelectionController(this._categoryRepo);
 
-  final RxList<String> selectedServices = <String>[].obs;
+  final RxList<CategoryModel> services = <CategoryModel>[].obs;
+  final RxBool isLoading = false.obs;
+  final RxList<int> selectedServiceIds = <int>[].obs;
 
-  void toggleService(String label) {
-    if (selectedServices.contains(label)) {
-      selectedServices.remove(label);
+  @override
+  void onInit() {
+    super.onInit();
+    loadCategories();
+  }
+
+  Future<void> loadCategories() async {
+    isLoading.value = true;
+    try {
+      final categories = await _categoryRepo.getCategories();
+      services.clear();
+      services.addAll(categories);
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (_) {
+      // keep defaults
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  void toggleService(int id) {
+    if (selectedServiceIds.contains(id)) {
+      selectedServiceIds.remove(id);
     } else {
-      selectedServices.add(label);
+      selectedServiceIds.add(id);
     }
   }
 
   void onDone() {
-    // Only navigate if at least one category is selected
-    if (selectedServices.isEmpty) {
-      // Do nothing if no categories selected
-      return;
-    }
-
-    // Store selected services
-    _storage.write('selectedServices', selectedServices.toList());
-
-    // Navigate to Home (Dashboard) and clear previous stack to prevent back navigation to setup
+    if (selectedServiceIds.isEmpty) return;
     Get.offAllNamed(Routes.MAIN);
   }
 
   void onSkip() {
-    // Navigate to Home (Dashboard) and clear previous stack
     Get.offAllNamed(Routes.MAIN);
   }
 }

@@ -52,7 +52,7 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
 
 
 
-                    const RecentActivitySection(),
+                    const NextJobsSection(),
                     const SizedBox(height: 20),
                   ],
                 ),
@@ -164,7 +164,6 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
     return Obx(() {
       final year = controller.selectedYear.value;
       final month = controller.selectedMonth.value;
-      final now = DateTime.now();
 
       final firstDayOfMonth = DateTime(year, month, 1);
       final lastDayOfMonth = DateTime(year, month + 1, 0);
@@ -517,6 +516,9 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
               )
             ],
           ),
+          const SizedBox(height: 12),
+          // Special date toggle
+          _buildSpecialDateToggle(date),
           const SizedBox(height: 16),
           Wrap(
             spacing: 12,
@@ -527,17 +529,17 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
               final bool isBooked = slotState == SlotState.booked;
               final bool matchesFilter = controller.selectedHour.value == slot;
 
-              Color bgColor = const Color(0xFFF5F5F5); // light grey for unset
+              Color bgColor = const Color(0xFFF5F5F5);
               Color textColor = AppColors.textPrimary;
               Color borderColor = Colors.transparent;
               TextDecoration textDecoration = TextDecoration.none;
 
               if (isAvailable) {
-                bgColor = const Color(0xFF6CA34D); // Solid Green
+                bgColor = const Color(0xFF6CA34D);
                 textColor = Colors.white;
                 borderColor = const Color(0xFF6CA34D);
               } else if (isBooked) {
-                bgColor = const Color(0xFFEF5350); // Solid Soft Red
+                bgColor = const Color(0xFFEF5350);
                 textColor = Colors.white;
                 borderColor = const Color(0xFFEF5350);
                 textDecoration = TextDecoration.none;
@@ -598,6 +600,81 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
     );
   }
 
+  Widget _buildSpecialDateToggle(DateTime date) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.event, size: 18, color: AppColors.textSecondary),
+              const SizedBox(width: 8),
+              const Text(
+                "Special Date",
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              _buildDateActionChip(
+                label: "Available",
+                icon: Icons.check_circle_outline,
+                color: const Color(0xFF6CA34D),
+                onTap: () => controller.setSpecialDate(date, isAvailable: true,
+                  startTime: controller.startTime.value,
+                  endTime: controller.endTime.value,
+                ),
+              ),
+              _buildDateActionChip(
+                label: "Unavailable",
+                icon: Icons.cancel_outlined,
+                color: const Color(0xFFEF5350),
+                onTap: () => controller.setSpecialDate(date, isAvailable: false),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDateActionChip({
+    required String label,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: color.withValues(alpha: 0.4)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: color),
+            const SizedBox(width: 4),
+            Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color)),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildDailyAvailableTime() {
     final List<String> hoursList = [
       '06:00 AM', '07:00 AM', '08:00 AM', '09:00 AM', '10:00 AM', '11:00 AM',
@@ -633,6 +710,49 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
               ),
             ),
             const SizedBox(height: 16),
+            const Text(
+              "Select Days",
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 8),
+            Obx(() => Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: WorkerHomeController.weekDays.map((day) {
+                    final isSelected = controller.selectedDaysOfWeek.contains(day);
+                    return GestureDetector(
+                      onTap: () => controller.toggleDayOfWeek(day),
+                      onLongPress: isSelected
+                          ? () => controller.updateDayAvailability(day)
+                          : null,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: isSelected ? const Color(0xFF6CA34D) : Colors.grey.shade200,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              day,
+                              style: TextStyle(
+                                color: isSelected ? Colors.white : AppColors.textPrimary,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 13,
+                              ),
+                            ),
+                            if (isSelected) ...[
+                              const SizedBox(width: 4),
+                              Icon(Icons.edit, size: 12, color: Colors.white.withValues(alpha: 0.8)),
+                            ],
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                )),
+            const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
@@ -715,15 +835,11 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
 
 
 
-class RecentActivitySection extends StatelessWidget {
-  const RecentActivitySection({super.key});
+class NextJobsSection extends GetView<WorkerHomeController> {
+  const NextJobsSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final List<Map<String, dynamic>> activities = [
-      {"title": "Gardening – starts in 2h 15m", "time": "2 hours ago", "icon": Icons.schedule},
-    ];
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Column(
@@ -734,27 +850,46 @@ class RecentActivitySection extends StatelessWidget {
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          ListView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: activities.length,
-            itemBuilder: (context, index) {
-              final activity = activities[index];
-              return ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(activity["icon"] as IconData, color: Colors.blue, size: 20),
+          Obx(() {
+            if (controller.nextJobs.isEmpty) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  "No upcoming jobs",
+                  style: TextStyle(color: Colors.grey, fontSize: 14),
                 ),
-                title: Text(activity["title"], style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                subtitle: Text(activity["time"], style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
               );
-            },
-          )
+            }
+            return ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: controller.nextJobs.length,
+              itemBuilder: (context, index) {
+                final job = controller.nextJobs[index];
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade50,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.schedule, color: Colors.blue, size: 20),
+                  ),
+                  title: Text(
+                    job.title ?? 'Upcoming job',
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                  ),
+                  subtitle: Text(
+                    job.workingDate != null
+                        ? '${job.workingDate} ${job.workingStartTime ?? ''}'
+                        : 'Date TBD',
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  ),
+                );
+              },
+            );
+          }),
         ],
       ),
     );

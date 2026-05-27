@@ -74,6 +74,28 @@ class AppImages {
   static const String lockSmith = '${imgbasepathIcon}lock_smith.svg';
   static const String gardenCleaning = '${imgbasepathIcon}garden_cleaning.svg';
   static const String addCircle = '${imgbasepathIcon}add-circle-line.svg';
+
+  /// Maps API category icon names to asset paths.
+  /// Falls back to [minorRepairs] for unknown icons.
+  static String categoryIcon(String? apiIconName) {
+    if (apiIconName == null || apiIconName.isEmpty) return minorRepairs;
+    switch (apiIconName) {
+      case 'plumbing':
+      case 'electrical_services':
+      case 'hvac':
+        return minorRepairs;
+      case 'cleaning_services':
+      case 'painting':
+        return homeAssistance;
+      case 'moving':
+      case 'carpenter':
+        return furnitureAssembly;
+      case 'yard':
+        return gardenCleaning;
+      default:
+        return minorRepairs;
+    }
+  }
 }
 
 class AppIcons {

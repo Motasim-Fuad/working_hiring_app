@@ -51,9 +51,29 @@ class HelperListView extends GetView<HelperListController> {
         children: [
           Expanded(
             child: TextField(
+              controller: controller.searchTextController,
+              textInputAction: TextInputAction.search,
+              onChanged: (value) {
+                controller.onSearchChanged(value);
+              },
+              onSubmitted: (value) {
+                controller.searchTextController.text = value.trim();
+                controller.searchQuery.value = value.trim();
+                controller.loadHelpers();
+              },
               decoration: InputDecoration(
                 hintText: "Search in this category...",
                 prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                suffixIcon: Obx(() => controller.searchQuery.value.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear, color: Colors.grey),
+                        onPressed: () {
+                          controller.searchTextController.clear();
+                          controller.searchQuery.value = '';
+                          controller.loadHelpers();
+                        },
+                      )
+                    : const SizedBox.shrink()),
                 filled: true,
                 fillColor: Colors.grey.shade100,
                 border: OutlineInputBorder(
@@ -215,43 +235,65 @@ class HelperListView extends GetView<HelperListController> {
           const SizedBox(height: 12),
           SizedBox(
             height: 40,
-            child: ListView.separated(
+            child: Obx(() => ListView.separated(
               scrollDirection: Axis.horizontal,
-              itemCount: controller.availableCategories.length,
+              itemCount: controller.availableCategories.length + 1,
               separatorBuilder: (context, index) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
-                final category = controller.availableCategories[index];
-                return Obx(() {
-                  final isSelected =
-                      controller.tempSelectedCategoryFilter.value == category;
+                if (index == 0) {
+                  final isSelected = controller.tempSelectedCategoryFilter.value == 'All Categories';
                   return ChoiceChip(
-                    label: Text(category),
+                    label: const Text('All Categories'),
                     selected: isSelected,
                     onSelected: (selected) {
                       if (selected) {
-                        controller.tempSelectedCategoryFilter.value = category;
+                        controller.tempSelectedCategoryFilter.value = 'All Categories';
                       }
                     },
                     selectedColor: const Color(0xFF6CA34D),
                     labelStyle: TextStyle(
                       color: isSelected ? Colors.white : Colors.black87,
-                      fontWeight:
-                      isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                     ),
                     backgroundColor: Colors.grey.shade100,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                       side: BorderSide(
-                        color: isSelected
-                            ? const Color(0xFF6CA34D)
-                            : Colors.grey.shade300,
+                        color: isSelected ? const Color(0xFF6CA34D) : Colors.grey.shade300,
+                      ),
+                    ),
+                    showCheckmark: false,
+                  );
+                }
+                final category = controller.availableCategories[index - 1];
+                final catName = category.title ?? '';
+                return Obx(() {
+                  final isSelected = controller.tempSelectedCategoryFilter.value == catName;
+                  return ChoiceChip(
+                    label: Text(catName),
+                    selected: isSelected,
+                    onSelected: (selected) {
+                      if (selected) {
+                        controller.tempSelectedCategoryFilter.value = catName;
+                      }
+                    },
+                    selectedColor: const Color(0xFF6CA34D),
+                    labelStyle: TextStyle(
+                      color: isSelected ? Colors.white : Colors.black87,
+                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                    ),
+                    backgroundColor: Colors.grey.shade100,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                      side: BorderSide(
+                        color: isSelected ? const Color(0xFF6CA34D) : Colors.grey.shade300,
                       ),
                     ),
                     showCheckmark: false,
                   );
                 });
               },
-            ),
+            )),
           ),
           const SizedBox(height: 24),
 
@@ -356,14 +398,14 @@ class HelperListView extends GetView<HelperListController> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: helper.totalTasks % 2 != 0 ? Colors.green.shade50 : Colors.red.shade50,
+                    color: helper.availabilityStatus == true ? Colors.green.shade50 : Colors.red.shade50,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: helper.totalTasks % 2 != 0 ? Colors.green.shade200 : Colors.red.shade200),
+                    border: Border.all(color: helper.availabilityStatus == true ? Colors.green.shade200 : Colors.red.shade200),
                   ),
                   child: Text(
-                    helper.totalTasks % 2 != 0 ? "AVAILABLE NOW" : "BOOKED",
+                    helper.availabilityStatus == true ? "AVAILABLE NOW" : "BOOKED",
                     style: TextStyle(
-                      color: helper.totalTasks % 2 != 0 ? Colors.green.shade700 : Colors.red.shade700,
+                      color: helper.availabilityStatus == true ? Colors.green.shade700 : Colors.red.shade700,
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                     ),
@@ -379,7 +421,9 @@ class HelperListView extends GetView<HelperListController> {
               children: [
                 CircleAvatar(
                   radius: 26,
-                  backgroundImage: AssetImage(helper.avatarUrl),
+                  backgroundImage: helper.avatarUrl.isNotEmpty
+                      ? NetworkImage(helper.avatarUrl)
+                      : const AssetImage('assets/images/default_avatar.png') as ImageProvider,
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -420,7 +464,7 @@ class HelperListView extends GetView<HelperListController> {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              "San Francisco CA • ${helper.distance} away",
+                              "${helper.location ?? 'N/A'}${helper.distance != null ? ' • ${helper.distance} km' : ''}",
                               style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -430,10 +474,11 @@ class HelperListView extends GetView<HelperListController> {
                     ],
                   ),
                 ),
-                Text(
-                  "1h", // Mocked Time Elapsed
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade400, fontWeight: FontWeight.w500),
-                ),
+                if (helper.distance != null)
+                  Text(
+                    "${helper.distance!.toInt()} km",
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade400, fontWeight: FontWeight.w500),
+                  ),
               ],
             ),
             const SizedBox(height: 12),
@@ -446,14 +491,18 @@ class HelperListView extends GetView<HelperListController> {
                   children: [
                     const Icon(Icons.calendar_today_outlined, size: 16, color: Colors.grey),
                     const SizedBox(width: 6),
-                    Text("12 Jan, 2026", style: TextStyle(fontSize: 12, color: Colors.grey.shade700)),
+                    Text(
+                        helper.totalTasks != null ? "${helper.totalTasks} tasks" : "No tasks yet",
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade700)),
                     const SizedBox(width: 16),
-                    const Icon(Icons.access_time, size: 16, color: Colors.grey),
+                    const Icon(Icons.verified, size: 16, color: Colors.green),
                     const SizedBox(width: 6),
-                    Text("10:00 AM", style: TextStyle(fontSize: 12, color: Colors.grey.shade700)),
+                    Text(
+                        helper.isVerified == true ? "Verified" : "Unverified",
+                        style: TextStyle(fontSize: 12, color: helper.isVerified == true ? Colors.green : Colors.grey.shade700)),
                     const Spacer(),
                     Text(
-                        "\$${(helper.rating * 10).toInt()} /hr",
+                        helper.hourlyRate != null ? "\$${helper.hourlyRate!.toInt()} /hr" : "N/A",
                         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF6CA34D))
                     ),
                   ],
@@ -462,8 +511,10 @@ class HelperListView extends GetView<HelperListController> {
 
                 // Bio Section
                 Text(
-                  "Top-rated service provider with proven experience in ${controller.categoryName.value.toLowerCase()}..",
+                  helper.bio ?? "Service provider in ${controller.categoryName.value}",
                   style: TextStyle(fontSize: 13, color: Colors.grey.shade600, height: 1.4),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 GestureDetector(
@@ -616,25 +667,52 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
 
             const Text("Category ", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
-            SizedBox(
+            Obx(() => SizedBox(
               height: 40,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: controller.availableCategories.length,
+                itemCount: controller.availableCategories.length + 1,
                 separatorBuilder: (context, index) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
-                  final category = controller.availableCategories[index];
-                  return Obx(() {
-                    final isSelected = controller.tempSelectedCategoryFilter.value == category;
+                  if (index == 0) {
+                    final isSelected = controller.tempSelectedCategoryFilter.value == 'All Categories';
                     return ChoiceChip(
-                      label: Text(category),
+                      label: const Text('All Categories'),
                       selected: isSelected,
                       onSelected: (selected) {
                         if (selected) {
-                          controller.tempSelectedCategoryFilter.value = category;
+                          controller.tempSelectedCategoryFilter.value = 'All Categories';
+                          controller.applyFilters();
+                        }
+                      },
+                      selectedColor: const Color(0xFF6CA34D),
+                      labelStyle: TextStyle(
+                        color: isSelected ? Colors.white : Colors.black87,
+                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      ),
+                      backgroundColor: Colors.grey.shade100,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        side: BorderSide(
+                          color: isSelected ? const Color(0xFF6CA34D) : Colors.grey.shade300,
+                        ),
+                      ),
+                      showCheckmark: false,
+                    );
+                  }
+                  final category = controller.availableCategories[index - 1];
+                  final catName = category.title ?? '';
+                  return Obx(() {
+                    final isSelected = controller.tempSelectedCategoryFilter.value == catName;
+                    return ChoiceChip(
+                      label: Text(catName),
+                      selected: isSelected,
+                      onSelected: (selected) {
+                        if (selected) {
+                          controller.tempSelectedCategoryFilter.value = catName;
                           controller.applyFilters();
                         } else {
-                          controller.tempSelectedCategoryFilter.value = "";
+                          controller.tempSelectedCategoryFilter.value = '';
                           controller.applyFilters();
                         }
                       },
@@ -658,6 +736,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                 },
               ),
             ),
+          ),
 
             const SizedBox(height: 24),
             // Date Selection

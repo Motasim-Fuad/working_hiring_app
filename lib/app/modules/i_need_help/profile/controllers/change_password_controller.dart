@@ -1,6 +1,17 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../data/repositories/auth_repository.dart';
+import '../../../../service/api_service.dart';
 
 class ChangePasswordController extends GetxController {
+  final AuthRepository _authRepo;
+
+  ChangePasswordController(this._authRepo);
+
+  final currentPasswordController = TextEditingController();
+  final newPasswordController = TextEditingController();
+  final confirmPasswordController = TextEditingController();
+
   var obscureCurrent = true.obs;
   var obscureNew = true.obs;
   var obscureConfirm = true.obs;
@@ -9,8 +20,31 @@ class ChangePasswordController extends GetxController {
   void toggleNew() => obscureNew.value = !obscureNew.value;
   void toggleConfirm() => obscureConfirm.value = !obscureConfirm.value;
 
-  void changePassword() {
-    Get.back();
-    Get.snackbar("Success", "Password changed successfully");
+  Future<void> changePassword() async {
+    final current = currentPasswordController.text;
+    final newPwd = newPasswordController.text;
+    final confirm = confirmPasswordController.text;
+
+    if (newPwd != confirm) {
+      Get.snackbar("Error", "New passwords do not match");
+      return;
+    }
+    try {
+      await _authRepo.changePassword(current, newPwd, confirm);
+      Get.back();
+      Get.snackbar("Success", "Password changed successfully");
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (e) {
+      Get.snackbar("Error", "Something went wrong. Please try again.");
+    }
+  }
+
+  @override
+  void onClose() {
+    currentPasswordController.dispose();
+    newPasswordController.dispose();
+    confirmPasswordController.dispose();
+    super.onClose();
   }
 }

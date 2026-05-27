@@ -50,6 +50,7 @@ class ChangePasswordView extends GetView<ChangePasswordController> {
             Obx(
               () => CustomTextField(
                 hintText: AppStrings.currentPassword.tr,
+                controller: controller.currentPasswordController,
                 obscureText: controller.obscureCurrent.value,
                 suffixIcon: IconButton(
                   icon: Icon(
@@ -66,6 +67,7 @@ class ChangePasswordView extends GetView<ChangePasswordController> {
             Obx(
               () => CustomTextField(
                 hintText: AppStrings.newPassword.tr,
+                controller: controller.newPasswordController,
                 obscureText: controller.obscureNew.value,
                 suffixIcon: IconButton(
                   icon: Icon(
@@ -82,6 +84,7 @@ class ChangePasswordView extends GetView<ChangePasswordController> {
             Obx(
               () => CustomTextField(
                 hintText: AppStrings.confirmPassword.tr,
+                controller: controller.confirmPasswordController,
                 obscureText: controller.obscureConfirm.value,
                 suffixIcon: IconButton(
                   icon: Icon(

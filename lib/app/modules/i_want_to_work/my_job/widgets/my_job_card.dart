@@ -3,18 +3,17 @@ import 'package:get/get.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/widgets/custom_button.dart';
+import '../../../../data/models/order_model.dart';
 import '../../../i_need_help/order/views/review_view.dart';
 
 class MyJobCard extends StatelessWidget {
-  final Map<String, dynamic> job;
+  final OrderModel job;
   final VoidCallback onTap;
   final VoidCallback? onStartWork;
   final VoidCallback? onCompleteWork;
   final VoidCallback? onCancel;
   final VoidCallback? onProposeTime;
-  final String
-  status; // 'Pending', 'Accepted', 'Confirmed', 'InProgress', 'Completed'
+  final String status;
 
   const MyJobCard({
     super.key,
@@ -29,40 +28,40 @@ class MyJobCard extends StatelessWidget {
 
   Color _getStatusColor() {
     switch (status) {
-      case 'Accepted':
-      case 'Confirmed':
-        return const Color(0xFFF3E5F5); // Light purple/pink
-      case 'InProgress':
-        return const Color(0xFFFFF3E0); // Light orange mapping to Pending UI
-      case 'Completed':
-        return const Color(0xFFE8F5E9); // Light Green
+      case 'ACCEPT':
+      case 'CONFIRM':
+        return const Color(0xFFF3E5F5);
+      case 'IN_PROGRESS':
+        return const Color(0xFFFFF3E0);
+      case 'COMPLETED':
+        return const Color(0xFFE8F5E9);
       default:
-        return const Color(0xFFFFF3E0); // Light Orange (default pending)
+        return const Color(0xFFFFF3E0);
     }
   }
 
   Color _getStatusTextColor() {
     switch (status) {
-      case 'Accepted':
-      case 'Confirmed':
-        return const Color(0xFF8E24AA); // Distinct Purple text
-      case 'InProgress':
-        return const Color(0xFFE65100); // Orange text
-      case 'Completed':
-        return const Color(0xFF4CAF50); // Green
+      case 'ACCEPT':
+      case 'CONFIRM':
+        return const Color(0xFF8E24AA);
+      case 'IN_PROGRESS':
+        return const Color(0xFFE65100);
+      case 'COMPLETED':
+        return const Color(0xFF4CAF50);
       default:
-        return const Color(0xFFFF9800); // Orange
+        return const Color(0xFFF57C00);
     }
   }
 
   String _getStatusText() {
     switch (status) {
-      case 'Accepted':
-      case 'Confirmed':
+      case 'ACCEPT':
+      case 'CONFIRM':
         return AppStrings.confirmed.tr;
-      case 'InProgress':
-        return "In Progress"; // Maps "InProgress" state to "In Progress" visual badge
-      case 'Completed':
+      case 'IN_PROGRESS':
+        return "In Progress";
+      case 'COMPLETED':
         return AppStrings.completed.tr;
       default:
         return AppStrings.pending.tr;
@@ -87,98 +86,40 @@ class MyJobCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        job['title'],
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
+                        job.title ?? '',
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _getStatusColor(),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        _getStatusText(),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: _getStatusTextColor(),
-                        ),
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      decoration: BoxDecoration(color: _getStatusColor(), borderRadius: BorderRadius.circular(20)),
+                      child: Text(_getStatusText(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _getStatusTextColor())),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    // Category Icon
-                    const Icon(
-                      Icons.people_outline,
-                      size: 18,
-                      color: AppColors.textSecondary,
-                    ),
+                    const Icon(Icons.people_outline, size: 18, color: AppColors.textSecondary),
                     const SizedBox(width: 8),
-                    Text(
-                      job['category'],
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
+                    Text(job.categoryName ?? '', style: const TextStyle(fontSize: 14, color: AppColors.textPrimary)),
                   ],
                 ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Text(
-                      AppStrings.postedBy.tr,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
+                    Text(AppStrings.postedBy.tr, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
                     const SizedBox(width: 4),
-                    Text(
-                      job['postedBy'] ?? AppStrings.nicolas.tr,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
+                    Text(job.customerName ?? AppStrings.nicolas.tr, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                     const SizedBox(width: 4),
-                    const Icon(
-                      Icons.verified,
-                      color: Colors.blue,
-                      size: 16,
-                    ),
+                    const Icon(Icons.verified, color: Colors.blue, size: 16),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    Text(
-                      "${AppStrings.distance.tr} ",
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    Text(
-                      job['distance'] ?? '1.8 km',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
+                    Text("${AppStrings.distance.tr} ", style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                    Text('1.8 km', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -191,51 +132,21 @@ class MyJobCard extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const Icon(
-                              Icons.location_on,
-                              size: 18,
-                              color: Colors.pinkAccent,
-                            ),
+                            const Icon(Icons.location_on, size: 18, color: Colors.pinkAccent),
                             const SizedBox(width: 8),
-                            Text(
-                              job['location'],
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
+                            Text(job.address ?? '', style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
                           ],
                         ),
                         const SizedBox(height: 10),
                         Row(
                           children: [
-                            const Icon(
-                              Icons.calendar_today_outlined,
-                              size: 16,
-                              color: Color(0xFF6CA34D), // Greenish from target
-                            ),
+                            const Icon(Icons.calendar_today_outlined, size: 16, color: Color(0xFF6CA34D)),
                             const SizedBox(width: 8),
-                            Text(
-                              job['date'],
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
+                            Text(job.workingDate ?? '', style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
                             const SizedBox(width: 12),
-                            const Icon(
-                              Icons.access_time,
-                              size: 16,
-                              color: Color(0xFF6CA34D),
-                            ),
+                            const Icon(Icons.access_time, size: 16, color: Color(0xFF6CA34D)),
                             const SizedBox(width: 6),
-                            Text(
-                              job['time'],
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: AppColors.textPrimary, 
-                              ),
-                            ),
+                            Text(job.workingStartTime ?? '', style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
                           ],
                         ),
                       ],
@@ -243,17 +154,13 @@ class MyJobCard extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(right: 8.0),
                       child: Text(
-                        '\$${job['price']}',
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
+                        '\$${(job.amount ?? 0).toStringAsFixed(0)}',
+                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                       ),
                     ),
                   ],
                 ),
-                if (status == 'Pending' && onCancel != null) ...[
+                if (status == 'PENDING' && onCancel != null) ...[
                   const SizedBox(height: 16),
                   Row(
                     children: [
@@ -263,78 +170,97 @@ class MyJobCard extends StatelessWidget {
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             side: const BorderSide(color: Colors.redAccent),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
-                          child: const Text(
-                            "Cancel",
-                            style: TextStyle(
-                              color: Colors.redAccent,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                          child: const Text("Cancel", style: TextStyle(color: Colors.redAccent, fontSize: 16, fontWeight: FontWeight.bold)),
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: onProposeTime ?? () {},
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            backgroundColor: const Color(0xFF6CA34D),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                      if (onProposeTime != null) ...[
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: onProposeTime,
+                            style: ElevatedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              backgroundColor: const Color(0xFF6CA34D),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              elevation: 0,
                             ),
-                            elevation: 0,
-                          ),
-                          child: const Text(
-                            "Propose new time",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            child: const Text("Propose new time", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ],
-                if (status == 'Accepted' || status == 'Confirmed') ...[
-                  const SizedBox(height: 20),
-                  CustomButton(
-                    text: AppStrings.startWork.tr,
-                    onPressed: onStartWork ?? () {},
-                    height: 45,
-                    backgroundColor: const Color(0xFF589C3E),
+                if (status == 'ACCEPT' || status == 'CONFIRM') ...[
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      if (onCancel != null)
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: onCancel,
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              side: const BorderSide(color: Colors.redAccent),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                            child: const Text("Cancel", style: TextStyle(color: Colors.redAccent, fontSize: 16, fontWeight: FontWeight.bold)),
+                          ),
+                        ),
+                      if (onStartWork != null) ...[
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: onStartWork,
+                            style: ElevatedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              backgroundColor: const Color(0xFF6CA34D),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              elevation: 0,
+                            ),
+                            child: const Text("Start Work", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ],
-                if (status == 'InProgress') ...[
-                  const SizedBox(height: 20),
-                  CustomButton(
-                    text: AppStrings.completed.tr,
-                    onPressed: onCompleteWork ?? () {},
-                    height: 45,
-                    backgroundColor: const Color(0xFF2C5E1A), // Darker green for in-progress
+                if (status == 'IN_PROGRESS' && onCompleteWork != null) ...[
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: onCompleteWork,
+                      style: ElevatedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        backgroundColor: const Color(0xFF6CA34D),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        elevation: 0,
+                      ),
+                      child: const Text("Complete Work", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                    ),
                   ),
                 ],
-                if (status == 'Completed') ...[
-                  const SizedBox(height: 20),
-                  CustomButton(
-                    text: AppStrings.giveAFeedback.tr,
-                    onPressed: () => Get.to(() => const ReviewView(), arguments: job),
-                    height: 45,
-                    backgroundColor: const Color(0xFF589C3E),
+                if (status == 'COMPLETED') ...[
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () => Get.to(() => ReviewView(orderId: job.id)),
+                      style: ElevatedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        backgroundColor: const Color(0xFF6CA34D),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        elevation: 0,
+                      ),
+                      child: Text(AppStrings.giveAFeedback.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                    ),
                   ),
                 ],
               ],
             ),
-          ),
-          const Divider(
-            height: 1,
-            color: Color(0xFFE5E5E5),
           ),
         ],
       ),

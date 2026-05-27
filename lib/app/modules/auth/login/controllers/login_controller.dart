@@ -1,9 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../data/repositories/auth_repository.dart';
+import '../../../../service/api_service.dart';
+import '../../../../service/shared_prefs_helper.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../routes/app_pages.dart';
 import '../views/otp_verify_view.dart';
 
 class LoginController extends GetxController {
+  final AuthRepository _authRepo;
+
+  LoginController(this._authRepo);
+
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
@@ -65,29 +73,65 @@ class LoginController extends GetxController {
     }
   }
 
+  Future<void> _storeTokensAndNavigate(String access, String refresh,
+      {String? defaultProfile}) async {
+    await SharedPrefsHelper.setString(AppConstants.token, access);
+    await SharedPrefsHelper.setString(AppConstants.refreshToken, refresh);
+    if (defaultProfile != null && defaultProfile.isNotEmpty) {
+      await SharedPrefsHelper.setString(
+          AppConstants.defaultProfile, defaultProfile);
+    }
+  }
+
+  String _routeAfterLogin(String? defaultProfile) {
+    if (defaultProfile == 'CUSTOMER' || defaultProfile == 'PROVIDER') {
+      return Routes.MAIN;
+    }
+    return Routes.ROLE_SELECTION;
+  }
+
   Future<void> loginWithPassword() async {
     if (!loginFormKey.currentState!.validate()) return;
 
     isPasswordLoginLoading.value = true;
-    await Future.delayed(const Duration(seconds: 1));
-    isPasswordLoginLoading.value = false;
-
-    Get.snackbar("Success", "Logged in successfully");
-    Get.offAllNamed(Routes.ROLE_SELECTION);
+    try {
+      final authResp = await _authRepo.loginWithPassword(
+        emailController.text.trim(),
+        passwordController.text,
+      );
+      await _storeTokensAndNavigate(
+        authResp.access,
+        authResp.refresh,
+        defaultProfile: authResp.defaultProfile,
+      );
+      Get.offAllNamed(_routeAfterLogin(authResp.defaultProfile));
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (e) {
+      Get.snackbar("Error", "Something went wrong. Please try again.");
+    } finally {
+      isPasswordLoginLoading.value = false;
+    }
   }
 
   Future<void> requestLoginOtp() async {
     if (!emailEntryFormKey.currentState!.validate()) return;
 
     isOtpRequestLoading.value = true;
-    await Future.delayed(const Duration(seconds: 1));
-    isOtpRequestLoading.value = false;
-
-    Get.snackbar("Success", "OTP sent successfully");
-    Get.to(
-      () => const OtpVerifyView(),
-      arguments: {'email': emailController.text.trim()},
-    );
+    try {
+      final contact = emailController.text.trim();
+      await _authRepo.requestLoginOtp(contact);
+      Get.to(
+        () => const OtpVerifyView(),
+        arguments: {'email': contact, 'flowType': 'login'},
+      );
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (e) {
+      Get.snackbar("Error", "Something went wrong. Please try again.");
+    } finally {
+      isOtpRequestLoading.value = false;
+    }
   }
 
   Future<void> verifyLoginOtp() async {
@@ -98,20 +142,36 @@ class LoginController extends GetxController {
     }
 
     isOtpVerifyLoading.value = true;
-    await Future.delayed(const Duration(seconds: 1));
-    isOtpVerifyLoading.value = false;
-
-    Get.snackbar("Success", "Verified and logged in successfully");
-    Get.offAllNamed(Routes.ROLE_SELECTION);
+    try {
+      final contact = emailController.text.trim();
+      final authResp = await _authRepo.verifyLoginOtp(contact, otp);
+      await _storeTokensAndNavigate(
+        authResp.access,
+        authResp.refresh,
+        defaultProfile: authResp.defaultProfile,
+      );
+      Get.offAllNamed(_routeAfterLogin(authResp.defaultProfile));
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (e) {
+      Get.snackbar("Error", "Something went wrong. Please try again.");
+    } finally {
+      isOtpVerifyLoading.value = false;
+    }
   }
 
-  void loginWithGoogle() {
+  Future<void> loginWithGoogle() async {
     isGoogleLoginLoading.value = true;
-    Future.delayed(const Duration(seconds: 1), () {
+    try {
+      // TODO: Integrate with google_sign_in package to get the real accessToken
+      Get.snackbar("Info", "Google Sign-In requires the google_sign_in package");
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (e) {
+      Get.snackbar("Error", "Something went wrong. Please try again.");
+    } finally {
       isGoogleLoginLoading.value = false;
-      Get.snackbar("Success", "Logged in with Google");
-      Get.offAllNamed(Routes.ROLE_SELECTION);
-    });
+    }
   }
 
   void onAppleSignIn() {

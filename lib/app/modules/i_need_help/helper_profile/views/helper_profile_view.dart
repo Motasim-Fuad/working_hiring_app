@@ -50,6 +50,8 @@ class HelperProfileView extends GetView<HelperProfileController> {
 
   Widget _buildProfileHeader() {
     final helper = controller.helper;
+    if (helper == null) return const SizedBox.shrink();
+    final photoUrl = helper.photo;
     return Center(
       child: Column(
         children: [
@@ -61,12 +63,14 @@ class HelperProfileView extends GetView<HelperProfileController> {
             ),
             child: CircleAvatar(
               radius: 44,
-              backgroundImage: AssetImage(helper.avatarUrl),
+              backgroundImage: photoUrl != null && photoUrl.isNotEmpty
+                  ? NetworkImage(photoUrl)
+                  : const AssetImage('assets/images/profile_placeholder.png') as ImageProvider,
             ),
           ),
           const SizedBox(height: 16),
           Text(
-            helper.name,
+            helper.companyName ?? 'Helper',
             style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -80,7 +84,7 @@ class HelperProfileView extends GetView<HelperProfileController> {
               const Icon(Icons.location_on, color: Colors.redAccent, size: 16),
               const SizedBox(width: 4),
               Text(
-                "San Francisco, CA • ${helper.distance} away",
+                "${helper.location ?? 'San Francisco'} • ${(helper.distance ?? 0).toStringAsFixed(1)} km away",
                 style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
               ),
             ],
@@ -92,6 +96,7 @@ class HelperProfileView extends GetView<HelperProfileController> {
 
   Widget _buildBioSection() {
     final helper = controller.helper;
+    if (helper == null) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -101,7 +106,7 @@ class HelperProfileView extends GetView<HelperProfileController> {
         ),
         const SizedBox(height: 12),
         Text(
-          helper.bio,
+          helper.bio ?? 'No bio available.',
           style: TextStyle(
             fontSize: 14,
             color: Colors.grey.shade700,
@@ -235,6 +240,9 @@ class HelperProfileView extends GetView<HelperProfileController> {
 
   Widget _buildSkillsSection() {
     final helper = controller.helper;
+    if (helper == null || helper.categories == null || helper.categories!.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -246,7 +254,7 @@ class HelperProfileView extends GetView<HelperProfileController> {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: helper.skills.map((skill) {
+          children: helper.categories!.map((skill) {
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
@@ -255,7 +263,7 @@ class HelperProfileView extends GetView<HelperProfileController> {
                 border: Border.all(color: const Color(0xFF6CA34D).withOpacity(0.5)),
               ),
               child: Text(
-                skill.name,
+                skill,
                 style: const TextStyle(fontSize: 13, color: Color(0xFF6CA34D), fontWeight: FontWeight.w600),
               ),
             );
@@ -434,13 +442,15 @@ class HelperProfileView extends GetView<HelperProfileController> {
       child: SafeArea(
         child: ElevatedButton(
           onPressed: () {
+            final h = controller.helper;
+            if (h == null) return;
             Get.to(
               () => const CreateCustomOfferView(),
               arguments: {
-                'workerID': controller.helper.id,
-                'workerName': controller.helper.name,
-                'workerAvatar': controller.helper.avatarUrl,
-                'categoryID': controller.helper.category,
+                'workerID': h.id,
+                'workerName': h.companyName ?? 'Helper',
+                'workerAvatar': h.photo ?? '',
+                'categoryID': h.categories?.isNotEmpty == true ? h.categories!.first : '',
               },
             );
           },

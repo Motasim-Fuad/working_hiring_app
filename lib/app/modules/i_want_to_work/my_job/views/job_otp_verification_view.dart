@@ -3,10 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/custom_button.dart';
+import '../../../../data/models/order_model.dart';
 import '../controllers/my_job_controller.dart';
 
 class JobOtpVerificationView extends StatefulWidget {
-  final Map<String, dynamic> job;
+  final OrderModel job;
   const JobOtpVerificationView({super.key, required this.job});
 
   @override
@@ -20,8 +21,12 @@ class _JobOtpVerificationViewState extends State<JobOtpVerificationView> {
 
   @override
   void dispose() {
-    for (var c in _controllers) c.dispose();
-    for (var f in _focusNodes) f.dispose();
+    for (var c in _controllers) {
+      c.dispose();
+    }
+    for (var f in _focusNodes) {
+      f.dispose();
+    }
     super.dispose();
   }
 
@@ -49,11 +54,7 @@ class _JobOtpVerificationViewState extends State<JobOtpVerificationView> {
         centerTitle: true,
         title: const Text(
           'Verify Job Completion',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
         ),
       ),
       body: Padding(
@@ -63,11 +64,7 @@ class _JobOtpVerificationViewState extends State<JobOtpVerificationView> {
           children: [
             const Text(
               'Please enter the OTP provided by the client to mark this job as completed.',
-              style: TextStyle(
-                fontSize: 16,
-                color: AppColors.textSecondary,
-                height: 1.5,
-              ),
+              style: TextStyle(fontSize: 16, color: AppColors.textSecondary, height: 1.5),
             ),
             const SizedBox(height: 32),
             Row(
@@ -83,26 +80,13 @@ class _JobOtpVerificationViewState extends State<JobOtpVerificationView> {
                     textAlign: TextAlign.center,
                     maxLength: 1,
                     onChanged: (value) => _onOtpChanged(value, index),
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.primary),
                     decoration: InputDecoration(
                       counterText: "",
                       contentPadding: EdgeInsets.zero,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.primary),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
-                      ),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border)),
+                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primary)),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE0E0E0))),
                     ),
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   ),
@@ -116,14 +100,7 @@ class _JobOtpVerificationViewState extends State<JobOtpVerificationView> {
                   Get.snackbar('OTP Sent', 'A fresh OTP has been sent to the client.',
                       backgroundColor: Colors.blue.shade100, colorText: Colors.blue.shade900);
                 },
-                child: const Text(
-                  'Send OTP to Client',
-                  style: TextStyle(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
+                child: const Text('Send OTP to Client', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 14)),
               ),
             ),
             const Spacer(),
@@ -131,11 +108,10 @@ class _JobOtpVerificationViewState extends State<JobOtpVerificationView> {
               text: 'Verify & Complete Job',
               onPressed: () {
                 if (_otp.length < 6) {
-                  Get.snackbar('Error', 'Please enter a valid 6-digit OTP',
-                      backgroundColor: Colors.redAccent, colorText: Colors.white);
+                  Get.snackbar('Error', 'Please enter a valid 6-digit OTP', backgroundColor: Colors.redAccent, colorText: Colors.white);
                   return;
                 }
-                controller.verifyJobCompletionWithOtp(widget.job, _otp);
+                controller.completeWork(widget.job.id, _otp);
               },
               height: 50,
               backgroundColor: const Color(0xFF589C3E),

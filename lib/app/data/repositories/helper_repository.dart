@@ -1,0 +1,256 @@
+import 'package:flutter/foundation.dart';
+
+import '../../service/api_service.dart';
+import '../../service/api_url.dart';
+
+class HelperListModel {
+  final int id;
+  final String? companyName;
+  final String? photo;
+  final double? hourlyRate;
+  final double? rating;
+  final int? totalTasks;
+  final String? location;
+  final double? distance;
+  final bool? isVerified;
+  final bool? availabilityStatus;
+  final List<String>? categories;
+  final String? bio;
+
+  const HelperListModel({
+    required this.id,
+    this.companyName,
+    this.photo,
+    this.hourlyRate,
+    this.rating,
+    this.totalTasks,
+    this.location,
+    this.distance,
+    this.isVerified,
+    this.availabilityStatus,
+    this.categories,
+    this.bio,
+  });
+
+  String get name => companyName ?? 'Unknown';
+  String get avatarUrl => photo ?? '';
+  String get categoryText => categories?.join(', ') ?? 'General';
+
+  factory HelperListModel.fromJson(Map<String, dynamic> json) {
+    String? buildLocation(Map<String, dynamic>? loc) {
+      if (loc == null) return null;
+      final parts = [loc['address_line'], loc['city']].where((e) => e != null && e.toString().isNotEmpty);
+      return parts.isNotEmpty ? parts.join(', ') : null;
+    }
+
+    List<String>? buildCategories(List<dynamic>? cats) {
+      if (cats == null) return null;
+      return cats
+          .map((e) => (e is Map<String, dynamic>) ? (e['title'] ?? '').toString() : e.toString())
+          .where((e) => e.isNotEmpty)
+          .toList();
+    }
+
+    return HelperListModel(
+      id: json['id'] as int,
+      companyName: json['company_name'] as String?,
+      photo: json['logo'] as String?,
+      hourlyRate: _parseDouble(json['hourly_rate']),
+      rating: _parseDouble(json['rating']),
+      totalTasks: _parseInt(json['total_jobs']),
+      location: buildLocation(json['office_location'] as Map<String, dynamic>?),
+      distance: _parseDouble(json['distance_km']),
+      isVerified: json['is_verified'] as bool?,
+      availabilityStatus: json['availability_status'] as bool?,
+      categories: buildCategories(json['service_category'] as List<dynamic>?),
+      bio: json['details'] as String?,
+    );
+  }
+}
+
+class HelperDetailModel {
+  final int id;
+  final String? companyName;
+  final String? photo;
+  final double? hourlyRate;
+  final double? rating;
+  final int? totalTasks;
+  final String? location;
+  final double? distance;
+  final String? bio;
+  final bool? isVerified;
+  final List<String>? categories;
+  final List<dynamic>? portfolio;
+  final List<dynamic>? reviews;
+
+  const HelperDetailModel({
+    required this.id,
+    this.companyName,
+    this.photo,
+    this.hourlyRate,
+    this.rating,
+    this.totalTasks,
+    this.location,
+    this.distance,
+    this.bio,
+    this.isVerified,
+    this.categories,
+    this.portfolio,
+    this.reviews,
+  });
+
+  factory HelperDetailModel.fromJson(Map<String, dynamic> json) {
+    String? buildLocation(Map<String, dynamic>? loc) {
+      if (loc == null) return null;
+      final parts = [loc['address_line'], loc['city']].where((e) => e != null && e.toString().isNotEmpty);
+      return parts.isNotEmpty ? parts.join(', ') : null;
+    }
+
+    List<String>? buildCategories(List<dynamic>? cats) {
+      if (cats == null) return null;
+      return cats
+          .map((e) => (e is Map<String, dynamic>) ? (e['title'] ?? '').toString() : e.toString())
+          .where((e) => e.isNotEmpty)
+          .toList();
+    }
+
+    return HelperDetailModel(
+      id: json['id'] as int,
+      companyName: json['company_name'] as String?,
+      photo: json['logo'] as String?,
+      hourlyRate: _parseDouble(json['hourly_rate']),
+      rating: _parseDouble(json['rating']),
+      totalTasks: _parseInt(json['total_jobs']),
+      location: buildLocation(json['office_location'] as Map<String, dynamic>?),
+      distance: _parseDouble(json['distance_km']),
+      bio: json['details'] as String?,
+      isVerified: json['is_verified'] as bool?,
+      categories: buildCategories(json['service_category'] as List<dynamic>?),
+      portfolio: json['portfolio'] as List<dynamic>?,
+      reviews: json['reviews_and_ratings'] as List<dynamic>?,
+    );
+  }
+}
+
+double? _parseDouble(dynamic value) {
+  if (value == null) return null;
+  if (value is num) return value.toDouble();
+  if (value is String) return double.tryParse(value);
+  return null;
+}
+
+int? _parseInt(dynamic value) {
+  if (value == null) return null;
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  if (value is String) return int.tryParse(value);
+  return null;
+}
+
+class HelperRepository {
+  final ApiClient _client;
+
+  HelperRepository(this._client);
+
+  String _fullUrl(String path) => '${ApiUrl.baseUrl}$path';
+
+  Future<List<HelperListModel>> getHelpers({
+    String? query,
+    int? categoryId,
+    double? distanceRadius,
+    double? budget,
+    double? rating,
+    bool? availability,
+    String? sortBy,
+    String? profileType,
+  }) async {
+    _client.profileType = profileType;
+    final params = <String, String>{};
+    if (query != null && query.isNotEmpty) params['q'] = query;
+    if (categoryId != null) params['category_id'] = categoryId.toString();
+    if (distanceRadius != null) params['distance_radius'] = distanceRadius.toString();
+    if (budget != null) params['budget'] = budget.toString();
+    if (rating != null) params['rating'] = rating.toString();
+    if (availability != null) params['availability'] = availability ? 'True' : 'False';
+    if (sortBy != null) params['sort_by'] = sortBy;
+
+    final url = '${_fullUrl(ApiUrl.helpers)}?${Uri(queryParameters: params).query}';
+    debugPrint('[HelperRepo] GET $url');
+    final response = await _client.get(url: url);
+    final data = parseApiResponse(response);
+    debugPrint('[HelperRepo] parseApiResponse returned type: ${data.runtimeType}');
+    final list = data is List ? data : (data as Map)['results'] as List;
+    debugPrint('[HelperRepo] list has ${list.length} items');
+    return list
+        .map((e) => HelperListModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<HelperDetailModel> getHelperDetail(int id,
+      {String? profileType}) async {
+    _client.profileType = profileType;
+    final response =
+        await _client.get(url: '${_fullUrl(ApiUrl.helpers)}$id/');
+    final data = parseApiResponse(response);
+    return HelperDetailModel.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<List<HelperListModel>> getRecommendedHelpers(
+      {double? lat, double? lng, String? profileType}) async {
+    _client.profileType = profileType;
+    var url = _fullUrl(ApiUrl.recommendedHelpers);
+    if (lat != null && lng != null) {
+      url += '?current_location=$lat,$lng';
+    }
+    final response = await _client.get(url: url);
+    final data = parseApiResponse(response);
+    final list = data as List<dynamic>;
+    return list
+        .map((e) => HelperListModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> saveHelper(int helperId, {String? profileType}) async {
+    _client.profileType = profileType;
+    await _client.post(
+      url: '${_fullUrl(ApiUrl.savedHelpers)}add-helper/$helperId/',
+    );
+  }
+
+  Future<void> removeSavedHelper(int id, {String? profileType}) async {
+    _client.profileType = profileType;
+    await _client.delete(
+      url: '${_fullUrl(ApiUrl.savedHelpers)}$id/remove-helper/',
+    );
+  }
+
+  Future<Map<String, dynamic>> getMyHelperProfile() async {
+    _client.profileType = 'provider';
+    final response =
+        await _client.get(url: _fullUrl(ApiUrl.helperProfile));
+    final data = parseApiResponse(response);
+    return data as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> createHelperProfile(
+      Map<String, dynamic> body) async {
+    _client.profileType = 'provider';
+    final response = await _client.post(
+      url: _fullUrl(ApiUrl.createHelperProfile),
+      body: body,
+    );
+    final data = parseApiResponse(response);
+    return data as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> updateHelperProfile(
+      Map<String, dynamic> body) async {
+    _client.profileType = 'provider';
+    final response = await _client.patch(
+      url: _fullUrl(ApiUrl.helperProfile),
+      body: body,
+    );
+    final data = parseApiResponse(response);
+    return data as Map<String, dynamic>;
+  }
+}

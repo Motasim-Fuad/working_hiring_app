@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 
+import '../../../data/repositories/chat_repository.dart';
 import '../controllers/message_controller.dart';
 import 'chat_view.dart';
 
@@ -10,7 +11,9 @@ class MessageListView extends GetView<MessageController> {
 
   @override
   Widget build(BuildContext context) {
-    Get.put(MessageController());
+    if (!Get.isRegistered<MessageController>()) {
+      Get.put(MessageController(Get.find<ChatRepository>()));
+    }
 
     return Scaffold(
       backgroundColor: Colors.white,

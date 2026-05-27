@@ -32,6 +32,7 @@ abstract class Routes {
   static const VOUCHERS_OFFERS = _Paths.VOUCHERS_OFFERS;
   static const SETTINGS = _Paths.SETTINGS;
   static const WORKER_SETTINGS = _Paths.WORKER_SETTINGS;
+  static const CREATE_HELPER_PROFILE = _Paths.CREATE_HELPER_PROFILE;
   static const CHECKOUT = _Paths.CHECKOUT;
 }
 
@@ -67,5 +68,6 @@ abstract class _Paths {
   static const VOUCHERS_OFFERS = '/vouchers-offers';
   static const SETTINGS = '/settings';
   static const WORKER_SETTINGS = '/worker-settings';
+  static const CREATE_HELPER_PROFILE = '/create-helper-profile';
   static const CHECKOUT = '/checkout';
 }

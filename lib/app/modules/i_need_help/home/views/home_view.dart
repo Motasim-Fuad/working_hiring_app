@@ -31,7 +31,7 @@ class HomeView extends GetView<HomeController> {
                     const HomeSearchBar(),
                     const HomeMyActivitySection(),
                     _buildServiceGrid(),
-                    const HomeCategoryGrid(),
+                    const MoreCategoriesSection(),
                     const RecommendedHelpersSection(),
                     const RecentActivitySection(),
                     const SizedBox(
@@ -74,11 +74,11 @@ class HomeView extends GetView<HomeController> {
 
               return Obx(() {
                 final isSelected =
-                    controller.selectedCategory.value == service['label'];
+                    controller.selectedCategory.value == (service.title ?? '');
                 return InkWell(
                   onTap: () {
-                    controller.selectCategory(service['label'] as String);
-                    Get.toNamed(Routes.HELPER_LIST, arguments: (service['label'] as String).tr);
+                    controller.selectCategory((service.title ?? '') as String);
+                    Get.toNamed(Routes.HELPER_LIST, arguments: ((service.title ?? '') as String).tr);
                   },
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
@@ -99,13 +99,13 @@ class HomeView extends GetView<HomeController> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               SvgPicture.asset(
-                                service['icon'] as String,
+                                AppImages.categoryIcon(service.icon),
                                 width: 40,
                                 height: 40,
                               ),
                               const SizedBox(height: 10),
                               Text(
-                                (service['label'] as String).tr,
+                                ((service.title ?? '') as String).tr,
                                 style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
@@ -142,38 +142,11 @@ class HomeView extends GetView<HomeController> {
   }
 }
 
-class HomeMyActivitySection extends StatelessWidget {
+class HomeMyActivitySection extends GetView<HomeController> {
   const HomeMyActivitySection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final List<Map<String, dynamic>> activityData = [
-      {
-        "title": "Active Jobs",
-        "value": "2",
-        "icon": Icons.work_outline,
-        "color": Colors.blue
-      },
-      {
-        "title": "Completed",
-        "value": "12",
-        "icon": Icons.check_circle_outline,
-        "color": Colors.green
-      },
-      {
-        "title": "Total Spent",
-        "value": r"$340",
-        "icon": Icons.account_balance_wallet_outlined,
-        "color": Colors.purple
-      },
-      {
-        "title": "My Rating",
-        "value": "4.8",
-        "icon": Icons.star_outline,
-        "color": Colors.orange
-      },
-    ];
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Column(
@@ -184,76 +157,68 @@ class HomeMyActivitySection extends StatelessWidget {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 15),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: activityData.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              mainAxisSpacing: 15,
-              crossAxisSpacing: 15,
-              childAspectRatio: 2.2,
+          Obx(() {
+            final activity = controller.activityData.value;
+            final items = [
+              _activityItem("Active Jobs", (activity?.activeOrders ?? 0).toString(), Icons.work_outline, Colors.blue),
+              _activityItem("Completed", (activity?.completedOrders ?? 0).toString(), Icons.check_circle_outline, Colors.green),
+              _activityItem("Total Spent", r'$' + (activity?.totalSpent ?? 0).toStringAsFixed(0), Icons.account_balance_wallet_outlined, Colors.purple),
+              _activityItem("My Rating", (activity?.avgRating ?? 0.0).toStringAsFixed(1), Icons.star_outline, Colors.orange),
+            ];
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: items.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 15,
+                crossAxisSpacing: 15,
+                childAspectRatio: 2.2,
+              ),
+              itemBuilder: (context, index) => items[index],
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _activityItem(String title, String value, IconData icon, Color color) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade100),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.1),
+              shape: BoxShape.circle,
             ),
-            itemBuilder: (context, index) {
-              final data = activityData[index];
-              return Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade100),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: (data['color'] as Color).withOpacity(0.1),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        data['icon'] as IconData,
-                        size: 20,
-                        color: data['color'] as Color,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            data['title'] as String,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey.shade600,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            data['value'] as String,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
+            child: Icon(icon, size: 20, color: color),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: TextStyle(fontSize: 12, color: Colors.grey.shade600, fontWeight: FontWeight.w500)),
+                const SizedBox(height: 2),
+                Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black)),
+              ],
+            ),
           ),
         ],
       ),
@@ -261,17 +226,45 @@ class HomeMyActivitySection extends StatelessWidget {
   }
 }
 
-class HomeSearchBar extends StatelessWidget {
+class HomeSearchBar extends StatefulWidget {
   const HomeSearchBar({super.key});
+
+  @override
+  State<HomeSearchBar> createState() => _HomeSearchBarState();
+}
+
+class _HomeSearchBarState extends State<HomeSearchBar> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onSubmit(String query) {
+    if (query.trim().isEmpty) return;
+    Get.toNamed(Routes.HELPER_LIST, arguments: {'query': query.trim()});
+  }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: TextField(
+        controller: _controller,
+        onSubmitted: _onSubmit,
         decoration: InputDecoration(
           hintText: "Search for services, helpers...",
           prefixIcon: const Icon(Icons.search, color: Colors.grey),
+          suffixIcon: _controller.text.isNotEmpty
+              ? IconButton(
+                  icon: const Icon(Icons.clear, color: Colors.grey),
+                  onPressed: () {
+                    _controller.clear();
+                  },
+                )
+              : null,
           filled: true,
           fillColor: Colors.grey.shade100,
           border: OutlineInputBorder(
@@ -284,18 +277,11 @@ class HomeSearchBar extends StatelessWidget {
   }
 }
 
-class HomeCategoryGrid extends StatelessWidget {
-  const HomeCategoryGrid({super.key});
+class MoreCategoriesSection extends GetView<HomeController> {
+  const MoreCategoriesSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final List<Map<String, dynamic>> extraCategories = [
-      {'icon': Icons.cleaning_services, 'label': 'Cleaning'},
-      {'icon': Icons.plumbing, 'label': 'Plumbing'},
-      {'icon': Icons.electric_bolt, 'label': 'Electrical'},
-      {'icon': Icons.local_shipping, 'label': 'Moving'},
-    ];
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Column(
@@ -306,62 +292,56 @@ class HomeCategoryGrid extends StatelessWidget {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 15),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: extraCategories.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 4,
-              mainAxisSpacing: 15,
-              crossAxisSpacing: 15,
-              childAspectRatio: 0.8,
-            ),
-            itemBuilder: (context, index) {
-              return Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF9F9F9),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.grey.shade200),
-                    ),
-                    child: Icon(extraCategories[index]['icon'] as IconData, color: const Color(0xFF6CA34D)),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    extraCategories[index]['label'] as String,
-                    style: const TextStyle(fontSize: 12),
-                    textAlign: TextAlign.center,
-                  )
-                ],
+          Obx(() {
+            if (controller.moreCategories.isEmpty) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text("No sub-categories available", style: TextStyle(color: Colors.grey, fontSize: 14)),
               );
-            },
-          ),
+            }
+            return SizedBox(
+              height: 100,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: controller.moreCategories.length,
+                separatorBuilder: (_, _2) => const SizedBox(width: 15),
+                itemBuilder: (context, index) {
+                  final cat = controller.moreCategories[index];
+                  return Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF9F9F9),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.grey.shade200),
+                        ),
+                        child: const Icon(Icons.category, color: Color(0xFF6CA34D)),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        cat.title ?? '',
+                        style: const TextStyle(fontSize: 12),
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  );
+                },
+              ),
+            );
+          }),
         ],
       ),
     );
   }
 }
 
-class RecommendedHelpersSection extends StatelessWidget {
+class RecommendedHelpersSection extends GetView<HomeController> {
   const RecommendedHelpersSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // Formula: (rating * 0.4) + (response rate * 0.3) + (distance weight * 0.3)
-    final List<Map<String, dynamic>> dummyHelpers = [
-      {"name": "Alice Smith", "rating": 4.8, "responseRate": 4.5, "distanceWeight": 4.0, "avatar": "A"},
-      {"name": "Bob Jones", "rating": 4.2, "responseRate": 4.8, "distanceWeight": 3.5, "avatar": "B"},
-      {"name": "Charlie Day", "rating": 5.0, "responseRate": 5.0, "distanceWeight": 4.8, "avatar": "C"},
-    ];
-
-    dummyHelpers.sort((a, b) {
-      double scoreA = (a["rating"] * 0.4) + (a["responseRate"] * 0.3) + (a["distanceWeight"] * 0.3);
-      double scoreB = (b["rating"] * 0.4) + (b["responseRate"] * 0.3) + (b["distanceWeight"] * 0.3);
-      return scoreB.compareTo(scoreA); // Descending order
-    });
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Column(
@@ -372,74 +352,90 @@ class RecommendedHelpersSection extends StatelessWidget {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 15),
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: dummyHelpers.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 10),
-            itemBuilder: (context, index) {
-              final helper = dummyHelpers[index];
-              final double score = (helper["rating"] * 0.4) + (helper["responseRate"] * 0.3) + (helper["distanceWeight"] * 0.3);
-              return Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade200),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.02),
-                      blurRadius: 5,
-                      offset: const Offset(0, 2),
-                    )
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      backgroundColor: const Color(0xFF6CA34D).withOpacity(0.2),
-                      child: Text(helper["avatar"], style: const TextStyle(color: Color(0xFF6CA34D), fontWeight: FontWeight.bold)),
-                    ),
-                    const SizedBox(width: 15),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(helper["name"], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              const Icon(Icons.star, size: 14, color: Colors.amber),
-                              const SizedBox(width: 4),
-                              Text("${helper["rating"]}  •  Smart Score: ${score.toStringAsFixed(2)}", style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
-                            ],
-                          )
-                        ],
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right, color: Colors.grey),
-                  ],
-                ),
+          Obx(() {
+            if (controller.isLoadingHelpers.value) {
+              return const Center(child: Padding(
+                padding: EdgeInsets.all(16),
+                child: CircularProgressIndicator(),
+              ));
+            }
+            if (controller.recommendedHelpers.isEmpty) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text("No recommendations yet", style: TextStyle(color: Colors.grey)),
               );
-            },
-          ),
+            }
+            return ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: controller.recommendedHelpers.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 10),
+              itemBuilder: (context, index) {
+                final helper = controller.recommendedHelpers[index];
+                final double score = ((helper.rating ?? 0) * 0.4) +
+                    (((helper.totalTasks ?? 0) > 20 ? 4.0 : 2.5) * 0.3) +
+                    (((helper.distance ?? 10) < 5 ? 4.0 : 2.5) * 0.3);
+                return Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.grey.shade200),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.02),
+                        blurRadius: 5,
+                        offset: const Offset(0, 2),
+                      )
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        backgroundColor: const Color(0xFF6CA34D).withOpacity(0.2),
+                        child: Text(
+                          (helper.companyName ?? '?')[0],
+                          style: const TextStyle(color: Color(0xFF6CA34D), fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      const SizedBox(width: 15),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(helper.companyName ?? 'Helper', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                const Icon(Icons.star, size: 14, color: Colors.amber),
+                                const SizedBox(width: 4),
+                                Text(
+                                  "${(helper.rating ?? 0).toStringAsFixed(1)}  •  Smart Score: ${score.toStringAsFixed(2)}",
+                                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                                ),
+                              ],
+                            )
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right, color: Colors.grey),
+                    ],
+                  ),
+                );
+              },
+            );
+          }),
         ],
       ),
     );
   }
 }
 
-class RecentActivitySection extends StatelessWidget {
+class RecentActivitySection extends GetView<HomeController> {
   const RecentActivitySection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final List<Map<String, dynamic>> activities = [
-      {"title": "Viewed Profile: Alice Smith", "time": "2 hours ago", "icon": Icons.person_search},
-      {"title": "Searched for 'Plumbing'", "time": "5 hours ago", "icon": Icons.search},
-      {"title": "Completed task: Home Cleaning", "time": "2 days ago", "icon": Icons.check_circle_outline},
-    ];
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Column(
@@ -450,27 +446,36 @@ class RecentActivitySection extends StatelessWidget {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 15),
-          ListView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: activities.length,
-            itemBuilder: (context, index) {
-              final activity = activities[index];
-              return ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(activity["icon"] as IconData, color: Colors.blue, size: 20),
-                ),
-                title: Text(activity["title"], style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                subtitle: Text(activity["time"], style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+          Obx(() {
+            final activities = controller.activityData.value?.recentActivities ?? [];
+            if (activities.isEmpty) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text("No recent activity", style: TextStyle(color: Colors.grey, fontSize: 14)),
               );
-            },
-          )
+            }
+            return ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: activities.length,
+              itemBuilder: (context, index) {
+                final activity = activities[index];
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade50,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.history, color: Colors.blue, size: 20),
+                  ),
+                  title: Text(activity.title ?? '', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                  subtitle: Text(activity.timestamp ?? '', style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+                );
+              },
+            );
+          }),
         ],
       ),
     );

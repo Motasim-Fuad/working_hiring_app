@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/custom_button.dart';
 import '../../../../core/widgets/custom_text_field.dart';
+import '../../../../data/repositories/auth_repository.dart';
+import '../../../../service/api_service.dart';
 import '../controllers/password_reset_controller.dart';
 
 class ForgotPasswordView extends GetView<PasswordResetController> {
@@ -10,9 +12,15 @@ class ForgotPasswordView extends GetView<PasswordResetController> {
 
   @override
   Widget build(BuildContext context) {
-    // If the controller isn't registered yet via binding, we can put it here temporarily
-    // depending on the project's routing setup. Typically it's bound in AppPages.
-    Get.put(PasswordResetController());
+    if (!Get.isRegistered<PasswordResetController>()) {
+      if (!Get.isRegistered<AuthRepository>()) {
+        if (!Get.isRegistered<ApiClient>()) {
+          Get.put(ApiClient(), permanent: true);
+        }
+        Get.put(AuthRepository(Get.find<ApiClient>()), permanent: true);
+      }
+      Get.put(PasswordResetController(Get.find<AuthRepository>()));
+    }
 
     return Scaffold(
       backgroundColor: Colors.white,

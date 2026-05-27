@@ -41,13 +41,10 @@ class ServiceSelectionView extends GetView<ServiceSelectionController> {
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 16),
                           child: ServiceChip(
-                            iconPath: service.icon,
-                            label: service.label.tr,
-                            isSelected: controller.selectedServices.contains(
-                              service.label,
-                            ),
-                            onTap: () =>
-                                controller.toggleService(service.label),
+                            iconPath: service.icon ?? '',
+                            label: (service.title ?? '').tr,
+                            isSelected: controller.selectedServiceIds.contains(service.id),
+                            onTap: () => controller.toggleService(service.id),
                           ),
                         );
                       }).toList(),
@@ -62,7 +59,7 @@ class ServiceSelectionView extends GetView<ServiceSelectionController> {
                 () => CustomButton(
                   text: AppStrings.done.tr,
                   onPressed: controller.onDone,
-                  backgroundColor: controller.selectedServices.isNotEmpty
+                  backgroundColor: controller.selectedServiceIds.isNotEmpty
                       ? AppColors
                             .primary // Active color (green)
                       : Colors.grey, // Inactive color (grey)

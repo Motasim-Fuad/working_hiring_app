@@ -25,35 +25,39 @@ class _MapPickerViewState extends State<MapPickerView> {
     bool serviceEnabled;
     LocationPermission permission;
 
-    serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      setState(() => _isLoading = false);
-      return;
-    }
-
-    permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
+    try {
+      serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
         setState(() => _isLoading = false);
         return;
       }
-    }
 
-    if (permission == LocationPermission.deniedForever) {
+      permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          setState(() => _isLoading = false);
+          return;
+        }
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        setState(() => _isLoading = false);
+        return;
+      }
+
+      final Position position = await Geolocator.getCurrentPosition();
+      setState(() {
+        _selectedLocation = LatLng(position.latitude, position.longitude);
+        _isLoading = false;
+      });
+
+      _mapController?.animateCamera(
+        CameraUpdate.newLatLng(_selectedLocation),
+      );
+    } catch (e) {
       setState(() => _isLoading = false);
-      return;
     }
-
-    Position position = await Geolocator.getCurrentPosition();
-    setState(() {
-      _selectedLocation = LatLng(position.latitude, position.longitude);
-      _isLoading = false;
-    });
-
-    _mapController?.animateCamera(
-      CameraUpdate.newLatLng(_selectedLocation),
-    );
   }
 
   @override

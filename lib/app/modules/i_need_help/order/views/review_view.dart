@@ -3,10 +3,11 @@ import 'package:get/get.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../routes/app_pages.dart';
+import '../controllers/order_controller.dart';
 
 class ReviewView extends StatefulWidget {
-  const ReviewView({super.key});
+  final int orderId;
+  const ReviewView({super.key, required this.orderId});
 
   @override
   State<ReviewView> createState() => _ReviewViewState();
@@ -15,11 +16,42 @@ class ReviewView extends StatefulWidget {
 class _ReviewViewState extends State<ReviewView> {
   int _selectedRating = 0;
   final TextEditingController _feedbackController = TextEditingController();
+  bool _isSubmitting = false;
 
   @override
   void dispose() {
     _feedbackController.dispose();
     super.dispose();
+  }
+
+  Future<void> _submitReview() async {
+    if (_selectedRating == 0) {
+      Get.snackbar(
+        AppStrings.rateExpTitle.tr,
+        AppStrings.pleaseSelectRating.tr,
+      );
+      return;
+    }
+    if (_isSubmitting) return;
+    setState(() => _isSubmitting = true);
+
+    final controller = Get.find<OrderController>();
+    await controller.giveFeedback(
+      widget.orderId,
+      _selectedRating,
+      _feedbackController.text.trim(),
+    );
+
+    if (mounted) setState(() => _isSubmitting = false);
+    Get.back();
+    Get.snackbar(
+      "Review Submitted",
+      "Your review is saved but hidden.\nUnder the Double-Blind policy, it will only become public once the other party reviews you, or 14 days pass.",
+      duration: const Duration(seconds: 6),
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: Colors.blueGrey.shade800,
+      colorText: Colors.white,
+    );
   }
 
   @override
@@ -125,25 +157,7 @@ class _ReviewViewState extends State<ReviewView> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {
-                  if (_selectedRating == 0) {
-                    Get.snackbar(
-                      AppStrings.rateExpTitle.tr,
-                      AppStrings.pleaseSelectRating.tr,
-                    );
-                    return;
-                  }
-                  // Double-Blind Protocol Mock
-                  Get.back(); // Or Get.toNamed(Routes.FEEDBACK_SUCCESS);
-                  Get.snackbar(
-                    "Review Submitted", 
-                    "Your review is saved but hidden.\nUnder the Double-Blind policy, it will only become public once the other party reviews you, or 14 days pass.",
-                    duration: const Duration(seconds: 6),
-                    snackPosition: SnackPosition.BOTTOM,
-                    backgroundColor: Colors.blueGrey.shade800,
-                    colorText: Colors.white,
-                  );
-                },
+                onPressed: _isSubmitting ? null : _submitReview,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 16),

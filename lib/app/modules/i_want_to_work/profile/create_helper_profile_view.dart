@@ -7,9 +7,6 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
 
   @override
   Widget build(BuildContext context) {
-    // Ensuring controller is initialized
-    Get.put(HelperProfileController());
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Create Profile', style: TextStyle(color: Colors.black)),

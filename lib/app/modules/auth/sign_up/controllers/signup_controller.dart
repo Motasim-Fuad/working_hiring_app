@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../routes/app_pages.dart';
 import 'package:geocoding/geocoding.dart';
+import '../../../../data/repositories/auth_repository.dart';
+import '../../../../service/api_service.dart';
+import '../../../../routes/app_pages.dart';
 
 class SignupController extends GetxController {
+  final AuthRepository _authRepo;
+
+  SignupController(this._authRepo);
+
   final firstNameController = TextEditingController();
   final lastNameController = TextEditingController();
   final emailController = TextEditingController();
@@ -102,12 +108,40 @@ class SignupController extends GetxController {
     }
 
     isLoading.value = true;
-    await Future.delayed(const Duration(seconds: 1));
-    isLoading.value = false;
+    try {
+      final body = <String, dynamic>{
+        'first_name': firstNameController.text.trim(),
+        'last_name': lastNameController.text.trim(),
+        'email': emailController.text.trim(),
+        'phone': phoneController.text.trim(),
+        'password': passwordController.text,
+        'address': {
+          'address_line': addressLineController.text.trim(),
+          'city': cityController.text.trim(),
+          'lat': double.tryParse(lat.value) ?? 0.0,
+          'lng': double.tryParse(lng.value) ?? 0.0,
+        },
+      };
 
-    Get.snackbar("Success", "Signup successful!".tr,
-        backgroundColor: Colors.green, colorText: Colors.white);
-    Get.toNamed(Routes.OTP, arguments: {'email': emailController.text.trim(), 'flowType': 'signup'});
+      final refCode = referralCodeController.text.trim();
+      if (refCode.isNotEmpty) {
+        body['referral_code'] = refCode;
+      }
+
+      await _authRepo.signUp(body);
+      Get.toNamed(Routes.OTP, arguments: {
+        'email': emailController.text.trim(),
+        'flowType': 'signup',
+      });
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message,
+          backgroundColor: Colors.red, colorText: Colors.white);
+    } catch (e) {
+      Get.snackbar("Error", "Something went wrong. Please try again.",
+          backgroundColor: Colors.red, colorText: Colors.white);
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   @override

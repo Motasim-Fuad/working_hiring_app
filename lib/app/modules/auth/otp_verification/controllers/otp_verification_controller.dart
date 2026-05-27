@@ -1,11 +1,19 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../data/repositories/auth_repository.dart';
+import '../../../../service/api_service.dart';
+import '../../../../service/shared_prefs_helper.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../routes/app_pages.dart';
 
 class OtpVerificationController extends GetxController {
+  final AuthRepository _authRepo;
+
+  OtpVerificationController(this._authRepo);
+
   late final String email;
-  late final String flowType;
+  late final String flowType; // 'login' or 'signup'
 
   final List<TextEditingController> otpControllers = List.generate(6, (index) => TextEditingController());
 
@@ -34,6 +42,13 @@ class OtpVerificationController extends GetxController {
     });
   }
 
+  String _routeAfterAuth(String? defaultProfile) {
+    if (defaultProfile == 'CUSTOMER' || defaultProfile == 'PROVIDER') {
+      return Routes.MAIN;
+    }
+    return Routes.ROLE_SELECTION;
+  }
+
   Future<void> verifyOtp() async {
     String otp = otpControllers.map((c) => c.text).join();
     if (otp.length != 6) {
@@ -43,20 +58,26 @@ class OtpVerificationController extends GetxController {
     }
 
     isLoading.value = true;
-    await Future.delayed(const Duration(seconds: 1));
-    isLoading.value = false;
-
-    Get.snackbar(
-      'Success',
-      'OTP Verified successfully!',
-      backgroundColor: Colors.green,
-      colorText: Colors.white,
-    );
-
-    if (flowType == 'login') {
-      Get.offAllNamed(Routes.ROLE_SELECTION);
-    } else {
-      Get.offAllNamed(Routes.ROLE_SELECTION);
+    try {
+      if (flowType == 'login') {
+        final authResp = await _authRepo.verifyLoginOtp(email, otp);
+        await _storeTokens(authResp.access, authResp.refresh,
+            defaultProfile: authResp.defaultProfile);
+        Get.offAllNamed(_routeAfterAuth(authResp.defaultProfile));
+      } else {
+        final authResp = await _authRepo.verifySignUp(email, otp);
+        await _storeTokens(authResp.access, authResp.refresh,
+            defaultProfile: authResp.defaultProfile);
+        Get.offAllNamed(_routeAfterAuth(authResp.defaultProfile));
+      }
+    } on ApiException catch (e) {
+      Get.snackbar('Error', e.message,
+          backgroundColor: Colors.red, colorText: Colors.white);
+    } catch (e) {
+      Get.snackbar('Error', 'Something went wrong. Please try again.',
+          backgroundColor: Colors.red, colorText: Colors.white);
+    } finally {
+      isLoading.value = false;
     }
   }
 
@@ -64,16 +85,38 @@ class OtpVerificationController extends GetxController {
     if (countdown.value > 0) return;
 
     isLoading.value = true;
-    await Future.delayed(const Duration(seconds: 1));
-    isLoading.value = false;
+    try {
+      if (flowType == 'login') {
+        await _authRepo.requestLoginOtp(email);
+      } else {
+        await _authRepo.resendSignUpOtp(email);
+      }
+      Get.snackbar(
+        'Success',
+        'OTP resent successfully!',
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
+      startTimer();
+    } on ApiException catch (e) {
+      Get.snackbar('Error', e.message,
+          backgroundColor: Colors.red, colorText: Colors.white);
+    } catch (e) {
+      Get.snackbar('Error', 'Something went wrong. Please try again.',
+          backgroundColor: Colors.red, colorText: Colors.white);
+    } finally {
+      isLoading.value = false;
+    }
+  }
 
-    Get.snackbar(
-      'Success',
-      'OTP resent successfully!',
-      backgroundColor: Colors.green,
-      colorText: Colors.white,
-    );
-    startTimer();
+  Future<void> _storeTokens(String access, String refresh,
+      {String? defaultProfile}) async {
+    await SharedPrefsHelper.setString(AppConstants.token, access);
+    await SharedPrefsHelper.setString(AppConstants.refreshToken, refresh);
+    if (defaultProfile != null && defaultProfile.isNotEmpty) {
+      await SharedPrefsHelper.setString(
+          AppConstants.defaultProfile, defaultProfile);
+    }
   }
 
   @override

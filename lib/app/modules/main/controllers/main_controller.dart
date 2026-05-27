@@ -1,33 +1,57 @@
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
-import '../../../core/constants/app_strings.dart';
+import '../../../service/shared_prefs_helper.dart';
+import '../../../core/constants/app_constants.dart';
+import '../../i_want_to_work/dashboard/bindings/worker_dashboard_binding.dart';
+import '../../i_need_help/dashboard/bindings/dashboard_binding.dart';
 
 class MainController extends GetxController {
-  final _storage = GetStorage();
-
-  // Observable variable to track the active phase (1: I Need Help, 2: I Want to Work)
-  // Using RxInt allows GetX to reactively update the UI when value changes
+  // 1 = CUSTOMER (I Need Help), 2 = PROVIDER (I Want to Work)
   final RxInt activePhase = 1.obs;
+  final RxBool isReady = false.obs;
+  bool _customerInit = false;
+  bool _providerInit = false;
 
   @override
   void onInit() {
     super.onInit();
-    final savedRole = _storage.read('userRole');
-    if (savedRole == AppStrings.iWantToWork) {
-      activePhase.value = 2;
-    } else {
-      activePhase.value = 1;
-    }
+    _loadProfile();
   }
 
-  // Function to switch between phases
+  Future<void> _loadProfile() async {
+    final profile =
+        await SharedPrefsHelper.getString(AppConstants.defaultProfile);
+    if (profile == 'PROVIDER') {
+      activePhase.value = 2;
+      _initProviderDashboard();
+    } else {
+      activePhase.value = 1;
+      _initCustomerDashboard();
+    }
+    isReady.value = true;
+  }
+
+  void _initCustomerDashboard() {
+    if (_customerInit) return;
+    DashboardBinding().dependencies();
+    _customerInit = true;
+  }
+
+  void _initProviderDashboard() {
+    if (_providerInit) return;
+    WorkerDashboardBinding().dependencies();
+    _providerInit = true;
+  }
+
   void changePhase(int phaseIndex) {
-    if (activePhase.value == phaseIndex) return; // redundant check for safety
+    if (activePhase.value == phaseIndex) return;
     activePhase.value = phaseIndex;
-    if (phaseIndex == 1) {
-      _storage.write('userRole', AppStrings.iNeedHelp);
-    } else if (phaseIndex == 2) {
-      _storage.write('userRole', AppStrings.iWantToWork);
+    final profile = phaseIndex == 2 ? 'PROVIDER' : 'CUSTOMER';
+    SharedPrefsHelper.setString(AppConstants.defaultProfile, profile);
+
+    if (phaseIndex == 2) {
+      _initProviderDashboard();
+    } else {
+      _initCustomerDashboard();
     }
   }
 }

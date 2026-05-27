@@ -4,13 +4,18 @@ import 'package:intl/intl.dart';
 import 'package:camera/camera.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../data/repositories/user_repository.dart';
+import '../../../../service/api_service.dart';
 import '../../../../routes/app_pages.dart';
 import '../views/worker_account_verification_camera_view.dart';
 import '../views/worker_account_verification_result_view.dart';
 import '../views/worker_account_verification_instruction_view.dart';
-import 'worker_profile_controller.dart';
 
 class WorkerAccountVerificationController extends GetxController {
+  final UserRepository _userRepo;
+
+  WorkerAccountVerificationController(this._userRepo);
+
   CameraController? cameraController;
   final isCameraInitialized = false.obs;
 
@@ -22,9 +27,41 @@ class WorkerAccountVerificationController extends GetxController {
   final idCardImagePath = ''.obs;
   final isVerificationSuccess = false.obs;
   final isVerified = false.obs;
+  final isLoading = false.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    fetchVerificationStatus();
+  }
+
+  Future<void> fetchVerificationStatus() async {
+    try {
+      final status = await _userRepo.getVerificationStatus();
+      if (status != null && status['is_verified'] == true) {
+        isVerified.value = true;
+        isVerificationSuccess.value = true;
+      }
+    } catch (_) {
+      // No verification record yet — user needs to submit
+    }
+  }
 
   void setDocumentType(String type) {
     selectedDocumentType.value = type;
+  }
+
+  /// Maps the UI-facing document type label to the backend enum value.
+  String _mapDocumentType(String uiType) {
+    switch (uiType) {
+      case 'Passport':
+        return 'PASSPORT';
+      case 'Driver\'s License':
+        return 'DRIVING_LICENSE';
+      case 'ID Card':
+      default:
+        return 'NID';
+    }
   }
 
   Future<void> pickDateOfBirth(BuildContext context) async {
@@ -39,18 +76,13 @@ class WorkerAccountVerificationController extends GetxController {
     }
   }
 
-  void pickImage() {
-    idCardImagePath.value = 'assets/simulated_id_card.png';
-    Get.snackbar('Success', 'Image selected (simulated)');
-  }
-
   Future<void> pickImageFromGallery() async {
     final ImagePicker picker = ImagePicker();
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
 
     if (image != null) {
       idCardImagePath.value = image.path;
-      _simulateVerification();
+      _submitVerification(image.path);
     }
   }
 
@@ -59,52 +91,71 @@ class WorkerAccountVerificationController extends GetxController {
       try {
         final image = await cameraController!.takePicture();
         idCardImagePath.value = image.path;
-        _simulateVerification();
+        _submitVerification(image.path);
       } catch (e) {
         Get.snackbar('Error', 'Failed to capture image: $e');
       }
-    } else {
-      // Fallback for simulation if camera fails
-      _simulateVerification();
     }
   }
 
-  void _simulateVerification() async {
+  Future<void> _submitVerification(String imagePath) async {
     Get.dialog(
       const Center(child: CircularProgressIndicator()),
       barrierDismissible: false,
     );
 
-    await Future.delayed(const Duration(seconds: 2));
+    try {
+      // Convert dob from MM/dd/yyyy to dd-MM-yyyy for backend
+      String formattedDob = dobController.text;
+      try {
+        final parsed = DateFormat('MM/dd/yyyy').parse(dobController.text);
+        formattedDob = DateFormat('dd-MM-yyyy').format(parsed);
+      } catch (_) {
+        // If parsing fails, send as-is
+      }
 
-    // Safely close dialog without accidentally closing the route
+      await _userRepo.submitVerification(
+        fields: {
+          'full_name': nameController.text.trim(),
+          'document_id': idNumberController.text.trim(),
+          'dob': formattedDob,
+          'document_type': _mapDocumentType(selectedDocumentType.value),
+        },
+        documentFilePath: imagePath,
+      );
+
+      isVerificationSuccess.value = true;
+      isVerified.value = true;
+    } on ApiException catch (e) {
+      isVerificationSuccess.value = false;
+      if (Get.isDialogOpen == true) {
+        Get.back();
+      }
+      Get.snackbar('Verification Failed', e.message);
+      Get.off(() => const WorkerAccountVerificationResultView());
+      return;
+    } catch (_) {
+      isVerificationSuccess.value = false;
+      if (Get.isDialogOpen == true) {
+        Get.back();
+      }
+      Get.snackbar('Error', 'Verification request failed. Please try again.');
+      Get.off(() => const WorkerAccountVerificationResultView());
+      return;
+    }
+
     if (Get.isDialogOpen == true) {
       Get.back();
     }
 
-    if (nameController.text.toLowerCase().contains("fail")) {
-      isVerificationSuccess.value = false;
-    } else {
-      isVerificationSuccess.value = true;
-      isVerified.value = true;
-
-      // Update Profile Controller directly so the badge appears
-      if (Get.isRegistered<WorkerProfileController>()) {
-        Get.find<WorkerProfileController>().isVerified.value = true;
-      }
-    }
-
-    // Navigate to Result View
     Get.off(() => const WorkerAccountVerificationResultView());
   }
 
   void finishVerification() {
-    // Go to Dashboard with Profile tab selected (Index 3)
-    Get.offAllNamed(Routes.WORKER_D, arguments: {'initialIndex': 3});
+    Get.offAllNamed(Routes.MAIN);
   }
 
   void retryVerification() {
-    // Close ResultView, returning to InstructionView (Home -> Form -> Instructions -> [Result popped])
     Get.back();
   }
 
@@ -115,13 +166,11 @@ class WorkerAccountVerificationController extends GetxController {
       Get.snackbar('Error', 'Please fill all fields');
       return;
     }
-    // Navigate to Instructions View
     Get.to(() => const WorkerAccountVerificationInstructionView());
   }
 
   Future<void> initializeCamera() async {
     try {
-      // Dispose existing camera to prevent lockups if initialized multiple times
       if (cameraController != null) {
         await cameraController!.dispose();
       }
@@ -137,8 +186,6 @@ class WorkerAccountVerificationController extends GetxController {
         isCameraInitialized.value = true;
       }
     } catch (e) {
-      // If camera fails (e.g. emulator), we might want to just log it or allow gallery only
-      // Get.snackbar('Error', 'Camera initialization failed: $e');
       isCameraInitialized.value = false;
     }
   }

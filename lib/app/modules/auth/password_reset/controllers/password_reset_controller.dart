@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../data/repositories/auth_repository.dart';
+import '../../../../service/api_service.dart';
 import '../views/reset_password_confirm_view.dart';
 import '../../../../routes/app_pages.dart';
 
 class PasswordResetController extends GetxController {
+  final AuthRepository _authRepo;
+
+  PasswordResetController(this._authRepo);
+
   final emailController = TextEditingController();
   final emailFormKey = GlobalKey<FormState>();
 
@@ -60,11 +66,16 @@ class PasswordResetController extends GetxController {
     if (!emailFormKey.currentState!.validate()) return;
 
     isRequestingOtp.value = true;
-    await Future.delayed(const Duration(seconds: 1));
-    isRequestingOtp.value = false;
-
-    Get.snackbar("Success", "Reset code sent to your email.");
-    Get.to(() => const ResetPasswordConfirmView(), arguments: {'email': emailController.text.trim()});
+    try {
+      await _authRepo.requestPasswordReset(emailController.text.trim());
+      Get.to(() => const ResetPasswordConfirmView(), arguments: {'email': emailController.text.trim()});
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (e) {
+      Get.snackbar("Error", "Something went wrong. Please try again.");
+    } finally {
+      isRequestingOtp.value = false;
+    }
   }
 
   Future<void> resetPasswordConfirm() async {
@@ -82,16 +93,26 @@ class PasswordResetController extends GetxController {
     }
 
     isResettingPassword.value = true;
-    await Future.delayed(const Duration(seconds: 1));
-    isResettingPassword.value = false;
-
-    Get.snackbar("Success", "Password reset successfully. You can now login.");
-    emailController.clear();
-    passwordController.clear();
-    for (var c in otpControllers) {
-      c.clear();
+    try {
+      await _authRepo.confirmPasswordReset(
+        emailController.text.trim(),
+        otp,
+        passwordController.text,
+      );
+      Get.snackbar("Success", "Password reset successfully. You can now login.");
+      emailController.clear();
+      passwordController.clear();
+      for (var c in otpControllers) {
+        c.clear();
+      }
+      Get.offAllNamed(Routes.SIGN_IN);
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (e) {
+      Get.snackbar("Error", "Something went wrong. Please try again.");
+    } finally {
+      isResettingPassword.value = false;
     }
-    Get.offAllNamed(Routes.SIGN_IN);
   }
 
   @override
