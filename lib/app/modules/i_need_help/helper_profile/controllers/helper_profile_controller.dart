@@ -2,10 +2,10 @@ import 'package:get/get.dart';
 import '../../../../../app/data/repositories/helper_repository.dart';
 import '../../../../../app/service/api_service.dart';
 
-class HelperProfileController extends GetxController {
+class HelperDetailController extends GetxController {
   final HelperRepository _helperRepo;
 
-  HelperProfileController(this._helperRepo);
+  HelperDetailController(this._helperRepo);
 
   HelperDetailModel? helper;
   final RxBool isLoading = false.obs;

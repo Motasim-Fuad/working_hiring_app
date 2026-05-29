@@ -21,6 +21,8 @@ class HelperListController extends GetxController {
   final allHelpers = <HelperListModel>[].obs;
   final displayedHelpers = <HelperListModel>[].obs;
   final RxBool isLoading = false.obs;
+  final RxBool isLoadingMore = false.obs;
+  String? _nextUrl;
 
   final maxDistance = 50.0.obs;
   final minRating = 1.0.obs;
@@ -137,7 +139,7 @@ class HelperListController extends GetxController {
 
       debugPrint('[HelperList] loadHelpers called — q="${searchQuery.value}", catId=$categoryId');
 
-      final helpers = await _helperRepo.getHelpers(
+      final result = await _helperRepo.getHelpers(
         query: searchQuery.value.isNotEmpty ? searchQuery.value : null,
         categoryId: categoryId,
         distanceRadius: maxDistance.value < 50 ? maxDistance.value : null,
@@ -148,13 +150,13 @@ class HelperListController extends GetxController {
         profileType: 'customer',
       );
 
-      debugPrint('[HelperList] got ${helpers.length} helpers from API');
+      debugPrint('[HelperList] got ${result.helpers.length} helpers, nextUrl=${result.nextUrl != null}');
 
-      // Use clear+addAll instead of .value = to ensure Obx reactivity
+      _nextUrl = result.nextUrl;
       allHelpers.clear();
-      allHelpers.addAll(helpers);
+      allHelpers.addAll(result.helpers);
       displayedHelpers.clear();
-      displayedHelpers.addAll(helpers);
+      displayedHelpers.addAll(result.helpers);
 
       debugPrint('[HelperList] displayedHelpers now has ${displayedHelpers.length} items');
     } on ApiException catch (e) {
@@ -165,6 +167,26 @@ class HelperListController extends GetxController {
       Get.snackbar("Error", "Something went wrong. Please try again.");
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  Future<void> loadMoreHelpers() async {
+    if (_nextUrl == null || isLoadingMore.value) return;
+    isLoadingMore.value = true;
+    try {
+      debugPrint('[HelperList] loadMoreHelpers — $_nextUrl');
+      final result = await _helperRepo.getHelpersFromUrl(_nextUrl!,
+          profileType: 'customer');
+      _nextUrl = result.nextUrl;
+      allHelpers.addAll(result.helpers);
+      displayedHelpers.addAll(result.helpers);
+      debugPrint('[HelperList] loaded ${result.helpers.length} more, total=${displayedHelpers.length}');
+    } on ApiException catch (e) {
+      debugPrint('[HelperList] loadMore ApiException: ${e.message}');
+    } catch (e) {
+      debugPrint('[HelperList] loadMore error: $e');
+    } finally {
+      isLoadingMore.value = false;
     }
   }
 

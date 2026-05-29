@@ -18,58 +18,81 @@ class WorkerAccountVerificationView
         showLeading: true,
       ),
       body: Obx(
-        () => Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 16,
-                ),
-                child: controller.selectedDocumentType.value.isEmpty
-                    ? _buildDocumentSelection()
-                    : _buildDetailsForm(),
-              ),
-            ),
+        () {
+          // Already verified — show success state
+          if (controller.isVerified.value) {
+            return _buildPendingState(
+              icon: Icons.check_circle,
+              iconColor: const Color(0xFF00C853),
+              title: AppStrings.verificationSuccessful.tr,
+              subtitle: 'Your account has been verified.',
+            );
+          }
 
-            // Continue Button
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+          // Under review — show pending state only when docs were actually submitted
+          if (controller.verificationStatus.value == 'REVIEW' &&
+              controller.hasSubmittedDocuments.value) {
+            return _buildPendingState(
+              icon: Icons.hourglass_top,
+              iconColor: Colors.orange,
+              title: 'Verification Under Review',
+              subtitle:
+                  'Your documents are being reviewed. This usually takes 1-2 business days.',
+            );
+          }
+
+          // Show submission form
+          return Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 16,
+                  ),
+                  child: controller.selectedDocumentType.value.isEmpty
+                      ? _buildDocumentSelection()
+                      : _buildDetailsForm(),
+                ),
+              ),
+
+              // Continue Button
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        elevation: 0,
                       ),
-                      elevation: 0,
-                    ),
-                    onPressed: () {
-                      if (controller.selectedDocumentType.value.isEmpty) {
-                        // Logic to select, but UI implies radio selection then continue
-                        // For now, let's default to ID Card if they click continue without explicit "selection" state distinct from "hover"
-                        controller.setDocumentType(AppStrings.idCard.tr);
-                      } else {
-                        controller.submit();
-                      }
-                    },
-                    child: Text(
-                      AppStrings.continueText.tr,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                      onPressed: () {
+                        if (controller.selectedDocumentType.value.isEmpty) {
+                          controller.setDocumentType(AppStrings.idCard.tr);
+                        } else {
+                          controller.submit();
+                        }
+                      },
+                      child: Text(
+                        AppStrings.continueText.tr,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -296,6 +319,51 @@ class WorkerAccountVerificationView
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPendingState({
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String subtitle,
+  }) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: iconColor.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: iconColor, size: 64),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
         ),
       ),
     );

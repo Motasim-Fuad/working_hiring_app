@@ -6,7 +6,7 @@ import '../../../../routes/app_pages.dart';
 import '../../custom_offer/views/custom_offer_view.dart';
 import '../controllers/helper_profile_controller.dart';
 
-class HelperProfileView extends GetView<HelperProfileController> {
+class HelperProfileView extends GetView<HelperDetailController> {
   const HelperProfileView({super.key});
 
   @override
@@ -77,6 +77,31 @@ class HelperProfileView extends GetView<HelperProfileController> {
               color: Colors.black,
             ),
           ),
+          if (helper.isVerified == true) ...[
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFF6CA34D).withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.verified, size: 16, color: Color(0xFF6CA34D)),
+                  SizedBox(width: 4),
+                  Text(
+                    'Verified',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF6CA34D),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 4),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -447,7 +472,7 @@ class HelperProfileView extends GetView<HelperProfileController> {
             Get.to(
               () => const CreateCustomOfferView(),
               arguments: {
-                'workerID': h.id,
+                'workerID': h.id.toString(),
                 'workerName': h.companyName ?? 'Helper',
                 'workerAvatar': h.photo ?? '',
                 'categoryID': h.categories?.isNotEmpty == true ? h.categories!.first : '',

@@ -10,6 +10,6 @@ class HelperProfileBinding extends Bindings {
       Get.put(ApiClient(), permanent: true);
     }
     Get.lazyPut<HelperRepository>(() => HelperRepository(Get.find()), fenix: true);
-    Get.lazyPut<HelperProfileController>(() => HelperProfileController(Get.find()));
+    Get.lazyPut<HelperDetailController>(() => HelperDetailController(Get.find()));
   }
 }

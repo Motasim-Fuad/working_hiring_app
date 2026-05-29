@@ -27,6 +27,8 @@ class WorkerAccountVerificationController extends GetxController {
   final idCardImagePath = ''.obs;
   final isVerificationSuccess = false.obs;
   final isVerified = false.obs;
+  final verificationStatus = ''.obs;
+  final hasSubmittedDocuments = false.obs;
   final isLoading = false.obs;
 
   @override
@@ -38,9 +40,13 @@ class WorkerAccountVerificationController extends GetxController {
   Future<void> fetchVerificationStatus() async {
     try {
       final status = await _userRepo.getVerificationStatus();
-      if (status != null && status['is_verified'] == true) {
-        isVerified.value = true;
-        isVerificationSuccess.value = true;
+      if (status != null) {
+        verificationStatus.value = status['status'] ?? '';
+        hasSubmittedDocuments.value = status['document_type'] != null;
+        if (status['is_verified'] == true) {
+          isVerified.value = true;
+          isVerificationSuccess.value = true;
+        }
       }
     } catch (_) {
       // No verification record yet — user needs to submit
@@ -134,12 +140,12 @@ class WorkerAccountVerificationController extends GetxController {
       Get.snackbar('Verification Failed', e.message);
       Get.off(() => const WorkerAccountVerificationResultView());
       return;
-    } catch (_) {
+    } catch (e) {
       isVerificationSuccess.value = false;
       if (Get.isDialogOpen == true) {
         Get.back();
       }
-      Get.snackbar('Error', 'Verification request failed. Please try again.');
+      Get.snackbar('Error', 'Verification request failed. Please check your connection and try again.');
       Get.off(() => const WorkerAccountVerificationResultView());
       return;
     }

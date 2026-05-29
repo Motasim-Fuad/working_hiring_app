@@ -8,8 +8,35 @@ import '../../../message/views/chat_view.dart';
 import '../../../message/controllers/message_controller.dart';
 import '../../custom_offer/views/custom_offer_view.dart';
 
-class HelperListView extends GetView<HelperListController> {
+class HelperListView extends StatefulWidget {
   const HelperListView({super.key});
+
+  @override
+  State<HelperListView> createState() => _HelperListViewState();
+}
+
+class _HelperListViewState extends State<HelperListView> {
+  final HelperListController controller = Get.find<HelperListController>();
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
+      controller.loadMoreHelpers();
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,9 +56,21 @@ class HelperListView extends GetView<HelperListController> {
                     );
                   }
                   return ListView.builder(
+                    controller: _scrollController,
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    itemCount: controller.displayedHelpers.length,
+                    itemCount: controller.displayedHelpers.length + 1,
                     itemBuilder: (context, index) {
+                      if (index == controller.displayedHelpers.length) {
+                        return Obx(() {
+                          if (controller.isLoadingMore.value) {
+                            return const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 20),
+                              child: Center(child: CircularProgressIndicator(color: Color(0xFF6CA34D))),
+                            );
+                          }
+                          return const SizedBox.shrink();
+                        });
+                      }
                       final helper = controller.displayedHelpers[index];
                       return _buildHelperCard(helper);
                     },
@@ -595,7 +634,7 @@ class HelperListView extends GetView<HelperListController> {
                       Get.to(
                             () => const CreateCustomOfferView(),
                         arguments: {
-                          'workerID': helper.id,
+                          'workerID': helper.id.toString(),
                           'workerName': helper.name,
                           'workerAvatar': helper.avatarUrl,
                           'categoryID': controller.categoryName.value,

@@ -64,8 +64,8 @@ class CreateCustomOfferView extends StatelessWidget {
                    CircleAvatar(
                      radius: 28,
                      backgroundColor: Colors.grey.shade200,
-                     backgroundImage: controller.workerAvatar.isNotEmpty 
-                        ? AssetImage(controller.workerAvatar) 
+                     backgroundImage: controller.workerAvatar.isNotEmpty
+                        ? NetworkImage(controller.workerAvatar)
                         : null,
                      child: controller.workerAvatar.isEmpty
                         ? const Icon(Icons.person, color: Colors.grey)

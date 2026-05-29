@@ -75,7 +75,67 @@ dynamic safeJsonDecode(String body, String url) {
   }
 }
 
+/// A [http.BaseClient] that logs every HTTP request and response to the
+/// terminal. Wrap all calls through [ApiClient] so every endpoint is captured
+/// without per-method print statements.
+class LoggingClient extends http.BaseClient {
+  final http.Client _inner = http.Client();
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final start = DateTime.now();
+
+    // ---------- Request ----------
+    final buffer = StringBuffer();
+    buffer.writeln('╔═══════════════════════════════════════════════════════════');
+    buffer.writeln('║ 🌐 API REQUEST');
+    buffer.writeln('║ ${request.method} ${request.url}');
+    buffer.writeln('║ Headers: ${request.headers}');
+    if (request is http.Request) {
+      buffer.writeln('║ Body: ${request.body}');
+    } else if (request is http.MultipartRequest) {
+      buffer.writeln('║ Fields: ${request.fields}');
+      buffer.writeln('║ Files: ${request.files.map((f) => f.filename)}');
+    }
+    debugPrint(buffer.toString());
+
+    // ---------- Response ----------
+    final streamedResponse = await _inner.send(request);
+    final elapsed = DateTime.now().difference(start);
+
+    final bytes = await streamedResponse.stream.toBytes();
+    final bodyStr = utf8.decode(bytes, allowMalformed: true);
+
+    final respBuffer = StringBuffer();
+    respBuffer.writeln('║───────────────────────────────────────────────────────────');
+    respBuffer.writeln(
+      '║ 📦 API RESPONSE  |  ${streamedResponse.statusCode} ${streamedResponse.reasonPhrase}  |  ${elapsed.inMilliseconds}ms',
+    );
+    respBuffer.writeln('║ URL: ${request.url}');
+    if (bodyStr.length <= 2000) {
+      respBuffer.writeln('║ Body: $bodyStr');
+    } else {
+      respBuffer.writeln('║ Body (truncated): ${bodyStr.substring(0, 2000)}...');
+    }
+    respBuffer.writeln('╚═══════════════════════════════════════════════════════════');
+    debugPrint(respBuffer.toString());
+
+    return http.StreamedResponse(
+      Stream.value(bytes),
+      streamedResponse.statusCode,
+      contentLength: bytes.length,
+      request: streamedResponse.request,
+      headers: streamedResponse.headers,
+      isRedirect: streamedResponse.isRedirect,
+      persistentConnection: streamedResponse.persistentConnection,
+      reasonPhrase: streamedResponse.reasonPhrase,
+    );
+  }
+}
+
 class ApiClient {
+  final http.Client _client = LoggingClient();
+
   /// Set this before making calls that require a profile-type header.
   /// Valid values: "customer" or "provider".
   String? profileType;
@@ -104,7 +164,7 @@ class ApiClient {
     }
 
     try {
-      final response = await http
+      final response = await _client
           .get(
             Uri.parse(url),
             headers: isBasic
@@ -203,7 +263,7 @@ class ApiClient {
         log.i("Body => $body");
       }
 
-      final response = await http
+      final response = await _client
           .post(
             Uri.parse(url),
             body: jsonEncode(body),
@@ -302,7 +362,7 @@ class ApiClient {
         log.i("Body => $body");
       }
 
-      final response = await http
+      final response = await _client
           .patch(
             Uri.parse(url),
             body: jsonEncode(body),
@@ -399,7 +459,7 @@ class ApiClient {
         log.i("Body => $body");
       }
 
-      final response = await http
+      final response = await _client
           .post(
             Uri.parse(url),
             body: jsonEncode(body),
@@ -495,7 +555,7 @@ class ApiClient {
     );
 
     try {
-      final response = await http
+      final response = await _client
           .get(
             Uri.parse(url!).replace(queryParameters: body),
             headers: isBasic! ? basicHeaderInfo() : await bearerHeaderInfo(),
@@ -585,30 +645,20 @@ class ApiClient {
           isBasic ? basicHeaderInfo() : await bearerHeaderInfo(),
         );
 
-      if (multipartBody.isNotEmpty) {
-        // ignore: avoid_function_literals_in_foreach_calls
-        multipartBody.forEach((element) async {
-          if (element.file.path.isEmpty) {
-            return;
-          }
-          debugPrint("path : ${element.file.path}");
+      for (final element in multipartBody) {
+        if (element.file.path.isEmpty) continue;
 
-          var mimeType = lookupMimeType(element.file.path);
-
-          debugPrint("MimeType================$mimeType");
-
-          var multipartImg = await http.MultipartFile.fromPath(
-            element.key,
-            element.file.path,
-            contentType: MediaType.parse(mimeType!),
-          );
-          request.files.add(multipartImg);
-          //request.files.add(await http.MultipartFile.fromPath(element.key, element.file.path,contentType: MediaType('video', 'mp4')));
-        });
+        final mimeType = lookupMimeType(element.file.path);
+        final multipartImg = await http.MultipartFile.fromPath(
+          element.key,
+          element.file.path,
+          contentType: MediaType.parse(mimeType!),
+        );
+        request.files.add(multipartImg);
       }
 
       // ..files.add(await http.MultipartFile.fromPath(filedName!, filepath!));
-      var response = await request.send();
+      var response = await _client.send(request);
       var jsonData = await http.Response.fromStream(response);
 
       if (showResult) {
@@ -693,7 +743,7 @@ class ApiClient {
 
       log.i(headers);
 
-      final response = await http
+      final response = await _client
           .delete(Uri.parse(url!), headers: headers)
           .timeout(Duration(seconds: duration));
 
@@ -772,7 +822,7 @@ class ApiClient {
         '|📍📍📍|-------------[[ PUT ]] method details end ------------|📍📍📍|',
       );
 
-      final response = await http
+      final response = await _client
           .put(
             Uri.parse(url!),
             body: jsonEncode(body),

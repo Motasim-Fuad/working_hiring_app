@@ -59,7 +59,7 @@ class HomeView extends GetView<HomeController> {
           ),
           const SizedBox(height: 15),
 
-          GridView.builder(
+          Obx(() => GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: controller.servicesCategories.length,
@@ -71,71 +71,68 @@ class HomeView extends GetView<HomeController> {
             ),
             itemBuilder: (context, index) {
               final service = controller.servicesCategories[index];
-
-              return Obx(() {
-                final isSelected =
-                    controller.selectedCategory.value == (service.title ?? '');
-                return InkWell(
-                  onTap: () {
-                    controller.selectCategory((service.title ?? '') as String);
-                    Get.toNamed(Routes.HELPER_LIST, arguments: ((service.title ?? '') as String).tr);
-                  },
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF9F9F9),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isSelected
-                            ? const Color(0xFF6CA34D)
-                            : Colors.grey.shade200,
-                        width: isSelected ? 2 : 1,
-                      ),
-                    ),
-                    child: Stack(
-                      children: [
-                        Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SvgPicture.asset(
-                                AppImages.categoryIcon(service.icon),
-                                width: 40,
-                                height: 40,
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                ((service.title ?? '') as String).tr,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (isSelected)
-                          Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white.withAlpha(128), // 0.5 opacity
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Center(
-                              child: Icon(
-                                Icons.check_circle,
-                                color: Color(0xFF6CA34D),
-                                size: 32,
-                              ),
-                            ),
-                          ),
-                      ],
+              final isSelected =
+                  controller.selectedCategory.value == (service.title ?? '');
+              return InkWell(
+                onTap: () {
+                  controller.selectCategory(service.title ?? '');
+                  Get.toNamed(Routes.HELPER_LIST, arguments: service.title?.tr ?? '');
+                },
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF9F9F9),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: isSelected
+                          ? const Color(0xFF6CA34D)
+                          : Colors.grey.shade200,
+                      width: isSelected ? 2 : 1,
                     ),
                   ),
-                );
-              });
+                  child: Stack(
+                    children: [
+                      Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SvgPicture.asset(
+                              AppImages.categoryIcon(service.icon),
+                              width: 40,
+                              height: 40,
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              service.title?.tr ?? '',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (isSelected)
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white.withAlpha(128), // 0.5 opacity
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Center(
+                            child: Icon(
+                              Icons.check_circle,
+                              color: Color(0xFF6CA34D),
+                              size: 32,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              );
             },
-          ),
+          )),
         ],
       ),
     );

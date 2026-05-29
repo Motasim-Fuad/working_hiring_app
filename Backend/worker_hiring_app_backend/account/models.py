@@ -40,7 +40,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     updated_at = models.DateTimeField(auto_now=True)
 
     USERNAME_FIELD = "email"
-    REQUIRED_FIELDS = ["username", "phone"]
+    REQUIRED_FIELDS = ["username"]
 
     objects = CustomUserManager()
     

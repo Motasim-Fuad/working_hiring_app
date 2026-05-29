@@ -147,6 +147,13 @@ int? _parseInt(dynamic value) {
   return null;
 }
 
+class HelperListResult {
+  final List<HelperListModel> helpers;
+  final String? nextUrl;
+
+  const HelperListResult({required this.helpers, this.nextUrl});
+}
+
 class HelperRepository {
   final ApiClient _client;
 
@@ -154,7 +161,7 @@ class HelperRepository {
 
   String _fullUrl(String path) => '${ApiUrl.baseUrl}$path';
 
-  Future<List<HelperListModel>> getHelpers({
+  Future<HelperListResult> getHelpers({
     String? query,
     int? categoryId,
     double? distanceRadius,
@@ -177,13 +184,39 @@ class HelperRepository {
     final url = '${_fullUrl(ApiUrl.helpers)}?${Uri(queryParameters: params).query}';
     debugPrint('[HelperRepo] GET $url');
     final response = await _client.get(url: url);
+    final decoded = response.body;
+    final isPaginated = decoded is Map && decoded.containsKey('next');
     final data = parseApiResponse(response);
     debugPrint('[HelperRepo] parseApiResponse returned type: ${data.runtimeType}');
     final list = data is List ? data : (data as Map)['results'] as List;
     debugPrint('[HelperRepo] list has ${list.length} items');
-    return list
+    final helpers = list
         .map((e) => HelperListModel.fromJson(e as Map<String, dynamic>))
         .toList();
+    String? nextUrl;
+    if (isPaginated && decoded['next'] is String) {
+      nextUrl = decoded['next'] as String;
+    }
+    return HelperListResult(helpers: helpers, nextUrl: nextUrl);
+  }
+
+  Future<HelperListResult> getHelpersFromUrl(String url,
+      {String? profileType}) async {
+    _client.profileType = profileType;
+    debugPrint('[HelperRepo] GET (page) $url');
+    final response = await _client.get(url: url);
+    final decoded = response.body;
+    final isPaginated = decoded is Map && decoded.containsKey('next');
+    final data = parseApiResponse(response);
+    final list = data is List ? data : (data as Map)['results'] as List;
+    final helpers = list
+        .map((e) => HelperListModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+    String? nextUrl;
+    if (isPaginated && decoded['next'] is String) {
+      nextUrl = decoded['next'] as String;
+    }
+    return HelperListResult(helpers: helpers, nextUrl: nextUrl);
   }
 
   Future<HelperDetailModel> getHelperDetail(int id,
@@ -241,6 +274,25 @@ class HelperRepository {
     );
     final data = parseApiResponse(response);
     return data as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> createAddress(
+      Map<String, dynamic> body) async {
+    _client.profileType = 'provider';
+    final response = await _client.post(
+      url: _fullUrl(ApiUrl.userAddresses),
+      body: body,
+    );
+    final data = parseApiResponse(response);
+    return data as Map<String, dynamic>;
+  }
+
+  Future<void> setOfficeLocation(int addressId) async {
+    _client.profileType = 'provider';
+    await _client.post(
+      url: _fullUrl(ApiUrl.providerAddressUpdate),
+      body: {'address_object_id': addressId},
+    );
   }
 
   Future<Map<String, dynamic>> updateHelperProfile(
