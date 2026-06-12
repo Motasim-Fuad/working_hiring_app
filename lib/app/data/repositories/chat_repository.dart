@@ -2,6 +2,9 @@ import '../../service/api_service.dart';
 import '../../service/api_url.dart';
 
 class ChatRoomModel {
+  /// Integer primary key — used for GET /room/{id}/message/
+  final int id;
+  /// UUID — used for WebSocket connection
   final String uuid;
   final String? name;
   final String? photo;
@@ -11,6 +14,7 @@ class ChatRoomModel {
   final int? unreadCount;
 
   const ChatRoomModel({
+    required this.id,
     required this.uuid,
     this.name,
     this.photo,
@@ -20,21 +24,40 @@ class ChatRoomModel {
     this.unreadCount,
   });
 
-  factory ChatRoomModel.fromJson(Map<String, dynamic> json) {
-    final otherUser = json['other_user'] as Map<String, dynamic>?;
-    final lastMsg = json['last_message'] as Map<String, dynamic>?;
-    final firstName = otherUser?['first_name'] ?? '';
-    final lastName = otherUser?['last_name'] ?? '';
-    final name = [firstName, lastName].where((e) => e.toString().isNotEmpty).join(' ');
+  /// [isProviderView] — true when the current user is the provider, so the
+  /// "other" user in the room is the customer.  False means we are the
+  /// customer and the other user is the provider.
+  factory ChatRoomModel.fromJson(
+    Map<String, dynamic> json, {
+    required bool isProviderView,
+  }) {
+    String? name;
+    String? photo;
+
+    if (isProviderView) {
+      // We are the provider; the other party is the customer.
+      final customer = json['customer'] as Map<String, dynamic>?;
+      final firstName = (customer?['first_name'] as String?) ?? '';
+      final lastName = (customer?['last_name'] as String?) ?? '';
+      final full = [firstName, lastName].where((s) => s.isNotEmpty).join(' ');
+      name = full.isNotEmpty ? full : null;
+      photo = customer?['photo'] as String?;
+    } else {
+      // We are the customer; the other party is the provider.
+      final provider = json['provider'] as Map<String, dynamic>?;
+      name = provider?['company_name'] as String?;
+      photo = provider?['logo'] as String?;
+    }
 
     return ChatRoomModel(
+      id: json['id'] as int,
       uuid: json['uuid'] as String,
-      name: name.isNotEmpty ? name : null,
-      photo: otherUser?['photo'] as String?,
-      lastMessage: lastMsg?['content'] as String?,
-      lastMessageTime: lastMsg?['timestamp']?.toString(),
-      isOnline: null, // Not provided by backend
-      unreadCount: json['unread_count'] as int?,
+      name: name,
+      photo: photo,
+      lastMessage: null,
+      lastMessageTime: null,
+      isOnline: null,
+      unreadCount: null,
     );
   }
 }
@@ -48,6 +71,12 @@ class ChatMessageModel {
   final String? createdAt;
   final String? type;
   final Map<String, dynamic>? extraData;
+  // "CUSTOMER" or "PROVIDER"
+  final String? senderRole;
+  // "TEXT" or "EVENT"
+  final String? messageType;
+  // order_object from event payload (non-null only for EVENT messages)
+  final Map<String, dynamic>? eventData;
 
   const ChatMessageModel({
     this.id,
@@ -58,23 +87,32 @@ class ChatMessageModel {
     this.createdAt,
     this.type,
     this.extraData,
+    this.senderRole,
+    this.messageType,
+    this.eventData,
   });
 
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) {
     final senderData = json['sender_data'] as Map<String, dynamic>?;
-    final firstName = senderData?['first_name'] ?? '';
-    final lastName = senderData?['last_name'] ?? '';
-    final name = [firstName, lastName].where((e) => e.toString().isNotEmpty).join(' ');
+    final firstName = (senderData?['first_name'] as String?) ?? '';
+    final lastName = (senderData?['last_name'] as String?) ?? '';
+    final full = [firstName, lastName].where((s) => s.isNotEmpty).join(' ');
+
+    final eventMap = json['event'] as Map<String, dynamic>?;
+    final eventData = eventMap?['order_object'] as Map<String, dynamic>?;
 
     return ChatMessageModel(
       id: json['id'] as int?,
       text: json['content'] as String?,
-      senderName: name.isNotEmpty ? name : json['sender'] as String?,
+      senderName: full.isNotEmpty ? full : json['sender'] as String?,
       senderPhoto: senderData?['photo'] as String?,
-      isMe: null, // Determined client-side by comparing with current user
+      isMe: null,
       createdAt: json['timestamp']?.toString(),
       type: json['message_type'] as String?,
       extraData: json['extra_data'] as Map<String, dynamic>?,
+      senderRole: json['sender'] as String?,
+      messageType: json['message_type'] as String?,
+      eventData: eventData,
     );
   }
 }
@@ -87,12 +125,21 @@ class ChatRepository {
   String _fullUrl(String path) => '${ApiUrl.baseUrl}$path';
 
   Future<ChatRoomModel> startChat(int providerId) async {
+    _client.profileType = 'customer';
     final response = await _client.post(
       url: _fullUrl(ApiUrl.startChat),
       body: {'provider_id': providerId},
     );
-    final data = parseApiResponse(response);
-    return ChatRoomModel.fromJson(data as Map<String, dynamic>);
+    final body = response.body;
+    if (body is Map && body['status'] == true) {
+      final roomData = (body['room'] ?? body['data']) as Map<String, dynamic>?;
+      if (roomData == null) throw ApiException('Chat room not returned by server', body);
+      return ChatRoomModel.fromJson(roomData, isProviderView: false);
+    }
+    final msg = body is Map
+        ? (body['message'] is String ? body['message'] as String : 'Failed to start chat')
+        : 'Failed to start chat';
+    throw ApiException(msg, body);
   }
 
   Future<List<ChatRoomModel>> getCustomerRooms() async {
@@ -101,7 +148,7 @@ class ChatRepository {
     final data = parseApiResponse(response);
     final list = data is List ? data : (data as Map)['results'] as List;
     return list
-        .map((e) => ChatRoomModel.fromJson(e as Map<String, dynamic>))
+        .map((e) => ChatRoomModel.fromJson(e as Map<String, dynamic>, isProviderView: false))
         .toList();
   }
 
@@ -111,28 +158,21 @@ class ChatRepository {
     final data = parseApiResponse(response);
     final list = data is List ? data : (data as Map)['results'] as List;
     return list
-        .map((e) => ChatRoomModel.fromJson(e as Map<String, dynamic>))
+        .map((e) => ChatRoomModel.fromJson(e as Map<String, dynamic>, isProviderView: true))
         .toList();
   }
 
-  Future<List<ChatMessageModel>> getMessages(String roomUuid) async {
-    final response = await _client.get(url: _fullUrl(ApiUrl.roomMessages(roomUuid)));
+  /// Fetches paginated message history for [roomId] (integer primary key).
+  Future<List<ChatMessageModel>> getMessages(int roomId,
+      {String profileType = 'customer'}) async {
+    _client.profileType = profileType;
+    final response = await _client.get(
+      url: _fullUrl(ApiUrl.roomMessages(roomId)),
+    );
     final data = parseApiResponse(response);
     final list = data is List ? data : (data as Map)['results'] as List;
     return list
         .map((e) => ChatMessageModel.fromJson(e as Map<String, dynamic>))
         .toList();
-  }
-
-  Future<ChatMessageModel> sendMessage(String roomUuid, String text,
-      {List<String>? attachments}) async {
-    final body = <String, dynamic>{'content': text};
-    if (attachments != null) body['attachments'] = attachments;
-    final response = await _client.post(
-      url: _fullUrl(ApiUrl.roomMessages(roomUuid)),
-      body: body,
-    );
-    final data = parseApiResponse(response);
-    return ChatMessageModel.fromJson(data as Map<String, dynamic>);
   }
 }

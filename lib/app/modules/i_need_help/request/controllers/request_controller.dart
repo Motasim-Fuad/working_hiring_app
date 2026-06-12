@@ -19,7 +19,8 @@ class RequestController extends GetxController {
   Future<void> loadCandidates() async {
     isLoading.value = true;
     try {
-      candidates.value = await _helperRepo.getHelpers();
+      final result = await _helperRepo.getHelpers();
+      candidates.value = result.helpers;
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {}

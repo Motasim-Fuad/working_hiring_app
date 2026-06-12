@@ -8,9 +8,11 @@ import 'package:responsive_framework/responsive_framework.dart';
 import 'app/core/constants/app_strings.dart';
 import 'app/core/theme/app_theme.dart';
 import 'app/routes/app_pages.dart';
+import 'app/service/websocket_service.dart';
 
 void main() async {
   await GetStorage.init();
+  Get.put(WebSocketService(), permanent: true);
   runApp(const MyApp());
   // runApp(
   //   DevicePreview(enabled: !kReleaseMode, builder: (context) => const MyApp()),

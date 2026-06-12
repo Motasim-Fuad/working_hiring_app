@@ -18,7 +18,12 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
       appBar: CustomAppBar(title: AppStrings.billingAndPayments.tr),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.only(left: 24, right: 24, top: 24, bottom: 120), // Added bottom padding for bar
+          padding: const EdgeInsets.only(
+            left: 24,
+            right: 24,
+            top: 24,
+            bottom: 120,
+          ), // Added bottom padding for bar
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -40,73 +45,76 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
               const SizedBox(height: 32),
 
               // Existing Card
-              Obx(() => ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: controller.paymentMethods.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 16),
-                    itemBuilder: (context, index) {
-                      final method = controller.paymentMethods[index];
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SvgPicture.asset(AppImages.visa, width: 40),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "${method.type} ending in ${method.last4}",
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    color: AppColors.textPrimary,
+              Obx(
+                () => ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: controller.paymentMethods.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 16),
+                  itemBuilder: (context, index) {
+                    final method = controller.paymentMethods[index];
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SvgPicture.asset(AppImages.visa, width: 40),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "${method.type} ending in ${method.last4}",
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  InkWell(
+                                    onTap: () =>
+                                        controller.showEditPaymentMethodDialog(method),
+                                    child: Text(
+                                      AppStrings.edit.tr,
+                                      style: const TextStyle(
+                                        color: Color(0xFF6A9B5D),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  children: [
-                                    InkWell(
-                                      onTap: () => controller
-                                          .editPaymentMethod(method.id),
-                                      child: Text(
-                                        AppStrings.edit.tr,
-                                        style: const TextStyle(
-                                          color: Color(0xFF6A9B5D),
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 14,
-                                        ),
+                                  const SizedBox(width: 16),
+                                  InkWell(
+                                    onTap: () => controller.removePaymentMethod(
+                                      method.id,
+                                    ),
+                                    child: Text(
+                                      AppStrings.remove.tr,
+                                      style: const TextStyle(
+                                        color: Color(0xFFF65B5B),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
                                       ),
                                     ),
-                                    const SizedBox(width: 16),
-                                    InkWell(
-                                      onTap: () => controller
-                                          .removePaymentMethod(method.id),
-                                      child: Text(
-                                        AppStrings.remove.tr,
-                                        style: const TextStyle(
-                                          color: Color(0xFFF65B5B),
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
-                          const Text(
-                            "CAD",
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 16,
-                            ),
+                        ),
+                        const Text(
+                          "CAD",
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 16,
                           ),
-                        ],
-                      );
-                    },
-                  )),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
 
               const SizedBox(height: 32),
 
@@ -131,7 +139,7 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
               const SizedBox(height: 32),
               const Divider(),
               const SizedBox(height: 16),
-              
+
               // New Select Voucher Section
               const Text(
                 "Select Voucher",
@@ -142,7 +150,7 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
                 ),
               ),
               const SizedBox(height: 16),
-              
+
               // Redesigned Voucher Input
               Container(
                 decoration: BoxDecoration(
@@ -153,111 +161,135 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
                   controller: controller.voucherCodeController,
                   decoration: InputDecoration(
                     hintText: "Voucher code here",
-                    hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    hintStyle: TextStyle(
+                      color: Colors.grey.shade400,
+                      fontSize: 14,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
+                    ),
                     border: InputBorder.none,
                     suffixIcon: Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: ElevatedButton(
-                        onPressed: () => controller.applyNewVoucherCode(controller.voucherCodeController.text),
+                        onPressed: () => controller.applyNewVoucherCode(
+                          controller.voucherCodeController.text,
+                        ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF6A9B5D),
                           foregroundColor: Colors.white,
                           elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                           padding: const EdgeInsets.symmetric(horizontal: 20),
                         ),
-                        child: const Text("Apply", style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: const Text(
+                          "Apply",
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              
+
               // Redesigned Voucher List
-              Obx(() => ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: controller.availableVouchers.length,
-                    itemBuilder: (context, index) {
-                      final voucher = controller.availableVouchers[index];
-                      return Obx(() {
-                        final isSelected = controller.selectedVoucher.value?.id == voucher.id;
-                        return GestureDetector(
-                          onTap: () => controller.selectVoucher(voucher),
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: isSelected ? const Color(0xFFE8F5E9) : Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: isSelected ? const Color(0xFF6A9B5D) : Colors.grey.shade200,
-                                width: isSelected ? 2 : 1,
-                              ),
+              Obx(
+                () => ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: controller.availableVouchers.length,
+                  itemBuilder: (context, index) {
+                    final voucher = controller.availableVouchers[index];
+                    return Obx(() {
+                      final isSelected =
+                          controller.selectedVoucher.value?.id == voucher.id;
+                      return GestureDetector(
+                        onTap: () => controller.selectVoucher(voucher),
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? const Color(0xFFE8F5E9)
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: isSelected
+                                  ? const Color(0xFF6A9B5D)
+                                  : Colors.grey.shade200,
+                              width: isSelected ? 2 : 1,
                             ),
-                            child: Row(
-                              children: [
-                                // Left Section - Amount
-                                Column(
+                          ),
+                          child: Row(
+                            children: [
+                              // Left Section - Amount
+                              Column(
+                                children: [
+                                  Text(
+                                    voucher.amount,
+                                    style: const TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  const Text(
+                                    "Discount",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(width: 24),
+                              // Middle Section - Details
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      voucher.amount,
+                                      voucher.title,
                                       style: const TextStyle(
-                                        fontSize: 20,
+                                        fontSize: 16,
                                         fontWeight: FontWeight.bold,
                                         color: AppColors.textPrimary,
                                       ),
                                     ),
-                                    const Text(
-                                      "Discount",
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      voucher.code,
                                       style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColors.textSecondary,
+                                        fontSize: 13,
+                                        color: Colors.grey.shade600,
+                                        fontWeight: FontWeight.w500,
                                       ),
                                     ),
                                   ],
                                 ),
-                                const SizedBox(width: 24),
-                                // Middle Section - Details
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        voucher.title,
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                          color: AppColors.textPrimary,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        voucher.code,
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          color: Colors.grey.shade600,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                // Right Section - Icon
-                                Icon(
-                                  isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
-                                  color: isSelected ? const Color(0xFF6A9B5D) : Colors.grey.shade400,
-                                  size: 24,
-                                ),
-                              ],
-                            ),
+                              ),
+                              // Right Section - Icon
+                              Icon(
+                                isSelected
+                                    ? Icons.check_circle
+                                    : Icons.radio_button_unchecked,
+                                color: isSelected
+                                    ? const Color(0xFF6A9B5D)
+                                    : Colors.grey.shade400,
+                                size: 24,
+                              ),
+                            ],
                           ),
-                        );
-                      });
-                    },
-                  )),
+                        ),
+                      );
+                    });
+                  },
+                ),
+              ),
             ],
           ),
         ),
@@ -322,7 +354,9 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
                 backgroundColor: const Color(0xFF6A9B5D),
                 foregroundColor: Colors.white,
                 minimumSize: const Size(double.infinity, 56),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 elevation: 0,
               ),
               child: const Text(

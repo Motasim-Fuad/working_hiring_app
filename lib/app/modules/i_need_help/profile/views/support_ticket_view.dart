@@ -2,6 +2,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../data/repositories/ticket_repository.dart';
+import '../../../../service/api_service.dart';
 import '../controllers/support_ticket_controller.dart';
 
 class SupportTicketView extends StatelessWidget {
@@ -9,8 +11,10 @@ class SupportTicketView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Inject the controller here since we don't have a binding set up from profile_view.dart route yet
-    final controller = Get.put(SupportTicketController());
+    if (!Get.isRegistered<TicketRepository>()) {
+      Get.put(TicketRepository(Get.find<ApiClient>()));
+    }
+    final controller = Get.put(SupportTicketController(Get.find<TicketRepository>()));
 
     return Scaffold(
       backgroundColor: Colors.white,

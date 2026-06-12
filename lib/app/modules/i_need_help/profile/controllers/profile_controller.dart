@@ -21,10 +21,16 @@ class ProfileController extends GetxController {
   final RxBool isLoading = false.obs;
   UserModel? _user;
 
+  final RxString referralCode = ''.obs;
+  final RxList<Map<String, dynamic>> myReferrals = <Map<String, dynamic>>[].obs;
+  final RxList<Map<String, dynamic>> myReviews = <Map<String, dynamic>>[].obs;
+
   @override
   void onInit() {
     super.onInit();
     loadProfile();
+    loadReferralData();
+    loadMyReviews();
   }
 
   Future<void> loadProfile() async {
@@ -67,6 +73,19 @@ class ProfileController extends GetxController {
   Future<void> signOut() async {
     await SharedPrefsHelper.clearAll();
     Get.offAllNamed(Routes.SIGN_IN);
+  }
+
+  Future<void> loadReferralData() async {
+    try {
+      referralCode.value = await _userRepo.getReferralCode() ?? '';
+      myReferrals.value = await _userRepo.getMyReferrals();
+    } catch (_) {}
+  }
+
+  Future<void> loadMyReviews() async {
+    try {
+      myReviews.value = await _userRepo.getCustomerReviews();
+    } catch (_) {}
   }
 
   void updateLanguage(String langCode) {

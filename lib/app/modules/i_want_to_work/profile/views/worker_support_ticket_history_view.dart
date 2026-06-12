@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../data/repositories/ticket_repository.dart';
+import '../../../../service/api_service.dart';
 import '../controllers/worker_support_ticket_controller.dart';
 import '../../../../core/constants/app_images.dart';
 import '../../../i_need_help/profile/views/support_ticket_feedback_view.dart';
@@ -10,7 +12,12 @@ class WorkerSupportTicketHistoryView extends GetView<WorkerSupportTicketControll
 
   @override
   Widget build(BuildContext context) {
-    Get.put(WorkerSupportTicketController());
+    if (!Get.isRegistered<TicketRepository>()) {
+      Get.put(TicketRepository(Get.find<ApiClient>()));
+    }
+    if (!Get.isRegistered<WorkerSupportTicketController>()) {
+      Get.put(WorkerSupportTicketController(Get.find<TicketRepository>()));
+    }
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(

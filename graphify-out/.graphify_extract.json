@@ -106,6 +106,13 @@
       "source_location": null
     },
     {
+      "id": "app_service_websocket_service_dart",
+      "label": "app/service/websocket_service.dart",
+      "file_type": "code",
+      "source_file": "lib/main.dart",
+      "source_location": null
+    },
+    {
       "id": "lib_app_core_constants_app_constants_dart",
       "label": "app_constants.dart",
       "file_type": "code",
@@ -1016,6 +1023,125 @@
       "source_location": null
     },
     {
+      "id": "lib_app_service_websocket_service_dart",
+      "label": "websocket_service.dart",
+      "file_type": "code",
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_websocketservice",
+      "label": "WebSocketService",
+      "file_type": "code",
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_function",
+      "label": "Function",
+      "file_type": "code",
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_disconnectchat",
+      "label": "disconnectChat",
+      "file_type": "code",
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_schedulechatreconnect",
+      "label": "_scheduleChatReconnect",
+      "file_type": "code",
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_sendchatmessage",
+      "label": "sendChatMessage",
+      "file_type": "code",
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_schedulenotifyreconnect",
+      "label": "_scheduleNotifyReconnect",
+      "file_type": "code",
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_disconnectnotifications",
+      "label": "disconnectNotifications",
+      "file_type": "code",
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_oninit",
+      "label": "onInit",
+      "file_type": "code",
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_onclose",
+      "label": "onClose",
+      "file_type": "code",
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_app_service_websocket_service_dart_dart_async",
+      "label": "dart:async",
+      "file_type": "code",
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_app_service_websocket_service_dart_dart_convert",
+      "label": "dart:convert",
+      "file_type": "code",
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_app_service_websocket_service_dart_package_flutter_foundation_dart",
+      "label": "package:flutter/foundation.dart",
+      "file_type": "code",
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_app_service_websocket_service_dart_package_get_get_dart",
+      "label": "package:get/get.dart",
+      "file_type": "code",
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null
+    },
+    {
+      "id": "package_web_socket_channel_web_socket_channel_dart",
+      "label": "package:web_socket_channel/web_socket_channel.dart",
+      "file_type": "code",
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_app_service_websocket_service_dart_shared_prefs_helper_dart",
+      "label": "shared_prefs_helper.dart",
+      "file_type": "code",
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_app_service_websocket_service_dart_core_constants_app_constants_dart",
+      "label": "../core/constants/app_constants.dart",
+      "file_type": "code",
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null
+    },
+    {
       "id": "lib_app_service_api_url_dart",
       "label": "api_url.dart",
       "file_type": "code",
@@ -1254,6 +1380,13 @@
       "source_location": null
     },
     {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_loggingclient",
+      "label": "LoggingClient",
+      "file_type": "code",
+      "source_file": "lib/app/service/api_service.dart",
+      "source_location": null
+    },
+    {
       "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_apiclient",
       "label": "ApiClient",
       "file_type": "code",
@@ -1324,7 +1457,7 @@
       "source_location": null
     },
     {
-      "id": "dart_convert",
+      "id": "lib_app_service_api_service_dart_dart_convert",
       "label": "dart:convert",
       "file_type": "code",
       "source_file": "lib/app/service/api_service.dart",
@@ -1394,7 +1527,7 @@
       "source_location": null
     },
     {
-      "id": "shared_prefs_helper_dart",
+      "id": "lib_app_service_api_service_dart_shared_prefs_helper_dart",
       "label": "shared_prefs_helper.dart",
       "file_type": "code",
       "source_file": "lib/app/service/api_service.dart",
@@ -2647,6 +2780,13 @@
       "source_location": null
     },
     {
+      "id": "lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_data_repositories_helper_repository_dart",
+      "label": "../../../../data/repositories/helper_repository.dart",
+      "file_type": "code",
+      "source_file": "lib/app/modules/i_want_to_work/dashboard/controllers/worker_dashboard_controller.dart",
+      "source_location": null
+    },
+    {
       "id": "lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_service_api_service_dart",
       "label": "../../../../service/api_service.dart",
       "file_type": "code",
@@ -3125,6 +3265,20 @@
     {
       "id": "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_package_get_get_dart",
       "label": "package:get/get.dart",
+      "file_type": "code",
+      "source_file": "lib/app/modules/i_want_to_work/profile/helper_profile_controller.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_package_geolocator_geolocator_dart",
+      "label": "package:geolocator/geolocator.dart",
+      "file_type": "code",
+      "source_file": "lib/app/modules/i_want_to_work/profile/helper_profile_controller.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_package_geocoding_geocoding_dart",
+      "label": "package:geocoding/geocoding.dart",
       "file_type": "code",
       "source_file": "lib/app/modules/i_want_to_work/profile/helper_profile_controller.dart",
       "source_location": null
@@ -4341,15 +4495,22 @@
       "source_location": null
     },
     {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_scaffold",
-      "label": "Scaffold",
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_popscope",
+      "label": "PopScope",
       "file_type": "code",
       "source_file": "lib/app/modules/i_want_to_work/profile/views/worker_account_verification_view.dart",
       "source_location": null
     },
     {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_builddocumentselection",
-      "label": "_buildDocumentSelection",
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_buildalreadyverifiedstate",
+      "label": "_buildAlreadyVerifiedState",
+      "file_type": "code",
+      "source_file": "lib/app/modules/i_want_to_work/profile/views/worker_account_verification_view.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_buildpendingstate",
+      "label": "_buildPendingState",
       "file_type": "code",
       "source_file": "lib/app/modules/i_want_to_work/profile/views/worker_account_verification_view.dart",
       "source_location": null
@@ -4362,8 +4523,29 @@
       "source_location": null
     },
     {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_center",
+      "label": "Center",
+      "file_type": "code",
+      "source_file": "lib/app/modules/i_want_to_work/profile/views/worker_account_verification_view.dart",
+      "source_location": null
+    },
+    {
       "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_sizedbox",
       "label": "SizedBox",
+      "file_type": "code",
+      "source_file": "lib/app/modules/i_want_to_work/profile/views/worker_account_verification_view.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_text",
+      "label": "Text",
+      "file_type": "code",
+      "source_file": "lib/app/modules/i_want_to_work/profile/views/worker_account_verification_view.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_builddocumentselection",
+      "label": "_buildDocumentSelection",
       "file_type": "code",
       "source_file": "lib/app/modules/i_want_to_work/profile/views/worker_account_verification_view.dart",
       "source_location": null
@@ -4392,13 +4574,6 @@
     {
       "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_buildlabel",
       "label": "_buildLabel",
-      "file_type": "code",
-      "source_file": "lib/app/modules/i_want_to_work/profile/views/worker_account_verification_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_text",
-      "label": "Text",
       "file_type": "code",
       "source_file": "lib/app/modules/i_want_to_work/profile/views/worker_account_verification_view.dart",
       "source_location": null
@@ -6532,8 +6707,22 @@
       "source_location": null
     },
     {
+      "id": "lib_app_modules_splash_controllers_splash_controller_dart_data_repositories_helper_repository_dart",
+      "label": "../../../data/repositories/helper_repository.dart",
+      "file_type": "code",
+      "source_file": "lib/app/modules/splash/controllers/splash_controller.dart",
+      "source_location": null
+    },
+    {
       "id": "lib_app_modules_splash_controllers_splash_controller_dart_data_repositories_auth_repository_dart",
       "label": "../../../data/repositories/auth_repository.dart",
+      "file_type": "code",
+      "source_file": "lib/app/modules/splash/controllers/splash_controller.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_app_modules_splash_controllers_splash_controller_dart_service_api_service_dart",
+      "label": "../../../service/api_service.dart",
       "file_type": "code",
       "source_file": "lib/app/modules/splash/controllers/splash_controller.dart",
       "source_location": null
@@ -6606,202 +6795,6 @@
       "label": "../controllers/splash_controller.dart",
       "file_type": "code",
       "source_file": "lib/app/modules/splash/views/splash_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_app_modules_provider_verification_verification_controller_dart",
-      "label": "verification_controller.dart",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_controller.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_controller_dart_verificationcontroller",
-      "label": "VerificationController",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_controller.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_controller_dart_oninit",
-      "label": "onInit",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_controller.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_controller_dart_removeimage",
-      "label": "removeImage",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_controller.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_controller_dart_fetchstatus",
-      "label": "fetchStatus",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_controller.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_app_modules_provider_verification_verification_controller_dart_dart_io",
-      "label": "dart:io",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_controller.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_app_modules_provider_verification_verification_controller_dart_package_get_get_dart",
-      "label": "package:get/get.dart",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_controller.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_app_modules_provider_verification_verification_controller_dart_package_image_picker_image_picker_dart",
-      "label": "package:image_picker/image_picker.dart",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_controller.dart",
-      "source_location": null
-    },
-    {
-      "id": "verification_model_dart",
-      "label": "verification_model.dart",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_controller.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_app_modules_provider_verification_verification_view_dart",
-      "label": "verification_view.dart",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_verificationview",
-      "label": "VerificationView",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_build",
-      "label": "build",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_scaffold",
-      "label": "Scaffold",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_center",
-      "label": "Center",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_buildsuccessscreen",
-      "label": "_buildSuccessScreen",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_buildpendingscreen",
-      "label": "_buildPendingScreen",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_buildsubmissionform",
-      "label": "_buildSubmissionForm",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_stack",
-      "label": "Stack",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_icon",
-      "label": "Icon",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_sizedbox",
-      "label": "SizedBox",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_text",
-      "label": "Text",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_app_modules_provider_verification_verification_view_dart_dart_io",
-      "label": "dart:io",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_app_modules_provider_verification_verification_view_dart_package_flutter_material_dart",
-      "label": "package:flutter/material.dart",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_app_modules_provider_verification_verification_view_dart_package_get_get_dart",
-      "label": "package:get/get.dart",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "verification_controller_dart",
-      "label": "verification_controller.dart",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_app_modules_provider_verification_verification_model_dart",
-      "label": "verification_model.dart",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_model.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_model_dart_verificationmodel",
-      "label": "VerificationModel",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_model.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_model_dart_verificationresponse",
-      "label": "VerificationResponse",
-      "file_type": "code",
-      "source_file": "lib/app/modules/provider_verification/verification_model.dart",
       "source_location": null
     },
     {
@@ -8009,13 +8002,6 @@
       "source_location": null
     },
     {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_home_views_home_view_dart_obx",
-      "label": "Obx",
-      "file_type": "code",
-      "source_file": "lib/app/modules/i_need_help/home/views/home_view.dart",
-      "source_location": null
-    },
-    {
       "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_home_views_home_view_dart_inkwell",
       "label": "InkWell",
       "file_type": "code",
@@ -9115,20 +9101,6 @@
       "source_location": null
     },
     {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_startquoteexpirytimer",
-      "label": "startQuoteExpiryTimer",
-      "file_type": "code",
-      "source_file": "lib/app/modules/i_need_help/custom_offer/controllers/custom_offer_controller.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_onsendoffer",
-      "label": "onSendOffer",
-      "file_type": "code",
-      "source_file": "lib/app/modules/i_need_help/custom_offer/controllers/custom_offer_controller.dart",
-      "source_location": null
-    },
-    {
       "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_onclose",
       "label": "onClose",
       "file_type": "code",
@@ -9152,6 +9124,13 @@
     {
       "id": "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_data_repositories_chat_repository_dart",
       "label": "../../../../data/repositories/chat_repository.dart",
+      "file_type": "code",
+      "source_file": "lib/app/modules/i_need_help/custom_offer/controllers/custom_offer_controller.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_data_repositories_order_repository_dart",
+      "label": "../../../../data/repositories/order_repository.dart",
       "file_type": "code",
       "source_file": "lib/app/modules/i_need_help/custom_offer/controllers/custom_offer_controller.dart",
       "source_location": null
@@ -9341,6 +9320,20 @@
     {
       "id": "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_core_constants_app_images_dart",
       "label": "../../../../core/constants/app_images.dart",
+      "file_type": "code",
+      "source_file": "lib/app/modules/i_need_help/custom_offer/views/custom_offer_view.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_data_repositories_chat_repository_dart",
+      "label": "../../../../data/repositories/chat_repository.dart",
+      "file_type": "code",
+      "source_file": "lib/app/modules/i_need_help/custom_offer/views/custom_offer_view.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_data_repositories_order_repository_dart",
+      "label": "../../../../data/repositories/order_repository.dart",
       "file_type": "code",
       "source_file": "lib/app/modules/i_need_help/custom_offer/views/custom_offer_view.dart",
       "source_location": null
@@ -9549,8 +9542,36 @@
       "source_location": null
     },
     {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_helperlistviewstate",
+      "label": "_HelperListViewState",
+      "file_type": "code",
+      "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
+      "source_location": null
+    },
+    {
       "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_extendedfilterbottomsheet",
       "label": "ExtendedFilterBottomSheet",
+      "file_type": "code",
+      "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_initstate",
+      "label": "initState",
+      "file_type": "code",
+      "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_onscroll",
+      "label": "_onScroll",
+      "file_type": "code",
+      "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_dispose",
+      "label": "dispose",
       "file_type": "code",
       "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
       "source_location": null
@@ -9577,6 +9598,20 @@
       "source_location": null
     },
     {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_obx",
+      "label": "Obx",
+      "file_type": "code",
+      "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_padding",
+      "label": "Padding",
+      "file_type": "code",
+      "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
+      "source_location": null
+    },
+    {
       "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_buildhelpercard",
       "label": "_buildHelperCard",
       "file_type": "code",
@@ -9586,13 +9621,6 @@
     {
       "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_buildfiltersection",
       "label": "_buildFilterSection",
-      "file_type": "code",
-      "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_padding",
-      "label": "Padding",
       "file_type": "code",
       "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
       "source_location": null
@@ -9642,13 +9670,6 @@
     {
       "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_choicechip",
       "label": "ChoiceChip",
-      "file_type": "code",
-      "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_obx",
-      "label": "Obx",
       "file_type": "code",
       "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
       "source_location": null
@@ -12258,8 +12279,8 @@
       "source_location": null
     },
     {
-      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_profile_controllers_helper_profile_controller_dart_helperprofilecontroller",
-      "label": "HelperProfileController",
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_profile_controllers_helper_profile_controller_dart_helperdetailcontroller",
+      "label": "HelperDetailController",
       "file_type": "code",
       "source_file": "lib/app/modules/i_need_help/helper_profile/controllers/helper_profile_controller.dart",
       "source_location": null
@@ -14365,6 +14386,34 @@
       "source_location": null
     },
     {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_connecttochatroom",
+      "label": "connectToChatRoom",
+      "file_type": "code",
+      "source_file": "lib/app/modules/message/controllers/message_controller.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_disconnectfromchatroom",
+      "label": "disconnectFromChatRoom",
+      "file_type": "code",
+      "source_file": "lib/app/modules/message/controllers/message_controller.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_onwschatmessage",
+      "label": "_onWsChatMessage",
+      "file_type": "code",
+      "source_file": "lib/app/modules/message/controllers/message_controller.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_setupwebsocketnotifications",
+      "label": "_setupWebSocketNotifications",
+      "file_type": "code",
+      "source_file": "lib/app/modules/message/controllers/message_controller.dart",
+      "source_location": null
+    },
+    {
       "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_onacceptquote",
       "label": "onAcceptQuote",
       "file_type": "code",
@@ -14435,6 +14484,20 @@
       "source_location": null
     },
     {
+      "id": "service_websocket_service_dart",
+      "label": "../../../service/websocket_service.dart",
+      "file_type": "code",
+      "source_file": "lib/app/modules/message/controllers/message_controller.dart",
+      "source_location": null
+    },
+    {
+      "id": "lib_app_modules_message_controllers_message_controller_dart_main_controllers_main_controller_dart",
+      "label": "../../main/controllers/main_controller.dart",
+      "file_type": "code",
+      "source_file": "lib/app/modules/message/controllers/message_controller.dart",
+      "source_location": null
+    },
+    {
       "id": "i_need_help_payment_views_payment_view_dart",
       "label": "../../i_need_help/payment/views/payment_view.dart",
       "file_type": "code",
@@ -14451,6 +14514,13 @@
     {
       "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_chatview",
       "label": "ChatView",
+      "file_type": "code",
+      "source_file": "lib/app/modules/message/views/chat_view.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_chatviewstate",
+      "label": "_ChatViewState",
       "file_type": "code",
       "source_file": "lib/app/modules/message/views/chat_view.dart",
       "source_location": null
@@ -14542,6 +14612,20 @@
     {
       "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_column",
       "label": "Column",
+      "file_type": "code",
+      "source_file": "lib/app/modules/message/views/chat_view.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_initstate",
+      "label": "initState",
+      "file_type": "code",
+      "source_file": "lib/app/modules/message/views/chat_view.dart",
+      "source_location": null
+    },
+    {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_dispose",
+      "label": "dispose",
       "file_type": "code",
       "source_file": "lib/app/modules/message/views/chat_view.dart",
       "source_location": null
@@ -14717,13 +14801,6 @@
     {
       "id": "lib_app_modules_message_views_chat_view_dart_core_constants_app_colors_dart",
       "label": "../../../core/constants/app_colors.dart",
-      "file_type": "code",
-      "source_file": "lib/app/modules/message/views/chat_view.dart",
-      "source_location": null
-    },
-    {
-      "id": "lib_app_modules_message_views_chat_view_dart_core_constants_app_strings_dart",
-      "label": "../../../core/constants/app_strings.dart",
       "file_type": "code",
       "source_file": "lib/app/modules/message/views/chat_view.dart",
       "source_location": null
@@ -16101,6 +16178,13 @@
       "source_location": null
     },
     {
+      "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_helper_repository_dart_helperlistresult",
+      "label": "HelperListResult",
+      "file_type": "code",
+      "source_file": "lib/app/data/repositories/helper_repository.dart",
+      "source_location": null
+    },
+    {
       "id": "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_helper_repository_dart_helperrepository",
       "label": "HelperRepository",
       "file_type": "code",
@@ -16879,6 +16963,16 @@
     {
       "source": "lib_main_dart",
       "target": "app_routes_app_pages_dart",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/main.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_main_dart",
+      "target": "app_service_websocket_service_dart",
       "relation": "imports",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -18027,6 +18121,166 @@
       "weight": 1.0
     },
     {
+      "source": "lib_app_service_websocket_service_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_websocketservice",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_service_websocket_service_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_function",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_service_websocket_service_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_disconnectchat",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_service_websocket_service_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_schedulechatreconnect",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_service_websocket_service_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_sendchatmessage",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_service_websocket_service_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_schedulenotifyreconnect",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_service_websocket_service_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_disconnectnotifications",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_service_websocket_service_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_oninit",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_service_websocket_service_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_onclose",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_service_websocket_service_dart",
+      "target": "lib_app_service_websocket_service_dart_dart_async",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_service_websocket_service_dart",
+      "target": "lib_app_service_websocket_service_dart_dart_convert",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_service_websocket_service_dart",
+      "target": "lib_app_service_websocket_service_dart_package_flutter_foundation_dart",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_service_websocket_service_dart",
+      "target": "lib_app_service_websocket_service_dart_package_get_get_dart",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_service_websocket_service_dart",
+      "target": "package_web_socket_channel_web_socket_channel_dart",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_service_websocket_service_dart",
+      "target": "lib_app_service_websocket_service_dart_shared_prefs_helper_dart",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_service_websocket_service_dart",
+      "target": "lib_app_service_websocket_service_dart_core_constants_app_constants_dart",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/service/websocket_service.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
       "source": "lib_app_service_api_url_dart",
       "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_url_dart_apiurl",
       "relation": "defines",
@@ -18338,6 +18592,16 @@
     },
     {
       "source": "lib_app_service_api_service_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_loggingclient",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/service/api_service.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_service_api_service_dart",
       "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_apiclient",
       "relation": "defines",
       "confidence": "EXTRACTED",
@@ -18438,7 +18702,7 @@
     },
     {
       "source": "lib_app_service_api_service_dart",
-      "target": "dart_convert",
+      "target": "lib_app_service_api_service_dart_dart_convert",
       "relation": "imports",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -18538,7 +18802,7 @@
     },
     {
       "source": "lib_app_service_api_service_dart",
-      "target": "shared_prefs_helper_dart",
+      "target": "lib_app_service_api_service_dart_shared_prefs_helper_dart",
       "relation": "imports",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -20198,6 +20462,16 @@
     },
     {
       "source": "lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart",
+      "target": "lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_data_repositories_helper_repository_dart",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/i_want_to_work/dashboard/controllers/worker_dashboard_controller.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart",
       "target": "lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_service_api_service_dart",
       "relation": "imports",
       "confidence": "EXTRACTED",
@@ -20819,6 +21093,26 @@
     {
       "source": "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart",
       "target": "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_package_get_get_dart",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/i_want_to_work/profile/helper_profile_controller.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart",
+      "target": "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_package_geolocator_geolocator_dart",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/i_want_to_work/profile/helper_profile_controller.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart",
+      "target": "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_package_geocoding_geocoding_dart",
       "relation": "imports",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -22438,7 +22732,7 @@
     },
     {
       "source": "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_scaffold",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_popscope",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -22448,7 +22742,17 @@
     },
     {
       "source": "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_builddocumentselection",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_buildalreadyverifiedstate",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/i_want_to_work/profile/views/worker_account_verification_view.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_buildpendingstate",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -22468,7 +22772,37 @@
     },
     {
       "source": "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_center",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/i_want_to_work/profile/views/worker_account_verification_view.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart",
       "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_sizedbox",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/i_want_to_work/profile/views/worker_account_verification_view.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_text",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/i_want_to_work/profile/views/worker_account_verification_view.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_builddocumentselection",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -22509,16 +22843,6 @@
     {
       "source": "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart",
       "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_buildlabel",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/i_want_to_work/profile/views/worker_account_verification_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_text",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -25368,7 +25692,27 @@
     },
     {
       "source": "lib_app_modules_splash_controllers_splash_controller_dart",
+      "target": "lib_app_modules_splash_controllers_splash_controller_dart_data_repositories_helper_repository_dart",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/splash/controllers/splash_controller.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_splash_controllers_splash_controller_dart",
       "target": "lib_app_modules_splash_controllers_splash_controller_dart_data_repositories_auth_repository_dart",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/splash/controllers/splash_controller.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_splash_controllers_splash_controller_dart",
+      "target": "lib_app_modules_splash_controllers_splash_controller_dart_service_api_service_dart",
       "relation": "imports",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -25463,256 +25807,6 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/app/modules/splash/views/splash_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_controller_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_controller_dart_verificationcontroller",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_controller.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_controller_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_controller_dart_oninit",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_controller.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_controller_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_controller_dart_removeimage",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_controller.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_controller_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_controller_dart_fetchstatus",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_controller.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_controller_dart",
-      "target": "lib_app_modules_provider_verification_verification_controller_dart_dart_io",
-      "relation": "imports",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_controller.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_controller_dart",
-      "target": "lib_app_modules_provider_verification_verification_controller_dart_package_get_get_dart",
-      "relation": "imports",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_controller.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_controller_dart",
-      "target": "lib_app_modules_provider_verification_verification_controller_dart_package_image_picker_image_picker_dart",
-      "relation": "imports",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_controller.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_controller_dart",
-      "target": "verification_model_dart",
-      "relation": "imports",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_controller.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_view_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_verificationview",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_view_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_build",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_view_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_scaffold",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_view_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_center",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_view_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_buildsuccessscreen",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_view_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_buildpendingscreen",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_view_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_buildsubmissionform",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_view_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_stack",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_view_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_icon",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_view_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_sizedbox",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_view_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_text",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_view_dart",
-      "target": "lib_app_modules_provider_verification_verification_view_dart_dart_io",
-      "relation": "imports",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_view_dart",
-      "target": "lib_app_modules_provider_verification_verification_view_dart_package_flutter_material_dart",
-      "relation": "imports",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_view_dart",
-      "target": "lib_app_modules_provider_verification_verification_view_dart_package_get_get_dart",
-      "relation": "imports",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_view_dart",
-      "target": "verification_controller_dart",
-      "relation": "imports",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_model_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_model_dart_verificationmodel",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_model.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_provider_verification_verification_model_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_model_dart_verificationresponse",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/provider_verification/verification_model.dart",
       "source_location": null,
       "weight": 1.0
     },
@@ -27348,16 +27442,6 @@
     },
     {
       "source": "lib_app_modules_i_need_help_home_views_home_view_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_home_views_home_view_dart_obx",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/i_need_help/home/views/home_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_i_need_help_home_views_home_view_dart",
       "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_home_views_home_view_dart_inkwell",
       "relation": "defines",
       "confidence": "EXTRACTED",
@@ -28818,26 +28902,6 @@
     },
     {
       "source": "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_startquoteexpirytimer",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/i_need_help/custom_offer/controllers/custom_offer_controller.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_onsendoffer",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/i_need_help/custom_offer/controllers/custom_offer_controller.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart",
       "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_onclose",
       "relation": "defines",
       "confidence": "EXTRACTED",
@@ -28869,6 +28933,16 @@
     {
       "source": "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart",
       "target": "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_data_repositories_chat_repository_dart",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/i_need_help/custom_offer/controllers/custom_offer_controller.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart",
+      "target": "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_data_repositories_order_repository_dart",
       "relation": "imports",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -29138,6 +29212,26 @@
     },
     {
       "source": "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart",
+      "target": "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_data_repositories_chat_repository_dart",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/i_need_help/custom_offer/views/custom_offer_view.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart",
+      "target": "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_data_repositories_order_repository_dart",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/i_need_help/custom_offer/views/custom_offer_view.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart",
       "target": "create_task_widgets_location_picker_dialog_dart",
       "relation": "imports",
       "confidence": "EXTRACTED",
@@ -29398,7 +29492,47 @@
     },
     {
       "source": "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_helperlistviewstate",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart",
       "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_extendedfilterbottomsheet",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_initstate",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_onscroll",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_dispose",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -29438,6 +29572,26 @@
     },
     {
       "source": "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_obx",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_padding",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart",
       "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_buildhelpercard",
       "relation": "defines",
       "confidence": "EXTRACTED",
@@ -29449,16 +29603,6 @@
     {
       "source": "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart",
       "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_buildfiltersection",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_padding",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -29529,16 +29673,6 @@
     {
       "source": "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart",
       "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_choicechip",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_obx",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -32998,7 +33132,7 @@
     },
     {
       "source": "lib_app_modules_i_need_help_helper_profile_controllers_helper_profile_controller_dart",
-      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_profile_controllers_helper_profile_controller_dart_helperprofilecontroller",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_profile_controllers_helper_profile_controller_dart_helperdetailcontroller",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -35778,6 +35912,46 @@
     },
     {
       "source": "lib_app_modules_message_controllers_message_controller_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_connecttochatroom",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/message/controllers/message_controller.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_message_controllers_message_controller_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_disconnectfromchatroom",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/message/controllers/message_controller.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_message_controllers_message_controller_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_onwschatmessage",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/message/controllers/message_controller.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_message_controllers_message_controller_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_setupwebsocketnotifications",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/message/controllers/message_controller.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_message_controllers_message_controller_dart",
       "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_onacceptquote",
       "relation": "defines",
       "confidence": "EXTRACTED",
@@ -35878,6 +36052,26 @@
     },
     {
       "source": "lib_app_modules_message_controllers_message_controller_dart",
+      "target": "service_websocket_service_dart",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/message/controllers/message_controller.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_message_controllers_message_controller_dart",
+      "target": "lib_app_modules_message_controllers_message_controller_dart_main_controllers_main_controller_dart",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/message/controllers/message_controller.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_message_controllers_message_controller_dart",
       "target": "i_need_help_payment_views_payment_view_dart",
       "relation": "imports",
       "confidence": "EXTRACTED",
@@ -35889,6 +36083,16 @@
     {
       "source": "lib_app_modules_message_views_chat_view_dart",
       "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_chatview",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/message/views/chat_view.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_message_views_chat_view_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_chatviewstate",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -36019,6 +36223,26 @@
     {
       "source": "lib_app_modules_message_views_chat_view_dart",
       "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_column",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/message/views/chat_view.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_message_views_chat_view_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_initstate",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/modules/message/views/chat_view.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_modules_message_views_chat_view_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_dispose",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -36269,16 +36493,6 @@
     {
       "source": "lib_app_modules_message_views_chat_view_dart",
       "target": "lib_app_modules_message_views_chat_view_dart_core_constants_app_colors_dart",
-      "relation": "imports",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/app/modules/message/views/chat_view.dart",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "lib_app_modules_message_views_chat_view_dart",
-      "target": "lib_app_modules_message_views_chat_view_dart_core_constants_app_strings_dart",
       "relation": "imports",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -37999,6 +38213,16 @@
     {
       "source": "lib_app_data_repositories_helper_repository_dart",
       "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_helper_repository_dart_helperdetailmodel",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/app/data/repositories/helper_repository.dart",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_app_data_repositories_helper_repository_dart",
+      "target": "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_helper_repository_dart_helperlistresult",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,

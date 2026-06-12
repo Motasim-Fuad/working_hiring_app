@@ -10,6 +10,7 @@ import '../../home/controllers/home_controller.dart';
 import '../../create_task/controllers/create_task_controller.dart';
 import '../../profile/controllers/profile_controller.dart';
 import '../../order/controllers/order_controller.dart';
+import '../../../message/controllers/message_controller.dart';
 
 class DashboardBinding extends Bindings {
   @override
@@ -22,6 +23,7 @@ class DashboardBinding extends Bindings {
     Get.lazyPut<HelperRepository>(() => HelperRepository(Get.find()), fenix: true);
     Get.lazyPut<OrderRepository>(() => OrderRepository(Get.find()), fenix: true);
     Get.lazyPut<ChatRepository>(() => ChatRepository(Get.find()), fenix: true);
+    Get.lazyPut<MessageController>(() => MessageController(Get.find<ChatRepository>(), Get.find<OrderRepository>()), fenix: true);
     Get.lazyPut<DashboardController>(() => DashboardController(), fenix: true);
     Get.lazyPut<HomeController>(() => HomeController(Get.find(), Get.find(), Get.find(), Get.find()), fenix: true);
     Get.lazyPut<CreateTaskController>(() => CreateTaskController(Get.find(), Get.find()), fenix: true);

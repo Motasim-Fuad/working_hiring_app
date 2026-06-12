@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../app/data/repositories/order_repository.dart';
 import '../../../../../app/data/models/order_model.dart';
@@ -71,6 +72,32 @@ class OrderController extends GetxController {
   Future<void> giveFeedback(int id, int rating, String review) async {
     try {
       await _orderRepo.giveFeedback(id, rating, review);
+      await loadOrders();
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    }
+  }
+
+  Future<void> proposeNewTime(int id, String date, String time, String message) async {
+    try {
+      await _orderRepo.customerProposeNewTime(
+        id,
+        action: 'create',
+        date: date,
+        time: time,
+        message: message,
+      );
+      await loadOrders();
+      Get.snackbar("Success", "New time proposed successfully!",
+          backgroundColor: const Color(0xFF6CA34D), colorText: const Color(0xFFFFFFFF));
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    }
+  }
+
+  Future<void> cancelAcceptOrder(int orderId, int changesRequestId, String action) async {
+    try {
+      await _orderRepo.cancelAcceptCustomer(orderId, changesRequestId, action);
       await loadOrders();
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);

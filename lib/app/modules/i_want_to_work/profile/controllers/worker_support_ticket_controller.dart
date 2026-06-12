@@ -3,48 +3,67 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../data/repositories/ticket_repository.dart';
+import '../../../../service/api_service.dart';
 
 class WorkerSupportTicketController extends GetxController {
-  // Reactive boolean state for the Terms and Privacy checkbox
+  final TicketRepository _ticketRepo;
+
+  WorkerSupportTicketController(this._ticketRepo);
+
   final RxBool isTermsAccepted = false.obs;
+  final RxBool isLoading = false.obs;
 
   void toggleTermsAccepted() {
     isTermsAccepted.value = !isTermsAccepted.value;
   }
 
-  // Ticket History
-  final RxList<Map<String, dynamic>> ticketHistory = <Map<String, dynamic>>[
-    {
-      'id': '#2045',
-      'subject': 'Job cancellation issue',
-      'status': 'Pending',
-      'date': '14 Jan, 2026'
-    },
-    {
-      'id': '#1982',
-      'subject': 'Payout delay',
-      'status': 'Resolved',
-      'date': '08 Jan, 2026'
-    },
-  ].obs;
+  final RxList<Map<String, dynamic>> ticketHistory =
+      <Map<String, dynamic>>[].obs;
 
-  // Selected job state
   final RxString selectedJob = ''.obs;
-  final List<String> pastJobs = [
-    'Job #201 - IKEA Desk',
-    'Job #202 - Plumbing',
-    'Job #203 - Cleaning'
-  ];
+  final List<String> pastJobs = [];
 
   void selectJob(String job) {
     selectedJob.value = job;
     Get.back();
   }
 
-  // Attachment state
   final RxString attachedFileName = ''.obs;
   final RxString attachedFilePath = ''.obs;
   final ImagePicker _picker = ImagePicker();
+
+  final TextEditingController subjectController = TextEditingController();
+  final TextEditingController descriptionController = TextEditingController();
+
+  @override
+  void onInit() {
+    super.onInit();
+    loadTickets();
+  }
+
+  @override
+  void onClose() {
+    subjectController.dispose();
+    descriptionController.dispose();
+    super.onClose();
+  }
+
+  Future<void> loadTickets() async {
+    isLoading.value = true;
+    try {
+      final tickets =
+          await _ticketRepo.getTickets(profileType: 'provider');
+      ticketHistory.value =
+          tickets.map((t) => t.toDisplayMap()).toList();
+    } on ApiException catch (e) {
+      Get.snackbar('Error', e.message, snackPosition: SnackPosition.BOTTOM);
+    } catch (e) {
+      debugPrint('loadTickets error: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
 
   Future<void> pickImage(ImageSource source) async {
     try {
@@ -52,9 +71,7 @@ class WorkerSupportTicketController extends GetxController {
       if (image != null) {
         attachedFileName.value = image.name;
         attachedFilePath.value = image.path;
-        if (Get.isBottomSheetOpen ?? false) {
-          Get.back();
-        }
+        if (Get.isBottomSheetOpen ?? false) Get.back();
       }
     } catch (e) {
       debugPrint('Error picking image: $e');
@@ -67,9 +84,7 @@ class WorkerSupportTicketController extends GetxController {
       if (result != null) {
         attachedFileName.value = result.files.single.name;
         attachedFilePath.value = result.files.single.path ?? '';
-        if (Get.isBottomSheetOpen ?? false) {
-          Get.back();
-        }
+        if (Get.isBottomSheetOpen ?? false) Get.back();
       }
     } catch (e) {
       debugPrint('Error picking document: $e');
@@ -101,7 +116,8 @@ class WorkerSupportTicketController extends GetxController {
               onTap: () => pickImage(ImageSource.gallery),
             ),
             ListTile(
-              leading: const Icon(Icons.insert_drive_file, color: Colors.black87),
+              leading:
+                  const Icon(Icons.insert_drive_file, color: Colors.black87),
               title: Text(AppStrings.document.tr),
               onTap: () => pickDocument(),
             ),
@@ -114,7 +130,7 @@ class WorkerSupportTicketController extends GetxController {
     );
   }
 
-  void submitTicket() {
+  Future<void> submitTicket() async {
     if (!isTermsAccepted.value) {
       Get.snackbar(
         AppStrings.attention.tr,
@@ -123,12 +139,43 @@ class WorkerSupportTicketController extends GetxController {
       );
       return;
     }
-    // Implement submission logic here
-    Get.back();
-    Get.snackbar(
-      AppStrings.success.tr,
-      AppStrings.ticketSubmitted.tr,
-      snackPosition: SnackPosition.BOTTOM,
-    );
+    final subject = subjectController.text.trim();
+    final description = descriptionController.text.trim();
+    if (subject.isEmpty) {
+      Get.snackbar('Error', 'Please enter a subject.',
+          snackPosition: SnackPosition.BOTTOM);
+      return;
+    }
+
+    isLoading.value = true;
+    try {
+      await _ticketRepo.createTicket(
+        subject: subject,
+        description: description,
+        attachmentPath:
+            attachedFilePath.value.isNotEmpty ? attachedFilePath.value : null,
+        profileType: 'provider',
+      );
+      subjectController.clear();
+      descriptionController.clear();
+      attachedFileName.value = '';
+      attachedFilePath.value = '';
+      isTermsAccepted.value = false;
+      Get.back();
+      Get.snackbar(
+        AppStrings.success.tr,
+        AppStrings.ticketSubmitted.tr,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      await loadTickets();
+    } on ApiException catch (e) {
+      Get.snackbar('Error', e.message, snackPosition: SnackPosition.BOTTOM);
+    } catch (e) {
+      debugPrint('submitTicket error: $e');
+      Get.snackbar('Error', 'Failed to submit ticket.',
+          snackPosition: SnackPosition.BOTTOM);
+    } finally {
+      isLoading.value = false;
+    }
   }
 }

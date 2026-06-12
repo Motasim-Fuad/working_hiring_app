@@ -12,6 +12,7 @@ import 'package:http_parser/http_parser.dart';
 import 'package:mime/mime.dart';
 
 import '../core/constants/app_constants.dart';
+import 'api_url.dart';
 import 'logger.dart';
 import 'shared_prefs_helper.dart';
 
@@ -140,6 +141,44 @@ class ApiClient {
   /// Valid values: "customer" or "provider".
   String? profileType;
 
+  bool _isRefreshing = false;
+
+  /// Attempts a silent token refresh. Returns true if successful.
+  Future<bool> _tryRefreshToken() async {
+    if (_isRefreshing) return false;
+    _isRefreshing = true;
+    try {
+      final refresh = await SharedPrefsHelper.getString(AppConstants.refreshToken);
+      if (refresh.isEmpty) return false;
+      final response = await _client.post(
+        Uri.parse('${ApiUrl.baseUrl}${ApiUrl.refreshToken}'),
+        body: jsonEncode({'refresh': refresh}),
+        headers: basicHeaderInfo(),
+      );
+      if (response.statusCode == 200) {
+        final body = safeJsonDecode(response.body, ApiUrl.refreshToken);
+        if (body is Map && body['status'] == true) {
+          final data = body['data'] as Map<String, dynamic>?;
+          final newAccess = data?['access'] as String?;
+          if (newAccess != null && newAccess.isNotEmpty) {
+            await SharedPrefsHelper.setString(AppConstants.token, newAccess);
+            return true;
+          }
+        }
+      }
+      return false;
+    } catch (_) {
+      return false;
+    } finally {
+      _isRefreshing = false;
+    }
+  }
+
+  void _redirectToLogin() {
+    SharedPrefsHelper.clearAll();
+    Get.offAllNamed('/login');
+  }
+
   //=========================== Get method ======================
 
   Future<Response> get({
@@ -164,16 +203,26 @@ class ApiClient {
     }
 
     try {
-      final response = await _client
-          .get(
-            Uri.parse(url),
-            headers: isBasic
-                ? basicHeaderInfo()
-                : useChildToken
-                ? await childBearerHeaderInfo()
-                : await bearerHeaderInfo(profileType: profileType),
-          )
-          .timeout(Duration(seconds: duration));
+      Future<http.Response> makeCall() async {
+        final headers = isBasic
+            ? basicHeaderInfo()
+            : useChildToken
+            ? await childBearerHeaderInfo()
+            : await bearerHeaderInfo(profileType: profileType);
+        return _client.get(Uri.parse(url), headers: headers).timeout(Duration(seconds: duration));
+      }
+
+      var response = await makeCall();
+
+      if (!isBasic && response.statusCode == 401) {
+        final refreshed = await _tryRefreshToken();
+        if (refreshed) {
+          response = await makeCall();
+          if (response.statusCode == 401) _redirectToLogin();
+        } else {
+          _redirectToLogin();
+        }
+      }
 
       if (showResult) {
         log.d("Body => ${response.body}");
@@ -263,17 +312,29 @@ class ApiClient {
         log.i("Body => $body");
       }
 
-      final response = await _client
-          .post(
-            Uri.parse(url),
-            body: jsonEncode(body),
-            headers: isBasic
-                ? basicHeaderInfo()
-                : useChildToken
-                ? await childBearerHeaderInfo()
-                : await bearerHeaderInfo(profileType: profileType),
-          )
-          .timeout(Duration(seconds: duration));
+      final encodedBody = jsonEncode(body);
+      Future<http.Response> makePostCall() async {
+        final headers = isBasic
+            ? basicHeaderInfo()
+            : useChildToken
+            ? await childBearerHeaderInfo()
+            : await bearerHeaderInfo(profileType: profileType);
+        return _client
+            .post(Uri.parse(url), body: encodedBody, headers: headers)
+            .timeout(Duration(seconds: duration));
+      }
+
+      var response = await makePostCall();
+
+      if (!isBasic && response.statusCode == 401) {
+        final refreshed = await _tryRefreshToken();
+        if (refreshed) {
+          response = await makePostCall();
+          if (response.statusCode == 401) _redirectToLogin();
+        } else {
+          _redirectToLogin();
+        }
+      }
 
       if (showResult) {
         log.i("response.body => ${response.body}");

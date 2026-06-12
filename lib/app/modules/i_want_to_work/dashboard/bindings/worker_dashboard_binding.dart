@@ -27,7 +27,7 @@ class WorkerDashboardBinding extends Bindings {
     Get.lazyPut<WorkerHomeController>(() => WorkerHomeController(Get.find(), Get.find(), Get.find()), fenix: true);
     Get.lazyPut<MyJobController>(() => MyJobController(Get.find()), fenix: true);
     Get.lazyPut<ChatRepository>(() => ChatRepository(Get.find()), fenix: true);
-    Get.lazyPut<MessageController>(() => MessageController(Get.find()), fenix: true);
+    Get.lazyPut<MessageController>(() => MessageController(Get.find<ChatRepository>(), Get.find<OrderRepository>()), fenix: true);
     Get.lazyPut<ProfileController>(() => ProfileController(Get.find()), fenix: true);
     Get.lazyPut<WorkerProfileController>(() => WorkerProfileController(Get.find()), fenix: true);
     Get.lazyPut<HelperProfileController>(() => HelperProfileController(Get.find()), fenix: true);

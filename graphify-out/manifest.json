@@ -1,8 +1,8 @@
 {
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/main.dart": {
-    "mtime": 1779425444.8471904,
-    "ast_hash": "6bc8035c5e9549025e9cce277cc441a1",
-    "semantic_hash": "6bc8035c5e9549025e9cce277cc441a1"
+    "mtime": 1780037831.4950678,
+    "ast_hash": "bc4e31d3a1c93b065f40b7b60038c0a9",
+    "semantic_hash": "bc4e31d3a1c93b065f40b7b60038c0a9"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/core/constants/app_images.dart": {
     "mtime": 1779782930.0352974,
@@ -130,14 +130,14 @@
     "semantic_hash": "32d647c16d240b6057b74b60935e3b45"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_want_to_work/dashboard/bindings/worker_dashboard_binding.dart": {
-    "mtime": 1779634549.195691,
-    "ast_hash": "890dac66576b34dc68a60118696a48d5",
-    "semantic_hash": "890dac66576b34dc68a60118696a48d5"
+    "mtime": 1780038589.3916054,
+    "ast_hash": "50a3df1142fa93c5f1054c902db6346b",
+    "semantic_hash": "50a3df1142fa93c5f1054c902db6346b"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_want_to_work/dashboard/controllers/worker_dashboard_controller.dart": {
-    "mtime": 1779632970.444455,
-    "ast_hash": "57af745acc11747c5a40d4fac13cc396",
-    "semantic_hash": "57af745acc11747c5a40d4fac13cc396"
+    "mtime": 1780339795.6410978,
+    "ast_hash": "e3676ba0ff7bbfdac3dc8faa68f1f4e9",
+    "semantic_hash": "e3676ba0ff7bbfdac3dc8faa68f1f4e9"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_want_to_work/dashboard/views/worker_dashboard_view.dart": {
     "mtime": 1779425444.8421404,
@@ -150,14 +150,14 @@
     "semantic_hash": "ba796674b5ed10bb5cb7acedee973a43"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_want_to_work/profile/edit_helper_profile_view.dart": {
-    "mtime": 1779425444.8438163,
-    "ast_hash": "78265de2d7a98ca25b84ae7d85805c86",
-    "semantic_hash": "78265de2d7a98ca25b84ae7d85805c86"
+    "mtime": 1779869291.1628907,
+    "ast_hash": "09a8d1edce5f78b828a0f7fea4e3c635",
+    "semantic_hash": "09a8d1edce5f78b828a0f7fea4e3c635"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_want_to_work/profile/create_helper_profile_view.dart": {
-    "mtime": 1779632284.2294056,
-    "ast_hash": "56185623673670d8ddbc85658d5afab6",
-    "semantic_hash": "56185623673670d8ddbc85658d5afab6"
+    "mtime": 1779869281.140702,
+    "ast_hash": "8b6edd6afe258f01d067b8024e99531a",
+    "semantic_hash": "8b6edd6afe258f01d067b8024e99531a"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_want_to_work/profile/helper_profile_model.dart": {
     "mtime": 1779425444.8439271,
@@ -165,9 +165,9 @@
     "semantic_hash": "409c3a434a1eed3667bd241a1c8174d5"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_want_to_work/profile/helper_profile_controller.dart": {
-    "mtime": 1779858994.5300825,
-    "ast_hash": "eda822f7b1dee5f73b612ca41c04a508",
-    "semantic_hash": "eda822f7b1dee5f73b612ca41c04a508"
+    "mtime": 1780339075.299323,
+    "ast_hash": "8f204275c18e63c56ce016e7aeb16310",
+    "semantic_hash": "8f204275c18e63c56ce016e7aeb16310"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_want_to_work/profile/bindings/worker_profile_binding.dart": {
     "mtime": 1779632270.3114805,
@@ -180,9 +180,9 @@
     "semantic_hash": "9eea86c980f3d7db2142e3a12eaa2c7f"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_want_to_work/profile/controllers/worker_account_verification_controller.dart": {
-    "mtime": 1779634170.8015118,
-    "ast_hash": "862b5c01cbbd5e748a913998eab20294",
-    "semantic_hash": "862b5c01cbbd5e748a913998eab20294"
+    "mtime": 1779866871.8776188,
+    "ast_hash": "334f67543dd3e9b25233ad0e0da0bbcd",
+    "semantic_hash": "334f67543dd3e9b25233ad0e0da0bbcd"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_want_to_work/profile/controllers/worker_profile_controller.dart": {
     "mtime": 1779634727.685538,
@@ -225,9 +225,9 @@
     "semantic_hash": "2bfca8e2a65722fda5093662f264f039"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_want_to_work/profile/views/worker_account_verification_view.dart": {
-    "mtime": 1779425444.8442855,
-    "ast_hash": "2bf4472d03e3d387a8b98b2de79dd7bb",
-    "semantic_hash": "2bf4472d03e3d387a8b98b2de79dd7bb"
+    "mtime": 1780339638.7481015,
+    "ast_hash": "aae00bffdac120bb78117c481bd0fbec",
+    "semantic_hash": "aae00bffdac120bb78117c481bd0fbec"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_want_to_work/profile/views/worker_account_verification_camera_view.dart": {
     "mtime": 1779425444.8440194,
@@ -320,34 +320,19 @@
     "semantic_hash": "5aeac3e7696f253f39e5b233948751db"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/splash/bindings/splash_binding.dart": {
-    "mtime": 1779604668.3253036,
-    "ast_hash": "3d4f822ff978615ef94b508e0fa4929d",
-    "semantic_hash": "3d4f822ff978615ef94b508e0fa4929d"
+    "mtime": 1780339160.6135275,
+    "ast_hash": "7d575d014fc0c66214238cb80006bf26",
+    "semantic_hash": "7d575d014fc0c66214238cb80006bf26"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/splash/controllers/splash_controller.dart": {
-    "mtime": 1779632186.0226657,
-    "ast_hash": "89da1a9feaeea53a77089f41e6b7d33f",
-    "semantic_hash": "89da1a9feaeea53a77089f41e6b7d33f"
+    "mtime": 1780339808.1012373,
+    "ast_hash": "80e00031e9b972b52605bd77fa1befcb",
+    "semantic_hash": "80e00031e9b972b52605bd77fa1befcb"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/splash/views/splash_view.dart": {
     "mtime": 1779425444.847026,
     "ast_hash": "6cde2db1e0ee5131573f1bab3c470aec",
     "semantic_hash": "6cde2db1e0ee5131573f1bab3c470aec"
-  },
-  "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/provider_verification/verification_controller.dart": {
-    "mtime": 1779425444.8460977,
-    "ast_hash": "2bf7e4c3ded94c4fad550a59a1ba65e2",
-    "semantic_hash": "2bf7e4c3ded94c4fad550a59a1ba65e2"
-  },
-  "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/provider_verification/verification_view.dart": {
-    "mtime": 1779425444.8461914,
-    "ast_hash": "235051a8400c36d1741a912ad1b41a9d",
-    "semantic_hash": "235051a8400c36d1741a912ad1b41a9d"
-  },
-  "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/provider_verification/verification_model.dart": {
-    "mtime": 1779425444.8461382,
-    "ast_hash": "e0a8197c2a8bb9063458ac325a864747",
-    "semantic_hash": "e0a8197c2a8bb9063458ac325a864747"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_need_help/order/controllers/order_controller.dart": {
     "mtime": 1779605809.0993426,
@@ -390,9 +375,9 @@
     "semantic_hash": "73c3aa0b60b188bfbff5a3475193af0b"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_need_help/home/views/home_view.dart": {
-    "mtime": 1779782890.419399,
-    "ast_hash": "b14c4b5fede887b07c8abb8347a379bb",
-    "semantic_hash": "b14c4b5fede887b07c8abb8347a379bb"
+    "mtime": 1779865286.211334,
+    "ast_hash": "1470686c4e80d14561a9cbb8212e66a3",
+    "semantic_hash": "1470686c4e80d14561a9cbb8212e66a3"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_need_help/home/views/widgets/add_address_map_dialog.dart": {
     "mtime": 1779425444.83932,
@@ -445,14 +430,14 @@
     "semantic_hash": "5582114870a88380da948e04d378b8aa"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_need_help/custom_offer/controllers/custom_offer_controller.dart": {
-    "mtime": 1779607370.6643577,
-    "ast_hash": "4d7a9436be304ca0a0b5fe88e06bef09",
-    "semantic_hash": "4d7a9436be304ca0a0b5fe88e06bef09"
+    "mtime": 1780038709.2001712,
+    "ast_hash": "178d31f1de727c3a2cfecc2c07043848",
+    "semantic_hash": "178d31f1de727c3a2cfecc2c07043848"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_need_help/custom_offer/views/custom_offer_view.dart": {
-    "mtime": 1779425444.8380032,
-    "ast_hash": "daf51207f14ac48fa358dbb55226efc2",
-    "semantic_hash": "daf51207f14ac48fa358dbb55226efc2"
+    "mtime": 1780038711.220022,
+    "ast_hash": "afbece0ef2362c4981afdcd5b83fdf55",
+    "semantic_hash": "afbece0ef2362c4981afdcd5b83fdf55"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_need_help/helper_list/bindings/helper_list_binding.dart": {
     "mtime": 1779779117.1078033,
@@ -460,14 +445,14 @@
     "semantic_hash": "71d4f7ad2f77ec0168e27d62ebd213ea"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_need_help/helper_list/controllers/helper_list_controller.dart": {
-    "mtime": 1779861186.0844624,
-    "ast_hash": "8d4f2bb7e424d1fad0071048734d4b07",
-    "semantic_hash": "8d4f2bb7e424d1fad0071048734d4b07"
+    "mtime": 1779869041.9957721,
+    "ast_hash": "b751d575d9f1081b9945e9cb5def13cd",
+    "semantic_hash": "b751d575d9f1081b9945e9cb5def13cd"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_need_help/helper_list/views/helper_list_view.dart": {
-    "mtime": 1779860770.6820257,
-    "ast_hash": "ae7ee37e7f6a5b92b4d654234700c15c",
-    "semantic_hash": "ae7ee37e7f6a5b92b4d654234700c15c"
+    "mtime": 1779869083.2447288,
+    "ast_hash": "9cbfbd3ea644bf0bc79812ee0a074c40",
+    "semantic_hash": "9cbfbd3ea644bf0bc79812ee0a074c40"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_need_help/dashboard/bindings/dashboard_binding.dart": {
     "mtime": 1779779697.203172,
@@ -595,19 +580,19 @@
     "semantic_hash": "9bc23aa30499be8d352f85c6d29115de"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_need_help/helper_profile/bindings/helper_profile_binding.dart": {
-    "mtime": 1779604915.4458182,
-    "ast_hash": "c735caee136247c1c358633ef8784d63",
-    "semantic_hash": "c735caee136247c1c358633ef8784d63"
+    "mtime": 1779863217.6157331,
+    "ast_hash": "3de705d0a7936343d6ce0722db03935d",
+    "semantic_hash": "3de705d0a7936343d6ce0722db03935d"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_need_help/helper_profile/controllers/helper_profile_controller.dart": {
-    "mtime": 1779604894.8306706,
-    "ast_hash": "e4f4d19bbb23ee39af755657e2c10cdd",
-    "semantic_hash": "e4f4d19bbb23ee39af755657e2c10cdd"
+    "mtime": 1779863211.088521,
+    "ast_hash": "caea11297ea4a23e1d83e1fbbfccc680",
+    "semantic_hash": "caea11297ea4a23e1d83e1fbbfccc680"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_need_help/helper_profile/views/helper_profile_view.dart": {
-    "mtime": 1779605022.9794083,
-    "ast_hash": "964d60198d0a243344954c2e7eaac56d",
-    "semantic_hash": "964d60198d0a243344954c2e7eaac56d"
+    "mtime": 1780033361.6534102,
+    "ast_hash": "c21d8f60e4423c585630d27f044e8326",
+    "semantic_hash": "c21d8f60e4423c585630d27f044e8326"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/i_need_help/create_task/bindings/create_task_binding.dart": {
     "mtime": 1779605526.0776672,
@@ -710,14 +695,14 @@
     "semantic_hash": "42a3962a13c854a0c95a9a5eb23eb885"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/message/controllers/message_controller.dart": {
-    "mtime": 1779609442.2722058,
-    "ast_hash": "e9b65ab3368fbcf3c11f077e428eb892",
-    "semantic_hash": "e9b65ab3368fbcf3c11f077e428eb892"
+    "mtime": 1780038609.4719956,
+    "ast_hash": "08f6cf10ba42212eb2bc83278b8d9d1b",
+    "semantic_hash": "08f6cf10ba42212eb2bc83278b8d9d1b"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/message/views/chat_view.dart": {
-    "mtime": 1779607432.8455195,
-    "ast_hash": "ea1ef6bbd3d60ed027dddda5645a57b3",
-    "semantic_hash": "ea1ef6bbd3d60ed027dddda5645a57b3"
+    "mtime": 1780037855.000771,
+    "ast_hash": "37c502b75c6d859d2e820de52cbdef66",
+    "semantic_hash": "37c502b75c6d859d2e820de52cbdef66"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/modules/message/views/message_list_view.dart": {
     "mtime": 1779607457.935065,
@@ -835,9 +820,9 @@
     "semantic_hash": "2413f3372524d17d4e75ae391afaf3d6"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/service/api_service.dart": {
-    "mtime": 1779860266.9788017,
-    "ast_hash": "7b23b24d941e62971fb500d8198e6c22",
-    "semantic_hash": "7b23b24d941e62971fb500d8198e6c22"
+    "mtime": 1779866397.9378698,
+    "ast_hash": "afacc202adaefbcd3b2165a9f8942896",
+    "semantic_hash": "afacc202adaefbcd3b2165a9f8942896"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/service/shared_prefs_helper.dart": {
     "mtime": 1779601607.9842105,
@@ -880,9 +865,9 @@
     "semantic_hash": "a989b58be4942532d61200592199ea26"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/data/repositories/helper_repository.dart": {
-    "mtime": 1779861383.1748261,
-    "ast_hash": "0c6acd17c44f9e42d2efacc7984c2b6d",
-    "semantic_hash": "0c6acd17c44f9e42d2efacc7984c2b6d"
+    "mtime": 1779869021.735616,
+    "ast_hash": "7b6d5933cd3b26f8d7b255461bdc4d32",
+    "semantic_hash": "7b6d5933cd3b26f8d7b255461bdc4d32"
   },
   "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/data/models/user_model.dart": {
     "mtime": 1779632146.5556571,
@@ -923,5 +908,10 @@
     "mtime": 1779782972.2318542,
     "ast_hash": "ae2dd820e0a15d2c4e0c40ccbb5ffeac",
     "semantic_hash": "ae2dd820e0a15d2c4e0c40ccbb5ffeac"
+  },
+  "/Users/sadid/development/flutter_project/working_hiring_app/lib/app/service/websocket_service.dart": {
+    "mtime": 1780037841.1659021,
+    "ast_hash": "96f90888f576a93b4fe5941f7c909306",
+    "semantic_hash": "96f90888f576a93b4fe5941f7c909306"
   }
 }

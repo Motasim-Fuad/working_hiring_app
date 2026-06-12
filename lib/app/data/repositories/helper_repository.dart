@@ -243,6 +243,20 @@ class HelperRepository {
         .toList();
   }
 
+  Future<List<HelperListModel>> getSavedHelpers({String? profileType}) async {
+    _client.profileType = profileType;
+    final response = await _client.get(url: _fullUrl(ApiUrl.savedHelpers));
+    final data = parseApiResponse(response);
+    final list = data is List ? data : (data as Map)['results'] as List;
+    return list
+        .map((e) {
+          final item = e as Map<String, dynamic>;
+          final helper = item['helper'] as Map<String, dynamic>? ?? item;
+          return HelperListModel.fromJson(helper);
+        })
+        .toList();
+  }
+
   Future<void> saveHelper(int helperId, {String? profileType}) async {
     _client.profileType = profileType;
     await _client.post(
@@ -304,5 +318,10 @@ class HelperRepository {
     );
     final data = parseApiResponse(response);
     return data as Map<String, dynamic>;
+  }
+
+  Future<void> deleteHelperProfile() async {
+    _client.profileType = 'provider';
+    await _client.delete(url: _fullUrl(ApiUrl.helperProfile));
   }
 }

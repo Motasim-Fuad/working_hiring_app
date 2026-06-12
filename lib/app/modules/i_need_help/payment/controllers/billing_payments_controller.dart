@@ -1,18 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../service/api_service.dart';
+import '../../../../service/api_url.dart';
 
 class PaymentMethod {
   final String id;
   final String last4;
-  final String type; // Visa, Mastercard, Amex
+  final String type;
   final String icon;
+  final bool isDefault;
 
   PaymentMethod({
     required this.id,
     required this.last4,
     required this.type,
     required this.icon,
+    this.isDefault = false,
   });
+
+  factory PaymentMethod.fromJson(Map<String, dynamic> json) {
+    final brand = json['brand'] as String? ?? 'Card';
+    return PaymentMethod(
+      id: json['id'].toString(),
+      last4: json['last4'] as String? ?? '****',
+      type: brand,
+      icon: _iconForBrand(brand),
+      isDefault: json['is_default'] as bool? ?? false,
+    );
+  }
+
+  static String _iconForBrand(String? brand) {
+    switch (brand?.toUpperCase()) {
+      case 'MASTERCARD':
+        return 'assets/icons/icon_mastercard.svg';
+      default:
+        return 'assets/icons/icon_visa.svg';
+    }
+  }
 }
 
 class VoucherModel {
@@ -20,76 +44,241 @@ class VoucherModel {
   final String amount;
   final String title;
   final String code;
+  final bool isUsed;
 
   VoucherModel({
     required this.id,
     required this.amount,
     required this.title,
     required this.code,
+    this.isUsed = false,
   });
+
+  factory VoucherModel.fromJson(Map<String, dynamic> json) {
+    final discountType = json['discount_type'] as String? ?? 'FLAT';
+    final value = json['value'] as String? ?? '0';
+    final displayAmount = discountType == 'PERCENTAGE' ? '$value%' : '\$$value';
+    return VoucherModel(
+      id: json['id'].toString(),
+      amount: displayAmount,
+      title: '$displayAmount Discount',
+      code: json['code'] as String? ?? '',
+      isUsed: json['is_used'] as bool? ?? false,
+    );
+  }
 }
 
 class BillingPaymentsController extends GetxController {
+  late final ApiClient _client;
+
   final RxList<PaymentMethod> paymentMethods = <PaymentMethod>[].obs;
-  
-  // Voucher Reactive Variables
+  final RxBool isLoadingMethods = false.obs;
+
   final RxList<VoucherModel> availableVouchers = <VoucherModel>[].obs;
   final Rx<VoucherModel?> selectedVoucher = Rx<VoucherModel?>(null);
   final TextEditingController voucherCodeController = TextEditingController();
+  final RxBool isApplyingVoucher = false.obs;
+
+  String get _base => ApiUrl.baseUrl;
 
   @override
   void onInit() {
     super.onInit();
-    _loadDummyData();
-    _loadDummyVouchers();
+    _client = Get.find<ApiClient>();
+    loadPaymentMethods();
+    loadVouchers();
   }
 
-  void _loadDummyData() {
-    // delay to simulate API
-    Future.delayed(const Duration(milliseconds: 500), () {
-      paymentMethods.value = [
-        PaymentMethod(
-          id: '1',
-          last4: '9380',
-          type: 'Visa',
-          icon: 'assets/icons/icon_visa.svg',
-        ),
-      ];
-    });
+  Future<void> loadPaymentMethods() async {
+    isLoadingMethods.value = true;
+    try {
+      _client.profileType = 'customer';
+      final response = await _client.get(url: '$_base${ApiUrl.customerPaymentMethods}');
+      final body = response.body;
+      if (body is Map && body['status'] == true) {
+        final list = body['data'] as List<dynamic>? ?? [];
+        paymentMethods.value = list
+            .map((e) => PaymentMethod.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+    } catch (_) {
+      // keep empty on error
+    } finally {
+      isLoadingMethods.value = false;
+    }
   }
 
-  void _loadDummyVouchers() {
-    availableVouchers.value = [
-      VoucherModel(id: '1', amount: '\$100', title: '\$100 Discount', code: 'GET\$100'),
-      VoucherModel(id: '2', amount: '\$200', title: '\$200 Discount', code: 'PROMO200'),
-      VoucherModel(id: '3', amount: '\$300', title: '\$300 Discount', code: 'SAVE300'),
-    ];
+  Future<void> loadVouchers() async {
+    try {
+      _client.profileType = 'customer';
+      final response = await _client.get(url: '$_base${ApiUrl.myVouchers}');
+      final body = response.body;
+      if (body is Map && body['status'] == true) {
+        final list = body['data'] as List<dynamic>? ?? [];
+        availableVouchers.value = list
+            .where((e) => (e as Map<String, dynamic>)['is_used'] != true)
+            .map((e) => VoucherModel.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+    } catch (_) {
+      // keep empty on error
+    }
   }
 
   void selectVoucher(VoucherModel voucher) {
     selectedVoucher.value = voucher;
   }
 
-  void applyNewVoucherCode(String code) {
-    if (code.trim().isNotEmpty) {
-      final newVoucher = VoucherModel(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        amount: '\$50', // Default amount for new vouchers
-        title: '\$50 Discount',
-        code: code.trim().toUpperCase(),
-      );
-      availableVouchers.add(newVoucher);
-      voucherCodeController.clear();
-      Get.snackbar("Success", "Voucher $code applied successfully",
-          snackPosition: SnackPosition.BOTTOM);
-    } else {
+  Future<void> applyNewVoucherCode(String code) async {
+    if (code.trim().isEmpty) {
       Get.snackbar("Error", "Please enter a voucher code",
+          snackPosition: SnackPosition.BOTTOM);
+      return;
+    }
+    isApplyingVoucher.value = true;
+    try {
+      _client.profileType = 'customer';
+      final response = await _client.post(
+        url: '$_base${ApiUrl.addVoucher}',
+        body: {'voucher_code': code.trim().toUpperCase()},
+      );
+      final body = response.body;
+      if (body is Map && body['status'] == true) {
+        voucherCodeController.clear();
+        await loadVouchers();
+        Get.snackbar("Success", "Voucher added to your account",
+            snackPosition: SnackPosition.BOTTOM);
+      } else {
+        final msg = body is Map ? (body['message'] ?? 'Invalid voucher code.') : 'Invalid voucher code.';
+        Get.snackbar("Error", msg.toString(), snackPosition: SnackPosition.BOTTOM);
+      }
+    } catch (_) {
+      Get.snackbar("Error", "Failed to add voucher. Please try again.",
+          snackPosition: SnackPosition.BOTTOM);
+    } finally {
+      isApplyingVoucher.value = false;
+    }
+  }
+
+  Future<void> addPaymentMethod({
+    required String provider,
+    required String methodType,
+    required String paymentToken,
+    String? brand,
+    String? last4,
+    bool isDefault = false,
+  }) async {
+    try {
+      _client.profileType = 'customer';
+      final body = <String, dynamic>{
+        'provider': provider,
+        'method_type': methodType,
+        'payment_token': paymentToken,
+        'is_default': isDefault,
+      };
+      if (brand != null) body['brand'] = brand;
+      if (last4 != null) body['last4'] = last4;
+      final response = await _client.post(
+        url: '$_base${ApiUrl.customerPaymentMethods}',
+        body: body,
+      );
+      final respBody = response.body as Map?;
+      if (respBody != null && respBody['status'] == true) {
+        await loadPaymentMethods();
+        Get.snackbar("Success", "Payment method added.",
+            snackPosition: SnackPosition.BOTTOM);
+      } else {
+        final msg = (respBody?['message'] ?? 'Failed to add payment method.').toString();
+        Get.snackbar("Error", msg, snackPosition: SnackPosition.BOTTOM);
+      }
+    } catch (_) {
+      Get.snackbar("Error", "Failed to add payment method. Please try again.",
           snackPosition: SnackPosition.BOTTOM);
     }
   }
 
-  void editPaymentMethod(String id) {
-    // Logic to edit payment method
+  Future<void> editPaymentMethod(String id, Map<String, dynamic> updates) async {
+    try {
+      _client.profileType = 'customer';
+      final response = await _client.patch(
+        url: '$_base${ApiUrl.customerPaymentMethods}$id/',
+        body: updates,
+      );
+      final body = response.body;
+      if (body is Map && body['status'] == true) {
+        await loadPaymentMethods();
+      } else {
+        final msg = body is Map ? (body['message'] ?? 'Failed to update payment method.') : 'Failed to update payment method.';
+        Get.snackbar("Error", msg.toString(), snackPosition: SnackPosition.BOTTOM);
+      }
+    } catch (_) {
+      Get.snackbar("Error", "Failed to update payment method.",
+          snackPosition: SnackPosition.BOTTOM);
+    }
+  }
+
+  Future<void> setDefaultPaymentMethod(String id) async {
+    try {
+      _client.profileType = 'customer';
+      await _client.post(
+        url: '$_base${ApiUrl.customerPaymentMethods}$id/set-default/',
+        body: {},
+      );
+      await loadPaymentMethods();
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message, snackPosition: SnackPosition.BOTTOM);
+    } catch (_) {
+      Get.snackbar("Error", "Failed to set default payment method.",
+          snackPosition: SnackPosition.BOTTOM);
+    }
+  }
+
+  final RxBool isApplyingVoucherPreview = false.obs;
+
+  Future<Map<String, dynamic>?> applyVoucherPreview(String code, String orderAmount) async {
+    isApplyingVoucherPreview.value = true;
+    try {
+      _client.profileType = 'customer';
+      final response = await _client.post(
+        url: '$_base${ApiUrl.applyVoucher}',
+        body: {'code': code.trim().toUpperCase(), 'order_amount': orderAmount},
+      );
+      final body = response.body;
+      if (body is Map && body['status'] == true) {
+        return body.cast<String, dynamic>();
+      } else {
+        final msg = body is Map ? (body['message'] ?? 'Invalid voucher.') : 'Invalid voucher.';
+        Get.snackbar("Error", msg.toString(), snackPosition: SnackPosition.BOTTOM);
+        return null;
+      }
+    } catch (_) {
+      Get.snackbar("Error", "Failed to apply voucher.",
+          snackPosition: SnackPosition.BOTTOM);
+      return null;
+    } finally {
+      isApplyingVoucherPreview.value = false;
+    }
+  }
+
+  void showEditPaymentMethodDialog(PaymentMethod method) {
+    final isDefaultCtrl = method.isDefault.obs;
+    Get.defaultDialog(
+      title: 'Edit Payment Method',
+      content: Obx(
+        () => CheckboxListTile(
+          title: const Text('Set as default'),
+          value: isDefaultCtrl.value,
+          onChanged: (v) => isDefaultCtrl.value = v ?? false,
+        ),
+      ),
+      textConfirm: 'Save',
+      textCancel: 'Cancel',
+      confirmTextColor: Colors.white,
+      onConfirm: () {
+        Get.back();
+        editPaymentMethod(method.id, {'is_default': isDefaultCtrl.value});
+      },
+    );
   }
 
   void removePaymentMethod(String id) {
@@ -100,9 +289,19 @@ class BillingPaymentsController extends GetxController {
       textConfirm: 'Remove',
       confirmTextColor: Colors.white,
       buttonColor: Colors.red,
-      onConfirm: () {
-        paymentMethods.removeWhere((element) => element.id == id);
+      onConfirm: () async {
         Get.back();
+        try {
+          _client.profileType = 'customer';
+          await _client.delete(
+            url: '$_base${ApiUrl.customerPaymentMethods}$id/',
+            isBasic: false,
+            code: 200,
+          );
+          await loadPaymentMethods();
+        } catch (_) {
+          paymentMethods.removeWhere((e) => e.id == id);
+        }
       },
     );
   }

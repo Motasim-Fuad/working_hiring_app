@@ -11,9 +11,15 @@ class UserRepository {
   String _fullUrl(String path) => '${ApiUrl.baseUrl}$path';
 
   /// Get the currently authenticated user's profile.
+  /// The /current-user/ endpoint uses user_mode as a query param (CUSTOMER/PROVIDER),
+  /// not the profile-type header used by other endpoints.
   Future<UserModel> getCurrentUser({String? profileType}) async {
     _client.profileType = profileType;
-    final response = await _client.get(url: _fullUrl(ApiUrl.currentUser));
+    var url = _fullUrl(ApiUrl.currentUser);
+    if (profileType != null && profileType.isNotEmpty) {
+      url += '?user_mode=${profileType.toUpperCase()}';
+    }
+    final response = await _client.get(url: url);
     final data = parseApiResponse(response);
     return UserModel.fromJson(data as Map<String, dynamic>);
   }
@@ -85,6 +91,23 @@ class UserRepository {
     );
   }
 
+  /// Get the user's current language preference from the backend.
+  Future<String?> getLanguage() async {
+    final response = await _client.get(url: _fullUrl(ApiUrl.userLanguage));
+    try {
+      final data = parseApiResponse(response);
+      if (data is Map) return data['language'] as String?;
+    } on ApiException {
+      return null;
+    }
+    return null;
+  }
+
+  /// Delete the current user's account.
+  Future<void> deleteAccount() async {
+    await _client.delete(url: _fullUrl(ApiUrl.currentUser));
+  }
+
   // ----- Provider Verification -----
 
   Future<Map<String, dynamic>?> getVerificationStatus({String? profileType}) async {
@@ -112,5 +135,55 @@ class UserRepository {
       ],
     );
     parseApiResponse(response);
+  }
+
+  // ----- Referrals -----
+
+  Future<String?> getReferralCode() async {
+    final response = await _client.get(url: _fullUrl(ApiUrl.myReferralCode));
+    try {
+      final data = parseApiResponse(response);
+      if (data is Map) return data['referral_code'] as String?;
+    } on ApiException {
+      return null;
+    }
+    return null;
+  }
+
+  Future<List<Map<String, dynamic>>> getMyReferrals() async {
+    final response = await _client.get(url: _fullUrl(ApiUrl.myReferrals));
+    try {
+      final data = parseApiResponse(response);
+      final list = data is List ? data : (data as Map)['data'] as List? ?? [];
+      return list.cast<Map<String, dynamic>>();
+    } on ApiException {
+      return [];
+    }
+  }
+
+  // ----- Reviews -----
+
+  Future<List<Map<String, dynamic>>> getCustomerReviews() async {
+    _client.profileType = 'customer';
+    final response = await _client.get(url: _fullUrl(ApiUrl.customerReviews));
+    try {
+      final data = parseApiResponse(response);
+      final list = data is List ? data : (data as Map)['data'] as List? ?? [];
+      return list.cast<Map<String, dynamic>>();
+    } on ApiException {
+      return [];
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getProviderReviews() async {
+    _client.profileType = 'provider';
+    final response = await _client.get(url: _fullUrl(ApiUrl.providerReviews));
+    try {
+      final data = parseApiResponse(response);
+      final list = data is List ? data : (data as Map)['data'] as List? ?? [];
+      return list.cast<Map<String, dynamic>>();
+    } on ApiException {
+      return [];
+    }
   }
 }

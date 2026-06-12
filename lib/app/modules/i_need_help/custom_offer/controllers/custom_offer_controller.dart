@@ -1,10 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../data/models/category_model.dart';
+import '../../../../data/repositories/category_repository.dart';
 import '../../../../data/repositories/chat_repository.dart';
+import '../../../../data/repositories/order_repository.dart';
 import '../../../../service/api_service.dart';
 import '../../../message/controllers/message_controller.dart';
 import '../../../message/views/chat_view.dart';
+
 class CustomOfferController extends GetxController {
+  final OrderRepository _orderRepo;
+  final ChatRepository _chatRepo;
+  final CategoryRepository _categoryRepo;
+
+  CustomOfferController(this._orderRepo, this._chatRepo, this._categoryRepo);
+
   // Arguments
   String workerID = '';
   String workerName = '';
@@ -24,6 +34,10 @@ class CustomOfferController extends GetxController {
   final Rx<TimeOfDay?> selectedTime = Rx<TimeOfDay?>(null);
   final RxDouble budget = 50.0.obs;
   final RxList<String> photos = <String>[].obs;
+
+  // Category picker
+  final RxList<CategoryModel> categories = <CategoryModel>[].obs;
+  final Rx<CategoryModel?> selectedCategoryModel = Rx<CategoryModel?>(null);
 
   // Lists matching CreateTaskController structure
   final RxList<String> subCategories = [
@@ -52,6 +66,26 @@ class CustomOfferController extends GetxController {
         budget.value = val.clamp(0, 500);
       }
     });
+
+    _loadCategories();
+  }
+
+  Future<void> _loadCategories() async {
+    try {
+      final list = await _categoryRepo.getCategories();
+      categories.value = list;
+      // Pre-select category by matching the name passed as argument
+      if (categoryID.isNotEmpty) {
+        final intId = int.tryParse(categoryID);
+        if (intId != null) {
+          selectedCategoryModel.value = list.firstWhereOrNull((c) => c.id == intId);
+        } else {
+          selectedCategoryModel.value = list.firstWhereOrNull(
+            (c) => c.title?.toLowerCase() == categoryID.toLowerCase(),
+          );
+        }
+      }
+    } catch (_) {}
   }
 
   void updateBudget(double value) {
@@ -64,67 +98,110 @@ class CustomOfferController extends GetxController {
     Get.back(); // close bottom sheet
   }
 
-  void startQuoteExpiryTimer() {
-    // TODO: Trigger this timer logic on the backend or state manager once the helper responds.
-    debugPrint("startQuoteExpiryTimer placeholder called");
-  }
-
-  void onSendOffer() {
+  Future<void> onSendOffer() async {
     if (taskTitleController.text.isEmpty) {
-      Get.snackbar("Error", "Please fill out the task title", colorText: Colors.red);
+      Get.snackbar("Error", "Please fill out the task title",
+          colorText: Colors.red);
       return;
     }
 
-    if (!Get.isRegistered<MessageController>()) {
-      if (!Get.isRegistered<ChatRepository>()) {
-        Get.put(ChatRepository(Get.find<ApiClient>()), permanent: true);
-      }
-      Get.put(MessageController(Get.find<ChatRepository>()));
+    if (workerID.isEmpty) {
+      Get.snackbar("Error", "Worker not selected", colorText: Colors.red);
+      return;
     }
-    final msgCtrl = Get.find<MessageController>();
 
-    // Find or create chat
-    ChatModel chat;
+    final category = selectedCategoryModel.value;
+    if (category == null) {
+      Get.snackbar("Error", "Please select a category",
+          colorText: Colors.red);
+      return;
+    }
+
     try {
-      chat = msgCtrl.chats.firstWhere((c) => c.name == workerName);
-    } catch (_) {
-      chat = ChatModel(
-        name: workerName,
-        avatar: workerAvatar.isNotEmpty ? workerAvatar : 'assets/images/user.png',
-        lastMessage: 'Request Form Sent',
-        timeAgo: 'Just now',
+      // 1. Create the order on the backend
+      final payload = <String, dynamic>{
+        'title': taskTitleController.text.trim(),
+        'description': detailsController.text.trim(),
+        'category': category.id,
+        'amount': double.parse(budget.value.toStringAsFixed(2)),
+        'area': addressController.text.trim(),
+        'lat': 0.0,
+        'lng': 0.0,
+        'provider_id': int.tryParse(workerID) ?? 0,
+      };
+
+      if (selectedDate.value != null) {
+        payload['working_date'] =
+            '${selectedDate.value!.year}-${selectedDate.value!.month.toString().padLeft(2, '0')}-${selectedDate.value!.day.toString().padLeft(2, '0')}';
+      }
+      if (selectedTime.value != null) {
+        final t = selectedTime.value!;
+        payload['working_start_time'] =
+            '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+      }
+
+      await _orderRepo.createOrder(payload);
+
+      // 2. Create/get the chat room on the backend
+      final room = await _chatRepo.startChat(int.tryParse(workerID) ?? 0);
+
+      // 3. Ensure MessageController exists with the updated room list
+      if (!Get.isRegistered<MessageController>()) {
+        Get.put(MessageController(_chatRepo, _orderRepo));
+      }
+      final msgCtrl = Get.find<MessageController>();
+      await msgCtrl.loadRooms();
+
+      // 4. Find or create the chat in MessageController
+      ChatModel chat;
+      try {
+        chat = msgCtrl.chats.firstWhere((c) => c.roomUuid == room.uuid);
+      } catch (_) {
+        chat = ChatModel(
+          name: workerName,
+          avatar: workerAvatar.isNotEmpty ? workerAvatar : '',
+          lastMessage: taskTitleController.text,
+          timeAgo: 'Just now',
+          roomUuid: room.uuid,
+          roomId: room.id,
+        );
+        msgCtrl.chats.add(chat);
+      }
+
+      // 5. Add offer message locally for immediate feedback
+      final offerMsg = MessageModel(
+        text: 'Request Form',
+        isMe: true,
+        time: 'Now',
+        type: MessageType.offer,
+        taskTitle: taskTitleController.text,
+        category: selectedCategory.value,
+        address: addressController.text,
+        date: selectedDate.value,
+        timeSlot: selectedTime.value != null
+            ? "${selectedTime.value!.hour}:${selectedTime.value!.minute.toString().padLeft(2, '0')}"
+            : '',
+        proposedBudget: budget.value,
+        offerStatus: 'sent',
+        jobState: 'sent',
+        description: detailsController.text,
       );
-      msgCtrl.chats.add(chat);
+
+      chat.messages.add(offerMsg);
+
+      // Close bottom sheet if any
+      if (Get.isBottomSheetOpen == true) {
+        Get.back();
+      }
+
+      // Navigate to ChatView
+      Get.off(() => ChatView(chat: chat));
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (e) {
+      debugPrint('CustomOfferController.onSendOffer error: $e');
+      Get.snackbar("Error", "Failed to send offer. Please try again.");
     }
-
-    // Add offer message
-    final offerMsg = MessageModel(
-      text: 'Request Form',
-      isMe: true,
-      time: 'Now',
-      type: MessageType.offer,
-      taskTitle: taskTitleController.text,
-      category: selectedCategory.value,
-      address: addressController.text,
-      date: selectedDate.value,
-      timeSlot: selectedTime.value != null ? "${selectedTime.value!.hour}:${selectedTime.value!.minute.toString().padLeft(2, '0')}" : '',
-      proposedBudget: budget.value,
-      offerStatus: 'sent', // Hardcoded as per instructions
-      job_state: 'sent',   // Hardcoded as per instructions
-    );
-
-    chat.messages.add(offerMsg);
-
-    // Placeholder for timer logic
-    startQuoteExpiryTimer();
-
-    // Close bottom sheet if any
-    if (Get.isBottomSheetOpen == true) {
-      Get.back();
-    }
-
-    // Navigate to ChatView
-    Get.off(() => ChatView(chat: chat));
   }
 
   @override

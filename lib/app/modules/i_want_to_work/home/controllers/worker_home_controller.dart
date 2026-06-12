@@ -295,7 +295,7 @@ class WorkerHomeController extends GetxController {
     try {
       final dateStr = DateFormat('dd-MM-yyyy').format(date);
       await _availabilityRepo.setSpecialDate(dateStr, {
-        'date_status': isAvailable ? 'available' : 'not_available',
+        'date_status': isAvailable ? 'AVAILABLE' : 'UNAVAILABLE',
         if (startTime != null) 'start_time': startTime,
         if (endTime != null) 'end_time': endTime,
       });
@@ -364,8 +364,10 @@ class WorkerHomeController extends GetxController {
 
     try {
       final dateStr = DateFormat('dd-MM-yyyy').format(date);
+      final slotParts = slot.split(' - ');
       await _availabilityRepo.setSlotException(dateStr, {
-        'slot': slot,
+        'start_time': slotParts[0].trim(),
+        'end_time': slotParts.length > 1 ? slotParts[1].trim() : '',
         'is_available': states[slot] == SlotState.available,
       });
     } on ApiException catch (e) {

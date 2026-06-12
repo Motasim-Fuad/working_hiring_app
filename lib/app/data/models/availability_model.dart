@@ -16,10 +16,17 @@ class WeeklyDayAvailability {
   bool get isAvailable => dayStatus == 'AVAILABLE';
 
   factory WeeklyDayAvailability.fromJson(Map<String, dynamic> json) {
+    final rawStatus = json['day_status'];
+    final String dayStatus;
+    if (rawStatus is int) {
+      dayStatus = rawStatus == 1 ? 'AVAILABLE' : 'OFF';
+    } else {
+      dayStatus = (rawStatus as String?) ?? 'OFF';
+    }
     return WeeklyDayAvailability(
       id: json['id'] as int,
       day: json['day'] as String? ?? '',
-      dayStatus: json['day_status'] as String? ?? 'OFF',
+      dayStatus: dayStatus,
       startTime: json['start_time'] as String?,
       endTime: json['end_time'] as String?,
     );
@@ -41,7 +48,7 @@ class DateSlot {
   factory DateSlot.fromJson(Map<String, dynamic> json) {
     return DateSlot(
       slot: json['slot'] as String,
-      status: json['status'] as String? ?? 'UNAVAILABLE',
+      status: (json['status'] as String? ?? 'unavailable').toUpperCase(),
     );
   }
 }

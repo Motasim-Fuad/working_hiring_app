@@ -4,6 +4,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_images.dart';
+import '../../../../data/repositories/category_repository.dart';
+import '../../../../data/repositories/chat_repository.dart';
+import '../../../../data/repositories/order_repository.dart';
+import '../../../../service/api_service.dart';
 import '../../create_task/widgets/location_picker_dialog.dart';
 import '../controllers/custom_offer_controller.dart';
 
@@ -12,8 +16,17 @@ class CreateCustomOfferView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Inject the controller instance
-    final controller = Get.put(CustomOfferController());
+    // Inject the controller with required dependencies
+    if (!Get.isRegistered<CategoryRepository>()) {
+      Get.put(CategoryRepository(Get.find<ApiClient>()));
+    }
+    final controller = Get.put(
+      CustomOfferController(
+        Get.find<OrderRepository>(),
+        Get.find<ChatRepository>(),
+        Get.find<CategoryRepository>(),
+      ),
+    );
     
     return Scaffold(
       backgroundColor: Colors.white,
@@ -117,6 +130,12 @@ class CreateCustomOfferView extends StatelessWidget {
               minLines: 4,
               maxLines: 4,
             ),
+
+            const SizedBox(height: 16),
+
+            _buildLabel("Category"),
+            const SizedBox(height: 8),
+            _buildCategoryField(controller),
 
             const SizedBox(height: 16),
 
@@ -273,6 +292,96 @@ class CreateCustomOfferView extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildCategoryField(CustomOfferController controller) {
+    return Obx(() {
+      final selected = controller.selectedCategoryModel.value;
+      final cats = controller.categories;
+
+      return InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: cats.isEmpty
+            ? null
+            : () {
+                Get.bottomSheet(
+                  Container(
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(height: 12),
+                        Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade300,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Text(
+                            "Select Category",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        Flexible(
+                          child: ListView.builder(
+                            shrinkWrap: true,
+                            itemCount: cats.length,
+                            itemBuilder: (_, i) {
+                              final cat = cats[i];
+                              final isSelected = cat.id == selected?.id;
+                              return ListTile(
+                                title: Text(cat.title ?? 'Category ${cat.id}'),
+                                trailing: isSelected
+                                    ? const Icon(Icons.check, color: Color(0xFF6CA34D))
+                                    : null,
+                                onTap: () {
+                                  controller.selectedCategoryModel.value = cat;
+                                  Get.back();
+                                },
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                    ),
+                  ),
+                );
+              },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: const Color(0xFFE5E5E5)),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  selected?.title ?? (cats.isEmpty ? 'Loading...' : 'Select category'),
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: selected == null ? const Color(0xFF9E9E9E) : AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              const Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
+            ],
+          ),
+        ),
+      );
+    });
   }
 
   Widget _buildLabel(String text) {

@@ -71,6 +71,10 @@ class HomeController extends GetxController {
   }
 
   Future<void> loadInitialData() async {
+    // Trigger backend get_or_create for CustomerProfile before any customer API calls.
+    try {
+      await _userRepo.getCurrentUser(profileType: 'customer');
+    } catch (_) {}
     await loadAddresses();
     if (userAddresses.isEmpty) {
       Get.snackbar(
@@ -132,7 +136,12 @@ class HomeController extends GetxController {
   Future<void> loadRecommendedHelpers() async {
     isLoadingHelpers.value = true;
     try {
-      recommendedHelpers.value = await _helperRepo.getRecommendedHelpers(profileType: 'customer');
+      final addr = userAddresses.isNotEmpty ? userAddresses.first : null;
+      recommendedHelpers.value = await _helperRepo.getRecommendedHelpers(
+        lat: addr?.lat,
+        lng: addr?.lng,
+        profileType: 'customer',
+      );
     } on ApiException catch (_) {
       Get.snackbar('Error', 'Could not load recommended helpers');
     } catch (_) {

@@ -98,4 +98,39 @@ class MyJobController extends GetxController {
       Get.snackbar("Error", e.message);
     }
   }
+
+  Future<void> setWorkHour(int id, int hours, {String? message}) async {
+    try {
+      await _orderRepo.setWorkHour(id, hours, message: message);
+      await loadJobs();
+      Get.snackbar("Success", "$hours hours set for the job.");
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    }
+  }
+
+  Future<void> proposeNewTime(int id, String date, String time, String message) async {
+    try {
+      await _orderRepo.providerProposeNewTime(
+        id,
+        action: 'create',
+        date: date,
+        time: time,
+        message: message,
+      );
+      await loadJobs();
+      Get.snackbar("Success", "New time proposed.");
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    }
+  }
+
+  Future<void> cancelAcceptJob(int orderId, int changesRequestId, String action) async {
+    try {
+      await _orderRepo.cancelAcceptProvider(orderId, changesRequestId, action);
+      await loadJobs();
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    }
+  }
 }

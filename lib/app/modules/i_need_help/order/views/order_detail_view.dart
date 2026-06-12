@@ -164,10 +164,11 @@ class OrderDetailView extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Text(
-                    "${AppStrings.orderOtp.tr}: 456987",
-                    style: const TextStyle(fontSize: 14, color: Color(0xFF999999)),
-                  ),
+                  if (order.confirmationOtp != null)
+                    Text(
+                      "${AppStrings.orderOtp.tr}: ${order.confirmationOtp}",
+                      style: const TextStyle(fontSize: 14, color: Color(0xFF999999)),
+                    ),
                   const SizedBox(height: 24),
                   Text(
                     AppStrings.details.tr,

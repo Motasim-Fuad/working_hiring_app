@@ -90,12 +90,15 @@ class ApiUrl {
 
   // ==================== Chat ====================
   static const startChat = "/room/start-chat/";
+  static const allRooms = "/room/";
   static const customerRooms = "/room/customer/";
   static const providerRooms = "/room/provider/";
-  static String roomMessages(String uuid) => "/room/$uuid/message/";
+  // GET /room/{room_pk}/message/ — room_pk is the integer ChatRoom ID
+  static String roomMessages(int roomId) => "/room/$roomId/message/";
 
   // ==================== Notifications ====================
   static const notifications = "/notifications/";
+  static String notificationDetail(int id) => "/notifications/$id/";
 
   // ==================== Payments ====================
   static const customerPaymentMethods = "/user/customer/payment-methods/";
@@ -109,11 +112,14 @@ class ApiUrl {
 
   // ==================== Tickets ====================
   static const tickets = "/tickets/";
+  static String ticketDetail(int id) => "/tickets/$id/";
+  static String ticketReply(int id) => "/tickets/$id/reply/";
+  static String ticketClose(int id) => "/tickets/$id/close/";
 
   // ==================== Reviews ====================
   static const reviews = "/review/";
-  static const customerReviews = "/review/";
-  static const providerReviews = "/review/";
+  static const customerReviews = "/user/reviews/customer/";
+  static const providerReviews = "/user/reviews/provider/";
 
   // ==================== Misc ====================
   static const activity = "/activity/";

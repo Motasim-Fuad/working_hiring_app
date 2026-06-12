@@ -47,6 +47,12 @@ class HelperProfileController extends GetxController {
       final data = await _helperRepo.getMyHelperProfile();
       profileData.value = HelperProfileModel.fromJson(data);
       populateEditFields();
+      // If we're on the create profile page but a profile already exists,
+      // redirect to the main dashboard instead of showing the create form.
+      if (Get.currentRoute == Routes.CREATE_HELPER_PROFILE) {
+        Get.offAllNamed(Routes.MAIN);
+        return;
+      }
     } on ApiException catch (_) {
       // Profile may not exist yet — that's OK for new users
       profileData.value = null;
@@ -123,6 +129,19 @@ class HelperProfileController extends GetxController {
   }
 
   Future<void> createProfile() async {
+    // If a profile was already fetched (profileData is not null), the user
+    // already has a helper profile. Redirect to the main dashboard instead
+    // of trying to create a duplicate (which would fail with 500).
+    if (profileData.value != null) {
+      Get.snackbar(
+        'Profile Exists',
+        'You already have a helper profile. Redirecting to dashboard.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      Get.offAllNamed(Routes.MAIN);
+      return;
+    }
+
     try {
       isLoading.value = true;
 

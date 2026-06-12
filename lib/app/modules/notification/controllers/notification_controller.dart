@@ -13,15 +13,16 @@ class NotificationController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    loadNotifications();
+    loadNotifications(showError: false);
   }
 
-  Future<void> loadNotifications() async {
+  Future<void> loadNotifications({bool showError = false}) async {
     isLoading.value = true;
     try {
       notifications.value = await _notifRepo.getNotifications();
     } on ApiException catch (e) {
-      Get.snackbar("Error", e.message);
+      if (showError) Get.snackbar("Error", e.message);
+      // Silently keep the empty list — backend may have a temporary issue.
     } catch (_) {}
     isLoading.value = false;
   }
@@ -41,6 +42,27 @@ class NotificationController extends GetxController {
           extraData: notifications[idx].extraData,
         );
       }
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (_) {
+      Get.snackbar("Error", "Something went wrong.");
+    }
+  }
+
+  Future<void> markAllRead() async {
+    try {
+      await _notifRepo.markAllRead();
+      notifications.value = notifications
+          .map((n) => NotificationModel(
+                id: n.id,
+                type: n.type,
+                title: n.title,
+                message: n.message,
+                createdAt: n.createdAt,
+                isRead: true,
+                extraData: n.extraData,
+              ))
+          .toList();
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {

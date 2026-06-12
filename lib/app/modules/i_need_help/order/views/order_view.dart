@@ -265,12 +265,14 @@ class OrderView extends GetView<OrderController> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: () {
+                          onPressed: () async {
                             if (selectedDate == null) { Get.snackbar("Error", "Please select a date", backgroundColor: Colors.redAccent, colorText: Colors.white); return; }
                             if (selectedTime == null) { Get.snackbar("Error", "Please select a time", backgroundColor: Colors.redAccent, colorText: Colors.white); return; }
                             if (descriptionController.text.trim().isEmpty) { Get.snackbar("Error", "Please provide a description", backgroundColor: Colors.redAccent, colorText: Colors.white); return; }
+                            final dateStr = "${selectedDate!.year}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}";
+                            final timeStr = selectedTime!.format(context);
                             Navigator.pop(context);
-                            Get.snackbar("Success", "New time proposed successfully!", backgroundColor: const Color(0xFF6CA34D), colorText: Colors.white);
+                            await controller.proposeNewTime(order.id, dateStr, timeStr, descriptionController.text.trim());
                           },
                           style: ElevatedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 14),

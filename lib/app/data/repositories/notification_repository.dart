@@ -49,8 +49,20 @@ class NotificationRepository {
         .toList();
   }
 
-  Future<void> markRead(int id) async {
-    await _client.post(url: '${_fullUrl(ApiUrl.notifications)}$id/read/');
+  // GET /notifications/{id}/ auto-marks the notification as read (no POST /read/ endpoint exists).
+  Future<NotificationModel> getNotification(int id) async {
+    final response = await _client.get(url: _fullUrl(ApiUrl.notificationDetail(id)));
+    final data = parseApiResponse(response);
+    return NotificationModel.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<void> markRead(int id) => getNotification(id).then((_) {});
+
+  Future<void> markAllRead() async {
+    await _client.patch(
+      url: _fullUrl(ApiUrl.notifications),
+      body: {'is_read': true},
+    );
   }
 
   Future<void> deleteNotification(int id) async {

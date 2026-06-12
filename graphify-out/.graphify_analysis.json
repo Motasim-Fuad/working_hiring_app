@@ -63,7 +63,6 @@
       "lib_app_modules_message_views_chat_view_dart",
       "lib_app_modules_message_views_chat_view_dart_controllers_message_controller_dart",
       "lib_app_modules_message_views_chat_view_dart_core_constants_app_colors_dart",
-      "lib_app_modules_message_views_chat_view_dart_core_constants_app_strings_dart",
       "lib_app_modules_message_views_chat_view_dart_core_widgets_custom_appbar_custom_app_bar_dart",
       "lib_app_modules_message_views_chat_view_dart_main_controllers_main_controller_dart",
       "lib_app_modules_message_views_chat_view_dart_package_flutter_material_dart",
@@ -81,9 +80,12 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_buildtopprofileandstatussection",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_center",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_chatview",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_chatviewstate",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_column",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_container",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_dispose",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_icon",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_initstate",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_negotiationcardwidget",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_negotiationcardwidgetstate",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_chat_view_dart_padding",
@@ -263,7 +265,6 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_home_views_home_view_dart_inkwell",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_home_views_home_view_dart_listtile",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_home_views_home_view_dart_morecategoriessection",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_home_views_home_view_dart_obx",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_home_views_home_view_dart_onsubmit",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_home_views_home_view_dart_padding",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_home_views_home_view_dart_recentactivitysection",
@@ -310,6 +311,41 @@
       "widgets_proposal_modal_dart"
     ],
     "7": [
+      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart",
+      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_controllers_helper_list_controller_dart",
+      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_core_constants_app_colors_dart",
+      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_core_widgets_custom_appbar_custom_app_bar_dart",
+      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_custom_offer_views_custom_offer_view_dart",
+      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_message_controllers_message_controller_dart",
+      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_message_views_chat_view_dart",
+      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_package_flutter_material_dart",
+      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_package_get_get_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_build",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_buildfilterbottomsheet",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_buildfiltersection",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_buildhelpercard",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_buildsortsection",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_center",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_choicechip",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_container",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_dispose",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_extendedfilterbottomsheet",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_gesturedetector",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_helperlistview",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_helperlistviewstate",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_icon",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_initstate",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_obx",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_onscroll",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_padding",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_row",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_scaffold",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_sizedbox",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_spacer",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_text",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_theme"
+    ],
+    "8": [
       "lib_app_modules_i_need_help_create_task_views_create_task_view_dart",
       "lib_app_modules_i_need_help_create_task_views_create_task_view_dart_controllers_create_task_controller_dart",
       "lib_app_modules_i_need_help_create_task_views_create_task_view_dart_core_constants_app_colors_dart",
@@ -341,7 +377,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_create_task_views_create_task_view_dart_textfield",
       "widgets_location_picker_dialog_dart"
     ],
-    "8": [
+    "9": [
       "lib_app_modules_i_want_to_work_home_views_worker_home_view_dart",
       "lib_app_modules_i_want_to_work_home_views_worker_home_view_dart_controllers_worker_home_controller_dart",
       "lib_app_modules_i_want_to_work_home_views_worker_home_view_dart_core_constants_app_colors_dart",
@@ -373,38 +409,37 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_home_views_worker_home_view_dart_text",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_home_views_worker_home_view_dart_workerhomeview"
     ],
-    "9": [
-      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart",
-      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_controllers_helper_list_controller_dart",
-      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_core_constants_app_colors_dart",
-      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_core_widgets_custom_appbar_custom_app_bar_dart",
-      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_custom_offer_views_custom_offer_view_dart",
-      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_message_controllers_message_controller_dart",
-      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_message_views_chat_view_dart",
-      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_package_flutter_material_dart",
-      "lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_package_get_get_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_build",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_buildfilterbottomsheet",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_buildfiltersection",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_buildhelpercard",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_buildsortsection",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_center",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_choicechip",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_container",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_extendedfilterbottomsheet",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_gesturedetector",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_helperlistview",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_icon",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_obx",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_padding",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_row",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_scaffold",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_sizedbox",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_spacer",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_text",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_views_helper_list_view_dart_theme"
-    ],
     "10": [
+      "controllers_custom_offer_controller_dart",
+      "create_task_widgets_location_picker_dialog_dart",
+      "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart",
+      "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_core_constants_app_colors_dart",
+      "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_core_constants_app_images_dart",
+      "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_data_repositories_chat_repository_dart",
+      "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_data_repositories_order_repository_dart",
+      "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_package_flutter_material_dart",
+      "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_package_flutter_svg_flutter_svg_dart",
+      "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_package_get_get_dart",
+      "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_package_intl_intl_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_build",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_buildaddphotobutton",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_builddatefield",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_builddropdownlikefield",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_buildlabel",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_buildphotoplaceholder",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_buildtextfield",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_buildtimefield",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_container",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_createcustomofferview",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_inkwell",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_obx",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_scaffold",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_sizedbox",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_spacer",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_text",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_textfield"
+    ],
+    "11": [
       "lib_app_modules_i_need_help_helper_profile_views_helper_profile_view_dart",
       "lib_app_modules_i_need_help_helper_profile_views_helper_profile_view_dart_controllers_helper_profile_controller_dart",
       "lib_app_modules_i_need_help_helper_profile_views_helper_profile_view_dart_core_widgets_custom_appbar_custom_app_bar_dart",
@@ -432,34 +467,6 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_profile_views_helper_profile_view_dart_scaffold",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_profile_views_helper_profile_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_profile_views_helper_profile_view_dart_text"
-    ],
-    "11": [
-      "controllers_custom_offer_controller_dart",
-      "create_task_widgets_location_picker_dialog_dart",
-      "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart",
-      "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_core_constants_app_colors_dart",
-      "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_core_constants_app_images_dart",
-      "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_package_flutter_material_dart",
-      "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_package_flutter_svg_flutter_svg_dart",
-      "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_package_get_get_dart",
-      "lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_package_intl_intl_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_build",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_buildaddphotobutton",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_builddatefield",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_builddropdownlikefield",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_buildlabel",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_buildphotoplaceholder",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_buildtextfield",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_buildtimefield",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_container",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_createcustomofferview",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_inkwell",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_obx",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_scaffold",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_sizedbox",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_spacer",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_text",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_views_custom_offer_view_dart_textfield"
     ],
     "12": [
       "job_otp_verification_view_dart",
@@ -646,6 +653,56 @@
       "views_worker_account_verification_result_view_dart"
     ],
     "19": [
+      "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart",
+      "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_controllers_worker_account_verification_controller_dart",
+      "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_core_constants_app_colors_dart",
+      "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_core_constants_app_strings_dart",
+      "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_core_widgets_custom_appbar_custom_app_bar_dart",
+      "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_package_flutter_material_dart",
+      "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_package_get_get_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_build",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_buildalreadyverifiedstate",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_builddetailsform",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_builddocumentselection",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_buildlabel",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_buildpendingstate",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_buildselectioncard",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_buildtextfield",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_center",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_column",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_gesturedetector",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_popscope",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_sizedbox",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_text",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_textfield",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_workeraccountverificationview"
+    ],
+    "20": [
+      "lib_app_service_api_service_dart",
+      "lib_app_service_api_service_dart_core_constants_app_constants_dart",
+      "lib_app_service_api_service_dart_dart_async",
+      "lib_app_service_api_service_dart_dart_convert",
+      "lib_app_service_api_service_dart_dart_io",
+      "lib_app_service_api_service_dart_package_flutter_material_dart",
+      "lib_app_service_api_service_dart_package_get_get_dart",
+      "lib_app_service_api_service_dart_shared_prefs_helper_dart",
+      "logger_dart",
+      "package_get_get_connect_http_src_request_request_dart",
+      "package_http_http_dart",
+      "package_http_parser_http_parser_dart",
+      "package_mime_mime_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_apiclient",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_apiexception",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_extracterrormessage",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_jsondecode",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_loggingclient",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_multipartbody",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_parseapiresponse",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_response",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_safejsondecode",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_tostring"
+    ],
+    "21": [
       "language_selector_dart",
       "lib_app_core_widgets_home_header_dart",
       "lib_app_core_widgets_home_header_dart_constants_app_colors_dart",
@@ -669,31 +726,31 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_home_header_dart_padding",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_home_header_dart_sizedbox"
     ],
-    "20": [
-      "dart_convert",
-      "lib_app_service_api_service_dart",
-      "lib_app_service_api_service_dart_core_constants_app_constants_dart",
-      "lib_app_service_api_service_dart_dart_async",
-      "lib_app_service_api_service_dart_dart_io",
-      "lib_app_service_api_service_dart_package_flutter_material_dart",
-      "lib_app_service_api_service_dart_package_get_get_dart",
-      "logger_dart",
-      "package_get_get_connect_http_src_request_request_dart",
-      "package_http_http_dart",
-      "package_http_parser_http_parser_dart",
-      "package_mime_mime_dart",
-      "shared_prefs_helper_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_apiclient",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_apiexception",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_extracterrormessage",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_jsondecode",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_multipartbody",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_parseapiresponse",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_response",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_safejsondecode",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_api_service_dart_tostring"
+    "22": [
+      "i_need_help_payment_views_payment_view_dart",
+      "lib_app_modules_message_controllers_message_controller_dart",
+      "lib_app_modules_message_controllers_message_controller_dart_core_constants_app_images_dart",
+      "lib_app_modules_message_controllers_message_controller_dart_data_repositories_chat_repository_dart",
+      "lib_app_modules_message_controllers_message_controller_dart_main_controllers_main_controller_dart",
+      "lib_app_modules_message_controllers_message_controller_dart_package_flutter_material_dart",
+      "lib_app_modules_message_controllers_message_controller_dart_package_get_get_dart",
+      "lib_app_modules_message_controllers_message_controller_dart_service_api_service_dart",
+      "service_websocket_service_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_cancelrequest",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_chatmodel",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_connecttochatroom",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_disconnectfromchatroom",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_messagecontroller",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_messagemodel",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_onacceptquote",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_ondeclinequote",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_oninit",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_onwschatmessage",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_processpayment",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_sendcounteroffer",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_setupwebsocketnotifications"
     ],
-    "21": [
+    "23": [
       "home_views_home_view_dart",
       "lib_app_modules_i_need_help_dashboard_views_dashboard_view_dart",
       "lib_app_modules_i_need_help_dashboard_views_dashboard_view_dart_controllers_dashboard_controller_dart",
@@ -716,7 +773,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_dashboard_views_dashboard_view_dart_profileview",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_dashboard_views_dashboard_view_dart_scaffold"
     ],
-    "22": [
+    "24": [
       "lib_app_modules_i_need_help_profile_views_settings_view_dart",
       "lib_app_modules_i_need_help_profile_views_settings_view_dart_controllers_profile_controller_dart",
       "lib_app_modules_i_need_help_profile_views_settings_view_dart_core_constants_app_images_dart",
@@ -739,7 +796,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_settings_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_settings_view_dart_text"
     ],
-    "23": [
+    "25": [
       "email_entry_view_dart",
       "lib_app_modules_auth_login_views_login_view_dart",
       "lib_app_modules_auth_login_views_login_view_dart_controllers_login_controller_dart",
@@ -761,7 +818,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_login_views_login_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_login_views_login_view_dart_text"
     ],
-    "24": [
+    "26": [
       "lib_app_modules_i_need_help_order_views_order_detail_view_dart",
       "lib_app_modules_i_need_help_order_views_order_detail_view_dart_core_constants_app_images_dart",
       "lib_app_modules_i_need_help_order_views_order_detail_view_dart_core_constants_app_strings_dart",
@@ -783,7 +840,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_order_views_order_detail_view_dart_scaffold",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_order_views_order_detail_view_dart_sizedbox"
     ],
-    "25": [
+    "27": [
       "add_billing_method_view_dart",
       "lib_app_modules_i_need_help_payment_views_billing_payments_view_dart",
       "lib_app_modules_i_need_help_payment_views_billing_payments_view_dart_controllers_billing_payments_controller_dart",
@@ -805,7 +862,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_payment_views_billing_payments_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_payment_views_billing_payments_view_dart_text"
     ],
-    "26": [
+    "28": [
       "lib_app_modules_i_need_help_profile_views_vouchers_offers_view_dart",
       "lib_app_modules_i_need_help_profile_views_vouchers_offers_view_dart_controllers_vouchers_offers_controller_dart",
       "lib_app_modules_i_need_help_profile_views_vouchers_offers_view_dart_core_constants_app_colors_dart",
@@ -826,48 +883,6 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_vouchers_offers_view_dart_text",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_vouchers_offers_view_dart_vouchercard",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_vouchers_offers_view_dart_vouchersoffersview"
-    ],
-    "27": [
-      "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart",
-      "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_controllers_worker_account_verification_controller_dart",
-      "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_core_constants_app_colors_dart",
-      "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_core_constants_app_strings_dart",
-      "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_core_widgets_custom_appbar_custom_app_bar_dart",
-      "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_package_flutter_material_dart",
-      "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_package_get_get_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_build",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_builddetailsform",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_builddocumentselection",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_buildlabel",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_buildselectioncard",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_buildtextfield",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_column",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_gesturedetector",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_scaffold",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_sizedbox",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_text",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_textfield",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_view_dart_workeraccountverificationview"
-    ],
-    "28": [
-      "change_city_view_dart",
-      "change_email_view_dart",
-      "change_name_view_dart",
-      "change_phone_view_dart",
-      "change_photo_view_dart",
-      "lib_app_modules_i_need_help_profile_views_edit_profile_view_dart",
-      "lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_controllers_profile_controller_dart",
-      "lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_core_constants_app_colors_dart",
-      "lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_core_constants_app_strings_dart",
-      "lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_package_flutter_material_dart",
-      "lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_package_get_get_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_build",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_builddetailrow",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_editprofileview",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_row",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_scaffold",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_sizedbox",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_text"
     ],
     "29": [
       "i_want_to_work_profile_controllers_worker_profile_controller_dart",
@@ -890,6 +905,26 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_worker_billing_list_view_dart_workerbillinglistview"
     ],
     "30": [
+      "change_city_view_dart",
+      "change_email_view_dart",
+      "change_name_view_dart",
+      "change_phone_view_dart",
+      "change_photo_view_dart",
+      "lib_app_modules_i_need_help_profile_views_edit_profile_view_dart",
+      "lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_controllers_profile_controller_dart",
+      "lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_core_constants_app_colors_dart",
+      "lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_core_constants_app_strings_dart",
+      "lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_package_flutter_material_dart",
+      "lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_package_get_get_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_build",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_builddetailrow",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_editprofileview",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_row",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_scaffold",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_sizedbox",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_edit_profile_view_dart_text"
+    ],
+    "31": [
       "lib_app_modules_i_want_to_work_profile_views_worker_account_view_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_account_view_dart_controllers_worker_profile_controller_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_account_view_dart_core_constants_app_colors_dart",
@@ -909,7 +944,7 @@
       "worker_change_name_view_dart",
       "worker_change_phone_view_dart"
     ],
-    "31": [
+    "32": [
       "lib_app_modules_auth_login_controllers_login_controller_dart",
       "lib_app_modules_auth_login_controllers_login_controller_dart_core_constants_app_constants_dart",
       "lib_app_modules_auth_login_controllers_login_controller_dart_data_repositories_auth_repository_dart",
@@ -928,7 +963,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_login_controllers_login_controller_dart_validateemailrealtime",
       "views_otp_verify_view_dart"
     ],
-    "32": [
+    "33": [
       "lib_app_modules_auth_login_views_email_entry_view_dart",
       "lib_app_modules_auth_login_views_email_entry_view_dart_controllers_login_controller_dart",
       "lib_app_modules_auth_login_views_email_entry_view_dart_core_constants_app_colors_dart",
@@ -947,7 +982,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_login_views_email_entry_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_login_views_email_entry_view_dart_text"
     ],
-    "33": [
+    "34": [
       "lib_app_modules_i_need_help_helper_list_controllers_helper_list_controller_dart",
       "lib_app_modules_i_need_help_helper_list_controllers_helper_list_controller_dart_app_data_models_category_model_dart",
       "lib_app_modules_i_need_help_helper_list_controllers_helper_list_controller_dart_app_data_repositories_category_repository_dart",
@@ -966,7 +1001,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_controllers_helper_list_controller_dart_oninit",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_list_controllers_helper_list_controller_dart_onsearchchanged"
     ],
-    "34": [
+    "35": [
       "home_controllers_worker_home_controller_dart",
       "i_need_help_profile_controllers_profile_controller_dart",
       "lib_app_modules_i_want_to_work_dashboard_bindings_worker_dashboard_binding_dart",
@@ -985,7 +1020,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_dashboard_bindings_worker_dashboard_binding_dart_dependencies",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_dashboard_bindings_worker_dashboard_binding_dart_workerdashboardbinding"
     ],
-    "35": [
+    "36": [
       "home_views_worker_home_view_dart",
       "lib_app_modules_i_want_to_work_dashboard_views_worker_dashboard_view_dart",
       "lib_app_modules_i_want_to_work_dashboard_views_worker_dashboard_view_dart_controllers_worker_dashboard_controller_dart",
@@ -1004,7 +1039,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_dashboard_views_worker_dashboard_view_dart_scaffold",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_dashboard_views_worker_dashboard_view_dart_workerdashboardview"
     ],
-    "36": [
+    "37": [
       "lib_app_modules_i_want_to_work_my_job_views_job_otp_verification_view_dart",
       "lib_app_modules_i_want_to_work_my_job_views_job_otp_verification_view_dart_controllers_my_job_controller_dart",
       "lib_app_modules_i_want_to_work_my_job_views_job_otp_verification_view_dart_core_constants_app_colors_dart",
@@ -1023,7 +1058,26 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_my_job_views_job_otp_verification_view_dart_spacer",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_my_job_views_job_otp_verification_view_dart_text"
     ],
-    "37": [
+    "38": [
+      "lib_app_service_websocket_service_dart",
+      "lib_app_service_websocket_service_dart_core_constants_app_constants_dart",
+      "lib_app_service_websocket_service_dart_dart_async",
+      "lib_app_service_websocket_service_dart_dart_convert",
+      "lib_app_service_websocket_service_dart_package_flutter_foundation_dart",
+      "lib_app_service_websocket_service_dart_package_get_get_dart",
+      "lib_app_service_websocket_service_dart_shared_prefs_helper_dart",
+      "package_web_socket_channel_web_socket_channel_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_disconnectchat",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_disconnectnotifications",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_function",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_onclose",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_oninit",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_schedulechatreconnect",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_schedulenotifyreconnect",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_sendchatmessage",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_websocket_service_dart_websocketservice"
+    ],
+    "39": [
       "lib_app_modules_auth_otp_verification_views_otp_view_dart",
       "lib_app_modules_auth_otp_verification_views_otp_view_dart_controllers_otp_verification_controller_dart",
       "lib_app_modules_auth_otp_verification_views_otp_view_dart_core_constants_app_colors_dart",
@@ -1041,7 +1095,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_otp_verification_views_otp_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_otp_verification_views_otp_view_dart_spacer"
     ],
-    "38": [
+    "40": [
       "add_billing_view_dart",
       "lib_app_modules_i_need_help_payment_views_billing_list_view_dart",
       "lib_app_modules_i_need_help_payment_views_billing_list_view_dart_controllers_billing_payments_controller_dart",
@@ -1059,7 +1113,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_payment_views_billing_list_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_payment_views_billing_list_view_dart_text"
     ],
-    "39": [
+    "41": [
       "lib_app_modules_i_need_help_payment_views_payment_view_dart",
       "lib_app_modules_i_need_help_payment_views_payment_view_dart_core_constants_app_images_dart",
       "lib_app_modules_i_need_help_payment_views_payment_view_dart_core_constants_app_strings_dart",
@@ -1077,7 +1131,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_payment_views_payment_view_dart_scaffold",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_payment_views_payment_view_dart_sizedbox"
     ],
-    "40": [
+    "42": [
       "data_models_helper_model_dart",
       "lib_app_modules_i_need_help_profile_views_client_reviews_view_dart",
       "lib_app_modules_i_need_help_profile_views_client_reviews_view_dart_core_constants_app_images_dart",
@@ -1095,7 +1149,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_client_reviews_view_dart_scaffold",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_client_reviews_view_dart_sizedbox"
     ],
-    "41": [
+    "43": [
       "lib_app_modules_i_need_help_profile_views_support_ticket_feedback_view_dart",
       "lib_app_modules_i_need_help_profile_views_support_ticket_feedback_view_dart_core_constants_app_images_dart",
       "lib_app_modules_i_need_help_profile_views_support_ticket_feedback_view_dart_package_flutter_material_dart",
@@ -1113,7 +1167,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_support_ticket_feedback_view_dart_supportticketfeedbackview",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_support_ticket_feedback_view_dart_text"
     ],
-    "42": [
+    "44": [
       "lib_app_modules_i_need_help_profile_views_support_ticket_history_view_dart",
       "lib_app_modules_i_need_help_profile_views_support_ticket_history_view_dart_controllers_support_ticket_controller_dart",
       "lib_app_modules_i_need_help_profile_views_support_ticket_history_view_dart_core_constants_app_images_dart",
@@ -1131,7 +1185,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_support_ticket_history_view_dart_supporttickethistoryview",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_support_ticket_history_view_dart_text"
     ],
-    "43": [
+    "45": [
       "controllers_request_controller_dart",
       "lib_app_modules_i_need_help_request_views_request_list_view_dart",
       "lib_app_modules_i_need_help_request_views_request_list_view_dart_core_constants_app_colors_dart",
@@ -1149,7 +1203,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_request_views_request_list_view_dart_spacer",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_request_views_request_list_view_dart_text"
     ],
-    "44": [
+    "46": [
       "lib_app_modules_i_want_to_work_my_job_widgets_finish_work_sheet_dart",
       "lib_app_modules_i_want_to_work_my_job_widgets_finish_work_sheet_dart_core_constants_app_colors_dart",
       "lib_app_modules_i_want_to_work_my_job_widgets_finish_work_sheet_dart_core_constants_app_strings_dart",
@@ -1167,7 +1221,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_my_job_widgets_finish_work_sheet_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_my_job_widgets_finish_work_sheet_dart_spacer"
     ],
-    "45": [
+    "47": [
       "i_need_help_order_views_review_view_dart",
       "lib_app_modules_i_want_to_work_my_job_widgets_my_job_card_dart",
       "lib_app_modules_i_want_to_work_my_job_widgets_my_job_card_dart_core_constants_app_colors_dart",
@@ -1185,7 +1239,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_my_job_widgets_my_job_card_dart_myjobcard",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_my_job_widgets_my_job_card_dart_sizedbox"
     ],
-    "46": [
+    "48": [
       "i_need_help_profile_views_support_ticket_feedback_view_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_support_ticket_history_view_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_support_ticket_history_view_dart_controllers_worker_support_ticket_controller_dart",
@@ -1203,25 +1257,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_support_ticket_history_view_dart_text",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_support_ticket_history_view_dart_workersupporttickethistoryview"
     ],
-    "47": [
-      "i_need_help_payment_views_payment_view_dart",
-      "lib_app_modules_message_controllers_message_controller_dart",
-      "lib_app_modules_message_controllers_message_controller_dart_core_constants_app_images_dart",
-      "lib_app_modules_message_controllers_message_controller_dart_data_repositories_chat_repository_dart",
-      "lib_app_modules_message_controllers_message_controller_dart_package_flutter_material_dart",
-      "lib_app_modules_message_controllers_message_controller_dart_package_get_get_dart",
-      "lib_app_modules_message_controllers_message_controller_dart_service_api_service_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_cancelrequest",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_chatmodel",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_messagecontroller",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_messagemodel",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_onacceptquote",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_ondeclinequote",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_oninit",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_processpayment",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_controllers_message_controller_dart_sendcounteroffer"
-    ],
-    "48": [
+    "49": [
       "lib_app_modules_notification_views_notification_view_dart",
       "lib_app_modules_notification_views_notification_view_dart_controllers_notification_controller_dart",
       "lib_app_modules_notification_views_notification_view_dart_core_constants_app_colors_dart",
@@ -1239,25 +1275,25 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_notification_views_notification_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_notification_views_notification_view_dart_text"
     ],
-    "49": [
-      "lib_app_modules_provider_verification_verification_view_dart",
-      "lib_app_modules_provider_verification_verification_view_dart_dart_io",
-      "lib_app_modules_provider_verification_verification_view_dart_package_flutter_material_dart",
-      "lib_app_modules_provider_verification_verification_view_dart_package_get_get_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_build",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_buildpendingscreen",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_buildsubmissionform",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_buildsuccessscreen",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_center",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_icon",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_scaffold",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_sizedbox",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_stack",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_text",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_view_dart_verificationview",
-      "verification_controller_dart"
-    ],
     "50": [
+      "app_core_theme_app_theme_dart",
+      "app_routes_app_pages_dart",
+      "app_service_websocket_service_dart",
+      "lib_main_dart",
+      "lib_main_dart_app_core_constants_app_strings_dart",
+      "lib_main_dart_package_flutter_foundation_dart",
+      "lib_main_dart_package_flutter_material_dart",
+      "lib_main_dart_package_get_get_dart",
+      "lib_main_dart_package_get_storage_get_storage_dart",
+      "package_device_preview_device_preview_dart",
+      "package_responsive_framework_responsive_framework_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_main_dart_breakpoint",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_main_dart_build",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_main_dart_getmaterialapp",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_main_dart_main",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_main_dart_myapp"
+    ],
+    "51": [
       "controllers_payout_controller_dart",
       "lib_app_modules_common_payout_views_payout_view_dart",
       "lib_app_modules_common_payout_views_payout_view_dart_core_constants_app_colors_dart",
@@ -1274,7 +1310,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_common_payout_views_payout_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_common_payout_views_payout_view_dart_text"
     ],
-    "51": [
+    "52": [
       "lib_app_modules_auth_login_views_otp_verify_view_dart",
       "lib_app_modules_auth_login_views_otp_verify_view_dart_controllers_login_controller_dart",
       "lib_app_modules_auth_login_views_otp_verify_view_dart_core_constants_app_colors_dart",
@@ -1291,7 +1327,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_login_views_otp_verify_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_login_views_otp_verify_view_dart_spacer"
     ],
-    "52": [
+    "53": [
       "lib_app_modules_auth_otp_verification_controllers_otp_verification_controller_dart",
       "lib_app_modules_auth_otp_verification_controllers_otp_verification_controller_dart_core_constants_app_constants_dart",
       "lib_app_modules_auth_otp_verification_controllers_otp_verification_controller_dart_dart_async",
@@ -1308,7 +1344,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_otp_verification_controllers_otp_verification_controller_dart_starttimer",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_otp_verification_controllers_otp_verification_controller_dart_storetokens"
     ],
-    "53": [
+    "54": [
       "data_models_category_model_dart",
       "data_repositories_category_repository_dart",
       "lib_app_modules_i_need_help_create_task_controllers_create_task_controller_dart",
@@ -1325,7 +1361,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_create_task_controllers_create_task_controller_dart_selectcategory",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_create_task_controllers_create_task_controller_dart_selectsubcategory"
     ],
-    "54": [
+    "55": [
       "create_task_controllers_create_task_controller_dart",
       "home_controllers_home_controller_dart",
       "lib_app_modules_i_need_help_dashboard_bindings_dashboard_binding_dart",
@@ -1342,7 +1378,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_dashboard_bindings_dashboard_binding_dart_dashboardbinding",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_dashboard_bindings_dashboard_binding_dart_dependencies"
     ],
-    "55": [
+    "56": [
       "lib_app_modules_i_need_help_request_views_request_detail_view_dart",
       "lib_app_modules_i_need_help_request_views_request_detail_view_dart_core_constants_app_colors_dart",
       "lib_app_modules_i_need_help_request_views_request_detail_view_dart_core_constants_app_images_dart",
@@ -1359,7 +1395,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_request_views_request_detail_view_dart_scaffold",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_request_views_request_detail_view_dart_sizedbox"
     ],
-    "56": [
+    "57": [
       "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_instruction_view_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_instruction_view_dart_controllers_worker_account_verification_controller_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_instruction_view_dart_core_constants_app_colors_dart",
@@ -1376,7 +1412,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_instruction_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_instruction_view_dart_workeraccountverificationinstructionview"
     ],
-    "57": [
+    "58": [
       "lib_app_modules_i_want_to_work_profile_views_worker_change_photo_view_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_change_photo_view_dart_controllers_worker_profile_controller_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_change_photo_view_dart_core_constants_app_colors_dart",
@@ -1393,7 +1429,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_change_photo_view_dart_spacer",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_change_photo_view_dart_workerchangephotoview"
     ],
-    "58": [
+    "59": [
       "lib_app_modules_i_want_to_work_profile_views_worker_support_ticket_view_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_support_ticket_view_dart_controllers_worker_support_ticket_controller_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_support_ticket_view_dart_core_constants_app_colors_dart",
@@ -1409,23 +1445,6 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_support_ticket_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_support_ticket_view_dart_text",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_support_ticket_view_dart_workersupportticketview"
-    ],
-    "59": [
-      "app_core_theme_app_theme_dart",
-      "app_routes_app_pages_dart",
-      "lib_main_dart",
-      "lib_main_dart_app_core_constants_app_strings_dart",
-      "lib_main_dart_package_flutter_foundation_dart",
-      "lib_main_dart_package_flutter_material_dart",
-      "lib_main_dart_package_get_get_dart",
-      "lib_main_dart_package_get_storage_get_storage_dart",
-      "package_device_preview_device_preview_dart",
-      "package_responsive_framework_responsive_framework_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_main_dart_breakpoint",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_main_dart_build",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_main_dart_getmaterialapp",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_main_dart_main",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_main_dart_myapp"
     ],
     "60": [
       "lib_app_core_widgets_custom_button_dart",
@@ -1444,22 +1463,6 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_custom_button_dart_textbutton"
     ],
     "61": [
-      "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart",
-      "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_data_repositories_chat_repository_dart",
-      "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_message_controllers_message_controller_dart",
-      "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_message_views_chat_view_dart",
-      "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_package_flutter_material_dart",
-      "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_package_get_get_dart",
-      "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_service_api_service_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_customoffercontroller",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_onclose",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_oninit",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_onsendoffer",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_selectsubcategory",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_startquoteexpirytimer",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_updatebudget"
-    ],
-    "62": [
       "lib_app_modules_i_need_help_order_views_feedback_success_view_dart",
       "lib_app_modules_i_need_help_order_views_feedback_success_view_dart_core_constants_app_strings_dart",
       "lib_app_modules_i_need_help_order_views_feedback_success_view_dart_package_flutter_material_dart",
@@ -1475,7 +1478,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_order_views_feedback_success_view_dart_shouldreclip",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_order_views_feedback_success_view_dart_sizedbox"
     ],
-    "63": [
+    "62": [
       "lib_app_modules_i_need_help_payment_controllers_billing_payments_controller_dart",
       "lib_app_modules_i_need_help_payment_controllers_billing_payments_controller_dart_package_flutter_material_dart",
       "lib_app_modules_i_need_help_payment_controllers_billing_payments_controller_dart_package_get_get_dart",
@@ -1491,7 +1494,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_payment_controllers_billing_payments_controller_dart_selectvoucher",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_payment_controllers_billing_payments_controller_dart_vouchermodel"
     ],
-    "64": [
+    "63": [
       "lib_app_modules_i_need_help_profile_views_support_ticket_view_dart",
       "lib_app_modules_i_need_help_profile_views_support_ticket_view_dart_controllers_support_ticket_controller_dart",
       "lib_app_modules_i_need_help_profile_views_support_ticket_view_dart_core_constants_app_strings_dart",
@@ -1507,7 +1510,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_support_ticket_view_dart_supportticketview",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_support_ticket_view_dart_text"
     ],
-    "65": [
+    "64": [
       "lib_app_modules_i_want_to_work_home_widgets_proposal_modal_dart",
       "lib_app_modules_i_want_to_work_home_widgets_proposal_modal_dart_controllers_worker_home_controller_dart",
       "lib_app_modules_i_want_to_work_home_widgets_proposal_modal_dart_core_constants_app_colors_dart",
@@ -1523,7 +1526,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_home_widgets_proposal_modal_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_home_widgets_proposal_modal_dart_text"
     ],
-    "66": [
+    "65": [
       "lib_app_modules_i_want_to_work_my_job_controllers_my_job_controller_dart",
       "lib_app_modules_i_want_to_work_my_job_controllers_my_job_controller_dart_app_data_models_order_model_dart",
       "lib_app_modules_i_want_to_work_my_job_controllers_my_job_controller_dart_app_data_repositories_order_repository_dart",
@@ -1539,7 +1542,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_my_job_controllers_my_job_controller_dart_oninit",
       "widgets_finish_work_sheet_dart"
     ],
-    "67": [
+    "66": [
       "lib_app_modules_i_want_to_work_my_job_widgets_task_detail_sheet_dart",
       "lib_app_modules_i_want_to_work_my_job_widgets_task_detail_sheet_dart_core_constants_app_colors_dart",
       "lib_app_modules_i_want_to_work_my_job_widgets_task_detail_sheet_dart_core_constants_app_strings_dart",
@@ -1555,7 +1558,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_my_job_widgets_task_detail_sheet_dart_taskdetailsheet",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_my_job_widgets_task_detail_sheet_dart_text"
     ],
-    "68": [
+    "67": [
       "lib_app_modules_i_want_to_work_profile_edit_helper_profile_view_dart",
       "lib_app_modules_i_want_to_work_profile_edit_helper_profile_view_dart_helper_profile_controller_dart",
       "lib_app_modules_i_want_to_work_profile_edit_helper_profile_view_dart_package_flutter_material_dart",
@@ -1571,7 +1574,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_edit_helper_profile_view_dart_stack",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_edit_helper_profile_view_dart_text"
     ],
-    "69": [
+    "68": [
       "lib_app_modules_onboarding_controllers_onboarding_controller_dart",
       "lib_app_modules_onboarding_controllers_onboarding_controller_dart_core_constants_app_images_dart",
       "lib_app_modules_onboarding_controllers_onboarding_controller_dart_core_constants_app_strings_dart",
@@ -1587,7 +1590,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_onboarding_controllers_onboarding_controller_dart_signin",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_onboarding_controllers_onboarding_controller_dart_startautoplay"
     ],
-    "70": [
+    "69": [
       "core_widgets_service_chip_dart",
       "lib_app_modules_service_selection_views_service_selection_view_dart",
       "lib_app_modules_service_selection_views_service_selection_view_dart_controllers_service_selection_controller_dart",
@@ -1603,7 +1606,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_service_selection_views_service_selection_view_dart_serviceselectionview",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_service_selection_views_service_selection_view_dart_sizedbox"
     ],
-    "71": [
+    "70": [
       "lib_app_core_widgets_language_selector_dart",
       "lib_app_core_widgets_language_selector_dart_constants_app_colors_dart",
       "lib_app_core_widgets_language_selector_dart_constants_app_images_dart",
@@ -1617,6 +1620,21 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_language_selector_dart_icon",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_language_selector_dart_languageselector",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_language_selector_dart_showlanguagebottomsheet"
+    ],
+    "71": [
+      "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart",
+      "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_data_repositories_chat_repository_dart",
+      "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_data_repositories_order_repository_dart",
+      "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_message_controllers_message_controller_dart",
+      "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_message_views_chat_view_dart",
+      "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_package_flutter_material_dart",
+      "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_package_get_get_dart",
+      "lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_service_api_service_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_customoffercontroller",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_onclose",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_oninit",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_selectsubcategory",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_custom_offer_controllers_custom_offer_controller_dart_updatebudget"
     ],
     "72": [
       "lib_app_modules_i_need_help_home_views_widgets_location_list_bottom_sheet_dart",
@@ -1754,6 +1772,21 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_create_helper_profile_view_dart_text"
     ],
     "81": [
+      "helper_profile_model_dart",
+      "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart",
+      "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_data_repositories_helper_repository_dart",
+      "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_package_flutter_material_dart",
+      "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_package_geocoding_geocoding_dart",
+      "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_package_geolocator_geolocator_dart",
+      "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_package_get_get_dart",
+      "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_routes_app_pages_dart",
+      "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_service_api_service_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_helperprofilecontroller",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_onclose",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_oninit",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_populateeditfields"
+    ],
+    "82": [
       "lib_app_modules_i_want_to_work_profile_views_worker_add_bank_details_view_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_add_bank_details_view_dart_controllers_worker_profile_controller_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_add_bank_details_view_dart_core_constants_app_colors_dart",
@@ -1768,7 +1801,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_add_bank_details_view_dart_text",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_add_bank_details_view_dart_workeraddbankdetailsview"
     ],
-    "82": [
+    "83": [
       "lib_app_modules_i_want_to_work_profile_views_worker_change_city_view_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_change_city_view_dart_controllers_worker_profile_controller_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_change_city_view_dart_core_constants_app_colors_dart",
@@ -1783,7 +1816,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_change_city_view_dart_spacer",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_change_city_view_dart_workerchangecityview"
     ],
-    "83": [
+    "84": [
       "lib_app_modules_i_want_to_work_profile_views_worker_change_email_view_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_change_email_view_dart_controllers_worker_profile_controller_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_change_email_view_dart_core_constants_app_colors_dart",
@@ -1798,7 +1831,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_change_email_view_dart_spacer",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_change_email_view_dart_workerchangeemailview"
     ],
-    "84": [
+    "85": [
       "lib_app_modules_i_want_to_work_profile_views_worker_change_name_view_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_change_name_view_dart_controllers_worker_profile_controller_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_change_name_view_dart_core_constants_app_colors_dart",
@@ -1813,7 +1846,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_change_name_view_dart_spacer",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_change_name_view_dart_workerchangenameview"
     ],
-    "85": [
+    "86": [
       "lib_app_modules_i_want_to_work_profile_views_worker_change_phone_view_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_change_phone_view_dart_controllers_worker_profile_controller_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_change_phone_view_dart_core_constants_app_colors_dart",
@@ -1828,7 +1861,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_change_phone_view_dart_spacer",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_change_phone_view_dart_workerchangephoneview"
     ],
-    "86": [
+    "87": [
       "lib_app_modules_onboarding_views_onboarding_view_dart",
       "lib_app_modules_onboarding_views_onboarding_view_dart_controllers_onboarding_controller_dart",
       "lib_app_modules_onboarding_views_onboarding_view_dart_core_constants_app_colors_dart",
@@ -1843,7 +1876,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_onboarding_views_onboarding_view_dart_scaffold",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_onboarding_views_onboarding_view_dart_sizedbox"
     ],
-    "87": [
+    "88": [
       "lib_app_modules_auth_sign_up_controllers_signup_controller_dart",
       "lib_app_modules_auth_sign_up_controllers_signup_controller_dart_data_repositories_auth_repository_dart",
       "lib_app_modules_auth_sign_up_controllers_signup_controller_dart_package_flutter_material_dart",
@@ -1857,7 +1890,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_sign_up_controllers_signup_controller_dart_updatepasswordstrength",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_sign_up_controllers_signup_controller_dart_validateemailrealtime"
     ],
-    "88": [
+    "89": [
       "lib_app_modules_i_need_help_payment_views_add_billing_method_view_dart",
       "lib_app_modules_i_need_help_payment_views_add_billing_method_view_dart_core_constants_app_colors_dart",
       "lib_app_modules_i_need_help_payment_views_add_billing_method_view_dart_core_constants_app_images_dart",
@@ -1871,7 +1904,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_payment_views_add_billing_method_view_dart_scaffold",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_payment_views_add_billing_method_view_dart_sizedbox"
     ],
-    "89": [
+    "90": [
       "lib_app_modules_i_need_help_profile_controllers_support_ticket_controller_dart",
       "lib_app_modules_i_need_help_profile_controllers_support_ticket_controller_dart_core_constants_app_strings_dart",
       "lib_app_modules_i_need_help_profile_controllers_support_ticket_controller_dart_package_file_picker_file_picker_dart",
@@ -1885,7 +1918,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_controllers_support_ticket_controller_dart_supportticketcontroller",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_controllers_support_ticket_controller_dart_toggletermsaccepted"
     ],
-    "90": [
+    "91": [
       "lib_app_modules_i_need_help_profile_views_change_city_view_dart",
       "lib_app_modules_i_need_help_profile_views_change_city_view_dart_controllers_profile_controller_dart",
       "lib_app_modules_i_need_help_profile_views_change_city_view_dart_core_constants_app_colors_dart",
@@ -1899,7 +1932,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_change_city_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_change_city_view_dart_spacer"
     ],
-    "91": [
+    "92": [
       "lib_app_modules_i_need_help_profile_views_change_email_view_dart",
       "lib_app_modules_i_need_help_profile_views_change_email_view_dart_controllers_profile_controller_dart",
       "lib_app_modules_i_need_help_profile_views_change_email_view_dart_core_constants_app_colors_dart",
@@ -1913,7 +1946,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_change_email_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_change_email_view_dart_spacer"
     ],
-    "92": [
+    "93": [
       "lib_app_modules_i_need_help_profile_views_change_name_view_dart",
       "lib_app_modules_i_need_help_profile_views_change_name_view_dart_controllers_profile_controller_dart",
       "lib_app_modules_i_need_help_profile_views_change_name_view_dart_core_constants_app_colors_dart",
@@ -1927,7 +1960,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_change_name_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_change_name_view_dart_spacer"
     ],
-    "93": [
+    "94": [
       "lib_app_modules_i_need_help_profile_views_change_phone_view_dart",
       "lib_app_modules_i_need_help_profile_views_change_phone_view_dart_controllers_profile_controller_dart",
       "lib_app_modules_i_need_help_profile_views_change_phone_view_dart_core_constants_app_colors_dart",
@@ -1941,7 +1974,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_change_phone_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_change_phone_view_dart_spacer"
     ],
-    "94": [
+    "95": [
       "lib_app_modules_i_need_help_profile_views_transaction_history_view_dart",
       "lib_app_modules_i_need_help_profile_views_transaction_history_view_dart_core_constants_app_colors_dart",
       "lib_app_modules_i_need_help_profile_views_transaction_history_view_dart_core_constants_app_strings_dart",
@@ -1955,7 +1988,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_transaction_history_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_transaction_history_view_dart_transactionhistoryview"
     ],
-    "95": [
+    "96": [
       "lib_app_modules_i_want_to_work_profile_controllers_worker_support_ticket_controller_dart",
       "lib_app_modules_i_want_to_work_profile_controllers_worker_support_ticket_controller_dart_core_constants_app_strings_dart",
       "lib_app_modules_i_want_to_work_profile_controllers_worker_support_ticket_controller_dart_package_file_picker_file_picker_dart",
@@ -1969,7 +2002,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_controllers_worker_support_ticket_controller_dart_toggletermsaccepted",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_controllers_worker_support_ticket_controller_dart_workersupportticketcontroller"
     ],
-    "96": [
+    "97": [
       "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_camera_view_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_camera_view_dart_controllers_worker_account_verification_controller_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_camera_view_dart_core_constants_app_strings_dart",
@@ -1983,7 +2016,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_camera_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_camera_view_dart_workeraccountverificationcameraview"
     ],
-    "97": [
+    "98": [
       "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_result_view_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_result_view_dart_controllers_worker_account_verification_controller_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_account_verification_result_view_dart_core_constants_app_colors_dart",
@@ -1997,7 +2030,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_result_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_account_verification_result_view_dart_workeraccountverificationresultview"
     ],
-    "98": [
+    "99": [
       "lib_app_modules_i_want_to_work_profile_views_worker_add_billing_view_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_add_billing_view_dart_controllers_worker_profile_controller_dart",
       "lib_app_modules_i_want_to_work_profile_views_worker_add_billing_view_dart_core_constants_app_colors_dart",
@@ -2011,7 +2044,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_add_billing_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_views_worker_add_billing_view_dart_workeraddbillingview"
     ],
-    "99": [
+    "100": [
       "lib_app_modules_service_selection_controllers_service_selection_controller_dart",
       "lib_app_modules_service_selection_controllers_service_selection_controller_dart_app_data_models_category_model_dart",
       "lib_app_modules_service_selection_controllers_service_selection_controller_dart_app_data_repositories_category_repository_dart",
@@ -2025,7 +2058,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_service_selection_controllers_service_selection_controller_dart_serviceselectioncontroller",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_service_selection_controllers_service_selection_controller_dart_toggleservice"
     ],
-    "100": [
+    "101": [
       "i_need_help_dashboard_bindings_dashboard_binding_dart",
       "i_want_to_work_dashboard_bindings_worker_dashboard_binding_dart",
       "lib_app_modules_main_controllers_main_controller_dart",
@@ -2038,7 +2071,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_main_controllers_main_controller_dart_maincontroller",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_main_controllers_main_controller_dart_oninit"
     ],
-    "101": [
+    "102": [
       "lib_app_core_widgets_task_success_view_task_success_view_dart",
       "lib_app_core_widgets_task_success_view_task_success_view_dart_constants_app_strings_dart",
       "lib_app_core_widgets_task_success_view_task_success_view_dart_package_flutter_material_dart",
@@ -2051,7 +2084,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_task_success_view_task_success_view_dart_spacer",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_task_success_view_task_success_view_dart_tasksuccesscoustomview"
     ],
-    "102": [
+    "103": [
       "lib_app_modules_auth_sign_up_views_map_picker_view_dart",
       "lib_app_modules_auth_sign_up_views_map_picker_view_dart_package_flutter_material_dart",
       "lib_app_modules_auth_sign_up_views_map_picker_view_dart_package_geolocator_geolocator_dart",
@@ -2064,7 +2097,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_sign_up_views_map_picker_view_dart_mappickerviewstate",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_sign_up_views_map_picker_view_dart_scaffold"
     ],
-    "103": [
+    "104": [
       "lib_app_modules_i_need_help_home_views_widgets_add_address_map_dialog_dart",
       "lib_app_modules_i_need_help_home_views_widgets_add_address_map_dialog_dart_controllers_home_controller_dart",
       "lib_app_modules_i_need_help_home_views_widgets_add_address_map_dialog_dart_package_flutter_material_dart",
@@ -2077,7 +2110,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_home_views_widgets_add_address_map_dialog_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_home_views_widgets_add_address_map_dialog_dart_text"
     ],
-    "104": [
+    "105": [
       "lib_app_modules_i_need_help_payment_views_payment_success_view_dart",
       "lib_app_modules_i_need_help_payment_views_payment_success_view_dart_core_constants_app_colors_dart",
       "lib_app_modules_i_need_help_payment_views_payment_success_view_dart_core_constants_app_strings_dart",
@@ -2090,7 +2123,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_payment_views_payment_success_view_dart_scaffold",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_payment_views_payment_success_view_dart_sizedbox"
     ],
-    "105": [
+    "106": [
       "lib_app_modules_i_need_help_profile_views_change_photo_view_dart",
       "lib_app_modules_i_need_help_profile_views_change_photo_view_dart_controllers_profile_controller_dart",
       "lib_app_modules_i_need_help_profile_views_change_photo_view_dart_core_constants_app_colors_dart",
@@ -2102,19 +2135,6 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_change_photo_view_dart_scaffold",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_change_photo_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_views_change_photo_view_dart_spacer"
-    ],
-    "106": [
-      "helper_profile_model_dart",
-      "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart",
-      "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_data_repositories_helper_repository_dart",
-      "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_package_flutter_material_dart",
-      "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_package_get_get_dart",
-      "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_routes_app_pages_dart",
-      "lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_service_api_service_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_helperprofilecontroller",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_onclose",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_oninit",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_controller_dart_populateeditfields"
     ],
     "107": [
       "i_need_help_dashboard_views_dashboard_view_dart",
@@ -2143,6 +2163,19 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_role_selection_views_role_selection_view_dart_spacer"
     ],
     "109": [
+      "lib_app_modules_splash_controllers_splash_controller_dart",
+      "lib_app_modules_splash_controllers_splash_controller_dart_core_constants_app_constants_dart",
+      "lib_app_modules_splash_controllers_splash_controller_dart_data_repositories_auth_repository_dart",
+      "lib_app_modules_splash_controllers_splash_controller_dart_data_repositories_helper_repository_dart",
+      "lib_app_modules_splash_controllers_splash_controller_dart_data_repositories_user_repository_dart",
+      "lib_app_modules_splash_controllers_splash_controller_dart_package_get_get_dart",
+      "lib_app_modules_splash_controllers_splash_controller_dart_routes_app_pages_dart",
+      "lib_app_modules_splash_controllers_splash_controller_dart_service_api_service_dart",
+      "lib_app_modules_splash_controllers_splash_controller_dart_service_shared_prefs_helper_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_splash_controllers_splash_controller_dart_oninit",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_splash_controllers_splash_controller_dart_splashcontroller"
+    ],
+    "110": [
       "lib_app_modules_common_about_views_about_view_dart",
       "lib_app_modules_common_about_views_about_view_dart_controllers_about_controller_dart",
       "lib_app_modules_common_about_views_about_view_dart_core_constants_app_colors_dart",
@@ -2154,7 +2187,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_common_about_views_about_view_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_common_about_views_about_view_dart_text"
     ],
-    "110": [
+    "111": [
       "lib_app_modules_i_need_help_create_task_widgets_location_picker_dialog_dart",
       "lib_app_modules_i_need_help_create_task_widgets_location_picker_dialog_dart_core_constants_app_strings_dart",
       "lib_app_modules_i_need_help_create_task_widgets_location_picker_dialog_dart_package_flutter_material_dart",
@@ -2166,7 +2199,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_create_task_widgets_location_picker_dialog_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_create_task_widgets_location_picker_dialog_dart_textfield"
     ],
-    "111": [
+    "112": [
       "lib_app_modules_i_need_help_home_bindings_home_binding_dart",
       "lib_app_modules_i_need_help_home_bindings_home_binding_dart_app_data_repositories_category_repository_dart",
       "lib_app_modules_i_need_help_home_bindings_home_binding_dart_app_data_repositories_helper_repository_dart",
@@ -2178,7 +2211,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_home_bindings_home_binding_dart_dependencies",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_home_bindings_home_binding_dart_homebinding"
     ],
-    "112": [
+    "113": [
       "lib_app_modules_i_need_help_home_inner_widget_home_baner_home_banner_dart",
       "lib_app_modules_i_need_help_home_inner_widget_home_baner_home_banner_dart_controllers_home_controller_dart",
       "lib_app_modules_i_need_help_home_inner_widget_home_baner_home_banner_dart_core_constants_app_strings_dart",
@@ -2190,7 +2223,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_home_inner_widget_home_baner_home_banner_dart_row",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_home_inner_widget_home_baner_home_banner_dart_stack"
     ],
-    "113": [
+    "114": [
       "chat_view_dart",
       "lib_app_modules_message_views_message_list_view_dart",
       "lib_app_modules_message_views_message_list_view_dart_controllers_message_controller_dart",
@@ -2202,7 +2235,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_message_list_view_dart_messagelistview",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_message_views_message_list_view_dart_scaffold"
     ],
-    "114": [
+    "115": [
       "lib_app_core_widgets_bottom_nav_bar_dart",
       "lib_app_core_widgets_bottom_nav_bar_dart_constants_app_colors_dart",
       "lib_app_core_widgets_bottom_nav_bar_dart_constants_app_strings_dart",
@@ -2213,7 +2246,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_bottom_nav_bar_dart_container",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_bottom_nav_bar_dart_function"
     ],
-    "115": [
+    "116": [
       "lib_app_core_widgets_contextual_warning_banner_dart",
       "lib_app_core_widgets_contextual_warning_banner_dart_dart_async",
       "lib_app_core_widgets_contextual_warning_banner_dart_package_flutter_material_dart",
@@ -2224,7 +2257,18 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_contextual_warning_banner_dart_initstate",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_contextual_warning_banner_dart_sizedbox"
     ],
-    "116": [
+    "117": [
+      "lib_app_data_repositories_helper_repository_dart",
+      "lib_app_data_repositories_helper_repository_dart_package_flutter_foundation_dart",
+      "lib_app_data_repositories_helper_repository_dart_service_api_service_dart",
+      "lib_app_data_repositories_helper_repository_dart_service_api_url_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_helper_repository_dart_fullurl",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_helper_repository_dart_helperdetailmodel",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_helper_repository_dart_helperlistmodel",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_helper_repository_dart_helperlistresult",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_helper_repository_dart_helperrepository"
+    ],
+    "118": [
       "lib_app_data_repositories_user_repository_dart",
       "lib_app_data_repositories_user_repository_dart_dart_io",
       "lib_app_data_repositories_user_repository_dart_service_api_service_dart",
@@ -2235,7 +2279,18 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_user_repository_dart_parseapiresponse",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_user_repository_dart_userrepository"
     ],
-    "117": [
+    "119": [
+      "lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart",
+      "lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_data_repositories_helper_repository_dart",
+      "lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_data_repositories_user_repository_dart",
+      "lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_package_get_get_dart",
+      "lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_routes_app_pages_dart",
+      "lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_service_api_service_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_changetabindex",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_oninit",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_workerdashboardcontroller"
+    ],
+    "120": [
       "lib_app_modules_i_want_to_work_home_bindings_worker_home_binding_dart",
       "lib_app_modules_i_want_to_work_home_bindings_worker_home_binding_dart_app_data_repositories_availability_repository_dart",
       "lib_app_modules_i_want_to_work_home_bindings_worker_home_binding_dart_app_data_repositories_order_repository_dart",
@@ -2246,7 +2301,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_home_bindings_worker_home_binding_dart_dependencies",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_home_bindings_worker_home_binding_dart_workerhomebinding"
     ],
-    "118": [
+    "121": [
       "lib_app_modules_i_want_to_work_profile_bindings_worker_profile_binding_dart",
       "lib_app_modules_i_want_to_work_profile_bindings_worker_profile_binding_dart_app_data_repositories_helper_repository_dart",
       "lib_app_modules_i_want_to_work_profile_bindings_worker_profile_binding_dart_app_data_repositories_user_repository_dart",
@@ -2257,29 +2312,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_bindings_worker_profile_binding_dart_dependencies",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_bindings_worker_profile_binding_dart_workerprofilebinding"
     ],
-    "119": [
-      "lib_app_modules_provider_verification_verification_controller_dart",
-      "lib_app_modules_provider_verification_verification_controller_dart_dart_io",
-      "lib_app_modules_provider_verification_verification_controller_dart_package_get_get_dart",
-      "lib_app_modules_provider_verification_verification_controller_dart_package_image_picker_image_picker_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_controller_dart_fetchstatus",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_controller_dart_oninit",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_controller_dart_removeimage",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_controller_dart_verificationcontroller",
-      "verification_model_dart"
-    ],
-    "120": [
-      "lib_app_modules_splash_controllers_splash_controller_dart",
-      "lib_app_modules_splash_controllers_splash_controller_dart_core_constants_app_constants_dart",
-      "lib_app_modules_splash_controllers_splash_controller_dart_data_repositories_auth_repository_dart",
-      "lib_app_modules_splash_controllers_splash_controller_dart_data_repositories_user_repository_dart",
-      "lib_app_modules_splash_controllers_splash_controller_dart_package_get_get_dart",
-      "lib_app_modules_splash_controllers_splash_controller_dart_routes_app_pages_dart",
-      "lib_app_modules_splash_controllers_splash_controller_dart_service_shared_prefs_helper_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_splash_controllers_splash_controller_dart_oninit",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_splash_controllers_splash_controller_dart_splashcontroller"
-    ],
-    "121": [
+    "122": [
       "home_widgets_job_card_dart",
       "lib_app_modules_i_want_to_work_saved_tasks_views_saved_tasks_view_dart",
       "lib_app_modules_i_want_to_work_saved_tasks_views_saved_tasks_view_dart_core_widgets_custom_appbar_custom_app_bar_dart",
@@ -2289,7 +2322,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_saved_tasks_views_saved_tasks_view_dart_savedtasksview",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_saved_tasks_views_saved_tasks_view_dart_scaffold"
     ],
-    "122": [
+    "123": [
       "lib_app_core_widgets_service_chip_dart",
       "lib_app_core_widgets_service_chip_dart_constants_app_colors_dart",
       "lib_app_core_widgets_service_chip_dart_package_flutter_material_dart",
@@ -2298,16 +2331,6 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_service_chip_dart_inkwell",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_service_chip_dart_padding",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_service_chip_dart_servicechip"
-    ],
-    "123": [
-      "lib_app_data_repositories_helper_repository_dart",
-      "lib_app_data_repositories_helper_repository_dart_package_flutter_foundation_dart",
-      "lib_app_data_repositories_helper_repository_dart_service_api_service_dart",
-      "lib_app_data_repositories_helper_repository_dart_service_api_url_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_helper_repository_dart_fullurl",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_helper_repository_dart_helperdetailmodel",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_helper_repository_dart_helperlistmodel",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_helper_repository_dart_helperrepository"
     ],
     "124": [
       "lib_app_modules_i_need_help_create_task_bindings_create_task_binding_dart",
@@ -2360,14 +2383,14 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_request_controllers_request_controller_dart_requestcontroller"
     ],
     "129": [
-      "lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart",
-      "lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_data_repositories_user_repository_dart",
-      "lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_package_get_get_dart",
-      "lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_routes_app_pages_dart",
-      "lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_service_api_service_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_changetabindex",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_oninit",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_dashboard_controllers_worker_dashboard_controller_dart_workerdashboardcontroller"
+      "lib_app_modules_i_want_to_work_profile_helper_profile_model_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_model_dart_customer",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_model_dart_helperprofilemodel",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_model_dart_helperprofileresponse",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_model_dart_officelocation",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_model_dart_portfolioitem",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_model_dart_review",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_model_dart_servicecategory"
     ],
     "130": [
       "lib_app_modules_role_selection_controllers_role_selection_controller_dart",
@@ -2400,16 +2423,6 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_logger_dart_w"
     ],
     "133": [
-      "lib_app_modules_i_want_to_work_profile_helper_profile_model_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_model_dart_customer",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_model_dart_helperprofilemodel",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_model_dart_helperprofileresponse",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_model_dart_officelocation",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_model_dart_portfolioitem",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_model_dart_review",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_helper_profile_model_dart_servicecategory"
-    ],
-    "134": [
       "lib_app_core_widgets_custom_appbar_custom_app_bar_dart",
       "lib_app_core_widgets_custom_appbar_custom_app_bar_dart_constants_app_colors_dart",
       "lib_app_core_widgets_custom_appbar_custom_app_bar_dart_package_flutter_material_dart",
@@ -2418,7 +2431,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_custom_appbar_custom_app_bar_dart_container",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_custom_appbar_custom_app_bar_dart_customappbar"
     ],
-    "135": [
+    "134": [
       "lib_app_core_widgets_social_button_dart",
       "lib_app_core_widgets_social_button_dart_constants_app_colors_dart",
       "lib_app_core_widgets_social_button_dart_package_flutter_material_dart",
@@ -2427,7 +2440,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_social_button_dart_sizedbox",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_social_button_dart_socialbutton"
     ],
-    "136": [
+    "135": [
       "lib_app_data_repositories_chat_repository_dart",
       "lib_app_data_repositories_chat_repository_dart_service_api_service_dart",
       "lib_app_data_repositories_chat_repository_dart_service_api_url_dart",
@@ -2436,7 +2449,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_chat_repository_dart_chatroommodel",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_chat_repository_dart_fullurl"
     ],
-    "137": [
+    "136": [
       "lib_app_data_repositories_order_repository_dart",
       "lib_app_data_repositories_order_repository_dart_service_api_service_dart",
       "lib_app_data_repositories_order_repository_dart_service_api_url_dart",
@@ -2445,7 +2458,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_order_repository_dart_fullurl",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_order_repository_dart_orderrepository"
     ],
-    "138": [
+    "137": [
       "lib_app_modules_auth_login_bindings_login_binding_dart",
       "lib_app_modules_auth_login_bindings_login_binding_dart_controllers_login_controller_dart",
       "lib_app_modules_auth_login_bindings_login_binding_dart_data_repositories_auth_repository_dart",
@@ -2454,7 +2467,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_login_bindings_login_binding_dart_dependencies",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_login_bindings_login_binding_dart_loginbinding"
     ],
-    "139": [
+    "138": [
       "lib_app_modules_auth_otp_verification_bindings_otp_verification_binding_dart",
       "lib_app_modules_auth_otp_verification_bindings_otp_verification_binding_dart_controllers_otp_verification_controller_dart",
       "lib_app_modules_auth_otp_verification_bindings_otp_verification_binding_dart_data_repositories_auth_repository_dart",
@@ -2463,7 +2476,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_otp_verification_bindings_otp_verification_binding_dart_dependencies",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_otp_verification_bindings_otp_verification_binding_dart_otpverificationbinding"
     ],
-    "140": [
+    "139": [
       "lib_app_modules_auth_sign_up_bindings_signup_binding_dart",
       "lib_app_modules_auth_sign_up_bindings_signup_binding_dart_controllers_signup_controller_dart",
       "lib_app_modules_auth_sign_up_bindings_signup_binding_dart_data_repositories_auth_repository_dart",
@@ -2472,7 +2485,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_sign_up_bindings_signup_binding_dart_dependencies",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_auth_sign_up_bindings_signup_binding_dart_signupbinding"
     ],
-    "141": [
+    "140": [
       "lib_app_modules_i_need_help_helper_profile_bindings_helper_profile_binding_dart",
       "lib_app_modules_i_need_help_helper_profile_bindings_helper_profile_binding_dart_app_data_repositories_helper_repository_dart",
       "lib_app_modules_i_need_help_helper_profile_bindings_helper_profile_binding_dart_app_service_api_service_dart",
@@ -2481,7 +2494,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_profile_bindings_helper_profile_binding_dart_dependencies",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_profile_bindings_helper_profile_binding_dart_helperprofilebinding"
     ],
-    "142": [
+    "141": [
       "lib_app_modules_i_want_to_work_my_job_bindings_my_job_binding_dart",
       "lib_app_modules_i_want_to_work_my_job_bindings_my_job_binding_dart_app_data_repositories_order_repository_dart",
       "lib_app_modules_i_want_to_work_my_job_bindings_my_job_binding_dart_app_service_api_service_dart",
@@ -2490,7 +2503,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_my_job_bindings_my_job_binding_dart_dependencies",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_my_job_bindings_my_job_binding_dart_myjobbinding"
     ],
-    "143": [
+    "142": [
       "lib_app_modules_i_want_to_work_profile_bindings_worker_account_verification_binding_dart",
       "lib_app_modules_i_want_to_work_profile_bindings_worker_account_verification_binding_dart_app_data_repositories_user_repository_dart",
       "lib_app_modules_i_want_to_work_profile_bindings_worker_account_verification_binding_dart_app_service_api_service_dart",
@@ -2499,7 +2512,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_bindings_worker_account_verification_binding_dart_dependencies",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_bindings_worker_account_verification_binding_dart_workeraccountverificationbinding"
     ],
-    "144": [
+    "143": [
       "lib_app_modules_notification_bindings_notification_binding_dart",
       "lib_app_modules_notification_bindings_notification_binding_dart_controllers_notification_controller_dart",
       "lib_app_modules_notification_bindings_notification_binding_dart_data_repositories_notification_repository_dart",
@@ -2508,7 +2521,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_notification_bindings_notification_binding_dart_dependencies",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_notification_bindings_notification_binding_dart_notificationbinding"
     ],
-    "145": [
+    "144": [
       "lib_app_modules_service_selection_bindings_service_selection_binding_dart",
       "lib_app_modules_service_selection_bindings_service_selection_binding_dart_app_data_repositories_category_repository_dart",
       "lib_app_modules_service_selection_bindings_service_selection_binding_dart_app_service_api_service_dart",
@@ -2517,7 +2530,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_service_selection_bindings_service_selection_binding_dart_dependencies",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_service_selection_bindings_service_selection_binding_dart_serviceselectionbinding"
     ],
-    "146": [
+    "145": [
       "lib_app_modules_splash_views_splash_view_dart",
       "lib_app_modules_splash_views_splash_view_dart_controllers_splash_controller_dart",
       "lib_app_modules_splash_views_splash_view_dart_package_flutter_material_dart",
@@ -2526,7 +2539,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_splash_views_splash_view_dart_scaffold",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_splash_views_splash_view_dart_splashview"
     ],
-    "147": [
+    "146": [
       "lib_app_core_theme_app_theme_dart",
       "lib_app_core_theme_app_theme_dart_constants_app_colors_dart",
       "lib_app_core_theme_app_theme_dart_package_flutter_material_dart",
@@ -2534,7 +2547,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_theme_app_theme_dart_apptheme",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_theme_app_theme_dart_themedata"
     ],
-    "148": [
+    "147": [
       "lib_app_core_widgets_app_link_button_app_link_button_dart",
       "lib_app_core_widgets_app_link_button_app_link_button_dart_constants_app_colors_dart",
       "lib_app_core_widgets_app_link_button_app_link_button_dart_package_flutter_material_dart",
@@ -2542,7 +2555,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_app_link_button_app_link_button_dart_build",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_app_link_button_app_link_button_dart_gesturedetector"
     ],
-    "149": [
+    "148": [
       "lib_app_core_widgets_custom_text_field_dart",
       "lib_app_core_widgets_custom_text_field_dart_constants_app_colors_dart",
       "lib_app_core_widgets_custom_text_field_dart_package_flutter_material_dart",
@@ -2550,7 +2563,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_custom_text_field_dart_column",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_widgets_custom_text_field_dart_customtextfield"
     ],
-    "150": [
+    "149": [
       "lib_app_data_repositories_auth_repository_dart",
       "lib_app_data_repositories_auth_repository_dart_service_api_service_dart",
       "lib_app_data_repositories_auth_repository_dart_service_api_url_dart",
@@ -2558,7 +2571,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_auth_repository_dart_authrepository",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_auth_repository_dart_fullurl"
     ],
-    "151": [
+    "150": [
       "lib_app_data_repositories_availability_repository_dart",
       "lib_app_data_repositories_availability_repository_dart_service_api_service_dart",
       "lib_app_data_repositories_availability_repository_dart_service_api_url_dart",
@@ -2566,7 +2579,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_availability_repository_dart_availabilityrepository",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_availability_repository_dart_fullurl"
     ],
-    "152": [
+    "151": [
       "lib_app_data_repositories_category_repository_dart",
       "lib_app_data_repositories_category_repository_dart_service_api_service_dart",
       "lib_app_data_repositories_category_repository_dart_service_api_url_dart",
@@ -2574,7 +2587,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_category_repository_dart_categoryrepository",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_category_repository_dart_fullurl"
     ],
-    "153": [
+    "152": [
       "lib_app_data_repositories_notification_repository_dart",
       "lib_app_data_repositories_notification_repository_dart_service_api_service_dart",
       "lib_app_data_repositories_notification_repository_dart_service_api_url_dart",
@@ -2582,7 +2595,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_notification_repository_dart_notificationmodel",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_repositories_notification_repository_dart_notificationrepository"
     ],
-    "154": [
+    "153": [
       "lib_app_modules_common_about_controllers_about_controller_dart",
       "lib_app_modules_common_about_controllers_about_controller_dart_core_constants_app_strings_dart",
       "lib_app_modules_common_about_controllers_about_controller_dart_main_controllers_main_controller_dart",
@@ -2590,15 +2603,15 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_common_about_controllers_about_controller_dart_aboutcontroller",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_common_about_controllers_about_controller_dart_oninit"
     ],
-    "155": [
+    "154": [
       "lib_app_modules_i_need_help_helper_profile_controllers_helper_profile_controller_dart",
       "lib_app_modules_i_need_help_helper_profile_controllers_helper_profile_controller_dart_app_data_repositories_helper_repository_dart",
       "lib_app_modules_i_need_help_helper_profile_controllers_helper_profile_controller_dart_app_service_api_service_dart",
       "lib_app_modules_i_need_help_helper_profile_controllers_helper_profile_controller_dart_package_get_get_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_profile_controllers_helper_profile_controller_dart_helperprofilecontroller",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_profile_controllers_helper_profile_controller_dart_helperdetailcontroller",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_helper_profile_controllers_helper_profile_controller_dart_oninit"
     ],
-    "156": [
+    "155": [
       "lib_app_modules_i_want_to_work_profile_controllers_worker_report_controller_dart",
       "lib_app_modules_i_want_to_work_profile_controllers_worker_report_controller_dart_package_get_get_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_controllers_worker_report_controller_dart_loadmockdata",
@@ -2606,7 +2619,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_controllers_worker_report_controller_dart_reportmodel",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_want_to_work_profile_controllers_worker_report_controller_dart_workerreportcontroller"
     ],
-    "157": [
+    "156": [
       "lib_app_modules_notification_controllers_notification_controller_dart",
       "lib_app_modules_notification_controllers_notification_controller_dart_data_repositories_notification_repository_dart",
       "lib_app_modules_notification_controllers_notification_controller_dart_package_get_get_dart",
@@ -2614,7 +2627,7 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_notification_controllers_notification_controller_dart_notificationcontroller",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_notification_controllers_notification_controller_dart_oninit"
     ],
-    "158": [
+    "157": [
       "lib_app_data_models_helper_model_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_helper_model_dart_addstrikes",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_helper_model_dart_helpermodel",
@@ -2622,160 +2635,155 @@
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_helper_model_dart_reviewmodel",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_helper_model_dart_skillmodel"
     ],
-    "159": [
+    "158": [
       "lib_app_modules_common_about_bindings_about_binding_dart",
       "lib_app_modules_common_about_bindings_about_binding_dart_controllers_about_controller_dart",
       "lib_app_modules_common_about_bindings_about_binding_dart_package_get_get_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_common_about_bindings_about_binding_dart_aboutbinding",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_common_about_bindings_about_binding_dart_dependencies"
     ],
-    "160": [
+    "159": [
       "lib_app_modules_i_need_help_dashboard_controllers_dashboard_controller_dart",
       "lib_app_modules_i_need_help_dashboard_controllers_dashboard_controller_dart_package_get_get_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_dashboard_controllers_dashboard_controller_dart_changetabindex",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_dashboard_controllers_dashboard_controller_dart_dashboardcontroller",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_dashboard_controllers_dashboard_controller_dart_oninit"
     ],
-    "161": [
+    "160": [
       "lib_app_modules_i_need_help_payment_bindings_billing_payments_binding_dart",
       "lib_app_modules_i_need_help_payment_bindings_billing_payments_binding_dart_controllers_billing_payments_controller_dart",
       "lib_app_modules_i_need_help_payment_bindings_billing_payments_binding_dart_package_get_get_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_payment_bindings_billing_payments_binding_dart_billingpaymentsbinding",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_payment_bindings_billing_payments_binding_dart_dependencies"
     ],
-    "162": [
+    "161": [
       "lib_app_modules_i_need_help_profile_bindings_vouchers_offers_binding_dart",
       "lib_app_modules_i_need_help_profile_bindings_vouchers_offers_binding_dart_controllers_vouchers_offers_controller_dart",
       "lib_app_modules_i_need_help_profile_bindings_vouchers_offers_binding_dart_package_get_get_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_bindings_vouchers_offers_binding_dart_dependencies",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_profile_bindings_vouchers_offers_binding_dart_vouchersoffersbinding"
     ],
-    "163": [
+    "162": [
       "lib_app_modules_main_bindings_main_binding_dart",
       "lib_app_modules_main_bindings_main_binding_dart_controllers_main_controller_dart",
       "lib_app_modules_main_bindings_main_binding_dart_package_get_get_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_main_bindings_main_binding_dart_dependencies",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_main_bindings_main_binding_dart_mainbinding"
     ],
-    "164": [
+    "163": [
       "lib_app_modules_onboarding_bindings_onboarding_binding_dart",
       "lib_app_modules_onboarding_bindings_onboarding_binding_dart_controllers_onboarding_controller_dart",
       "lib_app_modules_onboarding_bindings_onboarding_binding_dart_package_get_get_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_onboarding_bindings_onboarding_binding_dart_dependencies",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_onboarding_bindings_onboarding_binding_dart_onboardingbinding"
     ],
-    "165": [
+    "164": [
       "lib_app_modules_role_selection_bindings_role_selection_binding_dart",
       "lib_app_modules_role_selection_bindings_role_selection_binding_dart_controllers_role_selection_controller_dart",
       "lib_app_modules_role_selection_bindings_role_selection_binding_dart_package_get_get_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_role_selection_bindings_role_selection_binding_dart_dependencies",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_role_selection_bindings_role_selection_binding_dart_roleselectionbinding"
     ],
-    "166": [
+    "165": [
       "lib_app_core_constants_app_images_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_constants_app_images_dart_appicons",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_constants_app_images_dart_appimages",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_constants_app_images_dart_categoryicon"
     ],
-    "167": [
-      "lib_app_data_models_availability_model_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_availability_model_dart_dateslot",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_availability_model_dart_slotexception",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_availability_model_dart_weeklydayavailability"
-    ],
-    "168": [
+    "166": [
       "lib_app_modules_common_payout_controllers_payout_controller_dart",
       "lib_app_modules_common_payout_controllers_payout_controller_dart_package_get_get_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_common_payout_controllers_payout_controller_dart_oninit",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_common_payout_controllers_payout_controller_dart_payoutcontroller"
     ],
-    "169": [
+    "167": [
       "lib_app_modules_i_need_help_main_controllers_main_controller_dart",
       "lib_app_modules_i_need_help_main_controllers_main_controller_dart_package_get_get_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_main_controllers_main_controller_dart_changephase",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_i_need_help_main_controllers_main_controller_dart_maincontroller"
     ],
-    "170": [
+    "168": [
       "lib_app_service_shared_prefs_helper_dart",
       "lib_app_service_shared_prefs_helper_dart_package_get_storage_get_storage_dart",
       "package_flutter_secure_storage_flutter_secure_storage_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_service_shared_prefs_helper_dart_sharedprefshelper"
     ],
-    "171": [
+    "169": [
+      "lib_app_data_models_availability_model_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_availability_model_dart_dateslot",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_availability_model_dart_slotexception",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_availability_model_dart_weeklydayavailability"
+    ],
+    "170": [
       "lib_app_core_constants_app_colors_dart",
       "lib_app_core_constants_app_colors_dart_package_flutter_material_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_constants_app_colors_dart_appcolors"
     ],
-    "172": [
+    "171": [
       "lib_app_core_constants_app_strings_dart",
       "lib_app_core_constants_app_strings_dart_package_get_get_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_constants_app_strings_dart_appstrings"
     ],
-    "173": [
+    "172": [
       "lib_app_data_models_category_model_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_category_model_dart_categorymodel",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_category_model_dart_subcategorymodel"
     ],
-    "174": [
-      "lib_app_routes_app_routes_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_routes_app_routes_dart_paths",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_routes_app_routes_dart_routes"
-    ],
-    "175": [
-      "lib_app_data_models_activity_model_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_activity_model_dart_activitymodel",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_activity_model_dart_recentactivityitem"
-    ],
-    "176": [
+    "173": [
       "lib_app_data_models_user_model_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_user_model_dart_addressmodel",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_user_model_dart_usermodel"
     ],
+    "174": [
+      "lib_app_data_models_activity_model_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_activity_model_dart_activitymodel",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_activity_model_dart_recentactivityitem"
+    ],
+    "175": [
+      "lib_app_routes_app_routes_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_routes_app_routes_dart_paths",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_routes_app_routes_dart_routes"
+    ],
+    "176": [
+      "lib_app_core_constants_app_constants_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_constants_app_constants_dart_appconstants"
+    ],
     "177": [
-      "lib_app_modules_provider_verification_verification_model_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_model_dart_verificationmodel",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_modules_provider_verification_verification_model_dart_verificationresponse"
+      "lib_app_data_models_auth_response_model_dart",
+      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_auth_response_model_dart_authresponse"
     ],
     "178": [
       "lib_app_data_models_customer_screen_slide_model_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_customer_screen_slide_model_dart_customerscreenslide"
     ],
     "179": [
-      "lib_app_core_constants_app_constants_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_core_constants_app_constants_dart_appconstants"
-    ],
-    "180": [
-      "lib_app_data_models_auth_response_model_dart",
-      "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_auth_response_model_dart_authresponse"
-    ],
-    "181": [
       "lib_app_data_models_order_model_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_order_model_dart_ordermodel"
     ],
-    "182": [
+    "180": [
       "lib_app_data_models_voucher_model_dart",
       "users_sadid_development_flutter_project_working_hiring_app_lib_app_data_models_voucher_model_dart_vouchermodel"
     ],
-    "183": [
+    "181": [
       "lib_app_modules_i_need_help_create_task_views_task_success_view_dart"
     ],
-    "184": [
+    "182": [
       "lib_app_modules_service_selection_oth_dart"
     ]
   },
   "cohesion": {
     "0": 0.03508771929824561,
-    "1": 0.045454545454545456,
+    "1": 0.043478260869565216,
     "2": 0.046511627906976744,
     "3": 0.05,
     "4": 0.05,
-    "5": 0.05555555555555555,
+    "5": 0.05714285714285714,
     "6": 0.05714285714285714,
-    "7": 0.06666666666666667,
+    "7": 0.06060606060606061,
     "8": 0.06666666666666667,
-    "9": 0.06896551724137931,
-    "10": 0.07407407407407407,
-    "11": 0.07692307692307693,
+    "9": 0.06666666666666667,
+    "10": 0.07142857142857142,
+    "11": 0.07407407407407407,
     "12": 0.07692307692307693,
     "13": 0.08,
     "14": 0.08,
@@ -2783,26 +2791,26 @@
     "16": 0.08333333333333333,
     "17": 0.08695652173913043,
     "18": 0.08695652173913043,
-    "19": 0.09090909090909091,
-    "20": 0.09090909090909091,
-    "21": 0.09523809523809523,
-    "22": 0.09523809523809523,
-    "23": 0.1,
-    "24": 0.1,
+    "19": 0.08695652173913043,
+    "20": 0.08695652173913043,
+    "21": 0.09090909090909091,
+    "22": 0.09090909090909091,
+    "23": 0.09523809523809523,
+    "24": 0.09523809523809523,
     "25": 0.1,
     "26": 0.1,
     "27": 0.1,
-    "28": 0.1111111111111111,
+    "28": 0.1,
     "29": 0.1111111111111111,
     "30": 0.1111111111111111,
-    "31": 0.11764705882352941,
+    "31": 0.1111111111111111,
     "32": 0.11764705882352941,
     "33": 0.11764705882352941,
     "34": 0.11764705882352941,
     "35": 0.11764705882352941,
     "36": 0.11764705882352941,
-    "37": 0.125,
-    "38": 0.125,
+    "37": 0.11764705882352941,
+    "38": 0.11764705882352941,
     "39": 0.125,
     "40": 0.125,
     "41": 0.125,
@@ -2814,7 +2822,7 @@
     "47": 0.125,
     "48": 0.125,
     "49": 0.125,
-    "50": 0.13333333333333333,
+    "50": 0.125,
     "51": 0.13333333333333333,
     "52": 0.13333333333333333,
     "53": 0.13333333333333333,
@@ -2834,7 +2842,7 @@
     "67": 0.14285714285714285,
     "68": 0.14285714285714285,
     "69": 0.14285714285714285,
-    "70": 0.14285714285714285,
+    "70": 0.15384615384615385,
     "71": 0.15384615384615385,
     "72": 0.15384615384615385,
     "73": 0.15384615384615385,
@@ -2851,7 +2859,7 @@
     "84": 0.15384615384615385,
     "85": 0.15384615384615385,
     "86": 0.15384615384615385,
-    "87": 0.16666666666666666,
+    "87": 0.15384615384615385,
     "88": 0.16666666666666666,
     "89": 0.16666666666666666,
     "90": 0.16666666666666666,
@@ -2864,7 +2872,7 @@
     "97": 0.16666666666666666,
     "98": 0.16666666666666666,
     "99": 0.16666666666666666,
-    "100": 0.18181818181818182,
+    "100": 0.16666666666666666,
     "101": 0.18181818181818182,
     "102": 0.18181818181818182,
     "103": 0.18181818181818182,
@@ -2873,19 +2881,19 @@
     "106": 0.18181818181818182,
     "107": 0.18181818181818182,
     "108": 0.18181818181818182,
-    "109": 0.2,
+    "109": 0.18181818181818182,
     "110": 0.2,
     "111": 0.2,
     "112": 0.2,
     "113": 0.2,
-    "114": 0.2222222222222222,
+    "114": 0.2,
     "115": 0.2222222222222222,
     "116": 0.2222222222222222,
     "117": 0.2222222222222222,
     "118": 0.2222222222222222,
     "119": 0.2222222222222222,
     "120": 0.2222222222222222,
-    "121": 0.25,
+    "121": 0.2222222222222222,
     "122": 0.25,
     "123": 0.25,
     "124": 0.25,
@@ -2897,7 +2905,7 @@
     "130": 0.25,
     "131": 0.25,
     "132": 0.25,
-    "133": 0.25,
+    "133": 0.2857142857142857,
     "134": 0.2857142857142857,
     "135": 0.2857142857142857,
     "136": 0.2857142857142857,
@@ -2910,7 +2918,7 @@
     "143": 0.2857142857142857,
     "144": 0.2857142857142857,
     "145": 0.2857142857142857,
-    "146": 0.2857142857142857,
+    "146": 0.3333333333333333,
     "147": 0.3333333333333333,
     "148": 0.3333333333333333,
     "149": 0.3333333333333333,
@@ -2922,33 +2930,31 @@
     "155": 0.3333333333333333,
     "156": 0.3333333333333333,
     "157": 0.3333333333333333,
-    "158": 0.3333333333333333,
+    "158": 0.4,
     "159": 0.4,
     "160": 0.4,
     "161": 0.4,
     "162": 0.4,
     "163": 0.4,
     "164": 0.4,
-    "165": 0.4,
+    "165": 0.5,
     "166": 0.5,
     "167": 0.5,
     "168": 0.5,
     "169": 0.5,
-    "170": 0.5,
+    "170": 0.6666666666666666,
     "171": 0.6666666666666666,
     "172": 0.6666666666666666,
     "173": 0.6666666666666666,
     "174": 0.6666666666666666,
     "175": 0.6666666666666666,
-    "176": 0.6666666666666666,
-    "177": 0.6666666666666666,
+    "176": 1.0,
+    "177": 1.0,
     "178": 1.0,
     "179": 1.0,
     "180": 1.0,
     "181": 1.0,
-    "182": 1.0,
-    "183": 1.0,
-    "184": 1.0
+    "182": 1.0
   },
   "gods": [
     {
@@ -3007,7 +3013,7 @@
     {
       "type": "isolated_nodes",
       "question": "What connects `MyApp`, `main`, `build` to the rest of the system?",
-      "why": "2207 weakly-connected nodes found - possible documentation gaps or missing edges."
+      "why": "2221 weakly-connected nodes found - possible documentation gaps or missing edges."
     },
     {
       "type": "low_cohesion",
@@ -3017,7 +3023,7 @@
     {
       "type": "low_cohesion",
       "question": "Should `Community 1` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.045454545454545456 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.043478260869565216 - nodes in this community are weakly interconnected."
     },
     {
       "type": "low_cohesion",
@@ -3037,7 +3043,7 @@
     {
       "type": "low_cohesion",
       "question": "Should `Community 5` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.05555555555555555 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.05714285714285714 - nodes in this community are weakly interconnected."
     }
   ]
 }

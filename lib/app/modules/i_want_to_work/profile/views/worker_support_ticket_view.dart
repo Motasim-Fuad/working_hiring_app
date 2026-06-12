@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../data/repositories/ticket_repository.dart';
+import '../../../../service/api_service.dart';
 import '../controllers/worker_support_ticket_controller.dart';
 
 class WorkerSupportTicketView extends StatelessWidget {
@@ -10,7 +12,10 @@ class WorkerSupportTicketView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(WorkerSupportTicketController());
+    if (!Get.isRegistered<TicketRepository>()) {
+      Get.put(TicketRepository(Get.find<ApiClient>()));
+    }
+    final controller = Get.put(WorkerSupportTicketController(Get.find<TicketRepository>()));
 
     return Scaffold(
       backgroundColor: Colors.white,

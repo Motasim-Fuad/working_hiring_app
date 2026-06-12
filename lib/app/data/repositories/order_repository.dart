@@ -31,8 +31,8 @@ class OrderRepository {
     final url = '${_fullUrl(ApiUrl.customerOrders)}?${Uri(queryParameters: params).query}';
     final response = await _client.get(url: url);
     final data = parseApiResponse(response);
-    final list = data is List ? data : (data as Map)['results'] as List;
-    return (list as List<dynamic>)
+    final list = (data is List ? data : (data as Map)['results']) as List<dynamic>;
+    return list
         .map((e) => OrderModel.fromJson(e as Map<String, dynamic>))
         .toList();
   }
@@ -78,23 +78,103 @@ class OrderRepository {
     );
   }
 
+  Future<void> cancelAcceptCustomer(
+      int id, int changesRequestId, String action) async {
+    _client.profileType = 'customer';
+    await _client.post(
+      url: _fullUrl(ApiUrl.customerOrderCancelAccept(id)),
+      body: {'changes_request_id': changesRequestId, 'action': action},
+    );
+  }
+
+  Future<void> customerProposeNewTime(
+    int id, {
+    required String action,
+    String? date,
+    String? time,
+    String? message,
+    int? requestId,
+    String? status,
+  }) async {
+    _client.profileType = 'customer';
+    final body = <String, dynamic>{'action': action};
+    if (date != null) body['date'] = date;
+    if (time != null) body['time'] = time;
+    if (message != null) body['message'] = message;
+    if (requestId != null) body['request_id'] = requestId;
+    if (status != null) body['status'] = status;
+    await _client.post(
+      url: _fullUrl(ApiUrl.customerOrderProposeNewTime(id)),
+      body: body,
+    );
+  }
+
   // ----- Provider Orders -----
+
+  Future<void> cancelAcceptProvider(
+      int id, int changesRequestId, String action) async {
+    _client.profileType = 'provider';
+    await _client.post(
+      url: _fullUrl(ApiUrl.providerOrderCancelAccept(id)),
+      body: {'changes_request_id': changesRequestId, 'action': action},
+    );
+  }
+
+  Future<void> providerProposeNewTime(
+    int id, {
+    required String action,
+    String? date,
+    String? time,
+    String? message,
+    int? requestId,
+    String? status,
+  }) async {
+    _client.profileType = 'provider';
+    final body = <String, dynamic>{'action': action};
+    if (date != null) body['date'] = date;
+    if (time != null) body['time'] = time;
+    if (message != null) body['message'] = message;
+    if (requestId != null) body['request_id'] = requestId;
+    if (status != null) body['status'] = status;
+    await _client.post(
+      url: _fullUrl(ApiUrl.providerOrderProposeNewTime(id)),
+      body: body,
+    );
+  }
+
+  Future<void> setWorkHour(int id, int setHour, {String? message}) async {
+    _client.profileType = 'provider';
+    final body = <String, dynamic>{'set_hour': setHour};
+    if (message != null) body['message'] = message;
+    await _client.post(
+      url: _fullUrl(ApiUrl.providerOrderSetWorkHour(id)),
+      body: body,
+    );
+  }
 
   Future<List<OrderModel>> getProviderOrders({
     String? status,
     String? query,
+    int? categoryId,
+    double? budget,
+    String? workingDate,
+    String? createdAt,
     String? profileType,
   }) async {
     _client.profileType = profileType ?? 'provider';
     final params = <String, String>{};
     if (status != null) params['status'] = status;
     if (query != null) params['q'] = query;
+    if (categoryId != null) params['category_id'] = categoryId.toString();
+    if (budget != null) params['budget'] = budget.toString();
+    if (workingDate != null) params['working_date'] = workingDate;
+    if (createdAt != null) params['created_at'] = createdAt;
 
     final url = '${_fullUrl(ApiUrl.providerOrders)}?${Uri(queryParameters: params).query}';
     final response = await _client.get(url: url);
     final data = parseApiResponse(response);
-    final list = data is List ? data : (data as Map)['results'] as List;
-    return (list as List<dynamic>)
+    final list = (data is List ? data : (data as Map)['results']) as List<dynamic>;
+    return list
         .map((e) => OrderModel.fromJson(e as Map<String, dynamic>))
         .toList();
   }
@@ -153,14 +233,13 @@ class OrderRepository {
 
   // ----- Order Creation -----
 
-  Future<OrderModel> createOrder(Map<String, dynamic> data) async {
+  Future<void> createOrder(Map<String, dynamic> data) async {
     _client.profileType = 'customer';
     final response = await _client.post(
       url: _fullUrl(ApiUrl.orderCreate),
       body: data,
     );
-    final respData = parseApiResponse(response);
-    return OrderModel.fromJson(respData as Map<String, dynamic>);
+    parseApiResponse(response); // throws ApiException if status != true
   }
 
   // ----- Activity / Dashboard Stats -----
@@ -178,5 +257,39 @@ class OrderRepository {
     final data = parseApiResponse(response);
     final list = data as List<dynamic>;
     return list.map((e) => OrderModel.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  Future<Map<String, dynamic>> getEarningsOverview() async {
+    _client.profileType = 'provider';
+    final response = await _client.get(url: _fullUrl(ApiUrl.providerEarningsOverview));
+    final body = response.body;
+    if (body is Map && body['status'] == true) {
+      return {
+        'data': body['data'],
+        'reports': body['reports'],
+      };
+    }
+    throw ApiException(_extractMessage(response));
+  }
+
+  Future<Map<String, dynamic>> getEarningsTransactions() async {
+    _client.profileType = 'provider';
+    final response = await _client.get(url: _fullUrl(ApiUrl.providerEarningsTransactions));
+    final body = response.body;
+    if (body is Map && body['status'] == true) {
+      return body['data'] as Map<String, dynamic>? ?? {};
+    }
+    throw ApiException(_extractMessage(response));
+  }
+
+  String _extractMessage(dynamic response) {
+    try {
+      final body = response.body;
+      if (body is Map) {
+        final msg = body['message'];
+        if (msg is String) return msg;
+      }
+    } catch (_) {}
+    return 'Something went wrong. Please try again.';
   }
 }

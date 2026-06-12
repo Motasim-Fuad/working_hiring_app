@@ -11,88 +11,166 @@ class WorkerAccountVerificationView
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: CustomAppBar(
-        title: AppStrings.accountVerification.tr,
-        showLeading: true,
-      ),
-      body: Obx(
-        () {
-          // Already verified — show success state
-          if (controller.isVerified.value) {
-            return _buildPendingState(
-              icon: Icons.check_circle,
-              iconColor: const Color(0xFF00C853),
-              title: AppStrings.verificationSuccessful.tr,
-              subtitle: 'Your account has been verified.',
-            );
-          }
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          // If there's nowhere to go back to (e.g. arrived via splash),
+          // navigate to the main dashboard instead of doing nothing.
+          controller.finishVerification();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        appBar: CustomAppBar(
+          title: AppStrings.accountVerification.tr,
+          showLeading: true,
+          onPressed: () {
+            // Override the default Get.back() — if the stack is empty
+            // (arrived via splash), go to main instead.
+            controller.finishVerification();
+          },
+        ),
+        body: Obx(
+          () {
+            // Already verified — show success state
+            if (controller.isVerified.value) {
+              return _buildAlreadyVerifiedState();
+            }
 
-          // Under review — show pending state only when docs were actually submitted
-          if (controller.verificationStatus.value == 'REVIEW' &&
-              controller.hasSubmittedDocuments.value) {
-            return _buildPendingState(
-              icon: Icons.hourglass_top,
-              iconColor: Colors.orange,
-              title: 'Verification Under Review',
-              subtitle:
-                  'Your documents are being reviewed. This usually takes 1-2 business days.',
-            );
-          }
+            // Under review — show pending state only when docs were actually submitted
+            if (controller.verificationStatus.value == 'REVIEW' &&
+                controller.hasSubmittedDocuments.value) {
+              return _buildPendingState(
+                icon: Icons.hourglass_top,
+                iconColor: Colors.orange,
+                title: 'Verification Under Review',
+                subtitle:
+                    'Your documents are being reviewed. This usually takes 1-2 business days.',
+              );
+            }
 
-          // Show submission form
-          return Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 16,
+            // Show submission form
+            return Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 16,
+                    ),
+                    child: controller.selectedDocumentType.value.isEmpty
+                        ? _buildDocumentSelection()
+                        : _buildDetailsForm(),
                   ),
-                  child: controller.selectedDocumentType.value.isEmpty
-                      ? _buildDocumentSelection()
-                      : _buildDetailsForm(),
                 ),
-              ),
 
-              // Continue Button
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                // Continue Button
+                SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          elevation: 0,
                         ),
-                        elevation: 0,
-                      ),
-                      onPressed: () {
-                        if (controller.selectedDocumentType.value.isEmpty) {
-                          controller.setDocumentType(AppStrings.idCard.tr);
-                        } else {
-                          controller.submit();
-                        }
-                      },
-                      child: Text(
-                        AppStrings.continueText.tr,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                        onPressed: () {
+                          if (controller.selectedDocumentType.value.isEmpty) {
+                            controller.setDocumentType(AppStrings.idCard.tr);
+                          } else {
+                            controller.submit();
+                          }
+                        },
+                        child: Text(
+                          AppStrings.continueText.tr,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Shows the already-verified state with a button to go to the dashboard.
+  Widget _buildAlreadyVerifiedState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: const Color(0xFF00C853).withValues(alpha: 0.1),
+                shape: BoxShape.circle,
               ),
-            ],
-          );
-        },
+              child: const Icon(
+                Icons.check_circle,
+                color: Color(0xFF00C853),
+                size: 64,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              AppStrings.verificationSuccessful.tr,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Your account has been verified.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 32),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 0,
+                ),
+                onPressed: () => controller.finishVerification(),
+                child: const Text(
+                  'Go to Dashboard',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
