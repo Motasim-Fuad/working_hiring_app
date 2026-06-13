@@ -8,10 +8,12 @@ import 'package:responsive_framework/responsive_framework.dart';
 import 'app/core/constants/app_strings.dart';
 import 'app/core/theme/app_theme.dart';
 import 'app/routes/app_pages.dart';
+import 'app/service/order_event_bus.dart';
 import 'app/service/websocket_service.dart';
 
 void main() async {
   await GetStorage.init();
+  Get.put(OrderEventBus(), permanent: true);
   Get.put(WebSocketService(), permanent: true);
   runApp(const MyApp());
   // runApp(

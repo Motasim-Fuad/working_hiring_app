@@ -4,7 +4,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../routes/app_pages.dart';
-import '../../../../core/constants/app_images.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../common/payout/views/payout_view.dart';
 import '../controllers/worker_profile_controller.dart';
@@ -113,9 +112,11 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                 width: 1,
               ),
             ),
-            child: const CircleAvatar(
-              radius: 50,
-              backgroundImage: AssetImage(AppImages.alexSmith),
+            child: Obx(
+              () => CircleAvatar(
+                radius: 50,
+                backgroundImage: controller.displayPhoto,
+              ),
             ),
           ),
           const SizedBox(height: 16),

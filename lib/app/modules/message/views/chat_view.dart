@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/custom_appBar/custom_app_bar.dart';
+import '../../../data/models/order_event.dart';
 import '../controllers/message_controller.dart';
 import '../../main/controllers/main_controller.dart';
 
@@ -348,7 +349,17 @@ class _ChatViewState extends State<ChatView> {
       msg.offerStatus = 'expired';
     }
 
-    if (msg.offerStatus == 'paid') {
+    if (msg.type == MessageType.systemEvent) {
+      return SystemEventCardWidget(
+        msg: msg,
+        controller: _ctrl,
+        chat: _chat,
+      );
+    }
+
+    if (msg.offerStatus == 'paid' ||
+        msg.offerStatus == 'inProgress' ||
+        msg.offerStatus == 'completed') {
       return PaymentCompletedCardWidget(msg: msg, controller: _ctrl);
     }
     if (msg.offerStatus == 'accepted') {
@@ -1605,4 +1616,388 @@ void _showSetLogHoursBottomSheet(
       },
     ),
   );
+}
+
+// ─────────────────────────────────────────────────────────────
+// System-event card — centered system message for non-negotiation
+// order lifecycle events (work start, completed, cancellation request,
+// time change, hour set). Spec §8: events are system messages, not chat
+// bubbles. The card layout switches on msg.eventType.
+// ─────────────────────────────────────────────────────────────
+class SystemEventCardWidget extends StatelessWidget {
+  final MessageModel msg;
+  final MessageController controller;
+  final ChatModel chat;
+
+  const SystemEventCardWidget({
+    super.key,
+    required this.msg,
+    required this.controller,
+    required this.chat,
+  });
+
+  bool get _isClient => Get.find<MainController>().activePhase.value == 1;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = _bodyForEvent();
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7FBF4),
+        border: Border.all(color: const Color(0xFFCBE3B4)),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: body,
+    );
+  }
+
+  Widget _bodyForEvent() {
+    switch (msg.eventType) {
+      case OrderEventType.orderWorkStart:
+        return _workStartBody();
+      case OrderEventType.orderCompleted: // ORDER_COMPLETEL (sic)
+        return _completedBody();
+      case OrderEventType.orderCancel:
+        return _cancelBody();
+      case OrderEventType.orderChangeRequest:
+        return _timeChangeBody();
+      case OrderEventType.orderHourSet:
+        return _hourSetBody();
+      default:
+        return _genericBody();
+    }
+  }
+
+  Widget _title(String t) => Text(
+        t,
+        style: const TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: 15,
+          color: AppColors.textPrimary,
+        ),
+      );
+
+  Widget _sub(String t) => Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text(
+          t,
+          style: const TextStyle(
+            fontSize: 13,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      );
+
+  Widget _genericBody() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [_title(msg.text)],
+      );
+
+  Widget _workStartBody() {
+    if (_isClient) {
+      final otp = msg.confirmationOtp;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _title('Work started'),
+          _sub('Share this 6-digit code with the helper to confirm completion.'),
+          const SizedBox(height: 12),
+          if (otp != null && otp.isNotEmpty)
+            Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: const Color(0xFF6DA54B)),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                otp,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 6,
+                  color: Color(0xFF6DA54B),
+                ),
+              ),
+            )
+          else
+            const Text('Loading code…',
+                style: TextStyle(color: AppColors.textSecondary)),
+        ],
+      );
+    }
+    // Provider side — enter the OTP customer shared.
+    final orderId = msg.orderId;
+    return _OtpEntry(
+      onSubmit: (otp) {
+        if (orderId == null) return;
+        controller.completeWorkWithOtp(orderId, otp);
+      },
+    );
+  }
+
+  Widget _completedBody() {
+    final orderId = msg.orderId;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _title('Work completed'),
+        _sub('How was your experience?'),
+        if (_isClient && orderId != null) ...[
+          const SizedBox(height: 12),
+          ElevatedButton(
+            onPressed: () => _openFeedbackDialog(orderId),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF6DA54B),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
+            ),
+            child: const Text('Rate & Review'),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _cancelBody() {
+    final status = msg.offerStatus;
+    final isPending = status == 'cancellationRequested' || status == 'pending';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _title(
+          status == 'cancelled' ? 'Order cancelled' : 'Cancellation requested',
+        ),
+        if ((msg.proposedMessage ?? '').isNotEmpty)
+          _sub('Reason: ${msg.proposedMessage}'),
+        if (isPending && !msg.isMe) ...[
+          const SizedBox(height: 12),
+          _AcceptDeclineRow(
+            onAccept: () =>
+                controller.respondToCancellation(msg, chat, 'ACCEPT'),
+            onDecline: () =>
+                controller.respondToCancellation(msg, chat, 'DECLINED'),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _timeChangeBody() {
+    final isPending = msg.offerStatus == 'pending';
+    final date = msg.proposedDateStr;
+    final time = msg.proposedTime;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _title('New time proposed'),
+        if (date != null) _sub('Date: $date'),
+        if (time != null) _sub('Time: $time'),
+        if ((msg.proposedMessage ?? '').isNotEmpty)
+          _sub(msg.proposedMessage!),
+        if (isPending && !msg.isMe) ...[
+          const SizedBox(height: 12),
+          _AcceptDeclineRow(
+            onAccept: () => controller.respondToTimeChange(msg, chat, 'ACCEPT'),
+            onDecline: () =>
+                controller.respondToTimeChange(msg, chat, 'DECLINED'),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _hourSetBody() {
+    final isPending = msg.offerStatus == 'pending';
+    final hour = msg.proposedHour;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _title('Updated estimated hours'),
+        if (hour != null) _sub('New estimate: $hour hour${hour == 1 ? '' : 's'}'),
+        if ((msg.proposedMessage ?? '').isNotEmpty)
+          _sub(msg.proposedMessage!),
+        if (isPending && _isClient) ...[
+          const SizedBox(height: 12),
+          _AcceptDeclineRow(
+            onAccept: () => controller.confirmHourChange(msg, chat, 'ACCEPT'),
+            onDecline: () =>
+                controller.confirmHourChange(msg, chat, 'DECLINED'),
+          ),
+        ],
+      ],
+    );
+  }
+
+  void _openFeedbackDialog(int orderId) {
+    final rating = 5.obs;
+    final reviewCtrl = TextEditingController();
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Rate & Review'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Obx(() => Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(5, (i) {
+                    final value = i + 1;
+                    return IconButton(
+                      onPressed: () => rating.value = value,
+                      icon: Icon(
+                        value <= rating.value
+                            ? Icons.star
+                            : Icons.star_border,
+                        color: const Color(0xFFFFB400),
+                      ),
+                    );
+                  }),
+                )),
+            const SizedBox(height: 12),
+            TextField(
+              controller: reviewCtrl,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                hintText: 'Share your experience…',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Get.back();
+              controller.submitFeedback(
+                orderId,
+                rating.value,
+                reviewCtrl.text.trim(),
+              );
+            },
+            child: const Text('Submit'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AcceptDeclineRow extends StatelessWidget {
+  final VoidCallback onAccept;
+  final VoidCallback onDecline;
+  const _AcceptDeclineRow({required this.onAccept, required this.onDecline});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: ElevatedButton(
+            onPressed: onAccept,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF6DA54B),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
+            ),
+            child: const Text('Accept'),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: OutlinedButton(
+            onPressed: onDecline,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.red,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
+            ),
+            child: const Text('Decline'),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _OtpEntry extends StatefulWidget {
+  final void Function(String otp) onSubmit;
+  const _OtpEntry({required this.onSubmit});
+
+  @override
+  State<_OtpEntry> createState() => _OtpEntryState();
+}
+
+class _OtpEntryState extends State<_OtpEntry> {
+  final _ctrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Work started',
+          style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+              color: AppColors.textPrimary),
+        ),
+        const Padding(
+          padding: EdgeInsets.only(top: 4),
+          child: Text(
+            'Ask the customer for their 6-digit confirmation code to complete the job.',
+            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _ctrl,
+          keyboardType: TextInputType.number,
+          maxLength: 6,
+          decoration: const InputDecoration(
+            counterText: '',
+            border: OutlineInputBorder(),
+            hintText: 'Enter OTP',
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: () {
+              final otp = _ctrl.text.trim();
+              if (otp.length != 6) {
+                Get.snackbar('Invalid OTP', 'Enter the 6-digit code.');
+                return;
+              }
+              widget.onSubmit(otp);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF6DA54B),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
+            ),
+            child: const Text('Complete Work'),
+          ),
+        ),
+      ],
+    );
+  }
 }

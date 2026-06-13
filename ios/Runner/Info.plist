@@ -11,6 +11,12 @@
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>We need your location to show your position on the map and set your city.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>We need access to your photos so you can choose a profile picture.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>We need access to your camera so you can take a profile picture.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>We need microphone access when you record video for messages or support tickets.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

@@ -31,18 +31,24 @@ class ProfileView extends GetView<ProfileController> {
             Center(
               child: Column(
                 children: [
-                  const CircleAvatar(
-                    radius: 50,
-                    backgroundColor: Colors.transparent,
-                    backgroundImage: AssetImage(AppImages.alexSmith),
+                  Obx(
+                    () => CircleAvatar(
+                      radius: 50,
+                      backgroundColor: Colors.transparent,
+                      backgroundImage: controller.displayPhoto,
+                    ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Alex Smith',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
+                  Obx(
+                    () => Text(
+                      controller.userName.value.isNotEmpty
+                          ? controller.userName.value
+                          : '—',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
                     ),
                   ),
                 ],
@@ -51,11 +57,13 @@ class ProfileView extends GetView<ProfileController> {
             const SizedBox(height: 40),
 
             // Menu Items Section (Removed Expanded and ListView to fix layout crash)
-            _buildMenuItem(
-              icon: AppImages.user,
-              title: AppStrings.account.tr,
-              subtitle: "justinleo@gmail.com",
-              onTap: () => Get.to(() => const EditProfileView()),
+            Obx(
+              () => _buildMenuItem(
+                icon: AppImages.user,
+                title: AppStrings.account.tr,
+                subtitle: controller.userEmail.value,
+                onTap: () => Get.to(() => const EditProfileView()),
+              ),
             ),
             const Divider(height: 1, color: Color(0xFFF0F0F0)),
 
@@ -136,12 +144,16 @@ class ProfileView extends GetView<ProfileController> {
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: const Color(0xFFE5E5E5)),
                           ),
-                          child: const Text(
-                            "WORKER-2026-XQZ",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 2,
+                          child: Obx(
+                            () => Text(
+                              controller.referralCode.value.isNotEmpty
+                                  ? controller.referralCode.value
+                                  : '—',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 2,
+                              ),
                             ),
                           ),
                         ),

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 
 import '../../service/api_service.dart';
@@ -279,15 +281,49 @@ class HelperRepository {
     return data as Map<String, dynamic>;
   }
 
+  /// Creates the provider's helper profile. Pass [logoFile] to upload a logo;
+  /// when provided, the request is sent as multipart/form-data per spec §6.4.
   Future<Map<String, dynamic>> createHelperProfile(
-      Map<String, dynamic> body) async {
+    Map<String, dynamic> body, {
+    File? logoFile,
+  }) async {
     _client.profileType = 'provider';
-    final response = await _client.post(
+
+    if (logoFile == null) {
+      final response = await _client.post(
+        url: _fullUrl(ApiUrl.createHelperProfile),
+        body: body,
+      );
+      final data = parseApiResponse(response);
+      return data as Map<String, dynamic>;
+    }
+
+    final fields = _toMultipartFields(body);
+    final response = await _client.multipartRequest(
       url: _fullUrl(ApiUrl.createHelperProfile),
-      body: body,
+      reqType: 'POST',
+      body: fields,
+      multipartBody: [MultipartBody('logo', logoFile)],
     );
     final data = parseApiResponse(response);
     return data as Map<String, dynamic>;
+  }
+
+  /// Flatten a nested map into multipart form fields. Repeated values
+  /// (e.g. `service_category: [3, 5]`) are joined with commas because
+  /// `http.MultipartRequest.fields` is a plain map without repeated-key
+  /// support; the Django form view accepts that for ArrayField/ManyToMany.
+  Map<String, String> _toMultipartFields(Map<String, dynamic> data) {
+    final out = <String, String>{};
+    data.forEach((key, value) {
+      if (value == null) return;
+      if (value is List) {
+        out[key] = value.map((e) => e.toString()).join(',');
+      } else {
+        out[key] = value.toString();
+      }
+    });
+    return out;
   }
 
   Future<Map<String, dynamic>> createAddress(
@@ -310,11 +346,26 @@ class HelperRepository {
   }
 
   Future<Map<String, dynamic>> updateHelperProfile(
-      Map<String, dynamic> body) async {
+    Map<String, dynamic> body, {
+    File? logoFile,
+  }) async {
     _client.profileType = 'provider';
-    final response = await _client.patch(
+
+    if (logoFile == null) {
+      final response = await _client.patch(
+        url: _fullUrl(ApiUrl.helperProfile),
+        body: body,
+      );
+      final data = parseApiResponse(response);
+      return data as Map<String, dynamic>;
+    }
+
+    final fields = _toMultipartFields(body);
+    final response = await _client.multipartRequest(
       url: _fullUrl(ApiUrl.helperProfile),
-      body: body,
+      reqType: 'PATCH',
+      body: fields,
+      multipartBody: [MultipartBody('logo', logoFile)],
     );
     final data = parseApiResponse(response);
     return data as Map<String, dynamic>;

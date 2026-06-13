@@ -34,15 +34,21 @@ class WorkerChangePhotoView extends GetView<WorkerProfileController> {
                 child: Obx(
                   () => CircleAvatar(
                     radius: 80,
-                    backgroundImage: AssetImage(controller.avatar.value),
+                    backgroundImage: controller.displayPhoto,
                   ),
                 ),
               ),
             ),
             const Spacer(),
-            CustomButton(
-              text: AppStrings.save.tr,
-              onPressed: controller.updatePhoto,
+            Obx(
+              () => CustomButton(
+                text: controller.isUploadingPhoto.value
+                    ? '...'
+                    : AppStrings.save.tr,
+                onPressed: controller.isUploadingPhoto.value
+                    ? () {}
+                    : controller.updatePhoto,
+              ),
             ),
             const SizedBox(height: 20),
           ],

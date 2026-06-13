@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../../data/repositories/user_repository.dart';
 import '../../../../data/models/user_model.dart';
 import '../../../../service/api_service.dart';
@@ -20,12 +22,24 @@ class WorkerProfileController extends GetxController {
   final cityController = TextEditingController();
 
   var avatar = AppImages.profilePlaceholder.obs;
+  final RxString networkPhotoUrl = ''.obs;
+  final Rx<File?> pickedPhoto = Rx<File?>(null);
+  final RxBool isUploadingPhoto = false.obs;
+  final ImagePicker _picker = ImagePicker();
   var strikes = 1.obs;
   var completionRate = 98.obs;
   var isVerified = false.obs;
   final RxBool isLoading = false.obs;
 
   UserModel? _user;
+
+  ImageProvider get displayPhoto {
+    if (pickedPhoto.value != null) return FileImage(pickedPhoto.value!);
+    if (networkPhotoUrl.value.isNotEmpty) {
+      return NetworkImage(networkPhotoUrl.value);
+    }
+    return AssetImage(avatar.value);
+  }
 
   @override
   void onInit() {
@@ -46,6 +60,7 @@ class WorkerProfileController extends GetxController {
       emailController.text = _user!.email ?? '';
       phoneController.text = _user!.phone ?? '';
       cityController.text = _user!.address?.city ?? '';
+      networkPhotoUrl.value = _user!.photo ?? '';
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
@@ -117,13 +132,42 @@ class WorkerProfileController extends GetxController {
   }
 
   Future<void> pickImage(bool fromCamera) async {
-    Get.back();
-    Get.snackbar("Success", "Photo updated (Simulation)");
+    if (Get.isBottomSheetOpen ?? false) Get.back();
+    try {
+      final picked = await _picker.pickImage(
+        source: fromCamera ? ImageSource.camera : ImageSource.gallery,
+        imageQuality: 85,
+      );
+      if (picked == null) return;
+      pickedPhoto.value = File(picked.path);
+    } catch (_) {
+      Get.snackbar('Error', 'Could not pick image');
+    }
   }
 
-  void updatePhoto() {
-    Get.back();
-    Get.snackbar("Success", "Photo saved");
+  Future<void> updatePhoto() async {
+    if (pickedPhoto.value == null) {
+      Get.snackbar('No photo selected', 'Pick an image first');
+      return;
+    }
+    isUploadingPhoto.value = true;
+    try {
+      final updated = await _userRepo.updateCurrentUser(
+        <String, dynamic>{},
+        profileType: 'provider',
+        photoFile: pickedPhoto.value,
+      );
+      networkPhotoUrl.value = updated.photo ?? networkPhotoUrl.value;
+      pickedPhoto.value = null;
+      Get.back();
+      Get.snackbar('Success', 'Profile photo updated');
+    } on ApiException catch (e) {
+      Get.snackbar('Error', e.message);
+    } catch (_) {
+      Get.snackbar('Error', 'Something went wrong');
+    } finally {
+      isUploadingPhoto.value = false;
+    }
   }
 
   Future<void> signOut() async {

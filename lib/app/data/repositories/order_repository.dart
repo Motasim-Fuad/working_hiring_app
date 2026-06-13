@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import '../../service/api_service.dart';
 import '../../service/api_url.dart';
 import '../models/order_model.dart';
@@ -25,7 +27,7 @@ class OrderRepository {
     if (status != null) params['status'] = status;
     if (query != null) params['q'] = query;
     if (categoryId != null) params['category_id'] = categoryId.toString();
-    if (budget != null) params['budget'] = budget.toString();
+    if (budget != null) params['budget'] = budget.toStringAsFixed(2);
     if (workingDate != null) params['working_date'] = workingDate;
 
     final url = '${_fullUrl(ApiUrl.customerOrders)}?${Uri(queryParameters: params).query}';
@@ -58,7 +60,7 @@ class OrderRepository {
     _client.profileType = 'customer';
     await _client.post(
       url: _fullUrl(ApiUrl.customerOrderCounter(id)),
-      body: {'budget': budget, 'message': message},
+      body: {'budget': budget.toStringAsFixed(2), 'message': message},
     );
   }
 
@@ -166,7 +168,7 @@ class OrderRepository {
     if (status != null) params['status'] = status;
     if (query != null) params['q'] = query;
     if (categoryId != null) params['category_id'] = categoryId.toString();
-    if (budget != null) params['budget'] = budget.toString();
+    if (budget != null) params['budget'] = budget.toStringAsFixed(2);
     if (workingDate != null) params['working_date'] = workingDate;
     if (createdAt != null) params['created_at'] = createdAt;
 
@@ -195,7 +197,7 @@ class OrderRepository {
     _client.profileType = 'provider';
     await _client.post(
       url: _fullUrl(ApiUrl.providerOrderCounter(id)),
-      body: {'budget': budget, 'message': message},
+      body: {'budget': budget.toStringAsFixed(2), 'message': message},
     );
   }
 
@@ -233,13 +235,60 @@ class OrderRepository {
 
   // ----- Order Creation -----
 
-  Future<void> createOrder(Map<String, dynamic> data) async {
+  /// Creates a customer order. Pass [attachments] for reference photos/files
+  /// and the request is sent as multipart/form-data per API spec §7.2.
+  ///
+  /// Returns the created order so callers can pre-subscribe to the new chat
+  /// room over WS — the `ORDER_CREATED` broadcast (WS spec §8) fires before
+  /// the customer's client could possibly be connected, so without the
+  /// returned id the event card has to be back-filled via REST history.
+  Future<OrderModel> createOrder(
+    Map<String, dynamic> data, {
+    List<File>? attachments,
+  }) async {
     _client.profileType = 'customer';
-    final response = await _client.post(
+
+    if (attachments == null || attachments.isEmpty) {
+      final response = await _client.post(
+        url: _fullUrl(ApiUrl.orderCreate),
+        body: data,
+      );
+      final body = parseApiResponse(response);
+      return OrderModel.fromJson(body as Map<String, dynamic>);
+    }
+
+    // Multipart: stringify every field; the server parses decimals/ints
+    // from the form value strings.
+    final fields = <String, String>{};
+    data.forEach((key, value) {
+      if (value == null) return;
+      fields[key] = value.toString();
+    });
+    final response = await _client.multipartRequest(
       url: _fullUrl(ApiUrl.orderCreate),
-      body: data,
+      reqType: 'POST',
+      body: fields,
+      multipartBody: [
+        for (final f in attachments) MultipartBody('attachments', f),
+      ],
     );
-    parseApiResponse(response); // throws ApiException if status != true
+    final body = parseApiResponse(response);
+    return OrderModel.fromJson(body as Map<String, dynamic>);
+  }
+
+  // ----- Payment Transactions (§7.4) -----
+
+  Future<List<Map<String, dynamic>>> getPaymentTransactions({
+    String? profileType,
+  }) async {
+    _client.profileType = profileType;
+    final response = await _client.get(url: _fullUrl(ApiUrl.paymentTransactions));
+    final body = response.body;
+    if (body is Map && body['status'] == true) {
+      final list = (body['results'] as List?) ?? (body['data'] as List?) ?? [];
+      return list.cast<Map<String, dynamic>>();
+    }
+    throw ApiException(_extractMessage(response));
   }
 
   // ----- Activity / Dashboard Stats -----

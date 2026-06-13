@@ -703,8 +703,12 @@ class ApiClient {
       final request = http.MultipartRequest(reqType, Uri.parse(url))
         ..fields.addAll(body ?? {})
         ..headers.addAll(
-          isBasic ? basicHeaderInfo() : await bearerHeaderInfo(),
+          isBasic
+              ? basicHeaderInfo()
+              : await bearerHeaderInfo(profileType: profileType),
         );
+      // http.MultipartRequest sets its own Content-Type with the boundary.
+      request.headers.remove(HttpHeaders.contentTypeHeader);
 
       for (final element in multipartBody) {
         if (element.file.path.isEmpty) continue;

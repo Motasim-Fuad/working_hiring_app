@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../data/models/category_model.dart';
 import '../../../../data/repositories/category_repository.dart';
+import '../../../../data/models/order_event.dart';
 import '../../../../data/repositories/chat_repository.dart';
 import '../../../../data/repositories/order_repository.dart';
 import '../../../../service/api_service.dart';
+import '../../../../service/order_event_bus.dart';
 import '../../../message/controllers/message_controller.dart';
 import '../../../message/views/chat_view.dart';
 
@@ -33,6 +35,8 @@ class CustomOfferController extends GetxController {
   final Rx<DateTime?> selectedDate = Rx<DateTime?>(null);
   final Rx<TimeOfDay?> selectedTime = Rx<TimeOfDay?>(null);
   final RxDouble budget = 50.0.obs;
+  /// Estimated job hours — sent to backend as `working_hour` (spec §7.2).
+  final RxInt workingHour = 1.obs;
   final RxList<String> photos = <String>[].obs;
 
   // Category picker
@@ -118,12 +122,14 @@ class CustomOfferController extends GetxController {
     }
 
     try {
-      // 1. Create the order on the backend
       final payload = <String, dynamic>{
         'title': taskTitleController.text.trim(),
         'description': detailsController.text.trim(),
         'category': category.id,
-        'amount': double.parse(budget.value.toStringAsFixed(2)),
+        // Spec §2.2: DecimalField must be sent as a string.
+        'amount': budget.value.toStringAsFixed(2),
+        // Spec §7.2: working_hour is required.
+        'working_hour': workingHour.value,
         'area': addressController.text.trim(),
         'lat': 0.0,
         'lng': 0.0,
@@ -140,17 +146,45 @@ class CustomOfferController extends GetxController {
             '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
       }
 
-      await _orderRepo.createOrder(payload);
-
-      // 2. Create/get the chat room on the backend
+      // 1. Create / fetch the chat room FIRST. Spec §8 race: `/order-create/`
+      //    broadcasts `ORDER_CREATED` to chat_{roomUUID} immediately, so the
+      //    room needs to exist before we post the order — otherwise the
+      //    broadcast lands in a room the client never sees over WS. (History
+      //    fetch via GET /room/{id}/message/ in ChatView.initState is the
+      //    fallback that picks it up anyway.)
       final room = await _chatRepo.startChat(int.tryParse(workerID) ?? 0);
 
-      // 3. Ensure MessageController exists with the updated room list
+      // 2. Ensure MessageController exists and is ready to receive frames.
       if (!Get.isRegistered<MessageController>()) {
         Get.put(MessageController(_chatRepo, _orderRepo));
       }
       final msgCtrl = Get.find<MessageController>();
       await msgCtrl.loadRooms();
+
+      // 3. Now create the order — the ORDER_CREATED frame will either land on
+      //    the live WS (if ChatView is already mounted) or come through the
+      //    history fetch when ChatView mounts. The customer's Order list
+      //    refreshes via the bus emission below so the user isn't left
+      //    waiting on whichever delivery path wins.
+      final created = await _orderRepo.createOrder(payload);
+
+      if (Get.isRegistered<OrderEventBus>()) {
+        Get.find<OrderEventBus>().emit(OrderEvent(
+          id: 0,
+          eventType: OrderEventType.orderCreated,
+          order: OrderSnapshot(
+            id: created.id,
+            title: created.title,
+            amount: created.amount,
+            status: created.status,
+            paymentStatus: created.paymentStatus,
+            workingDate: created.workingDate,
+            workingStartTime: created.workingStartTime,
+            workingHour: created.workingHour,
+            createdAt: created.createdAt,
+          ),
+        ));
+      }
 
       // 4. Find or create the chat in MessageController
       ChatModel chat;

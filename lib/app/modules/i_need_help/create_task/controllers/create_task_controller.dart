@@ -5,7 +5,9 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../data/repositories/order_repository.dart';
 import '../../../../data/repositories/category_repository.dart';
 import '../../../../data/models/category_model.dart';
+import '../../../../data/models/order_event.dart';
 import '../../../../service/api_service.dart';
+import '../../../../service/order_event_bus.dart';
 
 class CreateTaskController extends GetxController {
   final OrderRepository _orderRepo;
@@ -22,6 +24,8 @@ class CreateTaskController extends GetxController {
   final RxString selectedSubCategory = ''.obs;
   final RxInt selectedCategoryId = 0.obs;
   final RxInt selectedSubCategoryId = 0.obs;
+  /// Estimated job hours — sent to backend as `working_hour` (spec §7.2).
+  final RxInt workingHour = 1.obs;
 
   final RxList<CategoryModel> categories = <CategoryModel>[].obs;
   final RxBool isLoadingCategories = false.obs;
@@ -105,12 +109,16 @@ class CreateTaskController extends GetxController {
 
     isSubmitting.value = true;
     try {
+      final amount = double.tryParse(budgetController.text.trim()) ?? 0;
       final payload = <String, dynamic>{
         'title': taskTitleController.text.trim(),
         'description': detailsController.text.trim(),
         'category': selectedCategoryId.value,
         'sub_category': selectedSubCategoryId.value,
-        'amount': double.tryParse(budgetController.text.trim()) ?? 0,
+        // Spec §2.2: DecimalField must be sent as a string.
+        'amount': amount.toStringAsFixed(2),
+        // Spec §7.2: working_hour is required.
+        'working_hour': workingHour.value,
         'area': addressController.text.trim(),
         'lat': 0.0,
         'lng': 0.0,
@@ -126,7 +134,29 @@ class CreateTaskController extends GetxController {
             '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
       }
 
-      await _orderRepo.createOrder(payload);
+      final created = await _orderRepo.createOrder(payload);
+
+      // The server fires ORDER_CREATED over the chat WS — but the client
+      // isn't subscribed to the brand-new room yet, so that frame is lost
+      // (spec §8). Emit a synthetic event so the customer's Order list
+      // refreshes without waiting for a manual reload.
+      if (Get.isRegistered<OrderEventBus>()) {
+        Get.find<OrderEventBus>().emit(OrderEvent(
+          id: 0,
+          eventType: OrderEventType.orderCreated,
+          order: OrderSnapshot(
+            id: created.id,
+            title: created.title,
+            amount: created.amount,
+            status: created.status,
+            paymentStatus: created.paymentStatus,
+            workingDate: created.workingDate,
+            workingStartTime: created.workingStartTime,
+            workingHour: created.workingHour,
+            createdAt: created.createdAt,
+          ),
+        ));
+      }
 
       if (isEdit) {
         Get.back();

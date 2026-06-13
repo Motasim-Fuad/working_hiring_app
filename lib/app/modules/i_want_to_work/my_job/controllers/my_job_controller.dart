@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:geolocator/geolocator.dart';
@@ -5,7 +7,9 @@ import 'package:geocoding/geocoding.dart';
 import 'package:intl/intl.dart';
 import '../../../../../app/data/repositories/order_repository.dart';
 import '../../../../../app/data/models/order_model.dart';
+import '../../../../../app/data/models/order_event.dart';
 import '../../../../../app/service/api_service.dart';
+import '../../../../../app/service/order_event_bus.dart';
 import '../widgets/finish_work_sheet.dart';
 import '../widgets/task_detail_sheet.dart';
 
@@ -18,11 +22,31 @@ class MyJobController extends GetxController {
   final RxList<OrderModel> acceptedJobs = <OrderModel>[].obs;
   final RxList<OrderModel> completedJobs = <OrderModel>[].obs;
   final RxBool isLoading = false.obs;
+  StreamSubscription<OrderEvent>? _busSub;
 
   @override
   void onInit() {
     super.onInit();
     loadJobs();
+    _subscribeToBus();
+  }
+
+  @override
+  void onClose() {
+    _busSub?.cancel();
+    super.onClose();
+  }
+
+  void _subscribeToBus() {
+    if (!Get.isRegistered<OrderEventBus>()) return;
+    final bus = Get.find<OrderEventBus>();
+    _busSub = bus.events.listen((event) {
+      if (event.order?.id == null) return;
+      // Any event coming through the bus is a real server-confirmed transition
+      // (chat WS or notification WS). Reload unconditionally so brand-new jobs
+      // arriving over the notification path don't get filtered out.
+      loadJobs();
+    });
   }
 
   Future<void> loadJobs() async {

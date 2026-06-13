@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../../data/repositories/user_repository.dart';
 import '../../../../data/models/user_model.dart';
 import '../../../../service/api_service.dart';
@@ -17,9 +19,25 @@ class ProfileController extends GetxController {
   final phoneController = TextEditingController();
   final cityController = TextEditingController();
 
+  final RxString userName = ''.obs;
+  final RxString userEmail = ''.obs;
+
   var avatar = AppImages.alexSmith.obs;
+  final RxString networkPhotoUrl = ''.obs;
+  final Rx<File?> pickedPhoto = Rx<File?>(null);
+  final RxBool isUploadingPhoto = false.obs;
+  final ImagePicker _picker = ImagePicker();
   final RxBool isLoading = false.obs;
   UserModel? _user;
+
+  /// Avatar to show in the UI: picked file → server photo → asset fallback.
+  ImageProvider get displayPhoto {
+    if (pickedPhoto.value != null) return FileImage(pickedPhoto.value!);
+    if (networkPhotoUrl.value.isNotEmpty) {
+      return NetworkImage(networkPhotoUrl.value);
+    }
+    return AssetImage(avatar.value);
+  }
 
   final RxString referralCode = ''.obs;
   final RxList<Map<String, dynamic>> myReferrals = <Map<String, dynamic>>[].obs;
@@ -37,16 +55,60 @@ class ProfileController extends GetxController {
     isLoading.value = true;
     try {
       _user = await _userRepo.getCurrentUser(profileType: 'customer');
-      nameController.text = '${_user!.firstName ?? ''} ${_user!.lastName ?? ''}'.trim();
+      final fullName =
+          '${_user!.firstName ?? ''} ${_user!.lastName ?? ''}'.trim();
+      nameController.text = fullName;
       emailController.text = _user!.email ?? '';
       phoneController.text = _user!.phone ?? '';
       cityController.text = _user!.address?.city ?? '';
+      networkPhotoUrl.value = _user!.photo ?? '';
+      userName.value = fullName;
+      userEmail.value = _user!.email ?? '';
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
       // Silently fail — use defaults
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  Future<void> pickImage(bool fromCamera) async {
+    if (Get.isBottomSheetOpen ?? false) Get.back();
+    try {
+      final picked = await _picker.pickImage(
+        source: fromCamera ? ImageSource.camera : ImageSource.gallery,
+        imageQuality: 85,
+      );
+      if (picked == null) return;
+      pickedPhoto.value = File(picked.path);
+    } catch (_) {
+      Get.snackbar('Error', 'Could not pick image');
+    }
+  }
+
+  Future<void> updatePhoto() async {
+    if (pickedPhoto.value == null) {
+      Get.snackbar('No photo selected', 'Pick an image first');
+      return;
+    }
+    isUploadingPhoto.value = true;
+    try {
+      final updated = await _userRepo.updateCurrentUser(
+        <String, dynamic>{},
+        profileType: 'customer',
+        photoFile: pickedPhoto.value,
+      );
+      networkPhotoUrl.value = updated.photo ?? networkPhotoUrl.value;
+      pickedPhoto.value = null;
+      Get.back();
+      Get.snackbar('Success', 'Profile photo updated');
+    } on ApiException catch (e) {
+      Get.snackbar('Error', e.message);
+    } catch (_) {
+      Get.snackbar('Error', 'Something went wrong');
+    } finally {
+      isUploadingPhoto.value = false;
     }
   }
 
@@ -61,6 +123,7 @@ class ProfileController extends GetxController {
         'last_name': lastName,
         'phone': phoneController.text.trim(),
       }, profileType: 'customer');
+      userName.value = '$firstName $lastName'.trim();
       Get.back();
       Get.snackbar("Success", "Profile updated");
     } on ApiException catch (e) {

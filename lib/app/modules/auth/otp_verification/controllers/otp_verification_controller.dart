@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../../data/repositories/auth_repository.dart';
 import '../../../../service/api_service.dart';
 import '../../../../service/shared_prefs_helper.dart';
+import '../../../../service/websocket_service.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../routes/app_pages.dart';
 
@@ -116,6 +117,10 @@ class OtpVerificationController extends GetxController {
     if (defaultProfile != null && defaultProfile.isNotEmpty) {
       await SharedPrefsHelper.setString(
           AppConstants.defaultProfile, defaultProfile);
+    }
+    // Bring the notification socket online now that a token exists (spec §5).
+    if (Get.isRegistered<WebSocketService>()) {
+      await Get.find<WebSocketService>().connectToNotifications();
     }
   }
 

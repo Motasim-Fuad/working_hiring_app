@@ -24,13 +24,35 @@ class UserRepository {
     return UserModel.fromJson(data as Map<String, dynamic>);
   }
 
-  /// Update the current user's profile.
-  Future<UserModel> updateCurrentUser(Map<String, dynamic> data,
-      {String? profileType}) async {
+  /// Update the current user's profile. Pass [photoFile] to upload a new
+  /// avatar; when provided, the request is sent as multipart/form-data
+  /// per spec §6.1.
+  Future<UserModel> updateCurrentUser(
+    Map<String, dynamic> data, {
+    String? profileType,
+    File? photoFile,
+  }) async {
     _client.profileType = profileType;
-    final response = await _client.patch(
+
+    if (photoFile == null) {
+      final response = await _client.patch(
+        url: _fullUrl(ApiUrl.currentUser),
+        body: data,
+      );
+      final respData = parseApiResponse(response);
+      return UserModel.fromJson(respData as Map<String, dynamic>);
+    }
+
+    final fields = <String, String>{};
+    data.forEach((key, value) {
+      if (value == null) return;
+      fields[key] = value.toString();
+    });
+    final response = await _client.multipartRequest(
       url: _fullUrl(ApiUrl.currentUser),
-      body: data,
+      reqType: 'PATCH',
+      body: fields,
+      multipartBody: [MultipartBody('photo', photoFile)],
     );
     final respData = parseApiResponse(response);
     return UserModel.fromJson(respData as Map<String, dynamic>);

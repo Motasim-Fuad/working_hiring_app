@@ -132,7 +132,7 @@ class EditProfileView extends GetView<ProfileController> {
           Obx(
             () => CircleAvatar(
               radius: 20,
-              backgroundImage: AssetImage(controller.avatar.value),
+              backgroundImage: controller.displayPhoto,
             ),
           )
         else

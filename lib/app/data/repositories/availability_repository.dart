@@ -9,6 +9,27 @@ class AvailabilityRepository {
 
   String _fullUrl(String path) => '${ApiUrl.baseUrl}$path';
 
+  /// Availability endpoints (spec §2.3) use DD-MM-YYYY in URL params.
+  /// Accept either a [DateTime] or a [String] for convenience; if a [String]
+  /// is already in DD-MM-YYYY it passes through, ISO is converted.
+  static String formatDateForAvailability(Object date) {
+    if (date is DateTime) return _ddmmyyyy(date);
+    if (date is String) {
+      // Already DD-MM-YYYY (10 chars, dashes at 2 and 5)
+      if (RegExp(r'^\d{2}-\d{2}-\d{4}$').hasMatch(date)) return date;
+      final parsed = DateTime.tryParse(date);
+      if (parsed != null) return _ddmmyyyy(parsed);
+      return date;
+    }
+    throw ArgumentError('date must be DateTime or String');
+  }
+
+  static String _ddmmyyyy(DateTime d) {
+    final dd = d.day.toString().padLeft(2, '0');
+    final mm = d.month.toString().padLeft(2, '0');
+    return '$dd-$mm-${d.year}';
+  }
+
   Future<List<WeeklyDayAvailability>> getWeeklyAvailability({String? profileType}) async {
     _client.profileType = profileType ?? 'provider';
     final response = await _client.get(url: _fullUrl(ApiUrl.helperWeeklyAvailability));
@@ -29,23 +50,26 @@ class AvailabilityRepository {
     return WeeklyDayAvailability.fromJson(data as Map<String, dynamic>);
   }
 
-  Future<List<DateSlot>> getDateSlotList(String date, {String? profileType}) async {
+  Future<List<DateSlot>> getDateSlotList(Object date, {String? profileType}) async {
     _client.profileType = profileType ?? 'provider';
-    final response = await _client.get(url: _fullUrl(ApiUrl.helperDateSlotList(date)));
+    final formatted = formatDateForAvailability(date);
+    final response = await _client.get(url: _fullUrl(ApiUrl.helperDateSlotList(formatted)));
     final data = parseApiResponse(response);
     final map = data as Map<String, dynamic>;
     final list = map['slots'] as List<dynamic>;
     return list.map((e) => DateSlot.fromJson(e as Map<String, dynamic>)).toList();
   }
 
-  Future<void> setSlotException(String date, Map<String, dynamic> body, {String? profileType}) async {
+  Future<void> setSlotException(Object date, Map<String, dynamic> body, {String? profileType}) async {
     _client.profileType = profileType ?? 'provider';
-    await _client.post(url: _fullUrl(ApiUrl.helperSlotException(date)), body: body);
+    final formatted = formatDateForAvailability(date);
+    await _client.post(url: _fullUrl(ApiUrl.helperSlotException(formatted)), body: body);
   }
 
-  Future<void> setSpecialDate(String date, Map<String, dynamic> body, {String? profileType}) async {
+  Future<void> setSpecialDate(Object date, Map<String, dynamic> body, {String? profileType}) async {
     _client.profileType = profileType ?? 'provider';
-    await _client.post(url: _fullUrl(ApiUrl.helperSpecialDate(date)), body: body);
+    final formatted = formatDateForAvailability(date);
+    await _client.post(url: _fullUrl(ApiUrl.helperSpecialDate(formatted)), body: body);
   }
 
   Future<List<WeeklyDayAvailability>> getWeeklyDayList({String? profileType}) async {

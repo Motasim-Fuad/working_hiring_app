@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../app/data/repositories/order_repository.dart';
 import '../../../../../app/data/models/order_model.dart';
+import '../../../../../app/data/models/order_event.dart';
 import '../../../../../app/service/api_service.dart';
+import '../../../../../app/service/order_event_bus.dart';
 
 class OrderController extends GetxController {
   final OrderRepository _orderRepo;
@@ -11,6 +15,7 @@ class OrderController extends GetxController {
 
   final RxList<OrderModel> allOrders = <OrderModel>[].obs;
   final RxBool isLoading = false.obs;
+  StreamSubscription<OrderEvent>? _busSub;
 
   List<OrderModel> get createdOrders =>
       allOrders.where((o) => o.status == 'PENDING').toList();
@@ -27,6 +32,25 @@ class OrderController extends GetxController {
   void onInit() {
     super.onInit();
     loadOrders();
+    _subscribeToBus();
+  }
+
+  @override
+  void onClose() {
+    _busSub?.cancel();
+    super.onClose();
+  }
+
+  void _subscribeToBus() {
+    if (!Get.isRegistered<OrderEventBus>()) return;
+    final bus = Get.find<OrderEventBus>();
+    _busSub = bus.events.listen((event) {
+      if (event.order?.id == null) return;
+      // Any event coming through the bus is a real server-confirmed transition
+      // (chat WS or notification WS). Reloading is cheap; under-fetching is
+      // dangerous (we miss brand-new orders on the notification path).
+      loadOrders();
+    });
   }
 
   Future<void> loadOrders() async {

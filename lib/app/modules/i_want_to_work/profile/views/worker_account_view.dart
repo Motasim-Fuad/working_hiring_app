@@ -85,7 +85,7 @@ class WorkerAccountView extends GetView<WorkerProfileController> {
           Obx(
             () => CircleAvatar(
               radius: 20,
-              backgroundImage: AssetImage(controller.avatar.value),
+              backgroundImage: controller.displayPhoto,
             ),
           )
         else

@@ -76,10 +76,7 @@ class ChangePhotoView extends GetView<ProfileController> {
                                   ),
                                 ),
                                 child: InkWell(
-                                  onTap: () {
-                                    // Handle Take Photo
-                                    Get.back();
-                                  },
+                                  onTap: () => controller.pickImage(true),
                                   child: Text(
                                     AppStrings.takePhoto.tr,
                                     textAlign: TextAlign.center,
@@ -97,10 +94,7 @@ class ChangePhotoView extends GetView<ProfileController> {
                                   vertical: 16,
                                 ),
                                 child: InkWell(
-                                  onTap: () {
-                                    // Handle Choose from Library
-                                    Get.back();
-                                  },
+                                  onTap: () => controller.pickImage(false),
                                   child: Text(
                                     AppStrings.chooseFromLibrary.tr,
                                     textAlign: TextAlign.center,
@@ -145,7 +139,7 @@ class ChangePhotoView extends GetView<ProfileController> {
                     },
                     child: CircleAvatar(
                       radius: 60,
-                      backgroundImage: AssetImage(controller.avatar.value),
+                      backgroundImage: controller.displayPhoto,
                       backgroundColor: Colors.grey[200],
                     ),
                   ),
@@ -162,21 +156,35 @@ class ChangePhotoView extends GetView<ProfileController> {
             padding: const EdgeInsets.all(24),
             child: SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
-                onPressed: controller.onUpdateProfile,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6A9B5D),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+              child: Obx(
+                () => ElevatedButton(
+                  onPressed: controller.isUploadingPhoto.value
+                      ? null
+                      : controller.updatePhoto,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF6A9B5D),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
-                ),
-                child: Text(
-                  AppStrings.save.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  child: controller.isUploadingPhoto.value
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : Text(
+                          AppStrings.save.tr,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                 ),
               ),
             ),

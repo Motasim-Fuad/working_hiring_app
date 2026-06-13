@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:mime/mime.dart';
+import 'package:path/path.dart' as p;
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import 'shared_prefs_helper.dart';
@@ -11,6 +14,10 @@ import 'api_url.dart';
 
 /// Manages WebSocket connections for real-time chat and notifications.
 /// Connects to the Django Channels backend with JWT authentication.
+///
+/// Close-code policy (spec §9.1):
+///   - 4001 / 4003 → auth or permission failure; do NOT reconnect, sign user out.
+///   - 1006 / other → network error; exponential backoff 2s → 30s.
 class WebSocketService extends GetxService {
   WebSocketChannel? _chatChannel;
   WebSocketChannel? _notifyChannel;
@@ -19,7 +26,10 @@ class WebSocketService extends GetxService {
 
   int _chatRetryCount = 0;
   int _notifyRetryCount = 0;
-  static const int _maxRetries = 5;
+  static const int _maxRetries = 6; // 2,4,8,16,30,30 → ~90s of attempts
+
+  /// Close codes that mean "do not reconnect" per spec §9.1.
+  static const Set<int> _terminalCloseCodes = {4001, 4003};
 
   final RxBool isChatConnected = false.obs;
   final RxBool isNotifyConnected = false.obs;
@@ -29,6 +39,11 @@ class WebSocketService extends GetxService {
 
   /// Callback invoked when a notification arrives from the WebSocket.
   void Function(Map<String, dynamic> data)? onNotification;
+
+  /// Fired after a successful **reconnect** (not the initial connect).
+  /// Consumers should re-fetch chat history to fill any gap of missed frames
+  /// during the outage — see spec §7.5.
+  void Function(String roomUuid)? onChatReconnected;
 
   String get _wsBaseUrl {
     // Derive from the REST base URL so there is a single source of truth.
@@ -54,7 +69,8 @@ class WebSocketService extends GetxService {
   Future<void> _doConnectChat(String roomUuid, String profileType) async {
     final token = await _getToken();
     if (token == null) {
-      debugPrint('[WS] Cannot connect chat — no token');
+      debugPrint('[WS] Cannot connect chat — no token, retrying');
+      _scheduleChatReconnect(roomUuid, profileType);
       return;
     }
 
@@ -63,12 +79,24 @@ class WebSocketService extends GetxService {
     );
     debugPrint('[WS] Connecting chat: $uri');
 
+    final isReconnect = _chatRetryCount > 0;
+
     try {
-      _chatChannel = WebSocketChannel.connect(uri);
+      final channel = WebSocketChannel.connect(uri);
+      _chatChannel = channel;
       isChatConnected.value = true;
       _chatRetryCount = 0;
+      if (isReconnect) {
+        // Spec §7.5: after reconnect, the client must back-fill any missed
+        // history. Hand off to the consumer that owns REST access.
+        try {
+          onChatReconnected?.call(roomUuid);
+        } catch (e) {
+          debugPrint('[WS] onChatReconnected handler error: $e');
+        }
+      }
 
-      _chatChannel!.stream.listen(
+      channel.stream.listen(
         (data) {
           try {
             final decoded = jsonDecode(data as String) as Map<String, dynamic>;
@@ -80,11 +108,12 @@ class WebSocketService extends GetxService {
         onError: (error) {
           debugPrint('[WS] Chat error: $error');
           isChatConnected.value = false;
-          _scheduleChatReconnect(roomUuid, profileType);
+          _handleChatClose(channel.closeCode, roomUuid, profileType);
         },
         onDone: () {
-          debugPrint('[WS] Chat closed');
+          debugPrint('[WS] Chat closed (code=${channel.closeCode})');
           isChatConnected.value = false;
+          _handleChatClose(channel.closeCode, roomUuid, profileType);
         },
       );
     } catch (e) {
@@ -94,16 +123,43 @@ class WebSocketService extends GetxService {
     }
   }
 
+  void _handleChatClose(int? closeCode, String roomUuid, String profileType) {
+    if (closeCode != null && _terminalCloseCodes.contains(closeCode)) {
+      debugPrint('[WS] Chat refused (code=$closeCode) — aborting reconnect.');
+      _signOut();
+      return;
+    }
+    _scheduleChatReconnect(roomUuid, profileType);
+  }
+
   void _scheduleChatReconnect(String roomUuid, String profileType) {
     if (_chatRetryCount >= _maxRetries) {
       debugPrint('[WS] Chat: max retries reached, giving up');
       return;
     }
     _chatRetryCount++;
-    final delay = Duration(seconds: _chatRetryCount * 3);
+    final delay = _backoff(_chatRetryCount);
     debugPrint('[WS] Chat reconnect in ${delay.inSeconds}s (attempt $_chatRetryCount/$_maxRetries)');
     _chatReconnectTimer?.cancel();
     _chatReconnectTimer = Timer(delay, () => _doConnectChat(roomUuid, profileType));
+  }
+
+  /// Exponential backoff (2s → 32s) per spec §7.5.
+  Duration _backoff(int attempt) {
+    final seconds = (1 << attempt).clamp(2, 32); // 2,4,8,16,32,32...
+    return Duration(seconds: seconds);
+  }
+
+  Future<void> _signOut() async {
+    // Spec §4.2: 4001/4003 are permanent auth failures. Tear down both
+    // sockets, clear tokens, and route to login so the user starts clean.
+    await disconnectChat();
+    await disconnectNotifications();
+    await SharedPrefsHelper.remove(AppConstants.token);
+    await SharedPrefsHelper.remove(AppConstants.refreshToken);
+    try {
+      Get.offAllNamed('/login');
+    } catch (_) {}
   }
 
   Future<void> disconnectChat() async {
@@ -123,6 +179,56 @@ class WebSocketService extends GetxService {
     _chatChannel!.sink.add(jsonEncode(payload));
   }
 
+  /// Max file size accepted by the server per spec §9.1.
+  static const int maxAttachmentBytes = 25 * 1024 * 1024;
+
+  /// Sends a media attachment (image/video/audio/file) over the chat WS
+  /// following spec §9.1. Returns `false` if the file is missing or too large.
+  Future<bool> sendChatAttachment({
+    required File file,
+    required String type, // "image" | "video" | "audio" | "file"
+    String? caption,
+  }) async {
+    if (_chatChannel == null) {
+      debugPrint('[WS] Cannot send attachment — not connected');
+      return false;
+    }
+    if (!await file.exists()) {
+      debugPrint('[WS] Attachment file missing: ${file.path}');
+      return false;
+    }
+    final size = await file.length();
+    if (size > maxAttachmentBytes) {
+      debugPrint('[WS] Attachment exceeds 25MB limit (${size}B)');
+      return false;
+    }
+    final bytes = await file.readAsBytes();
+    final mime = lookupMimeType(file.path) ?? 'application/octet-stream';
+    final dataUri = 'data:$mime;base64,${base64Encode(bytes)}';
+    final payload = <String, dynamic>{
+      'type': type,
+      if (caption != null && caption.isNotEmpty) 'message': caption,
+      'attachment_name': p.basename(file.path),
+      'attachment_size': size,
+      'raw_file': dataUri,
+    };
+    _chatChannel!.sink.add(jsonEncode(payload));
+    return true;
+  }
+
+  /// Sends a delete-message event per spec §9.1.
+  void sendChatDelete({required int messageId, required String roomUuid}) {
+    if (_chatChannel == null) {
+      debugPrint('[WS] Cannot delete — not connected');
+      return;
+    }
+    _chatChannel!.sink.add(jsonEncode({
+      'type': 'delete',
+      'message_id': messageId,
+      'roomId': roomUuid,
+    }));
+  }
+
   // ── Notification WebSocket ──────────────────────────────────
 
   Future<void> connectToNotifications() async {
@@ -136,7 +242,10 @@ class WebSocketService extends GetxService {
 
     final token = await _getToken();
     if (token == null) {
-      debugPrint('[WS] Cannot connect notifications — no token');
+      debugPrint('[WS] Cannot connect notifications — no token, deferring');
+      // Don't schedule a blind retry: this socket starts before login, so
+      // an unauthenticated app would loop. The auth flow re-invokes
+      // connectToNotifications() once tokens are written.
       return;
     }
 
@@ -144,11 +253,12 @@ class WebSocketService extends GetxService {
     debugPrint('[WS] Connecting notifications: $uri');
 
     try {
-      _notifyChannel = WebSocketChannel.connect(uri);
+      final channel = WebSocketChannel.connect(uri);
+      _notifyChannel = channel;
       isNotifyConnected.value = true;
       _notifyRetryCount = 0;
 
-      _notifyChannel!.stream.listen(
+      channel.stream.listen(
         (data) {
           try {
             final decoded = jsonDecode(data as String) as Map<String, dynamic>;
@@ -160,12 +270,12 @@ class WebSocketService extends GetxService {
         onError: (error) {
           debugPrint('[WS] Notify error: $error');
           isNotifyConnected.value = false;
-          _scheduleNotifyReconnect();
+          _handleNotifyClose(channel.closeCode);
         },
         onDone: () {
-          debugPrint('[WS] Notify closed');
+          debugPrint('[WS] Notify closed (code=${channel.closeCode})');
           isNotifyConnected.value = false;
-          _scheduleNotifyReconnect();
+          _handleNotifyClose(channel.closeCode);
         },
       );
     } catch (e) {
@@ -175,23 +285,32 @@ class WebSocketService extends GetxService {
     }
   }
 
+  void _handleNotifyClose(int? closeCode) {
+    if (closeCode != null && _terminalCloseCodes.contains(closeCode)) {
+      debugPrint('[WS] Notify refused (code=$closeCode) — aborting reconnect.');
+      _signOut();
+      return;
+    }
+    _scheduleNotifyReconnect();
+  }
+
   void _scheduleNotifyReconnect() {
     if (_notifyRetryCount >= _maxRetries) {
       debugPrint('[WS] Notify: max retries reached, giving up');
       return;
     }
     _notifyRetryCount++;
-    final delay = Duration(seconds: _notifyRetryCount * 5);
+    final delay = _backoff(_notifyRetryCount);
     debugPrint('[WS] Notify reconnect in ${delay.inSeconds}s (attempt $_notifyRetryCount/$_maxRetries)');
     _notifyReconnectTimer?.cancel();
     _notifyReconnectTimer = Timer(delay, () => _doConnectNotifications());
   }
 
-  void disconnectNotifications() {
+  Future<void> disconnectNotifications() async {
     _notifyReconnectTimer?.cancel();
     _notifyReconnectTimer = null;
     _notifyRetryCount = 0;
-    _notifyChannel?.sink.close();
+    await _notifyChannel?.sink.close();
     _notifyChannel = null;
     isNotifyConnected.value = false;
   }
@@ -199,11 +318,10 @@ class WebSocketService extends GetxService {
   @override
   void onInit() {
     super.onInit();
-    // Attempt notification connection once token is likely available.
-    // The reconnect timer will retry if the token isn't ready yet.
-    Future.delayed(const Duration(milliseconds: 500), () {
-      connectToNotifications();
-    });
+    // Attempt notification connection — if a token is already persisted
+    // (warm start / app relaunch) this succeeds; otherwise the auth flow
+    // calls connectToNotifications() after storing tokens.
+    connectToNotifications();
   }
 
   @override

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../../data/repositories/auth_repository.dart';
 import '../../../../service/api_service.dart';
 import '../../../../service/shared_prefs_helper.dart';
+import '../../../../service/websocket_service.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../routes/app_pages.dart';
 import '../views/otp_verify_view.dart';
@@ -80,6 +81,11 @@ class LoginController extends GetxController {
     if (defaultProfile != null && defaultProfile.isNotEmpty) {
       await SharedPrefsHelper.setString(
           AppConstants.defaultProfile, defaultProfile);
+    }
+    // Now that a token is persisted, bring the notification socket online
+    // (spec §5). It would have silently no-op'd at app start without a token.
+    if (Get.isRegistered<WebSocketService>()) {
+      await Get.find<WebSocketService>().connectToNotifications();
     }
   }
 

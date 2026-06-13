@@ -1,7 +1,8 @@
 class ApiUrl {
   /// Base URL for the locally running Django backend.
   /// The backend serves mobile APIs under /api/v1/.
-  static const baseUrl = "http://127.0.0.1:8000/api/v1";
+  // static const baseUrl = "http://127.0.0.1:8000/api/v1";
+  static const baseUrl = "http://15.222.112.196:8001/api/v1";
 
   // ==================== Auth ====================
   static const loginWithPassword = "/token/auth/";
@@ -30,12 +31,15 @@ class ApiUrl {
   static const providerVerification = "/provider-verification/";
   static const providerNextJobOrders = "/provider/next-job-orders/";
   static const providerEarningsOverview = "/provider/earnings-overview/";
-  static const providerEarningsTransactions = "/provider/earnings-transactions/";
+  static const providerEarningsTransactions =
+      "/provider/earnings-transactions/";
 
   // ==================== Availability ====================
   static const helperWeeklyAvailability = "/user/helper-weekly-availability/";
-  static const helperWeeklyDayList = "/user/helper-weekly-availability/weekly-day-list/";
-  static String helperSetWeeklyAvailability = "/user/helper-weekly-availability/set-weekly-availability/";
+  static const helperWeeklyDayList =
+      "/user/helper-weekly-availability/weekly-day-list/";
+  static String helperSetWeeklyAvailability =
+      "/user/helper-weekly-availability/set-weekly-availability/";
   static String helperUpdateAvailability(String day) =>
       "/user/helper-weekly-availability/update-availability/$day/";
   static String helperDateSlotList(String date) =>

@@ -2,8 +2,10 @@ import '../../service/api_service.dart';
 import '../../service/api_url.dart';
 
 class ChatRoomModel {
-  /// Integer primary key — used for GET /room/{id}/message/
-  final int id;
+  /// Integer primary key — used for GET /room/{id}/message/.
+  /// Nullable because some backend responses (e.g. /room/start-chat/) only
+  /// return the uuid.
+  final int? id;
   /// UUID — used for WebSocket connection
   final String uuid;
   final String? name;
@@ -34,8 +36,17 @@ class ChatRoomModel {
     String? name;
     String? photo;
 
-    if (isProviderView) {
-      // We are the provider; the other party is the customer.
+    // Preferred (and observed) shape: backend returns an `other_user` object
+    // regardless of role.
+    final otherUser = json['other_user'] as Map<String, dynamic>?;
+    if (otherUser != null) {
+      final firstName = (otherUser['first_name'] as String?) ?? '';
+      final lastName = (otherUser['last_name'] as String?) ?? '';
+      final full = [firstName, lastName].where((s) => s.isNotEmpty).join(' ');
+      name = full.isNotEmpty ? full : null;
+      photo = otherUser['photo'] as String?;
+    } else if (isProviderView) {
+      // Fallback to the documented split shape.
       final customer = json['customer'] as Map<String, dynamic>?;
       final firstName = (customer?['first_name'] as String?) ?? '';
       final lastName = (customer?['last_name'] as String?) ?? '';
@@ -43,21 +54,24 @@ class ChatRoomModel {
       name = full.isNotEmpty ? full : null;
       photo = customer?['photo'] as String?;
     } else {
-      // We are the customer; the other party is the provider.
       final provider = json['provider'] as Map<String, dynamic>?;
       name = provider?['company_name'] as String?;
       photo = provider?['logo'] as String?;
     }
 
+    final lastMessageObj = json['last_message'] as Map<String, dynamic>?;
+    final lastMessageContent = lastMessageObj?['content'] as String?;
+    final lastMessageTimestamp = lastMessageObj?['timestamp']?.toString();
+
     return ChatRoomModel(
-      id: json['id'] as int,
+      id: json['id'] as int?,
       uuid: json['uuid'] as String,
       name: name,
       photo: photo,
-      lastMessage: null,
-      lastMessageTime: null,
+      lastMessage: lastMessageContent,
+      lastMessageTime: lastMessageTimestamp,
       isOnline: null,
-      unreadCount: null,
+      unreadCount: json['unread_count'] as int?,
     );
   }
 }
@@ -73,10 +87,16 @@ class ChatMessageModel {
   final Map<String, dynamic>? extraData;
   // "CUSTOMER" or "PROVIDER"
   final String? senderRole;
-  // "TEXT" or "EVENT"
+  // "TEXT" / "EVENT" / "IMAGE" / "VIDEO" / "AUDIO" / "FILE"
   final String? messageType;
-  // order_object from event payload (non-null only for EVENT messages)
+  // event.event_type — non-null only for EVENT messages
+  final String? eventType;
+  // event.order_object (raw map, parse via OrderSnapshot.fromJson)
   final Map<String, dynamic>? eventData;
+  // event.reference_object (raw map, parse via OrderChangesRequest.fromJson)
+  final Map<String, dynamic>? referenceData;
+  // attachments dict for IMAGE/VIDEO/AUDIO/FILE frames per spec §4.4
+  final Map<String, dynamic>? attachmentData;
 
   const ChatMessageModel({
     this.id,
@@ -89,7 +109,10 @@ class ChatMessageModel {
     this.extraData,
     this.senderRole,
     this.messageType,
+    this.eventType,
     this.eventData,
+    this.referenceData,
+    this.attachmentData,
   });
 
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) {
@@ -100,6 +123,9 @@ class ChatMessageModel {
 
     final eventMap = json['event'] as Map<String, dynamic>?;
     final eventData = eventMap?['order_object'] as Map<String, dynamic>?;
+    final referenceData =
+        eventMap?['reference_object'] as Map<String, dynamic>?;
+    final attachments = json['attachments'];
 
     return ChatMessageModel(
       id: json['id'] as int?,
@@ -112,7 +138,12 @@ class ChatMessageModel {
       extraData: json['extra_data'] as Map<String, dynamic>?,
       senderRole: json['sender'] as String?,
       messageType: json['message_type'] as String?,
+      eventType: eventMap?['event_type'] as String?,
       eventData: eventData,
+      referenceData: referenceData,
+      attachmentData: attachments is Map<String, dynamic> && attachments.isNotEmpty
+          ? attachments
+          : null,
     );
   }
 }
