@@ -83,6 +83,7 @@ class WebSocketService extends GetxService {
 
     try {
       final channel = WebSocketChannel.connect(uri);
+      await channel.ready;
       _chatChannel = channel;
       isChatConnected.value = true;
       _chatRetryCount = 0;
@@ -98,6 +99,9 @@ class WebSocketService extends GetxService {
 
       channel.stream.listen(
         (data) {
+          // Stale-channel guard: ignore frames from a channel that has been
+          // superseded by a fresh connectToChat(...) for a different room.
+          if (!identical(_chatChannel, channel)) return;
           try {
             final decoded = jsonDecode(data as String) as Map<String, dynamic>;
             onChatMessage?.call(decoded);
@@ -106,12 +110,18 @@ class WebSocketService extends GetxService {
           }
         },
         onError: (error) {
+          if (!identical(_chatChannel, channel)) return;
           debugPrint('[WS] Chat error: $error');
           isChatConnected.value = false;
           _handleChatClose(channel.closeCode, roomUuid, profileType);
         },
         onDone: () {
           debugPrint('[WS] Chat closed (code=${channel.closeCode})');
+          // If disconnectChat() (or a navigation to a different room) has
+          // already replaced/cleared _chatChannel, this onDone is the result
+          // of the intentional close — don't schedule a reconnect to a room
+          // the user no longer cares about.
+          if (!identical(_chatChannel, channel)) return;
           isChatConnected.value = false;
           _handleChatClose(channel.closeCode, roomUuid, profileType);
         },
@@ -166,8 +176,12 @@ class WebSocketService extends GetxService {
     _chatReconnectTimer?.cancel();
     _chatReconnectTimer = null;
     _chatRetryCount = 0;
-    await _chatChannel?.sink.close();
+    // Clear _chatChannel BEFORE awaiting the close so the stream listener's
+    // onDone can detect the intentional close (identical(_chatChannel,
+    // channel) == false) and skip scheduling a stale reconnect.
+    final ch = _chatChannel;
     _chatChannel = null;
+    await ch?.sink.close();
     isChatConnected.value = false;
   }
 
@@ -254,6 +268,7 @@ class WebSocketService extends GetxService {
 
     try {
       final channel = WebSocketChannel.connect(uri);
+      await channel.ready;
       _notifyChannel = channel;
       isNotifyConnected.value = true;
       _notifyRetryCount = 0;

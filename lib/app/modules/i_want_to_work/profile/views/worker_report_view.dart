@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
@@ -23,9 +24,9 @@ class WorkerReportView extends GetView<WorkerReportController> {
             unselectedLabelColor: Colors.grey,
             indicatorColor: const Color(0xFF6A9B5D),
             indicatorWeight: 3,
-            labelStyle: const TextStyle(
+            labelStyle: TextStyle(
               fontWeight: FontWeight.bold,
-              fontSize: 16,
+              fontSize: 16.sp,
             ),
             tabs: [
               Tab(text: AppStrings.overview.tr),
@@ -42,21 +43,21 @@ class WorkerReportView extends GetView<WorkerReportController> {
 
   Widget _buildOverviewTab() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildEarningSummaryCard(),
-          const SizedBox(height: 32),
-          const Text(
+          SizedBox(height: 32.h),
+          Text(
             "Latest Reports",
             style: TextStyle(
-              fontSize: 18,
+              fontSize: 18.sp,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
           Obx(() {
             if (controller.latestReports.isEmpty) {
               return const Center(
@@ -72,16 +73,16 @@ class WorkerReportView extends GetView<WorkerReportController> {
                 final report = controller.latestReports[index];
                 final isAvailable = report.status.toLowerCase() == 'available';
                 return ListTile(
-                  contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                  contentPadding: EdgeInsets.symmetric(vertical: 8.h),
                   title: Text(
                     report.title,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16.sp),
                   ),
                   subtitle: Padding(
-                    padding: const EdgeInsets.only(top: 4.0),
+                    padding: EdgeInsets.only(top: 4.0.h),
                     child: Text(
                       report.date,
-                      style: const TextStyle(color: Colors.grey, fontSize: 13),
+                      style: TextStyle(color: Colors.grey, fontSize: 13.sp),
                     ),
                   ),
                   trailing: Column(
@@ -90,17 +91,17 @@ class WorkerReportView extends GetView<WorkerReportController> {
                     children: [
                       Text(
                         report.amount,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          fontSize: 16.sp,
                           color: Colors.black87,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      SizedBox(height: 4.h),
                       Text(
                         report.status,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 12.sp,
                           fontWeight: FontWeight.w600,
                           color: isAvailable ? AppColors.primary : Colors.grey.shade600,
                         ),
@@ -118,10 +119,10 @@ class WorkerReportView extends GetView<WorkerReportController> {
 
   Widget _buildEarningSummaryCard() {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -152,7 +153,7 @@ class WorkerReportView extends GetView<WorkerReportController> {
           ),
           
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16.0),
+            padding: EdgeInsets.symmetric(vertical: 16.0.h),
             child: const Divider(height: 1, color: AppColors.border),
           ),
           
@@ -180,7 +181,7 @@ class WorkerReportView extends GetView<WorkerReportController> {
 
   Widget _buildSummaryVerticalDivider() {
     return Container(
-      height: 60,
+      height: 60.h,
       width: 1,
       color: AppColors.border,
     );
@@ -197,28 +198,28 @@ class WorkerReportView extends GetView<WorkerReportController> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
             decoration: BoxDecoration(
               color: AppColors.primary.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: AppColors.primary, size: 24),
+            child: Icon(icon, color: AppColors.primary, size: 24.sp),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 12,
+            style: TextStyle(
+              fontSize: 12.sp,
               color: Colors.grey,
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           Obx(() => Text(
                 amountObx.value,
-                style: const TextStyle(
-                  fontSize: 16,
+                style: TextStyle(
+                  fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
                 ),
@@ -278,7 +279,7 @@ class WorkerReportView extends GetView<WorkerReportController> {
     ];
 
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       itemCount: transactions.length,
       itemBuilder: (context, index) {
         final group = transactions[index];
@@ -288,14 +289,14 @@ class WorkerReportView extends GetView<WorkerReportController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+              padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 8.w),
               width: double.infinity,
               color: const Color(0xFFF9F9F9),
               child: Text(
                 group['date'].toString(),
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: 14,
+                  fontSize: 14.sp,
                 ),
               ),
             ),
@@ -304,7 +305,7 @@ class WorkerReportView extends GetView<WorkerReportController> {
               return Column(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: EdgeInsets.symmetric(vertical: 16.h),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -314,27 +315,27 @@ class WorkerReportView extends GetView<WorkerReportController> {
                           children: [
                             Text(
                               AppStrings.refId.trParams({'id': item['refId']}),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: Color(0xFF6A9B5D),
-                                fontSize: 16,
+                                fontSize: 16.sp,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            SizedBox(height: 4.h),
                             Text(
                               item['type'],
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textSecondary,
-                                fontSize: 14,
+                                fontSize: 14.sp,
                               ),
                             ),
                           ],
                         ),
                         Text(
                           item['amount'],
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: 16,
+                            fontSize: 16.sp,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -345,7 +346,7 @@ class WorkerReportView extends GetView<WorkerReportController> {
                 ],
               );
             }),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
           ],
         );
       },

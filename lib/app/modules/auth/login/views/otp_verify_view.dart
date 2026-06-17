@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -26,28 +27,28 @@ class OtpVerifyView extends GetView<LoginController> {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 10),
+              SizedBox(height: 10.h),
               Text(
                 'enterVerificationCode'.tr,
-                style: const TextStyle(
-                  fontSize: 28,
+                style: TextStyle(
+                  fontSize: 28.sp,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
               Text(
                 '${'codeSentTo'.tr} $email',
-                style: const TextStyle(
-                  fontSize: 14,
+                style: TextStyle(
+                  fontSize: 14.sp,
                   color: AppColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: 40),
+              SizedBox(height: 40.h),
 
               // OTP Fields
               Row(
@@ -55,32 +56,32 @@ class OtpVerifyView extends GetView<LoginController> {
                 children: List.generate(6, (index) => _buildOtpDigit(context, index)),
               ),
 
-              const SizedBox(height: 24),
+              SizedBox(height: 24.h),
 
               // Info Box
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF7F7F7),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.lock_outline, size: 20, color: Colors.black54),
-                    const SizedBox(width: 10),
+                    Icon(Icons.lock_outline, size: 20.sp, color: Colors.black54),
+                    SizedBox(width: 10.w),
                     Expanded(
                       child: Text(
                         AppStrings.communitySafetyOtp.tr,
-                        style: const TextStyle(
-                            fontSize: 13, color: Colors.black87, height: 1.4),
+                        style: TextStyle(
+                            fontSize: 13.sp, color: Colors.black87, height: 1.4),
                       ),
                     ),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 24),
+              SizedBox(height: 24.h),
 
               // Resend Code
               Center(
@@ -91,7 +92,7 @@ class OtpVerifyView extends GetView<LoginController> {
                       'haventGotCode'.tr,
                       style: const TextStyle(color: AppColors.textSecondary),
                     ),
-                    const SizedBox(width: 4),
+                    SizedBox(width: 4.w),
                     GestureDetector(
                       onTap: controller.isOtpRequestLoading.value ? null : controller.requestLoginOtp,
                       child: Obx(() => Text(
@@ -115,7 +116,7 @@ class OtpVerifyView extends GetView<LoginController> {
                 onPressed: controller.isOtpVerifyLoading.value ? () {} : controller.verifyLoginOtp,
                 isLoading: controller.isOtpVerifyLoading.value,
               )),
-              const SizedBox(height: 30),
+              SizedBox(height: 30.h),
             ],
           ),
         ),
@@ -125,12 +126,12 @@ class OtpVerifyView extends GetView<LoginController> {
 
   Widget _buildOtpDigit(BuildContext context, int index) {
     return Container(
-      width: 48,
-      height: 48,
+      width: 48.w,
+      height: 48.h,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: AppColors.border),
       ),
       child: TextField(
@@ -146,7 +147,7 @@ class OtpVerifyView extends GetView<LoginController> {
           }
         },
         decoration: const InputDecoration(counterText: "", border: InputBorder.none),
-        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+        style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w600),
       ),
     );
   }

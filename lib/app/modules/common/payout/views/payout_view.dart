@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../controllers/payout_controller.dart';
@@ -20,9 +21,9 @@ class PayoutView extends GetView<PayoutController> {
             icon: const Icon(Icons.arrow_back, color: Colors.black),
             onPressed: () => Get.back(),
           ),
-          title: const Text(
+          title: Text(
             "Payout Methods",
-            style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(color: Colors.black, fontSize: 18.sp, fontWeight: FontWeight.bold),
           ),
           centerTitle: true,
           bottom: const TabBar(
@@ -52,17 +53,17 @@ class PayoutView extends GetView<PayoutController> {
         return const Center(child: CircularProgressIndicator());
       }
       return ListView(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
         children: [
-          const Text(
+          Text(
             "Payout Methods",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
           if (controller.payoutMethods.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
-              child: Text(
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 24.h),
+              child: const Text(
                 "No payout methods added yet.",
                 style: TextStyle(color: Colors.grey),
                 textAlign: TextAlign.center,
@@ -70,7 +71,7 @@ class PayoutView extends GetView<PayoutController> {
             )
           else
             ...controller.payoutMethods.map((method) => Card(
-                  margin: const EdgeInsets.only(bottom: 12),
+                  margin: EdgeInsets.only(bottom: 12.h),
                   child: ListTile(
                     leading: const Icon(Icons.account_balance, color: AppColors.primary),
                     title: Text(
@@ -95,7 +96,7 @@ class PayoutView extends GetView<PayoutController> {
                     ),
                   ),
                 )),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
           ElevatedButton.icon(
             onPressed: () => _showAddBankSheet(Get.context!),
             icon: const Icon(Icons.add),
@@ -118,28 +119,28 @@ class PayoutView extends GetView<PayoutController> {
       builder: (_) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
         child: Container(
-          padding: const EdgeInsets.all(24),
-          decoration: const BoxDecoration(
+          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
+          decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
           ),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text("Add Bank Account",
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 24),
+                Text("Add Bank Account",
+                    style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold)),
+                SizedBox(height: 24.h),
                 _inputField("Account Holder Name", controller.accountHolderNameController),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 _inputField("Bank Name", controller.bankNameController),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 _inputField("Account Number", controller.accountNumberController,
                     keyboardType: TextInputType.number),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 _inputField("Routing / IFSC Code", controller.ifscCodeController),
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h),
                 Obx(() => SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
@@ -147,20 +148,20 @@ class PayoutView extends GetView<PayoutController> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          padding: EdgeInsets.symmetric(vertical: 14.h),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                         ),
                         child: controller.isSaving.value
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
+                            ? SizedBox(
+                                height: 20.h,
+                                width: 20.w,
+                                child: const CircularProgressIndicator(
                                     strokeWidth: 2, color: Colors.white),
                               )
-                            : const Text("Save", style: TextStyle(fontSize: 16)),
+                            : Text("Save", style: TextStyle(fontSize: 16.sp)),
                       ),
                     )),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
               ],
             ),
           ),
@@ -175,27 +176,27 @@ class PayoutView extends GetView<PayoutController> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: const TextStyle(
-                fontSize: 14,
+            style: TextStyle(
+                fontSize: 14.sp,
                 fontWeight: FontWeight.w500,
                 color: AppColors.textPrimary)),
-        const SizedBox(height: 8),
+        SizedBox(height: 8.h),
         TextField(
           controller: ctrl,
           keyboardType: keyboardType,
           decoration: InputDecoration(
             contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(8.r),
               borderSide: const BorderSide(color: AppColors.border),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(8.r),
               borderSide: const BorderSide(color: AppColors.border),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(8.r),
               borderSide: const BorderSide(color: AppColors.primary),
             ),
           ),
@@ -206,38 +207,38 @@ class PayoutView extends GetView<PayoutController> {
 
   Widget _buildTaxDocumentsTab() {
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
       children: [
-        const Text(
+        Text(
           "Tax Information",
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: 24.h),
         _buildTextField("Name"),
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h),
         _buildTextField("Date submitted", hint: "MM/DD/YYYY"),
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h),
         _buildTextField("Tax country/region"),
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h),
         _buildTextField("Tax ID number / SIN"),
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h),
         _buildTextField("Date of Birth", hint: "MM/DD/YYYY"),
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h),
         _buildTextField("Country/Region of Birth"),
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h),
         _buildTextField("Primary Residence Address", maxLines: 3),
-        const SizedBox(height: 32),
+        SizedBox(height: 32.h),
         ElevatedButton(
           onPressed: () {},
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            padding: EdgeInsets.symmetric(vertical: 16.h),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
             elevation: 0,
           ),
-          child: const Text(
+          child: Text(
             "Save Tax Documents",
-            style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+            style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold),
           ),
         ),
       ],
@@ -249,23 +250,23 @@ class PayoutView extends GetView<PayoutController> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: const TextStyle(
-                fontSize: 14,
+            style: TextStyle(
+                fontSize: 14.sp,
                 fontWeight: FontWeight.w500,
                 color: AppColors.textPrimary)),
-        const SizedBox(height: 8),
+        SizedBox(height: 8.h),
         TextField(
           maxLines: maxLines,
           decoration: InputDecoration(
             hintText: hint ?? label,
             contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(8.r),
               borderSide: const BorderSide(color: AppColors.border),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(8.r),
               borderSide: const BorderSide(color: AppColors.border),
             ),
           ),

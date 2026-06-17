@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -41,25 +42,25 @@ class WorkerSettingsView extends GetView<WorkerProfileController> {
             trailing: Obx(
               () => controller.isVerified.value
                   ? Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
                       decoration: BoxDecoration(
                         color: Colors.transparent,
                         border: Border.all(color: AppColors.primary),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(20.r),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.check, size: 16, color: AppColors.primary),
-                          const SizedBox(width: 4),
+                          Icon(Icons.check, size: 16.sp, color: AppColors.primary),
+                          SizedBox(width: 4.w),
                           Text(
                             AppStrings.verified.tr,
-                            style: const TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: AppColors.primary, fontSize: 12.sp, fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
                     )
-                  : const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+                  : Icon(Icons.arrow_forward_ios, size: 16.sp, color: Colors.grey),
             ),
             onTap: () => Get.toNamed(Routes.WORKER_ACCOUNT_VERIFICATION),
           ),
@@ -118,21 +119,21 @@ class WorkerSettingsView extends GetView<WorkerProfileController> {
             onTap: () {
               Get.dialog(
                 AlertDialog(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
                   title: const Text("Invite a friend", textAlign: TextAlign.center),
                   content: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Text("Share this code with your friends:", textAlign: TextAlign.center),
-                      const SizedBox(height: 16),
+                      SizedBox(height: 16.h),
                       Container(
-                        padding: const EdgeInsets.all(16),
+                        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF5F5F5),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(8.r),
                           border: Border.all(color: const Color(0xFFE5E5E5)),
                         ),
-                        child: const Text("WORKER-2026-XQZ", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 2)),
+                        child: Text("WORKER-2026-XQZ", style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold, letterSpacing: 2)),
                       ),
                     ],
                   ),
@@ -162,39 +163,39 @@ class WorkerSettingsView extends GetView<WorkerProfileController> {
             onTap: () {
               Get.dialog(
                 Dialog(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
                   elevation: 0,
                   backgroundColor: Colors.transparent,
                   child: Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                    padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20.r)),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(16),
+                          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                           decoration: const BoxDecoration(color: Color(0xFFFFE5E5), shape: BoxShape.circle),
-                          child: const Icon(Icons.logout, color: Color(0xFFFF3B30), size: 32),
+                          child: Icon(Icons.logout, color: Color(0xFFFF3B30), size: 32.sp),
                         ),
-                        const SizedBox(height: 20),
-                        Text(AppStrings.signOut.tr, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.black)),
-                        const SizedBox(height: 12),
+                        SizedBox(height: 20.h),
+                        Text(AppStrings.signOut.tr, style: TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold, color: Colors.black)),
+                        SizedBox(height: 12.h),
                         Text(AppStrings.signOutConfirm.tr, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: Colors.black54, height: 1.5)),
-                        const SizedBox(height: 24),
+                        SizedBox(height: 24.h),
                         Row(
                           children: [
                             Expanded(
                               child: OutlinedButton(
                                 onPressed: () => Get.back(),
                                 style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  padding: EdgeInsets.symmetric(vertical: 14.h),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                                   side: const BorderSide(color: Color(0xFFE5E5E5)),
                                 ),
-                                child: const Text("Cancel", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black87)),
+                                child: Text("Cancel", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.black87)),
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            SizedBox(width: 12.w),
                             Expanded(
                               child: ElevatedButton(
                                 onPressed: () {
@@ -202,12 +203,12 @@ class WorkerSettingsView extends GetView<WorkerProfileController> {
                                   controller.signOut();
                                 },
                                 style: ElevatedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  padding: EdgeInsets.symmetric(vertical: 14.h),
                                   backgroundColor: const Color(0xFFFF3B30),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                                   elevation: 0,
                                 ),
-                                child: const Text("Sign Out", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+                                child: Text("Sign Out", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.white)),
                               ),
                             ),
                           ],
@@ -236,17 +237,17 @@ class WorkerSettingsView extends GetView<WorkerProfileController> {
   }) {
     return ListTile(
       leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(color: const Color(0xFFF5F5F5), borderRadius: BorderRadius.circular(8)),
+        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
+        decoration: BoxDecoration(color: const Color(0xFFF5F5F5), borderRadius: BorderRadius.circular(8.r)),
         child: isIconData
             ? Icon(iconData, color: Colors.black54)
-            : SvgPicture.asset(icon, width: 24, height: 24),
+            : SvgPicture.asset(icon, width: 24.w, height: 24.h),
       ),
-      title: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+      title: Text(title, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
       trailing: trailing ??
           (trailingText != null
-              ? Text(trailingText, style: const TextStyle(color: Colors.grey, fontSize: 14))
-              : const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey)),
+              ? Text(trailingText, style: TextStyle(color: Colors.grey, fontSize: 14.sp))
+              : Icon(Icons.arrow_forward_ios, size: 16.sp, color: Colors.grey)),
       onTap: onTap,
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:async';
 
 class ContextualWarningBanner extends StatefulWidget {
@@ -48,26 +49,26 @@ class _ContextualWarningBannerState extends State<ContextualWarningBanner> {
           width: double.infinity,
           height: _isVisible ? null : 0,
           margin: _isVisible
-              ? const EdgeInsets.fromLTRB(20, 16, 20, 16)
+              ? EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h)
               : EdgeInsets.zero,
           padding: _isVisible
-              ? const EdgeInsets.symmetric(horizontal: 16, vertical: 12)
+              ? EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h)
               : EdgeInsets.zero,
           decoration: BoxDecoration(
             color: widget.backgroundColor,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(8.r),
           ),
           child: _isVisible
               ? Row(
                   children: [
-                    Icon(widget.icon, color: widget.iconColor, size: 20),
-                    const SizedBox(width: 12),
+                    Icon(widget.icon, color: widget.iconColor, size: 20.sp),
+                    SizedBox(width: 12.w),
                     Expanded(
                       child: Text(
                         widget.message,
                         style: TextStyle(
                           color: widget.textColor,
-                          fontSize: 14,
+                          fontSize: 14.sp,
                           fontWeight: FontWeight.w500,
                         ),
                       ),

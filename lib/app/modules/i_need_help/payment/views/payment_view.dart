@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
@@ -38,7 +39,7 @@ class PaymentView extends StatelessWidget {
       appBar: CustomAppBar(icons: Icons.close, title: AppStrings.pay.tr),
       bottomNavigationBar: SafeArea(
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
           width: double.infinity,
           child: ElevatedButton(
             onPressed: () async {
@@ -54,18 +55,18 @@ class PaymentView extends StatelessWidget {
               }
             },
             style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: EdgeInsets.symmetric(vertical: 16.h),
               backgroundColor: const Color(0xFF6CA34D),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(12.r),
               ),
               elevation: 0,
             ),
             child: Text(
               "${AppStrings.pay.tr} $amount",
-              style: const TextStyle(
+              style: TextStyle(
                 color: Colors.white,
-                fontSize: 16,
+                fontSize: 16.sp,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -77,70 +78,69 @@ class PaymentView extends StatelessWidget {
           children: [
             ContextualWarningBanner(message: AppStrings.paymentBanner.tr),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   // Enter Amount
                   Text(
                     AppStrings.enterAmount.tr,
-                    style: const TextStyle(
-                      fontSize: 16,
+                    style: TextStyle(
+                      fontSize: 16.sp,
                       color: Colors.black,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
 
                   // Amount Value
                   Text(
                     amount,
-                    style: const TextStyle(
-                      fontSize: 56,
+                    style: TextStyle(
+                      fontSize: 56.sp,
                       fontWeight: FontWeight.bold,
                       color: Colors.black,
                     ),
                   ),
 
-                  const SizedBox(height: 60),
+                  SizedBox(height: 60.h),
 
                   // Payment Method
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
                       AppStrings.paymentMethod.tr,
-                      style: const TextStyle(
-                        fontSize: 18,
+                      style: TextStyle(
+                        fontSize: 18.sp,
                         color: Colors.black,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
 
                   // Visa Card Item
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 16.h,
                     ),
                     decoration: BoxDecoration(
                       border: Border.all(color: const Color(0xFFE5E5E5)),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(8.r),
                     ),
                     child: Row(
                       children: [
                         SvgPicture.asset(
                           AppImages.visa,
-                          height:
-                              20, // adjust width/height for visa aspect ratio
+                          height: 20.h, // adjust width/height for visa aspect ratio
                         ),
-                        const SizedBox(width: 12),
-                        const Expanded(
+                        SizedBox(width: 12.w),
+                        Expanded(
                           child: Text(
                             "Visa ending in 9380",
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 16.sp,
                               color: Colors.black87,
                               fontWeight: FontWeight.w500,
                             ),
@@ -148,9 +148,9 @@ class PaymentView extends StatelessWidget {
                         ),
                         Text(
                           AppStrings.change.tr,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Color(0xFF6CA34D),
-                            fontSize: 16,
+                            fontSize: 16.sp,
                             fontWeight: FontWeight.w600,
                             decoration: TextDecoration.underline,
                             decorationColor: Color(0xFF6CA34D),

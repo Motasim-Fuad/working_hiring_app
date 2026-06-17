@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -17,36 +18,36 @@ class ChangePasswordView extends GetView<ChangePasswordController> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, size: 20, color: Colors.black),
+          icon: Icon(Icons.arrow_back_ios, size: 20.sp, color: Colors.black),
           onPressed: () => Get.back(),
         ),
         title: Text(
           AppStrings.changePassword.tr,
-          style: const TextStyle(
+          style: TextStyle(
             color: Colors.black,
-            fontSize: 18,
+            fontSize: 18.sp,
             fontWeight: FontWeight.w600,
           ),
         ),
         centerTitle: true,
       ),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24.0),
+        padding: EdgeInsets.symmetric(horizontal: 24.0.w),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 20),
+            SizedBox(height: 20.h),
             Text(
               AppStrings
                   .changePassword
                   .tr, // Or "Change password" as header again if needed, match screenshot (Has title "Change password")
-              style: const TextStyle(
-                fontSize: 20,
+              style: TextStyle(
+                fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             Obx(
               () => CustomTextField(
                 hintText: AppStrings.currentPassword.tr,
@@ -63,7 +64,7 @@ class ChangePasswordView extends GetView<ChangePasswordController> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             Obx(
               () => CustomTextField(
                 hintText: AppStrings.newPassword.tr,
@@ -80,7 +81,7 @@ class ChangePasswordView extends GetView<ChangePasswordController> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             Obx(
               () => CustomTextField(
                 hintText: AppStrings.confirmPassword.tr,
@@ -98,20 +99,20 @@ class ChangePasswordView extends GetView<ChangePasswordController> {
               ),
             ),
 
-            const SizedBox(height: 30),
+            SizedBox(height: 30.h),
             CustomButton(
               // "Change password" button
               text: AppStrings.changePassword.tr,
               onPressed: controller.changePassword,
             ),
 
-            const SizedBox(height: 20),
+            SizedBox(height: 20.h),
             Center(
               child: Text(
                 AppStrings.forgotPassword.tr,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.primary,
-                  fontSize: 16,
+                  fontSize: 16.sp,
                   fontWeight: FontWeight.w500,
                 ),
               ),

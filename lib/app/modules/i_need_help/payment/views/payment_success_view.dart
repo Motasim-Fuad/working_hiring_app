@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -23,31 +24,31 @@ class PaymentSuccessView extends StatelessWidget {
           }
         },
         backgroundColor: AppColors.textPrimary,
-      ).marginOnly(bottom: 60,left: 20,right: 20),
+      ).marginOnly(bottom: 60.h,left: 20.w,right: 20.w),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             // Big Green Check
             Container(
-              width: 120,
-              height: 120,
+              width: 120.w,
+              height: 120.h,
               decoration: const BoxDecoration(
                 color: Color(0xFF64D864), // Bright Green
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.check,
                 color: Colors.white,
-                size: 60,
+                size: 60.sp,
               ), // Simple icon
               // or SvgPicture.asset(AppImages.checkBig),
             ),
-            const SizedBox(height: 40),
+            SizedBox(height: 40.h),
             Text(
               AppStrings.paymentSuccessful.tr,
-              style: const TextStyle(
-                fontSize: 22,
+              style: TextStyle(
+                fontSize: 22.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),

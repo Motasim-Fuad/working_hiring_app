@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../data/repositories/ticket_repository.dart';
@@ -23,74 +24,74 @@ class SupportTicketView extends StatelessWidget {
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,  color: Colors.black, size: 24),
+          icon: Icon(Icons.arrow_back_ios_new,  color: Colors.black, size: 24.sp),
           onPressed: () => Get.back(),
         ),
         title: Text(
           AppStrings.supportTicket.tr,
-          style: const TextStyle(
+          style: TextStyle(
             color: Colors.black,
-            fontSize: 18,
+            fontSize: 18.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Subject
             Text(
               AppStrings.subject.tr,
-              style: const TextStyle(
-                fontSize: 14,
+              style: TextStyle(
+                fontSize: 14.sp,
                 fontWeight: FontWeight.bold,
                 color: Colors.black87,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             Container(
               decoration: BoxDecoration(
                 border: Border.all(color: const Color(0xFFE5E5E5)),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(8.r),
               ),
               child: TextField(
                 decoration: InputDecoration(
                   hintText: AppStrings.nameExample.tr,
-                  hintStyle: const TextStyle(color: Color(0xFF9E9E9E), fontSize: 14),
+                  hintStyle: TextStyle(color: Color(0xFF9E9E9E), fontSize: 14.sp),
                   border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
 
             // Order
             Row(
               children: [
                 Text(
                   AppStrings.orderLabel.tr,
-                  style: const TextStyle(
-                    fontSize: 14,
+                  style: TextStyle(
+                    fontSize: 14.sp,
                     fontWeight: FontWeight.bold,
                     color: Colors.black87,
                   ),
                 ),
-                const SizedBox(width: 6),
-                const Icon(Icons.info, color: Color(0xFFBDBDBD), size: 16),
+                SizedBox(width: 6.w),
+                Icon(Icons.info, color: Color(0xFFBDBDBD), size: 16.sp),
               ],
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             InkWell(
               onTap: () => _showOrderSelectionSheet(context, controller),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(8.r),
               child: Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
                 decoration: BoxDecoration(
                   border: Border.all(color: const Color(0xFFE5E5E5)),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -106,42 +107,42 @@ class SupportTicketView extends StatelessWidget {
                             color: isSelected
                                 ? Colors.black
                                 : const Color(0xFF9E9E9E),
-                            fontSize: 14),
+                            fontSize: 14.sp),
                       );
                     }),
-                    const Icon(Icons.keyboard_arrow_down,
-                        color: Color(0xFF9E9E9E), size: 20),
+                    Icon(Icons.keyboard_arrow_down,
+                        color: Color(0xFF9E9E9E), size: 20.sp),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
 
             // Attachment
             Row(
               children: [
                 Text(
                   AppStrings.attachment.tr,
-                  style: const TextStyle(
-                    fontSize: 14,
+                  style: TextStyle(
+                    fontSize: 14.sp,
                     fontWeight: FontWeight.bold,
                     color: Colors.black87,
                   ),
                 ),
-                const SizedBox(width: 6),
-                const Icon(Icons.info, color: Color(0xFFBDBDBD), size: 16),
+                SizedBox(width: 6.w),
+                Icon(Icons.info, color: Color(0xFFBDBDBD), size: 16.sp),
               ],
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             InkWell(
               onTap: controller.showAttachmentOptions,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(8.r),
               child: Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
                 decoration: BoxDecoration(
                   border: Border.all(color: const Color(0xFFE5E5E5)),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -157,7 +158,7 @@ class SupportTicketView extends StatelessWidget {
                             color: isAttached
                                 ? Colors.black
                                 : const Color(0xFF9E9E9E),
-                            fontSize: 14),
+                            fontSize: 14.sp),
                       );
                     }),
                     Obx(() {
@@ -168,35 +169,35 @@ class SupportTicketView extends StatelessWidget {
                         color: isAttached
                             ? const Color(0xFF32C759)
                             : const Color(0xFF9E9E9E),
-                        size: 20,
+                        size: 20.sp,
                       );
                     }),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
 
             // Your message
             Text(
               AppStrings.yourMessage.tr,
-              style: const TextStyle(
-                fontSize: 14,
+              style: TextStyle(
+                fontSize: 14.sp,
                 fontWeight: FontWeight.bold,
                 color: Colors.black87,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             Container(
               decoration: BoxDecoration(
                 border: Border.all(color: const Color(0xFFE5E5E5)),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(8.r),
               ),
-              child: const TextField(
+              child: TextField(
                 maxLines: 8,
                 decoration: InputDecoration(
                   border: InputBorder.none,
-                  contentPadding: EdgeInsets.all(16),
+                  contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                 ),
               ),
             ),
@@ -206,7 +207,7 @@ class SupportTicketView extends StatelessWidget {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding:
-              const EdgeInsets.only(left: 24, right: 24, bottom: 24, top: 16),
+              EdgeInsets.only(left: 24.w, right: 24.w, bottom: 24.h, top: 16.h),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -219,24 +220,24 @@ class SupportTicketView extends StatelessWidget {
                         .opaque, // Ensures the entire bounding box is tappable even if empty
                     child: Obx(() {
                       return Container(
-                        margin: const EdgeInsets.only(top: 2, right: 12),
-                        width: 20,
-                        height: 20,
+                        margin: EdgeInsets.only(top: 2.h, right: 12.w),
+                        width: 20.w,
+                        height: 20.h,
                         decoration: BoxDecoration(
                           border: Border.all(
                             color: controller.isTermsAccepted.value
                                 ? const Color(0xFF32C759)
                                 : const Color(0xFFE5E5E5),
-                            width: 1.5,
+                            width: 1.5.w,
                           ),
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(4.r),
                           color: controller.isTermsAccepted.value
                               ? const Color(0xFF32C759)
                               : Colors.transparent,
                         ),
                         child: controller.isTermsAccepted.value
-                            ? const Icon(Icons.check,
-                                size: 14, color: Colors.white)
+                            ? Icon(Icons.check,
+                                size: 14.sp, color: Colors.white)
                             : null,
                       );
                     }),
@@ -244,9 +245,9 @@ class SupportTicketView extends StatelessWidget {
                   Expanded(
                     child: RichText(
                       text: TextSpan(
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Color(0xFF9E9E9E), // Light grey text
-                          fontSize: 12,
+                          fontSize: 12.sp,
                           height: 1.5,
                         ),
                         children: [
@@ -276,24 +277,24 @@ class SupportTicketView extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h),
               SizedBox(
                 width: double.infinity,
-                height: 50,
+                height: 50.h,
                 child: ElevatedButton(
                   onPressed: controller.submitTicket,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF6CA34D),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(12.r),
                     ),
                     elevation: 0,
                   ),
                   child: Text(
                     AppStrings.submitTicket.tr,
-                    style: const TextStyle(
-                      fontSize: 16,
+                    style: TextStyle(
+                      fontSize: 16.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -310,10 +311,10 @@ class SupportTicketView extends StatelessWidget {
       BuildContext context, SupportTicketController controller) {
     Get.bottomSheet(
       Container(
-        margin: const EdgeInsets.all(16),
+        margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r),
         ),
         child: ListView(
           shrinkWrap: true,

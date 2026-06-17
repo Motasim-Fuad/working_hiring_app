@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import '../constants/app_colors.dart';
@@ -20,7 +21,7 @@ class HomeHeader extends GetView<MainController> {
     final hasHomeController = Get.isRegistered<HomeController>();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -31,17 +32,17 @@ class HomeHeader extends GetView<MainController> {
                   Get.find<HomeController>().openLocationList();
                 }
               },
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(8.r),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4.0),
+                padding: EdgeInsets.symmetric(vertical: 4.0.h),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.location_on,
-                      color: Color(0xFF7CB342),
-                      size: 26,
+                      color: const Color(0xFF7CB342),
+                      size: 26.sp,
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8.w),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,32 +56,32 @@ class HomeHeader extends GetView<MainController> {
                                         () => Text(
                                           Get.find<HomeController>().currentAddress.value,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontSize: 24,
+                                          style: TextStyle(
+                                            fontSize: 24.sp,
                                             fontWeight: FontWeight.bold,
                                             color: Colors.black,
                                           ),
                                         ),
                                       )
-                                    : const Text(
+                                    : Text(
                                         'Your Location',
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          fontSize: 24,
+                                          fontSize: 24.sp,
                                           fontWeight: FontWeight.bold,
                                           color: Colors.black,
                                         ),
                                       ),
                               ),
                               if (hasHomeController)
-                                const Icon(Icons.keyboard_arrow_down, size: 20),
+                                Icon(Icons.keyboard_arrow_down, size: 20.sp),
                             ],
                           ),
                           Text(
                             AppStrings.addressDetail.tr,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12,
+                            style: TextStyle(
+                              fontSize: 12.sp,
                               color: Colors.grey,
                             ),
                           ),
@@ -92,23 +93,23 @@ class HomeHeader extends GetView<MainController> {
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: 10.w),
           GestureDetector(
             onTap: () => Get.toNamed('/notification'),
             child: Stack(
               children: [
                 SvgPicture.asset(
                   AppImages.bell,
-                  width: 28,
-                  height: 28,
+                  width: 28.sp,
+                  height: 28.sp,
                   colorFilter: const ColorFilter.mode(Colors.grey, BlendMode.srcIn),
                 ),
                 Positioned(
-                  right: 2,
-                  top: 2,
+                  right: 2.w,
+                  top: 2.h,
                   child: Container(
-                    width: 10,
-                    height: 10,
+                    width: 10.w,
+                    height: 10.h,
                     decoration: const BoxDecoration(
                       color: Colors.red,
                       shape: BoxShape.circle,
@@ -125,12 +126,12 @@ class HomeHeader extends GetView<MainController> {
 
   Widget _buildRoleSwitcher() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
       child: Row(
         children: [
           Expanded(child: _buildToggleContainer()),
-          const SizedBox(width: 10),
-          const SizedBox(width: 140, child: LanguageSelector(isHomeView: true)),
+          SizedBox(width: 10.w),
+          SizedBox(width: 140.w, child: const LanguageSelector(isHomeView: true)),
         ],
       ),
     );
@@ -138,10 +139,10 @@ class HomeHeader extends GetView<MainController> {
 
   Widget _buildToggleContainer() {
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
       decoration: BoxDecoration(
         color: const Color(0xFFF0F0F0),
-        borderRadius: BorderRadius.circular(25),
+        borderRadius: BorderRadius.circular(25.r),
       ),
       child: Obx(
         () => Row(
@@ -183,22 +184,22 @@ class HomeHeader extends GetView<MainController> {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
         decoration: BoxDecoration(
           color: isActive ? AppColors.textPrimary : Colors.transparent,
-          borderRadius: BorderRadius.circular(25),
+          borderRadius: BorderRadius.circular(25.r),
         ),
         alignment: Alignment.center,
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4.0),
+            padding: EdgeInsets.symmetric(horizontal: 4.0.w),
             child: Text(
               title,
               style: TextStyle(
                 color: isActive ? Colors.white : Colors.grey.shade600,
                 fontWeight: FontWeight.w600,
-                fontSize: 12,
+                fontSize: 12.sp,
               ),
             ),
           ),

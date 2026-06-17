@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
@@ -23,7 +24,7 @@ class SettingsView extends GetView<ProfileController> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            const SizedBox(height: 20),
+            SizedBox(height: 20.h),
             // Menu Items
             _buildMenuItem(
               icon: AppImages.user,
@@ -31,37 +32,37 @@ class SettingsView extends GetView<ProfileController> {
               subtitle: "justinleo@gmail.com",
               onTap: () => Get.to(() => const EditProfileView()),
             ),
-            const Divider(height: 1, color: Color(0xFFF0F0F0)),
+            Divider(height: 1.h, color: Color(0xFFF0F0F0)),
             _buildMenuItem(
               icon: AppImages.lock,
               title: AppStrings.changePassword.tr,
               onTap: () => Get.toNamed(Routes.CHANGE_PASSWORD),
             ),
-            const Divider(height: 1, color: Color(0xFFF0F0F0)),
+            Divider(height: 1.h, color: Color(0xFFF0F0F0)),
             _buildMenuItem(
               icon: AppImages.wallet,
               title: AppStrings.payment.tr,
               onTap: () => Get.to(() => const WorkerBillingListView()),
             ),
-            const Divider(height: 1, color: Color(0xFFF0F0F0)),
+            Divider(height: 1.h, color: Color(0xFFF0F0F0)),
             _buildMenuItem(
               icon: Icons.local_offer_outlined,
               title: 'Vouchers & offers',
               onTap: () => Get.toNamed(Routes.VOUCHERS_OFFERS),
             ),
-            const Divider(height: 1, color: Color(0xFFF0F0F0)),
+            Divider(height: 1.h, color: Color(0xFFF0F0F0)),
             _buildMenuItem(
               icon: Icons.support_agent,
               title: AppStrings.supportTicket.tr,
               onTap: () => Get.to(() => const SupportTicketView()),
             ),
-            const Divider(height: 1, color: Color(0xFFF0F0F0)),
+            Divider(height: 1.h, color: Color(0xFFF0F0F0)),
             _buildMenuItem(
               icon: Icons.history,
               title: AppStrings.ticketHistory.tr,
               onTap: () => Get.to(() => const SupportTicketHistoryView()),
             ),
-            const Divider(height: 1, color: Color(0xFFF0F0F0)),
+            Divider(height: 1.h, color: Color(0xFFF0F0F0)),
             _buildMenuItem(
               icon: Icons.person_add_outlined,
               title: "Invite a friend",
@@ -69,7 +70,7 @@ class SettingsView extends GetView<ProfileController> {
                 Get.dialog(
                   AlertDialog(
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(16.r),
                     ),
                     title: const Text(
                       "Invite a friend",
@@ -82,18 +83,18 @@ class SettingsView extends GetView<ProfileController> {
                           "Share this code with your friends:",
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 16),
+                        SizedBox(height: 16.h),
                         Container(
-                          padding: const EdgeInsets.all(16),
+                          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                           decoration: BoxDecoration(
                             color: const Color(0xFFF5F5F5),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(8.r),
                             border: Border.all(color: const Color(0xFFE5E5E5)),
                           ),
-                          child: const Text(
+                          child: Text(
                             "WORKER-2026-XQZ",
                             style: TextStyle(
-                              fontSize: 18,
+                              fontSize: 18.sp,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 2,
                             ),
@@ -114,13 +115,13 @@ class SettingsView extends GetView<ProfileController> {
                 );
               },
             ),
-            const Divider(height: 1, color: Color(0xFFF0F0F0)),
+            Divider(height: 1.h, color: Color(0xFFF0F0F0)),
             _buildMenuItem(
               icon: AppImages.info,
               title: AppStrings.about.tr,
               onTap: () => Get.toNamed(Routes.ABOUT),
             ),
-            const Divider(height: 1, color: Color(0xFFF0F0F0)),
+            Divider(height: 1.h, color: Color(0xFFF0F0F0)),
             _buildMenuItem(
               icon: Icons.logout,
               title: AppStrings.signOut.tr,
@@ -128,78 +129,78 @@ class SettingsView extends GetView<ProfileController> {
                 Get.dialog(
                   Dialog(
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(20.r),
                     ),
                     elevation: 0,
                     backgroundColor: Colors.transparent,
                     child: Container(
-                      padding: const EdgeInsets.all(24),
+                      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(20.r),
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(16),
+                            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                             decoration: const BoxDecoration(
                               color: Color(0xFFFFE5E5),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.logout,
                               color: Color(0xFFFF3B30),
-                              size: 32,
+                              size: 32.sp,
                             ),
                           ),
-                          const SizedBox(height: 20),
+                          SizedBox(height: 20.h),
                           Text(
                             AppStrings.signOut.tr,
-                            style: const TextStyle(
-                              fontSize: 22,
+                            style: TextStyle(
+                              fontSize: 22.sp,
                               fontWeight: FontWeight.bold,
                               color: Colors.black,
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          SizedBox(height: 12.h),
                           Text(
                             AppStrings.signOutConfirm.tr,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 16,
+                            style: TextStyle(
+                              fontSize: 16.sp,
                               color: Colors.black54,
                               height: 1.5,
                             ),
                           ),
-                          const SizedBox(height: 24),
+                          SizedBox(height: 24.h),
                           Row(
                             children: [
                               Expanded(
                                 child: OutlinedButton(
                                   onPressed: () => Get.back(),
                                   style: OutlinedButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 14,
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 14.h,
                                     ),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(12.r),
                                     ),
                                     side: const BorderSide(
                                       color: Color(0xFFE5E5E5),
                                     ),
                                   ),
-                                  child: const Text(
+                                  child: Text(
                                     "Cancel",
                                     style: TextStyle(
-                                      fontSize: 16,
+                                      fontSize: 16.sp,
                                       fontWeight: FontWeight.bold,
                                       color: Colors.black87,
                                     ),
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              SizedBox(width: 12.w),
                               Expanded(
                                 child: ElevatedButton(
                                   onPressed: () {
@@ -207,19 +208,19 @@ class SettingsView extends GetView<ProfileController> {
                                     controller.signOut();
                                   },
                                   style: ElevatedButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 14,
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 14.h,
                                     ),
                                     backgroundColor: const Color(0xFFFF3B30),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(12.r),
                                     ),
                                     elevation: 0,
                                   ),
-                                  child: const Text(
+                                  child: Text(
                                     "Sign Out",
                                     style: TextStyle(
-                                      fontSize: 16,
+                                      fontSize: 16.sp,
                                       fontWeight: FontWeight.bold,
                                       color: Colors.white,
                                     ),
@@ -235,7 +236,7 @@ class SettingsView extends GetView<ProfileController> {
                 );
               },
             ),
-            const Divider(height: 1, color: Color(0xFFF0F0F0)),
+            Divider(height: 1.h, color: Color(0xFFF0F0F0)),
           ],
         ),
       ),
@@ -249,13 +250,13 @@ class SettingsView extends GetView<ProfileController> {
     required VoidCallback onTap,
   }) {
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+      contentPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 8.h),
       onTap: onTap,
       leading: icon is IconData
-          ? Icon(icon, color: Colors.black87, size: 24)
+          ? Icon(icon, color: Colors.black87, size: 24.sp)
           : SvgPicture.asset(
               icon,
-              width: 24,
+              width: 24.w,
               colorFilter: const ColorFilter.mode(
                 Colors.black87,
                 BlendMode.srcIn,
@@ -263,20 +264,20 @@ class SettingsView extends GetView<ProfileController> {
             ),
       title: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           color: Colors.black87,
           fontWeight: FontWeight.w500,
-          fontSize: 16,
+          fontSize: 16.sp,
         ),
       ),
       trailing: subtitle != null
           ? Text(
               subtitle,
-              style: const TextStyle(color: Colors.black87, fontSize: 15),
+              style: TextStyle(color: Colors.black87, fontSize: 15.sp),
             )
-          : const Icon(
+          : Icon(
               Icons.arrow_forward_ios,
-              size: 16,
+              size: 16.sp,
               color: Color(0xFFBDBDBD),
             ),
     );

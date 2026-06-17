@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../home/widgets/job_card.dart';
 
@@ -27,7 +28,7 @@ class SavedTasksView extends StatelessWidget {
       backgroundColor: Colors.white,
       appBar: const CustomAppBar(title: "Saved Tasks"),
       body: ListView.builder(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
         itemCount: savedJobs.length,
         itemBuilder: (context, index) {
           return JobCard(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
@@ -15,7 +16,7 @@ class OnboardingView extends GetView<OnboardingController> {
       body: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: 20),
+            SizedBox(height: 20.h),
 
             Obx(
               () => Row(
@@ -24,20 +25,20 @@ class OnboardingView extends GetView<OnboardingController> {
                   controller.pages.length,
                   (index) => AnimatedContainer(
                     duration: const Duration(milliseconds: 300),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    height: 4,
-                    width: 40,
+                    margin: EdgeInsets.symmetric(horizontal: 4.w),
+                    height: 4.h,
+                    width: 40.w,
                     decoration: BoxDecoration(
                       color: controller.currentPage.value == index
                           ? AppColors.primary
                           : Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(2.r),
                     ),
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 30),
+            SizedBox(height: 30.h),
             Expanded(
               child: PageView.builder(
                 controller: controller.pageController,
@@ -47,12 +48,12 @@ class OnboardingView extends GetView<OnboardingController> {
                   return Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                        padding: EdgeInsets.symmetric(horizontal: 24.0.w),
                         child: Text(
                           controller.pages[index].title.tr,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 20,
+                          style: TextStyle(
+                            fontSize: 20.sp,
                             fontWeight: FontWeight.bold,
                             color: AppColors.textPrimary,
                             height: 1.2,
@@ -60,27 +61,27 @@ class OnboardingView extends GetView<OnboardingController> {
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24.0,
-                          vertical: 20,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 24.0.w,
+                          vertical: 20.h,
                         ),
                         child: Text(
                           controller.pages[index].subTitle.tr,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 12,
+                          style: TextStyle(
+                            fontSize: 12.sp,
                             // fontWeight: FontWeight.bold,
                             color: AppColors.textPrimary,
                             height: 1.2,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 30),
+                      SizedBox(height: 30.h),
                       Expanded(
                         child: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 24),
+                          margin: EdgeInsets.symmetric(horizontal: 24.w),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(24),
+                            borderRadius: BorderRadius.circular(24.r),
                             image: DecorationImage(
                               image: AssetImage(controller.pages[index].image),
                               fit: BoxFit.cover,
@@ -94,10 +95,10 @@ class OnboardingView extends GetView<OnboardingController> {
               ),
             ),
 
-            const SizedBox(height: 30),
+            SizedBox(height: 30.h),
 
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -119,7 +120,7 @@ class OnboardingView extends GetView<OnboardingController> {
 
             // Bottom Area
             Padding(
-              padding: const EdgeInsets.fromLTRB(24.0, 10, 24.0, 24.0),
+              padding: EdgeInsets.fromLTRB(24.0.w, 10.h, 24.0.w, 24.0.h),
               child: CustomButton(
                 text: AppStrings.getStarted.tr,
                 onPressed: controller.createAccount,
@@ -134,12 +135,12 @@ class OnboardingView extends GetView<OnboardingController> {
   Widget _buildTrustBadge(IconData icon, String title, String subtitle) {
     return Column(
       children: [
-        Icon(icon, color: const Color(0xFF6CA34D), size: 28),
-        const SizedBox(height: 4),
+        Icon(icon, color: const Color(0xFF6CA34D), size: 28.sp),
+        SizedBox(height: 4.h),
         Text(title,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-        Text(subtitle, textAlign: TextAlign.center, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp)),
+        Text(subtitle, textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 12.sp)),
       ],
     );
   }

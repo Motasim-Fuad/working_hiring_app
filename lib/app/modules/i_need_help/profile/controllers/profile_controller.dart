@@ -6,8 +6,10 @@ import '../../../../data/repositories/user_repository.dart';
 import '../../../../data/models/user_model.dart';
 import '../../../../service/api_service.dart';
 import '../../../../service/shared_prefs_helper.dart';
+import '../../../../service/websocket_service.dart';
 import '../../../../core/constants/app_images.dart';
 import '../../../../routes/app_pages.dart';
+import '../../../message/controllers/message_controller.dart';
 
 class ProfileController extends GetxController {
   final UserRepository _userRepo;
@@ -134,6 +136,18 @@ class ProfileController extends GetxController {
   }
 
   Future<void> signOut() async {
+    // Tear down per-user runtime state so the next signed-in user does not
+    // inherit the previous user's cached chat rooms or WebSocket subscriptions.
+    // Without this, the WS keeps reconnecting to the old user's rooms with the
+    // new user's token and the server rejects the upgrade.
+    if (Get.isRegistered<WebSocketService>()) {
+      final ws = Get.find<WebSocketService>();
+      await ws.disconnectChat();
+      await ws.disconnectNotifications();
+    }
+    if (Get.isRegistered<MessageController>()) {
+      Get.delete<MessageController>(force: true);
+    }
     await SharedPrefsHelper.clearAll();
     Get.offAllNamed(Routes.SIGN_IN);
   }

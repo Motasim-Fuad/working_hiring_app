@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -18,19 +19,19 @@ class WorkerAddBillingView extends GetView<WorkerProfileController> {
         showLeading: true,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               AppStrings.addBillingMethod.tr,
-              style: const TextStyle(
-                fontSize: 20,
+              style: TextStyle(
+                fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
 
             // Cancel Button (Outlined, Full Width)
             SizedBox(
@@ -39,9 +40,9 @@ class WorkerAddBillingView extends GetView<WorkerProfileController> {
                 onPressed: () => Get.back(),
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Color(0xFF6A9B5D)),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.symmetric(vertical: 16.h),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(8.r),
                   ),
                 ),
                 child: Text(
@@ -54,7 +55,7 @@ class WorkerAddBillingView extends GetView<WorkerProfileController> {
                 ),
               ),
             ),
-            const SizedBox(height: 32),
+            SizedBox(height: 32.h),
 
             // Card Icons row if needed, or just Inputs
             // Design shows card logos above card number input right? No, standard input.
@@ -65,26 +66,26 @@ class WorkerAddBillingView extends GetView<WorkerProfileController> {
                 color: AppColors.textSecondary,
               ), // Placeholder icon
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             CustomTextField(hintText: AppStrings.cardHolderName.tr),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             Row(
               children: [
                 Expanded(child: CustomTextField(hintText: AppStrings.mm.tr)),
-                const SizedBox(width: 16),
+                SizedBox(width: 16.w),
                 Expanded(child: CustomTextField(hintText: AppStrings.yy.tr)),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             CustomTextField(hintText: AppStrings.cvc.tr),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             CustomTextField(hintText: AppStrings.address.tr),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             CustomTextField(hintText: AppStrings.city.tr), // generic city key
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             CustomTextField(hintText: AppStrings.postalCode.tr),
 
-            const SizedBox(height: 32),
+            SizedBox(height: 32.h),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -94,9 +95,9 @@ class WorkerAddBillingView extends GetView<WorkerProfileController> {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF6A9B5D),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.symmetric(vertical: 16.h),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(8.r),
                   ),
                 ),
                 child: Text(

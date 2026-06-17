@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -63,11 +64,11 @@ class WorkerDashboardView extends GetView<WorkerDashboardController> {
   BottomNavigationBarItem _buildNavItem(String iconPath, String label) {
     return BottomNavigationBarItem(
       icon: Padding(
-        padding: const EdgeInsets.only(bottom: 4),
+        padding: EdgeInsets.only(bottom: 4.h),
         child: SvgPicture.asset(
           iconPath,
-          width: 24,
-          height: 24,
+          width: 24.w,
+          height: 24.h,
           colorFilter: const ColorFilter.mode(
             AppColors.textSecondary,
             BlendMode.srcIn,
@@ -75,11 +76,11 @@ class WorkerDashboardView extends GetView<WorkerDashboardController> {
         ),
       ),
       activeIcon: Padding(
-        padding: const EdgeInsets.only(bottom: 4),
+        padding: EdgeInsets.only(bottom: 4.h),
         child: SvgPicture.asset(
           iconPath,
-          width: 24,
-          height: 24,
+          width: 24.w,
+          height: 24.h,
           colorFilter: const ColorFilter.mode(
             AppColors.primary,
             BlendMode.srcIn,

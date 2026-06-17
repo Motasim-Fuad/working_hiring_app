@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
@@ -17,20 +18,20 @@ class ServiceSelectionView extends GetView<ServiceSelectionController> {
       appBar: CustomAppBar(),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 10),
+              SizedBox(height: 10.h),
               Text(
                 AppStrings.chooseServiceCategory.tr,
-                style: const TextStyle(
-                  fontSize: 28,
+                style: TextStyle(
+                  fontSize: 28.sp,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 30),
+              SizedBox(height: 30.h),
 
               Expanded(
                 child: SingleChildScrollView(
@@ -39,7 +40,7 @@ class ServiceSelectionView extends GetView<ServiceSelectionController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: controller.services.map((service) {
                         return Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
+                          padding: EdgeInsets.only(bottom: 16.h),
                           child: ServiceChip(
                             iconPath: service.icon ?? '',
                             label: (service.title ?? '').tr,
@@ -53,7 +54,7 @@ class ServiceSelectionView extends GetView<ServiceSelectionController> {
                 ),
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h),
 
               Obx(
                 () => CustomButton(
@@ -66,7 +67,7 @@ class ServiceSelectionView extends GetView<ServiceSelectionController> {
                 ),
               ),
 
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
 
               Center(
                 child: TextButton(
@@ -75,13 +76,13 @@ class ServiceSelectionView extends GetView<ServiceSelectionController> {
                     AppStrings.skip.tr,
                     style: TextStyle(
                       color: AppColors.primary,
-                      fontSize: 16,
+                      fontSize: 16.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 30),
+              SizedBox(height: 30.h),
             ],
           ),
         ),

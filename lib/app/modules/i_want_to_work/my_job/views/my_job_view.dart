@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -53,17 +54,17 @@ class MyJobView extends GetView<MyJobController> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.volunteer_activism_outlined,
-                  size: 64, color: const Color(0xFF6CA34D).withValues(alpha: 0.5)),
-              const SizedBox(height: 16),
-              Text(AppStrings.beFirstToHelp.tr, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black87)),
-              const SizedBox(height: 8),
-              Text(AppStrings.noRequestsRightNow.tr, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Colors.grey)),
+                  size: 64.sp, color: const Color(0xFF6CA34D).withValues(alpha: 0.5)),
+              SizedBox(height: 16.h),
+              Text(AppStrings.beFirstToHelp.tr, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w600, color: Colors.black87)),
+              SizedBox(height: 8.h),
+              Text(AppStrings.noRequestsRightNow.tr, textAlign: TextAlign.center, style: TextStyle(fontSize: 14.sp, color: Colors.grey)),
             ],
           ),
         );
       }
       return ListView.builder(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
         itemCount: jobs.length,
         itemBuilder: (context, index) {
           final job = jobs[index];
@@ -102,18 +103,18 @@ class MyJobView extends GetView<MyJobController> {
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter setState) {
             return Container(
-              padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom, left: 20, right: 20, top: 24),
-              decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+              padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom, left: 20.w, right: 20.w, top: 24.h),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(20.r))),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text("Propose New Time", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black)),
-                  const SizedBox(height: 8),
-                  const Text("Suggest a new time for this order and provide a brief reason.", style: TextStyle(fontSize: 14, color: Colors.grey)),
-                  const SizedBox(height: 24),
-                  const Text("Select Date", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
+                  Text("Propose New Time", style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold, color: Colors.black)),
+                  SizedBox(height: 8.h),
+                  Text("Suggest a new time for this order and provide a brief reason.", style: TextStyle(fontSize: 14.sp, color: Colors.grey)),
+                  SizedBox(height: 24.h),
+                  Text("Select Date", style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600)),
+                  SizedBox(height: 8.h),
                   InkWell(
                     onTap: () async {
                       final picked = await showDatePicker(
@@ -130,72 +131,72 @@ class MyJobView extends GetView<MyJobController> {
                       if (picked != null) setState(() => selectedDate = picked);
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                      decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(12)),
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+                      decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(12.r)),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
                             selectedDate != null ? "${selectedDate!.year}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}" : "Tap to select date",
-                            style: TextStyle(fontSize: 16, color: selectedDate != null ? Colors.black : Colors.grey),
+                            style: TextStyle(fontSize: 16.sp, color: selectedDate != null ? Colors.black : Colors.grey),
                           ),
-                          const Icon(Icons.calendar_today, size: 18, color: Color(0xFF6CA34D)),
+                          Icon(Icons.calendar_today, size: 18.sp, color: const Color(0xFF6CA34D)),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  const Text("Select Time", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 20.h),
+                  Text("Select Time", style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600)),
+                  SizedBox(height: 8.h),
                   InkWell(
                     onTap: () async {
                       final time = await showTimePicker(context: context, initialTime: TimeOfDay.now());
                       if (time != null) setState(() => selectedTime = time);
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                      decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(12)),
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+                      decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(12.r)),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
                             selectedTime != null ? selectedTime!.format(context) : "Tap to select time",
-                            style: TextStyle(fontSize: 16, color: selectedTime != null ? Colors.black : Colors.grey),
+                            style: TextStyle(fontSize: 16.sp, color: selectedTime != null ? Colors.black : Colors.grey),
                           ),
                           const Icon(Icons.access_time, color: Color(0xFF6CA34D)),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  const Text("Description / Reason", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 20.h),
+                  Text("Description / Reason", style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600)),
+                  SizedBox(height: 8.h),
                   TextField(
                     controller: descriptionController,
                     maxLines: 4,
                     decoration: InputDecoration(
                       hintText: "Enter your reason here...",
                       hintStyle: const TextStyle(color: Colors.grey),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF6CA34D), width: 1.5)),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Colors.grey.shade300)),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Colors.grey.shade300)),
+                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFF6CA34D), width: 1.5)),
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  SizedBox(height: 32.h),
                   Row(
                     children: [
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () => Navigator.pop(context),
                           style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            padding: EdgeInsets.symmetric(vertical: 14.h),
                             side: BorderSide(color: Colors.grey.shade300),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                           ),
-                          child: const Text("Cancel", style: TextStyle(color: Colors.black87, fontSize: 16, fontWeight: FontWeight.bold)),
+                          child: Text("Cancel", style: TextStyle(color: Colors.black87, fontSize: 16.sp, fontWeight: FontWeight.bold)),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: 12.w),
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () {
@@ -206,17 +207,17 @@ class MyJobView extends GetView<MyJobController> {
                             Get.snackbar("Success", "New time proposed successfully!", backgroundColor: const Color(0xFF6CA34D), colorText: Colors.white);
                           },
                           style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            padding: EdgeInsets.symmetric(vertical: 14.h),
                             backgroundColor: const Color(0xFF6CA34D),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                             elevation: 0,
                           ),
-                          child: const Text("Submit", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                          child: Text("Submit", style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
                 ],
               ),
             );
@@ -232,60 +233,60 @@ class MyJobView extends GetView<MyJobController> {
 
     Get.dialog(
       Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.all(24.0),
+            padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 24.0.h),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Cancel Job', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.redAccent)),
-                const SizedBox(height: 10),
+                Text('Cancel Job', style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold, color: Colors.redAccent)),
+                SizedBox(height: 10.h),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
-                    Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 20),
-                    SizedBox(width: 8),
+                  children: [
+                    Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 20.sp),
+                    SizedBox(width: 8.w),
                     Expanded(
-                      child: Text('This cancellation will result in 1 strike.', style: TextStyle(fontSize: 14, color: Colors.redAccent, height: 1.5)),
+                      child: Text('This cancellation will result in 1 strike.', style: TextStyle(fontSize: 14.sp, color: Colors.redAccent, height: 1.5)),
                     ),
                   ],
                 ),
-                const SizedBox(height: 13),
-                const Text('Are you sure you want to cancel this job? Frequent cancellations may affect your profile rating.', style: TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.5)),
-                const SizedBox(height: 20),
+                SizedBox(height: 13.h),
+                Text('Are you sure you want to cancel this job? Frequent cancellations may affect your profile rating.', style: TextStyle(fontSize: 14.sp, color: AppColors.textSecondary, height: 1.5)),
+                SizedBox(height: 20.h),
                 TextField(
                   controller: reasonController,
                   maxLines: 4,
                   decoration: InputDecoration(
                     hintText: 'Please write your reason here...',
-                    hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.redAccent, width: 1.5)),
+                    hintStyle: TextStyle(color: Colors.grey, fontSize: 14.sp),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Colors.grey.shade300)),
+                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Colors.grey.shade300)),
+                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Colors.redAccent, width: 1.5)),
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 Obx(() => Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(
-                      height: 24, width: 24,
+                      height: 24.h, width: 24.w,
                       child: Checkbox(
                         value: isAgreed.value,
                         activeColor: Colors.redAccent,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.r)),
                         onChanged: (bool? value) { isAgreed.value = value ?? false; },
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    const Expanded(
-                      child: Text('I acknowledge that canceling this job will result in 1 strike.', style: TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.4)),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: Text('I acknowledge that canceling this job will result in 1 strike.', style: TextStyle(fontSize: 14.sp, color: AppColors.textSecondary, height: 1.4)),
                     ),
                   ],
                 )),
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h),
                 Row(
                   children: [
                     Expanded(
@@ -294,7 +295,7 @@ class MyJobView extends GetView<MyJobController> {
                         child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12.w),
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () {
@@ -309,7 +310,7 @@ class MyJobView extends GetView<MyJobController> {
                           controller.cancelJob(job.id, reasonController.text);
                           Get.back();
                         },
-                        style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), elevation: 0, padding: const EdgeInsets.symmetric(vertical: 12)),
+                        style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)), elevation: 0, padding: EdgeInsets.symmetric(vertical: 12.h)),
                         child: const Text('OK', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                       ),
                     ),

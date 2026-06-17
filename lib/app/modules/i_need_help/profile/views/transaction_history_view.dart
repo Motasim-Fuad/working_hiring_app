@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -26,9 +27,9 @@ class TransactionHistoryView extends StatelessWidget {
             AppStrings
                 .reposts
                 .tr, // Using 'Reposts' as per user design image logic or request
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 18,
+              fontSize: 18.sp,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -37,9 +38,9 @@ class TransactionHistoryView extends StatelessWidget {
             unselectedLabelColor: AppColors.textSecondary,
             indicatorColor: const Color(0xFF6A9B5D),
             indicatorWeight: 3,
-            labelStyle: const TextStyle(
+            labelStyle: TextStyle(
               fontWeight: FontWeight.bold,
-              fontSize: 16,
+              fontSize: 16.sp,
             ),
             tabs: [
               Tab(text: AppStrings.overview.tr),
@@ -116,7 +117,7 @@ class TransactionHistoryView extends StatelessWidget {
     ];
 
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       itemCount: transactions.length,
       itemBuilder: (context, index) {
         final group = transactions[index];
@@ -126,7 +127,7 @@ class TransactionHistoryView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+              padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 8.w),
               width: double.infinity,
               color: const Color(
                 0xFFF9F9F9,
@@ -134,18 +135,18 @@ class TransactionHistoryView extends StatelessWidget {
               // Design shows just text "Jan 10, 2026" with underline separator
               child: Text(
                 group['date'].toString(),
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: 14,
+                  fontSize: 14.sp,
                 ),
               ),
             ),
-            const Divider(height: 1),
+            Divider(height: 1.h),
             ...items.map((item) {
               return Column(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: EdgeInsets.symmetric(vertical: 16.h),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,18 +156,18 @@ class TransactionHistoryView extends StatelessWidget {
                           children: [
                             Text(
                               AppStrings.refId.trParams({'id': item['refId']}),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: Color(0xFF6A9B5D), // Green Ref ID
-                                fontSize: 16,
+                                fontSize: 16.sp,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            SizedBox(height: 4.h),
                             Text(
                               item['type'],
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textSecondary,
-                                fontSize: 14,
+                                fontSize: 14.sp,
                               ),
                             ),
                           ],
@@ -179,18 +180,18 @@ class TransactionHistoryView extends StatelessWidget {
                                 : AppColors.textPrimary,
                             // Design shows black for both, maybe negative sign is enough.
                             // Actually negative might be red in some apps, but here looks black/grey.
-                            fontSize: 16,
+                            fontSize: 16.sp,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const Divider(height: 1),
+                  Divider(height: 1.h),
                 ],
               );
             }),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
           ],
         );
       },

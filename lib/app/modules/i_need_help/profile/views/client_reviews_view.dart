@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
@@ -21,18 +22,18 @@ class ClientReviewsView extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.star_border, size: 60, color: Colors.grey.shade400),
-                const SizedBox(height: 16),
+                Icon(Icons.star_border, size: 60.sp, color: Colors.grey.shade400),
+                SizedBox(height: 16.h),
                 Text(
                   "You haven't submitted any reviews yet.",
-                  style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
+                  style: TextStyle(fontSize: 16.sp, color: Colors.grey.shade600),
                 ),
               ],
             ),
           );
         }
         return ListView.builder(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
           itemCount: reviews.length,
           itemBuilder: (context, index) {
             final r = reviews[index];
@@ -67,10 +68,10 @@ class ClientReviewsView extends StatelessWidget {
     DateTime? date,
   }) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 20),
+      margin: EdgeInsets.only(bottom: 20.h),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: const Color(0xFFF0F0F0)),
         boxShadow: [
           BoxShadow(
@@ -84,20 +85,20 @@ class ClientReviewsView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
             child: Row(
               children: [
                 CircleAvatar(
-                  radius: 26,
+                  radius: 26.r,
                   backgroundColor: Colors.grey.shade200,
                   child: const Icon(Icons.person, color: Colors.grey),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12.w),
                 Expanded(
                   child: Text(
                     providerName,
-                    style: const TextStyle(
-                      fontSize: 16,
+                    style: TextStyle(
+                      fontSize: 16.sp,
                       fontWeight: FontWeight.bold,
                       color: Colors.black87,
                     ),
@@ -106,9 +107,9 @@ class ClientReviewsView extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFF0F0F0)),
+          Divider(height: 1.h, color: Color(0xFFF0F0F0)),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -122,7 +123,7 @@ class ClientReviewsView extends StatelessWidget {
                               ? Icons.star
                               : (i < rating ? Icons.star_half : Icons.star_border),
                           color: const Color(0xFF6CA34D),
-                          size: 18,
+                          size: 18.sp,
                         );
                       }),
                     ),
@@ -130,7 +131,7 @@ class ClientReviewsView extends StatelessWidget {
                       Text(
                         DateFormat('MMM d, yyyy').format(date),
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 12.sp,
                           color: Colors.grey.shade500,
                           fontWeight: FontWeight.w500,
                         ),
@@ -138,11 +139,11 @@ class ClientReviewsView extends StatelessWidget {
                   ],
                 ),
                 if (reviewText.isNotEmpty) ...[
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   Text(
                     '"$reviewText"',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 14.sp,
                       color: Colors.grey.shade800,
                       height: 1.5,
                       fontStyle: FontStyle.italic,

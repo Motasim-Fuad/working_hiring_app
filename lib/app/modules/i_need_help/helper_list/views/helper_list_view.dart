@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -46,7 +47,7 @@ class _HelperListViewState extends State<HelperListView> {
       body: Column(
         children: [
           _buildFilterSection(),
-          _buildSortSection(context), // Context পাস করা হয়েছে
+          _buildSortSection(context), // Context পাস করা হয়েছে
           Expanded(
             child: Obx(
                     () {
@@ -57,15 +58,15 @@ class _HelperListViewState extends State<HelperListView> {
                   }
                   return ListView.builder(
                     controller: _scrollController,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
                     itemCount: controller.displayedHelpers.length + 1,
                     itemBuilder: (context, index) {
                       if (index == controller.displayedHelpers.length) {
                         return Obx(() {
                           if (controller.isLoadingMore.value) {
-                            return const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 20),
-                              child: Center(child: CircularProgressIndicator(color: Color(0xFF6CA34D))),
+                            return Padding(
+                              padding: EdgeInsets.symmetric(vertical: 20.h),
+                              child: const Center(child: CircularProgressIndicator(color: Color(0xFF6CA34D))),
                             );
                           }
                           return const SizedBox.shrink();
@@ -85,7 +86,7 @@ class _HelperListViewState extends State<HelperListView> {
 
   Widget _buildFilterSection() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
+      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 10.h),
       child: Row(
         children: [
           Expanded(
@@ -116,14 +117,14 @@ class _HelperListViewState extends State<HelperListView> {
                 filled: true,
                 fillColor: Colors.grey.shade100,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                   borderSide: BorderSide.none,
                 ),
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                contentPadding: EdgeInsets.symmetric(vertical: 0, horizontal: 16.w),
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12.w),
           OutlinedButton.icon(
             onPressed: () {
               // Copy active values to temporary state
@@ -143,17 +144,17 @@ class _HelperListViewState extends State<HelperListView> {
                 isScrollControlled: true,
               );
             },
-            icon: const Icon(Icons.tune, size: 18),
-            label: const Text(
+            icon: Icon(Icons.tune, size: 18.sp),
+            label: Text(
               'Filter',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
             ),
             style: OutlinedButton.styleFrom(
               backgroundColor: const Color(0xFFE8F8F5),
               foregroundColor: Colors.black87,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(12.r),
               ),
               side: const BorderSide(color: Color(0xFFA3D5C0), width: 1.2),
               elevation: 0,
@@ -167,13 +168,13 @@ class _HelperListViewState extends State<HelperListView> {
   // মডার্ন Sort Section
   Widget _buildSortSection(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Obx(() => Text(
             "${controller.displayedHelpers.length} Helpers Found",
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp, color: Colors.black87),
           )),
           Theme(
             data: Theme.of(context).copyWith(
@@ -182,7 +183,7 @@ class _HelperListViewState extends State<HelperListView> {
             ),
             child: PopupMenuButton<String>(
               offset: const Offset(0, 35),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
               elevation: 4,
               color: Colors.white,
               onSelected: (val) {
@@ -195,20 +196,20 @@ class _HelperListViewState extends State<HelperListView> {
                 _buildSortMenuItem("Distance (Nearest)", Icons.location_on_rounded),
               ],
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
                 decoration: BoxDecoration(
                   color: Colors.transparent,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Obx(() => Text(
                       controller.selectedSort.value,
-                      style: const TextStyle(color: Color(0xFF6CA34D), fontWeight: FontWeight.w600, fontSize: 13),
+                      style: TextStyle(color: const Color(0xFF6CA34D), fontWeight: FontWeight.w600, fontSize: 13.sp),
                     )),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF6CA34D), size: 20),
+                    SizedBox(width: 4.w),
+                    Icon(Icons.keyboard_arrow_down_rounded, color: const Color(0xFF6CA34D), size: 20.sp),
                   ],
                 ),
               ),
@@ -229,14 +230,14 @@ class _HelperListViewState extends State<HelperListView> {
           children: [
             Icon(
                 icon,
-                size: 18,
+                size: 18.sp,
                 color: isSelected ? const Color(0xFF6CA34D) : Colors.grey.shade500
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: 10.w),
             Text(
                 value,
                 style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 14.sp,
                     color: isSelected ? const Color(0xFF6CA34D) : Colors.black87,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500
                 )
@@ -249,7 +250,7 @@ class _HelperListViewState extends State<HelperListView> {
 
   Widget _buildFilterBottomSheet() {
     return Padding(
-      padding: const EdgeInsets.all(24.0),
+      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,9 +258,9 @@ class _HelperListViewState extends State<HelperListView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 "Filter Helpers",
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold),
               ),
               IconButton(
                 onPressed: () => Get.back(),
@@ -267,17 +268,17 @@ class _HelperListViewState extends State<HelperListView> {
               )
             ],
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24.h),
 
-          const Text("Category",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 12),
+          Text("Category",
+              style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600)),
+          SizedBox(height: 12.h),
           SizedBox(
-            height: 40,
+            height: 40.h,
             child: Obx(() => ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: controller.availableCategories.length + 1,
-              separatorBuilder: (context, index) => const SizedBox(width: 8),
+              separatorBuilder: (context, index) => SizedBox(width: 8.w),
               itemBuilder: (context, index) {
                 if (index == 0) {
                   final isSelected = controller.tempSelectedCategoryFilter.value == 'All Categories';
@@ -296,7 +297,7 @@ class _HelperListViewState extends State<HelperListView> {
                     ),
                     backgroundColor: Colors.grey.shade100,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(20.r),
                       side: BorderSide(
                         color: isSelected ? const Color(0xFF6CA34D) : Colors.grey.shade300,
                       ),
@@ -323,7 +324,7 @@ class _HelperListViewState extends State<HelperListView> {
                     ),
                     backgroundColor: Colors.grey.shade100,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(20.r),
                       side: BorderSide(
                         color: isSelected ? const Color(0xFF6CA34D) : Colors.grey.shade300,
                       ),
@@ -334,16 +335,16 @@ class _HelperListViewState extends State<HelperListView> {
               },
             )),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24.h),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text("Maximum Distance", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              Text("Maximum Distance", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600)),
               Obx(() => Text("${controller.tempMaxDistance.value.toInt()} km", style: const TextStyle(color: Color(0xFF6CA34D), fontWeight: FontWeight.bold))),
             ],
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           Obx(() => Slider(
             value: controller.tempMaxDistance.value,
             min: 1.0,
@@ -352,16 +353,16 @@ class _HelperListViewState extends State<HelperListView> {
             activeColor: const Color(0xFF6CA34D),
             onChanged: (value) => controller.tempMaxDistance.value = value,
           )),
-          const SizedBox(height: 24),
+          SizedBox(height: 24.h),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text("Minimum Rating", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              Text("Minimum Rating", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600)),
               Obx(() => Text("${controller.tempMinRating.value.toStringAsFixed(1)} ⭐️", style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold))),
             ],
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           Obx(() => Slider(
             value: controller.tempMinRating.value,
             min: 1.0,
@@ -370,7 +371,7 @@ class _HelperListViewState extends State<HelperListView> {
             activeColor: Colors.amber,
             onChanged: (value) => controller.tempMinRating.value = value,
           )),
-          const SizedBox(height: 32),
+          SizedBox(height: 32.h),
 
           Row(
             children: [
@@ -378,21 +379,21 @@ class _HelperListViewState extends State<HelperListView> {
                 child: OutlinedButton(
                   onPressed: controller.clearFilters,
                   style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: EdgeInsets.symmetric(vertical: 14.h),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                   ),
                   child: const Text("Clear/Reset"),
                 ),
               ),
-              const SizedBox(width: 16),
+              SizedBox(width: 16.w),
               Expanded(
                 child: ElevatedButton(
                   onPressed: controller.applyFilters,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF6CA34D),
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: EdgeInsets.symmetric(vertical: 14.h),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                     elevation: 0,
                   ),
                   child: const Text("Apply Filters"),
@@ -400,7 +401,7 @@ class _HelperListViewState extends State<HelperListView> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
         ],
       ),
     );
@@ -410,11 +411,11 @@ class _HelperListViewState extends State<HelperListView> {
     return GestureDetector(
       onTap: () => controller.navigateToProfile(helper),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(16),
+        margin: EdgeInsets.only(bottom: 16.h),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r),
           border: Border.all(color: Colors.grey.shade200),
           boxShadow: [
             BoxShadow(
@@ -432,79 +433,79 @@ class _HelperListViewState extends State<HelperListView> {
               children: [
                 Text(
                   controller.categoryName.value,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                   decoration: BoxDecoration(
                     color: helper.availabilityStatus == true ? Colors.green.shade50 : Colors.red.shade50,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(8.r),
                     border: Border.all(color: helper.availabilityStatus == true ? Colors.green.shade200 : Colors.red.shade200),
                   ),
                   child: Text(
                     helper.availabilityStatus == true ? "AVAILABLE NOW" : "BOOKED",
                     style: TextStyle(
                       color: helper.availabilityStatus == true ? Colors.green.shade700 : Colors.red.shade700,
-                      fontSize: 10,
+                      fontSize: 10.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
 
             // Profile Section
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 CircleAvatar(
-                  radius: 26,
+                  radius: 26.r,
                   backgroundImage: helper.avatarUrl.isNotEmpty
                       ? NetworkImage(helper.avatarUrl)
                       : const AssetImage('assets/images/default_avatar.png') as ImageProvider,
                 ),
-                const SizedBox(width: 16),
+                SizedBox(width: 16.w),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         helper.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: 16,
+                            fontSize: 16.sp,
                             color: AppColors.textPrimary),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 4),
+                      SizedBox(height: 4.h),
                       Row(
                         children: [
-                          const Icon(Icons.star, color: Colors.amber, size: 16),
-                          const SizedBox(width: 4),
+                          Icon(Icons.star, color: Colors.amber, size: 16.sp),
+                          SizedBox(width: 4.w),
                           Text(
                             helper.rating.toStringAsFixed(1),
-                            style: const TextStyle(
-                                fontSize: 13,
+                            style: TextStyle(
+                                fontSize: 13.sp,
                                 fontWeight: FontWeight.bold),
                           ),
-                          const SizedBox(width: 4),
+                          SizedBox(width: 4.w),
                           Text(
                             "(${helper.totalTasks} tasks)",
-                            style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+                            style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade500),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      SizedBox(height: 4.h),
                       Row(
                         children: [
-                          const Icon(Icons.location_on, color: Colors.redAccent, size: 14),
-                          const SizedBox(width: 4),
+                          Icon(Icons.location_on, color: Colors.redAccent, size: 14.sp),
+                          SizedBox(width: 4.w),
                           Expanded(
                             child: Text(
                               "${helper.location ?? 'N/A'}${helper.distance != null ? ' • ${helper.distance} km' : ''}",
-                              style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                              style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -516,11 +517,11 @@ class _HelperListViewState extends State<HelperListView> {
                 if (helper.distance != null)
                   Text(
                     "${helper.distance!.toInt()} km",
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade400, fontWeight: FontWeight.w500),
+                    style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade400, fontWeight: FontWeight.w500),
                   ),
               ],
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
 
             // Details Section (Calendar, Price, Bio)
             Column(
@@ -528,65 +529,65 @@ class _HelperListViewState extends State<HelperListView> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.calendar_today_outlined, size: 16, color: Colors.grey),
-                    const SizedBox(width: 6),
+                    Icon(Icons.calendar_today_outlined, size: 16.sp, color: Colors.grey),
+                    SizedBox(width: 6.w),
                     Text(
                         helper.totalTasks != null ? "${helper.totalTasks} tasks" : "No tasks yet",
-                        style: TextStyle(fontSize: 12, color: Colors.grey.shade700)),
-                    const SizedBox(width: 16),
-                    const Icon(Icons.verified, size: 16, color: Colors.green),
-                    const SizedBox(width: 6),
+                        style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade700)),
+                    SizedBox(width: 16.w),
+                    Icon(Icons.verified, size: 16.sp, color: Colors.green),
+                    SizedBox(width: 6.w),
                     Text(
                         helper.isVerified == true ? "Verified" : "Unverified",
-                        style: TextStyle(fontSize: 12, color: helper.isVerified == true ? Colors.green : Colors.grey.shade700)),
+                        style: TextStyle(fontSize: 12.sp, color: helper.isVerified == true ? Colors.green : Colors.grey.shade700)),
                     const Spacer(),
                     Text(
                         helper.hourlyRate != null ? "\$${helper.hourlyRate!.toInt()} /hr" : "N/A",
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF6CA34D))
+                        style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold, color: const Color(0xFF6CA34D))
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
 
                 // Bio Section
                 Text(
                   helper.bio ?? "Service provider in ${controller.categoryName.value}",
-                  style: TextStyle(fontSize: 13, color: Colors.grey.shade600, height: 1.4),
+                  style: TextStyle(fontSize: 13.sp, color: Colors.grey.shade600, height: 1.4),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4.h),
                 GestureDetector(
                   onTap: () {},
-                  child: const Text(
+                  child: Text(
                     "See more",
-                    style: TextStyle(fontSize: 13, color: Color(0xFF6CA34D), fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 13.sp, color: const Color(0xFF6CA34D), fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
 
             // Availability Badge
             Obx(() {
               if (controller.requestedDate.value != null) {
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: EdgeInsets.only(bottom: 12.h),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                     decoration: BoxDecoration(
                       color: const Color(0xFFE8F5E9),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(8.r),
                       border: Border.all(color: const Color(0xFFCBEFB6)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.check_circle, color: Color(0xFF2E7D32), size: 12),
-                        const SizedBox(width: 4),
-                        const Text(
+                        Icon(Icons.check_circle, color: const Color(0xFF2E7D32), size: 12.sp),
+                        SizedBox(width: 4.w),
+                        Text(
                           "Available on your date",
-                          style: TextStyle(color: Color(0xFF2E7D32), fontSize: 10, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: const Color(0xFF2E7D32), fontSize: 10.sp, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -596,7 +597,7 @@ class _HelperListViewState extends State<HelperListView> {
               return const SizedBox.shrink();
             }),
 
-            const SizedBox(height: 4),
+            SizedBox(height: 4.h),
 
             // Buttons
             Row(
@@ -619,15 +620,15 @@ class _HelperListViewState extends State<HelperListView> {
                       side: BorderSide(color: Colors.grey.shade300),
                       foregroundColor: Colors.black87,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                      minimumSize: const Size(double.infinity, 48),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                          borderRadius: BorderRadius.circular(12.r)),
+                      minimumSize: Size(double.infinity, 48.h),
+                      padding: EdgeInsets.symmetric(vertical: 12.h),
                     ),
-                    child: const Text('Send Message', style: TextStyle(fontWeight: FontWeight.w600,
-                    fontSize: 14)),
+                    child: Text('Send Message', style: TextStyle(fontWeight: FontWeight.w600,
+                    fontSize: 14.sp)),
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12.w),
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () {
@@ -646,14 +647,14 @@ class _HelperListViewState extends State<HelperListView> {
                       backgroundColor: const Color(0xFF6CA34D),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                      minimumSize: const Size(double.infinity, 48),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                          borderRadius: BorderRadius.circular(12.r)),
+                      minimumSize: Size(double.infinity, 48.h),
+                      padding: EdgeInsets.symmetric(vertical: 12.h),
                     ),
-                    child: const FittedBox(
+                    child: FittedBox(
                       child: Text('Request This Helper',
                           style: TextStyle(fontWeight: FontWeight.w600,
-                          fontSize: 14)),
+                          fontSize: 14.sp)),
                     ),
                   ),
                 ),
@@ -679,11 +680,11 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.85,
       ),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
       ),
-      padding: const EdgeInsets.all(24.0),
+      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -692,9 +693,9 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   "Detailed Filters",
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold),
                 ),
                 IconButton(
                   onPressed: () => Get.back(),
@@ -702,16 +703,16 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                 )
               ],
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
 
-            const Text("Category ", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
+            Text("Category ", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600)),
+            SizedBox(height: 8.h),
             Obx(() => SizedBox(
-              height: 40,
+              height: 40.h,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: controller.availableCategories.length + 1,
-                separatorBuilder: (context, index) => const SizedBox(width: 8),
+                separatorBuilder: (context, index) => SizedBox(width: 8.w),
                 itemBuilder: (context, index) {
                   if (index == 0) {
                     final isSelected = controller.tempSelectedCategoryFilter.value == 'All Categories';
@@ -731,7 +732,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                       ),
                       backgroundColor: Colors.grey.shade100,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(20.r),
                         side: BorderSide(
                           color: isSelected ? const Color(0xFF6CA34D) : Colors.grey.shade300,
                         ),
@@ -762,7 +763,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                       ),
                       backgroundColor: Colors.grey.shade100,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(20.r),
                         side: BorderSide(
                           color: isSelected
                               ? const Color(0xFF6CA34D)
@@ -777,19 +778,19 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
             ),
           ),
 
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             // Date Selection
-            const Text("Date", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
+            Text("Date", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600)),
+            SizedBox(height: 8.h),
             Obx(() => TextFormField(
               decoration: InputDecoration(
                 hintText: controller.tempSelectedDate.value != null
                     ? "${controller.tempSelectedDate.value!.year}-${controller.tempSelectedDate.value!.month.toString().padLeft(2, '0')}-${controller.tempSelectedDate.value!.day.toString().padLeft(2, '0')}"
                     : "Select Date",
                 hintStyle: TextStyle(color: controller.tempSelectedDate.value != null ? Colors.black87 : Colors.grey),
-                prefixIcon: const Icon(Icons.calendar_today, size: 18, color: Colors.grey),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                prefixIcon: Icon(Icons.calendar_today, size: 18.sp, color: Colors.grey),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Colors.grey.shade300)),
+                contentPadding: EdgeInsets.symmetric(vertical: 0, horizontal: 16.w),
               ),
               readOnly: true,
               onTap: () async {
@@ -816,20 +817,20 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                 }
               },
             )),
-            const SizedBox(height: 20),
+            SizedBox(height: 20.h),
 
             // Time Slot
-            const Text("Time", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
+            Text("Time", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600)),
+            SizedBox(height: 8.h),
             Obx(() => TextFormField(
               decoration: InputDecoration(
                 hintText: controller.tempSelectedTime.value != null
                     ? controller.tempSelectedTime.value!.format(context)
                     : "Select Time",
                 hintStyle: TextStyle(color: controller.tempSelectedTime.value != null ? Colors.black87 : Colors.grey),
-                prefixIcon: const Icon(Icons.access_time, size: 18, color: Colors.grey),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                prefixIcon: Icon(Icons.access_time, size: 18.sp, color: Colors.grey),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Colors.grey.shade300)),
+                contentPadding: EdgeInsets.symmetric(vertical: 0, horizontal: 16.w),
               ),
               readOnly: true,
               onTap: () async {
@@ -854,52 +855,52 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                 }
               },
             )),
-            const SizedBox(height: 20),
+            SizedBox(height: 20.h),
 
             // Location + Map
-            const Text("Location", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
+            Text("Location", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600)),
+            SizedBox(height: 8.h),
             Obx(() => TextFormField(
               key: Key(controller.tempLocation.value),
               initialValue: controller.tempLocation.value,
               onChanged: (val) => controller.tempLocation.value = val,
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.location_on, size: 18, color: Colors.redAccent),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                prefixIcon: Icon(Icons.location_on, size: 18.sp, color: Colors.redAccent),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Colors.grey.shade300)),
+                contentPadding: EdgeInsets.symmetric(vertical: 0, horizontal: 16.w),
               ),
             )),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             Container(
-              height: 120,
+              height: 120.h,
               width: double.infinity,
               decoration: BoxDecoration(
                 color: Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(12.r),
                 border: Border.all(color: Colors.grey.shade300),
               ),
-              child: const Center(
+              child: Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.map_outlined, size: 40, color: Colors.grey),
-                    SizedBox(height: 4),
-                    Text("Interactive Map Area", style: TextStyle(color: Colors.grey, fontSize: 12)),
+                    Icon(Icons.map_outlined, size: 40.sp, color: Colors.grey),
+                    SizedBox(height: 4.h),
+                    Text("Interactive Map Area", style: TextStyle(color: Colors.grey, fontSize: 12.sp)),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20.h),
 
             // Budget
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text("Budget", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                Text("Budget", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600)),
                 Obx(() => Text("\$${controller.tempMinBudget.value.toInt()} - \$${controller.tempMaxBudget.value.toInt()}+", style: const TextStyle(color: Color(0xFF6CA34D), fontWeight: FontWeight.bold))),
               ],
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             Obx(() => RangeSlider(
               values: RangeValues(controller.tempMinBudget.value, controller.tempMaxBudget.value),
               min: 10,
@@ -911,17 +912,17 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                 controller.tempMaxBudget.value = values.end;
               },
             )),
-            const SizedBox(height: 20),
+            SizedBox(height: 20.h),
 
             // Rating
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text("Minimum Rating", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                Text("Minimum Rating", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600)),
                 Obx(() => Text("${controller.tempMinRating.value.toStringAsFixed(1)} ⭐️", style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold))),
               ],
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             Obx(() => Slider(
               value: controller.tempMinRating.value,
               min: 1.0,
@@ -931,13 +932,13 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
               inactiveColor: Colors.grey.shade200,
               onChanged: (value) => controller.tempMinRating.value = value,
             )),
-            const SizedBox(height: 20),
+            SizedBox(height: 20.h),
 
             // Availability Toggle
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text("Show Available Only", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                Text("Show Available Only", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600)),
                 Obx(() => Switch(
                   value: controller.tempShowAvailableOnly.value,
                   onChanged: (val) {
@@ -947,7 +948,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                 )),
               ],
             ),
-            const SizedBox(height: 32),
+            SizedBox(height: 32.h),
 
             // Apply Button
             SizedBox(
@@ -959,14 +960,14 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF6CA34D),
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  padding: EdgeInsets.symmetric(vertical: 16.h),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                   elevation: 0,
                 ),
-                child: const Text("Apply Filters", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                child: Text("Apply Filters", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
           ],
         ),
       ),

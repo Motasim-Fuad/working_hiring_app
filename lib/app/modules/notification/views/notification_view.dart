@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../core/constants/app_colors.dart';
@@ -24,9 +25,9 @@ class NotificationView extends GetView<NotificationController> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.notifications_none, size: 64, color: Colors.grey.shade400),
-                const SizedBox(height: 16),
-                const Text("No notifications yet", style: TextStyle(fontSize: 16, color: Colors.grey)),
+                Icon(Icons.notifications_none, size: 64.sp, color: Colors.grey.shade400),
+                SizedBox(height: 16.h),
+                Text("No notifications yet", style: TextStyle(fontSize: 16.sp, color: Colors.grey)),
               ],
             ),
           );
@@ -44,7 +45,7 @@ class NotificationView extends GetView<NotificationController> {
                 if (!isRead) controller.markRead(notif.id);
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                 color: Colors.white,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,19 +53,19 @@ class NotificationView extends GetView<NotificationController> {
                     if (isSystem)
                       CircleAvatar(
                         backgroundColor: const Color(0xFF333333),
-                        radius: 24,
+                        radius: 24.r,
                         child: Icon(
                           notif.type == 'system_strike' ? Icons.warning_amber_rounded : Icons.notifications,
                           color: Colors.white,
-                          size: 24,
+                          size: 24.sp,
                         ),
                       )
                     else
                       CircleAvatar(
-                        radius: 24,
+                        radius: 24.r,
                         backgroundImage: AssetImage(AppImages.alexSmith),
                       ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12.w),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,20 +73,20 @@ class NotificationView extends GetView<NotificationController> {
                           if (notif.title != null && notif.title!.isNotEmpty)
                             Text(
                               notif.title!,
-                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                             ),
                           if (notif.message != null)
                             Text(
                               notif.message!,
-                              style: TextStyle(fontSize: 14, color: AppColors.textPrimary, height: 1.4),
+                              style: TextStyle(fontSize: 14.sp, color: AppColors.textPrimary, height: 1.4),
                             ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8.w),
                     Text(
                       notif.createdAt ?? '',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: 12.sp, color: AppColors.textSecondary),
                     ),
                   ],
                 ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../controllers/home_controller.dart';
 
@@ -8,10 +9,10 @@ class LocationListBottomSheet extends GetView<HomeController> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: const BoxDecoration(
+      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
+      decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -20,27 +21,27 @@ class LocationListBottomSheet extends GetView<HomeController> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Select Location',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold),
               ),
               IconButton(onPressed: () => Get.back(), icon: const Icon(Icons.close)),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
           _buildAddressList(),
-          const SizedBox(height: 24),
+          SizedBox(height: 24.h),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: () => controller.openAddNewAddressMap(),
               icon: const Icon(Icons.add),
-              label: const Text('Add New Address', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              label: Text('Add New Address', style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF6CA34D),
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                padding: EdgeInsets.symmetric(vertical: 16.h),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                 elevation: 0,
               ),
             ),
@@ -53,12 +54,12 @@ class LocationListBottomSheet extends GetView<HomeController> {
   Widget _buildAddressList() {
     return Obx(() {
       if (controller.userAddresses.isEmpty) {
-        return const Padding(
-           padding: EdgeInsets.symmetric(vertical: 20),
-           child: Text("No saved addresses.", style: TextStyle(color: Colors.grey)),
+        return Padding(
+           padding: EdgeInsets.symmetric(vertical: 20.h),
+           child: const Text("No saved addresses.", style: TextStyle(color: Colors.grey)),
         );
       }
-      
+
       return ListView.separated(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
@@ -71,7 +72,7 @@ class LocationListBottomSheet extends GetView<HomeController> {
           return ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(
-              Icons.location_on, 
+              Icons.location_on,
               color: isSelected ? const Color(0xFF6CA34D) : Colors.grey.shade400
             ),
             title: Text(
@@ -85,9 +86,9 @@ class LocationListBottomSheet extends GetView<HomeController> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (isSelected) const Icon(Icons.check_circle, color: Color(0xFF6CA34D)),
-                if (isSelected) const SizedBox(width: 8),
+                if (isSelected) SizedBox(width: 8.w),
                 IconButton(
-                  icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 22),
+                  icon: Icon(Icons.delete_outline, color: Colors.redAccent, size: 22.sp),
                   onPressed: () => controller.deleteAddress(index),
                 ),
               ],

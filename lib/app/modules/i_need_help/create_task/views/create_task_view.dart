@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -24,11 +25,11 @@ class CreateTaskView extends GetView<CreateTaskController> {
         elevation: 0,
         centerTitle: true,
         leading: const SizedBox(),
-        title: const Text(
+        title: Text(
           "Find Helpers",
           style: TextStyle(
             color: Colors.black,
-            fontSize: 18,
+            fontSize: 18.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -40,16 +41,16 @@ class CreateTaskView extends GetView<CreateTaskController> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.all(16),
-              margin: const EdgeInsets.only(bottom: 20),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+              margin: EdgeInsets.only(bottom: 20.h),
               decoration: BoxDecoration(
                 color: const Color(0xFFE8F5E9),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(12.r),
                 border: Border.all(color: const Color(0xFFCBEFB6)),
               ),
               child: Column(
@@ -57,33 +58,33 @@ class CreateTaskView extends GetView<CreateTaskController> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.security,
-                          color: Color(0xFF2E7D32), size: 20),
-                      const SizedBox(width: 8),
+                      Icon(Icons.security,
+                          color: const Color(0xFF2E7D32), size: 20.sp),
+                      SizedBox(width: 8.w),
                       Text(AppStrings.securePayment.tr,
                           style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF2E7D32))),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   Text(AppStrings.paymentReleasedCompletion.tr,
-                      style: const TextStyle(
-                          fontSize: 13, color: Colors.black87)),
+                      style: TextStyle(
+                          fontSize: 13.sp, color: Colors.black87)),
                   Text(AppStrings.beSpecificDetails.tr,
-                      style: const TextStyle(
-                          fontSize: 13, color: Colors.black87)),
+                      style: TextStyle(
+                          fontSize: 13.sp, color: Colors.black87)),
                 ],
               ),
             ),
             _buildLabel("Category"),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             _buildCategoryField(context),
 
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
 
             _buildLabel("Sub-Category"),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             Obx(() => _buildDropdownLikeField(
                   hint: "Choose sub-category",
                   value: controller.selectedSubCategory.value.isEmpty
@@ -94,19 +95,19 @@ class CreateTaskView extends GetView<CreateTaskController> {
                   onTap: () => _showSubCategorySheet(context),
                 )),
 
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
 
             _buildLabel("Task title"),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             _buildTextField(
               controller: controller.taskTitleController,
               hint: "e.g. Assemble an IKEA Desk",
             ),
 
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
 
             _buildLabel("Address / Area"),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             _buildTextField(
               controller: controller.addressController,
               hint: "e.g. San Francisco CA",
@@ -126,21 +127,21 @@ class CreateTaskView extends GetView<CreateTaskController> {
             ),
 
             if (Get.find<MainController>().activePhase.value != 2) ...[
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               _buildLabel("Select date"),
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
               _buildDateField(context),
 
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               _buildLabel("Select time"),
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
               _buildTimeField(context),
             ],
 
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
 
             _buildLabel("Details"),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             _buildTextField(
               controller: controller.detailsController,
               hint: "Describe the work",
@@ -148,10 +149,10 @@ class CreateTaskView extends GetView<CreateTaskController> {
               maxLines: 5,
             ),
 
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
 
             _buildLabel("Budget"),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             _buildTextField(
               controller: controller.budgetController,
               hint: "80-100",
@@ -159,42 +160,42 @@ class CreateTaskView extends GetView<CreateTaskController> {
               prefixText: '\$ ',
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}'))],
             ),
-            const SizedBox(height: 4),
-            const Text(
+            SizedBox(height: 4.h),
+            Text(
               "+ service fee",
               style: TextStyle(
                 color: Colors.grey,
-                fontSize: 12,
+                fontSize: 12.sp,
                 fontStyle: FontStyle.italic,
               ),
             ),
 
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
           ],
         ),
       ),
       bottomNavigationBar: Get.find<MainController>().activePhase.value == 2 ? const SizedBox.shrink() : SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.h),
           child: SizedBox(
             width: double.infinity,
-            height: 52,
+            height: 52.h,
             child: Obx(() => ElevatedButton(
               onPressed: controller.isSubmitting.value ? null : controller.onPostTask,
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF6CA34D),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
                 elevation: 0,
               ),
               child: controller.isSubmitting.value
-                  ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                  : const Text(
+                  ? SizedBox(width: 24.w, height: 24.h, child: const CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                  : Text(
                       "Find Helpers",
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 16,
+                        fontSize: 16.sp,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -215,10 +216,10 @@ class CreateTaskView extends GetView<CreateTaskController> {
   Widget _buildLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
-        fontSize: 14,
+      style: TextStyle(
+        fontSize: 14.sp,
         fontWeight: FontWeight.w500,
-        color: Color(0xFF535763),
+        color: const Color(0xFF535763),
       ),
     );
   }
@@ -247,19 +248,19 @@ class CreateTaskView extends GetView<CreateTaskController> {
         hintText: hint,
         suffixIcon: suffixIcon,
         prefixText: prefixText,
-        prefixStyle: const TextStyle(fontSize: 16, color: Colors.black, fontWeight: FontWeight.bold),
-        hintStyle: const TextStyle(
-          color: Color(0xFF9E9E9E),
-          fontSize: 16,
+        prefixStyle: TextStyle(fontSize: 16.sp, color: Colors.black, fontWeight: FontWeight.bold),
+        hintStyle: TextStyle(
+          color: const Color(0xFF9E9E9E),
+          fontSize: 16.sp,
           fontWeight: FontWeight.w400,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(12.r),
           borderSide: const BorderSide(color: Color(0xFFE5E5E5)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(12.r),
           borderSide: const BorderSide(color: Color(0xFF6CA34D)),
         ),
       ),
@@ -275,24 +276,24 @@ class CreateTaskView extends GetView<CreateTaskController> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(12.r),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         decoration: BoxDecoration(
           border: Border.all(color: const Color(0xFFE5E5E5)),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(12.r),
         ),
         child: Row(
           children: [
             if (leadingIcon != null) ...[
               leadingIcon,
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
             ],
             Expanded(
               child: Text(
                 value ?? hint,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: 16.sp,
                   color: value == null ? const Color(0xFF9E9E9E) : AppColors.textPrimary,
                 ),
               ),
@@ -316,7 +317,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
         );
         displayValue = (cat.title ?? '').tr;
         if (cat.icon != null && cat.icon!.isNotEmpty) {
-          leadingIcon = SvgPicture.asset(cat.icon!, width: 20, height: 20);
+          leadingIcon = SvgPicture.asset(cat.icon!, width: 20.sp, height: 20.sp);
         }
       }
 
@@ -342,7 +343,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
         value: displayValue,
         leadingIcon: SvgPicture.asset(
           AppImages.calendar,
-          width: 20,
+          width: 20.sp,
           colorFilter: const ColorFilter.mode(
             Color(0xFF676767),
             BlendMode.srcIn,
@@ -374,7 +375,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
         value: displayValue,
         leadingIcon: SvgPicture.asset(
           AppImages.time,
-          width: 20,
+          width: 20.sp,
           colorFilter: const ColorFilter.mode(
             Color(0xFF676767),
             BlendMode.srcIn,
@@ -395,10 +396,10 @@ class CreateTaskView extends GetView<CreateTaskController> {
   void _showCategorySheet(BuildContext context) {
     Get.bottomSheet(
       Container(
-        margin: const EdgeInsets.all(16),
+        margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r),
         ),
         child: ListView(
           shrinkWrap: true,
@@ -406,7 +407,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
               .map(
                 (cat) => ListTile(
                   leading: cat.icon != null && cat.icon!.isNotEmpty
-                      ? SvgPicture.asset(cat.icon!, width: 24)
+                      ? SvgPicture.asset(cat.icon!, width: 24.sp)
                       : null,
                   title: Text((cat.title ?? '').tr),
                   onTap: () => controller.selectCategory(cat.title ?? '', cat.id),
@@ -422,10 +423,10 @@ class CreateTaskView extends GetView<CreateTaskController> {
   void _showSubCategorySheet(BuildContext context) {
     Get.bottomSheet(
       Container(
-        margin: const EdgeInsets.all(16),
+        margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r),
         ),
         child: ListView(
           shrinkWrap: true,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -59,12 +60,12 @@ class OrderDetailView extends StatelessWidget {
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 20.sp),
           onPressed: () => Get.back(),
         ),
         title: Text(
           AppStrings.viewOrder.tr,
-          style: const TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.w600),
+          style: TextStyle(color: Colors.black, fontSize: 18.sp, fontWeight: FontWeight.w600),
         ),
       ),
       body: Column(
@@ -78,108 +79,108 @@ class OrderDetailView extends StatelessWidget {
           ),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     order.title ?? '',
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.black),
+                    style: TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold, color: Colors.black),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   Row(
                     children: [
-                      SvgPicture.asset(AppImages.homeAssistance, width: 18),
-                      const SizedBox(width: 6),
-                      Text(order.categoryName ?? '', style: const TextStyle(fontSize: 14, color: Colors.black87)),
+                      SvgPicture.asset(AppImages.homeAssistance, width: 18.sp),
+                      SizedBox(width: 6.w),
+                      Text(order.categoryName ?? '', style: TextStyle(fontSize: 14.sp, color: Colors.black87)),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   Row(
                     children: [
                       Text(
                         "${AppStrings.postedBy.tr} ${order.customerName ?? 'Nicolas'}",
-                        style: const TextStyle(fontSize: 14, color: Colors.black54),
+                        style: TextStyle(fontSize: 14.sp, color: Colors.black54),
                       ),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.verified, color: Color(0xFF007AFF), size: 16),
+                      SizedBox(width: 4.w),
+                      Icon(Icons.verified, color: const Color(0xFF007AFF), size: 16.sp),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   Row(
                     children: [
                       SvgPicture.asset(
                         AppImages.location,
-                        width: 14,
+                        width: 14.sp,
                         colorFilter: const ColorFilter.mode(Color(0xFFFF3B30), BlendMode.srcIn),
                       ),
-                      const SizedBox(width: 6),
-                      Text(order.address ?? '', style: const TextStyle(fontSize: 14, color: Colors.black)),
+                      SizedBox(width: 6.w),
+                      Text(order.address ?? '', style: TextStyle(fontSize: 14.sp, color: Colors.black)),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   if (order.workingDate != null)
                     Row(
                       children: [
                         SvgPicture.asset(
                           AppImages.calendar,
-                          width: 14,
+                          width: 14.sp,
                           colorFilter: const ColorFilter.mode(Color(0xFF6CA34D), BlendMode.srcIn),
                         ),
-                        const SizedBox(width: 6),
-                        Text(order.workingDate!, style: const TextStyle(fontSize: 14, color: Colors.black)),
+                        SizedBox(width: 6.w),
+                        Text(order.workingDate!, style: TextStyle(fontSize: 14.sp, color: Colors.black)),
                         if (order.workingStartTime != null) ...[
-                          const SizedBox(width: 16),
+                          SizedBox(width: 16.w),
                           SvgPicture.asset(
                             AppImages.time,
-                            width: 14,
+                            width: 14.sp,
                             colorFilter: const ColorFilter.mode(Color(0xFF6CA34D), BlendMode.srcIn),
                           ),
-                          const SizedBox(width: 6),
-                          Text(order.workingStartTime!, style: const TextStyle(fontSize: 14, color: Colors.black)),
+                          SizedBox(width: 6.w),
+                          Text(order.workingStartTime!, style: TextStyle(fontSize: 14.sp, color: Colors.black)),
                         ],
                       ],
                     ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   if (order.providerName != null)
                     Row(
                       children: [
-                        const Icon(Icons.person, size: 24),
-                        const SizedBox(width: 8),
+                        Icon(Icons.person, size: 24.sp),
+                        SizedBox(width: 8.w),
                         Text(
                           order.providerName ?? "Alex Smith",
-                          style: const TextStyle(fontSize: 14, color: Colors.black, fontWeight: FontWeight.w500),
+                          style: TextStyle(fontSize: 14.sp, color: Colors.black, fontWeight: FontWeight.w500),
                         ),
                       ],
                     ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
                         '\$${(order.amount ?? 0).toStringAsFixed(0)}',
-                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.black),
+                        style: TextStyle(fontSize: 24.sp, fontWeight: FontWeight.bold, color: Colors.black),
                       ),
                       _buildStatusChip(status),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   if (order.confirmationOtp != null)
                     Text(
                       "${AppStrings.orderOtp.tr}: ${order.confirmationOtp}",
-                      style: const TextStyle(fontSize: 14, color: Color(0xFF999999)),
+                      style: TextStyle(fontSize: 14.sp, color: const Color(0xFF999999)),
                     ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
                   Text(
                     AppStrings.details.tr,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black),
+                    style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.black),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   Text(
                     order.description ?? '',
-                    style: const TextStyle(fontSize: 14, color: Colors.black87, height: 1.5),
+                    style: TextStyle(fontSize: 14.sp, color: Colors.black87, height: 1.5),
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20.h),
                 ],
               ),
             ),
@@ -187,7 +188,7 @@ class OrderDetailView extends StatelessWidget {
           if (status == 'COMPLETED' || status == 'IN_PROGRESS')
             SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+                padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 20.h),
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
@@ -200,13 +201,13 @@ class OrderDetailView extends StatelessWidget {
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF6CA34D),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                      padding: EdgeInsets.symmetric(vertical: 14.h),
                       elevation: 0,
                     ),
                     child: Text(
                       status == 'COMPLETED' ? AppStrings.giveAFeedback.tr : AppStrings.pay.tr,
-                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
@@ -222,11 +223,11 @@ class OrderDetailView extends StatelessWidget {
       children: [
         SvgPicture.asset(
           icon,
-          width: 18,
+          width: 18.sp,
           colorFilter: iconColor != null ? ColorFilter.mode(iconColor, BlendMode.srcIn) : null,
         ),
-        const SizedBox(width: 6),
-        Text(text, style: const TextStyle(fontSize: 14, color: Colors.black87)),
+        SizedBox(width: 6.w),
+        Text(text, style: TextStyle(fontSize: 14.sp, color: Colors.black87)),
       ],
     );
   }
@@ -262,14 +263,14 @@ class OrderDetailView extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(100),
+        borderRadius: BorderRadius.circular(100.r),
       ),
       child: Text(
         label,
-        style: TextStyle(color: text, fontWeight: FontWeight.w600, fontSize: 14),
+        style: TextStyle(color: text, fontWeight: FontWeight.w600, fontSize: 14.sp),
       ),
     );
   }

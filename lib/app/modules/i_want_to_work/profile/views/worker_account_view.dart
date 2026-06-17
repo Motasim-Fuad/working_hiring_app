@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -18,7 +19,7 @@ class WorkerAccountView extends GetView<WorkerProfileController> {
       backgroundColor: Colors.white,
       appBar: CustomAppBar(title: AppStrings.account.tr, showLeading: true),
       body: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
         child: SingleChildScrollView(
           child: Column(
             children: [
@@ -30,7 +31,7 @@ class WorkerAccountView extends GetView<WorkerProfileController> {
                 },
                 child: _buildDetailRow(AppStrings.photo.tr, isPhoto: true),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: 24.h),
               GestureDetector(
                 onTap: () => Get.to(() => const WorkerChangeNameView()),
                 child: _buildDetailRow(
@@ -38,7 +39,7 @@ class WorkerAccountView extends GetView<WorkerProfileController> {
                   value: controller.nameController.text,
                 ),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: 24.h),
               GestureDetector(
                 onTap: () => Get.toNamed(Routes.WORKER_CHANGE_EMAIL),
                 child: _buildDetailRow(
@@ -46,7 +47,7 @@ class WorkerAccountView extends GetView<WorkerProfileController> {
                   value: controller.emailController.text,
                 ),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: 24.h),
               GestureDetector(
                 onTap: () => Get.to(() => const WorkerChangePhoneView()),
                 child: _buildDetailRow(
@@ -54,7 +55,7 @@ class WorkerAccountView extends GetView<WorkerProfileController> {
                   value: controller.phoneController.text,
                 ),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: 24.h),
               GestureDetector(
                 onTap: () => Get.to(() => const WorkerChangeCityView()),
                 child: _buildDetailRow(
@@ -75,16 +76,16 @@ class WorkerAccountView extends GetView<WorkerProfileController> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.bold,
-            fontSize: 16,
+            fontSize: 16.sp,
             color: AppColors.textPrimary,
           ),
         ),
         if (isPhoto)
           Obx(
             () => CircleAvatar(
-              radius: 20,
+              radius: 20.r,
               backgroundImage: controller.displayPhoto,
             ),
           )
@@ -94,9 +95,9 @@ class WorkerAccountView extends GetView<WorkerProfileController> {
               value ?? "", // Should be observable if controller updates it
               textAlign: TextAlign.end,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: 14,
+                fontSize: 14.sp,
               ),
             ),
           ),

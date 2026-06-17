@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -15,25 +16,25 @@ class WorkerChangePhotoView extends GetView<WorkerProfileController> {
       backgroundColor: Colors.white,
       appBar: CustomAppBar(title: AppStrings.photo.tr, showLeading: true),
       body: Padding(
-        padding: const EdgeInsets.all(24.0),
+        padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 24.0.h),
         child: Column(
           children: [
-            const SizedBox(height: 20),
+            SizedBox(height: 20.h),
             Text(
               AppStrings.changePhoto.tr,
-              style: const TextStyle(
-                fontSize: 20,
+              style: TextStyle(
+                fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 40),
+            SizedBox(height: 40.h),
             Center(
               child: GestureDetector(
                 onTap: () => _showPhotoOptions(context),
                 child: Obx(
                   () => CircleAvatar(
-                    radius: 80,
+                    radius: 80.r,
                     backgroundImage: controller.displayPhoto,
                   ),
                 ),
@@ -50,7 +51,7 @@ class WorkerChangePhotoView extends GetView<WorkerProfileController> {
                     : controller.updatePhoto,
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20.h),
           ],
         ),
       ),
@@ -74,7 +75,7 @@ class WorkerChangePhotoView extends GetView<WorkerProfileController> {
                 ),
                 onTap: () => controller.pickImage(true), // Camera
               ),
-              const Divider(height: 1),
+              Divider(height: 1.h),
               ListTile(
                 title: Center(
                   child: Text(
@@ -84,7 +85,7 @@ class WorkerChangePhotoView extends GetView<WorkerProfileController> {
                 ),
                 onTap: () => controller.pickImage(false), // Gallery
               ),
-              const Divider(height: 1), // Add separator
+              Divider(height: 1.h), // Add separator
               ListTile(
                 title: const Center(
                   child: Text(

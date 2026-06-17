@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../service/api_service.dart';
 import '../../service/api_url.dart';
 
@@ -162,8 +164,10 @@ class ChatRepository {
       body: {'provider_id': providerId},
     );
     final body = response.body;
+    debugPrint('[ROOM] startChat raw body keys: ${body is Map ? body.keys.toList() : body}');
     if (body is Map && body['status'] == true) {
       final roomData = (body['room'] ?? body['data']) as Map<String, dynamic>?;
+      debugPrint('[ROOM] startChat roomData keys: ${roomData?.keys.toList()} id=${roomData?['id']} uuid=${roomData?['uuid']}');
       if (roomData == null) throw ApiException('Chat room not returned by server', body);
       return ChatRoomModel.fromJson(roomData, isProviderView: false);
     }
@@ -178,6 +182,12 @@ class ChatRepository {
     final response = await _client.get(url: _fullUrl(ApiUrl.customerRooms));
     final data = parseApiResponse(response);
     final list = data is List ? data : (data as Map)['results'] as List;
+    debugPrint('[ROOM] customerRooms count=${list.length}');
+    if (list.isNotEmpty) {
+      final first = list.first as Map;
+      debugPrint('[ROOM] first room ALL keys: ${first.keys.toList()}');
+      debugPrint('[ROOM] first room id="${first['id']}" uuid="${first['uuid']}" room_id="${first['room_id']}"');
+    }
     return list
         .map((e) => ChatRoomModel.fromJson(e as Map<String, dynamic>, isProviderView: false))
         .toList();
@@ -188,17 +198,23 @@ class ChatRepository {
     final response = await _client.get(url: _fullUrl(ApiUrl.providerRooms));
     final data = parseApiResponse(response);
     final list = data is List ? data : (data as Map)['results'] as List;
+    debugPrint('[ROOM] providerRooms count=${list.length}');
+    if (list.isNotEmpty) {
+      final first = list.first as Map;
+      debugPrint('[ROOM] first provider room ALL keys: ${first.keys.toList()}');
+      debugPrint('[ROOM] first provider room id="${first['id']}" uuid="${first['uuid']}" room_id="${first['room_id']}"');
+    }
     return list
         .map((e) => ChatRoomModel.fromJson(e as Map<String, dynamic>, isProviderView: true))
         .toList();
   }
 
-  /// Fetches paginated message history for [roomId] (integer primary key).
-  Future<List<ChatMessageModel>> getMessages(int roomId,
+  /// Fetches paginated message history for [roomPk] (integer ChatRoom id).
+  Future<List<ChatMessageModel>> getMessages(int roomPk,
       {String profileType = 'customer'}) async {
     _client.profileType = profileType;
     final response = await _client.get(
-      url: _fullUrl(ApiUrl.roomMessages(roomId)),
+      url: _fullUrl(ApiUrl.roomMessages(roomPk)),
     );
     final data = parseApiResponse(response);
     final list = data is List ? data : (data as Map)['results'] as List;

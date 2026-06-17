@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../controllers/vouchers_offers_controller.dart';
@@ -19,11 +20,11 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
           icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
+        title: Text(
           'Vouchers & offers',
           style: TextStyle(
             color: Colors.black,
-            fontSize: 18,
+            fontSize: 18.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -31,10 +32,10 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
       ),
       body: Column(
         children: [
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
           // Top Cards
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Row(
               children: [
                 Expanded(
@@ -44,17 +45,17 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
                       children: [
                         Obx(() => Text(
                               'Tk ${controller.totalSaved.value.toInt()}',
-                              style: const TextStyle(
-                                fontSize: 20,
+                              style: TextStyle(
+                                fontSize: 20.sp,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.black,
                               ),
                             )),
-                        const SizedBox(height: 4),
-                        const Text(
+                        SizedBox(height: 4.h),
+                        Text(
                           'Saved this month',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 12.sp,
                             color: Colors.grey,
                           ),
                         ),
@@ -62,7 +63,7 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12.w),
                 Expanded(
                   child: InkWell(
                     onTap: () => _showAddVoucherBottomSheet(context),
@@ -71,11 +72,11 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Icon(Icons.confirmation_num_outlined, color: Colors.black54),
-                          const SizedBox(width: 8),
-                          const Text(
+                          SizedBox(width: 8.w),
+                          Text(
                             'Add a Voucher',
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: 14.sp,
                               fontWeight: FontWeight.bold,
                               color: Colors.black,
                             ),
@@ -89,12 +90,12 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
             ),
           ),
 
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
 
           // Voucher List
           Expanded(
             child: Obx(() => ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                   itemCount: controller.allVouchers.length,
                   itemBuilder: (context, index) {
                     return VoucherCard(voucher: controller.allVouchers[index]);
@@ -108,10 +109,10 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
 
   Widget _buildTopCard({required Widget child}) {
     return Container(
-      height: 80,
+      height: 80.h,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: Colors.grey.shade200),
       ),
       child: child,
@@ -124,10 +125,10 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
       return GestureDetector(
         onTap: () => controller.setFilter(label),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(20.r),
             border: Border.all(
               color: isSelected ? const Color(0xFF6A9B5D) : Colors.grey.shade300,
             ),
@@ -137,14 +138,14 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 14.sp,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                   color: Colors.black,
                 ),
               ),
               if (isDropdown) ...[
-                const SizedBox(width: 4),
-                const Icon(Icons.keyboard_arrow_down, size: 18, color: Colors.grey),
+                SizedBox(width: 4.w),
+                Icon(Icons.keyboard_arrow_down, size: 18.sp, color: Colors.grey),
               ],
             ],
           ),
@@ -159,10 +160,10 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
 
     Get.bottomSheet(
       Container(
-        padding: const EdgeInsets.all(24),
-        decoration: const BoxDecoration(
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
+        decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -170,39 +171,39 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
           children: [
             Center(
               child: Container(
-                width: 40,
-                height: 4,
+                width: 40.w,
+                height: 4.h,
                 decoration: BoxDecoration(
                   color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(2.r),
                 ),
               ),
             ),
-            const SizedBox(height: 24),
-            const Text(
+            SizedBox(height: 24.h),
+            Text(
               'Add a Voucher',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
                 color: Colors.black,
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             TextField(
               controller: codeController,
               decoration: InputDecoration(
                 labelText: 'Voucher code',
                 labelStyle: const TextStyle(color: Colors.grey),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                   borderSide: const BorderSide(color: Colors.grey),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                   borderSide: const BorderSide(color: Colors.grey),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                   borderSide: const BorderSide(color: Color(0xFF6A9B5D)),
                 ),
               ),
@@ -210,10 +211,10 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
                 isButtonEnabled.value = value.trim().isNotEmpty;
               },
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             Obx(() => SizedBox(
                   width: double.infinity,
-                  height: 50,
+                  height: 50.h,
                   child: ElevatedButton(
                     onPressed: isButtonEnabled.value
                         ? () {
@@ -225,14 +226,14 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
                       backgroundColor: const Color(0xFF6A9B5D),
                       disabledBackgroundColor: Colors.grey.shade300,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(12.r),
                       ),
                       elevation: 0,
                     ),
                     child: Text(
                       'Add',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 16.sp,
                         fontWeight: FontWeight.bold,
                         color: isButtonEnabled.value ? Colors.white : Colors.grey.shade600,
                       ),
@@ -255,31 +256,31 @@ class VoucherCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: EdgeInsets.only(bottom: 16.h),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: Colors.grey.shade200),
       ),
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
             child: Row(
               children: [
                 // Ticket Icon
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 40.w,
+                  height: 40.h,
                   decoration: BoxDecoration(
                     color: const Color(0xFFE91E63), // Magenta match
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(8.r),
                   ),
-                  child: const Center(
-                    child: Icon(Icons.confirmation_num, color: Colors.white, size: 24),
+                  child: Center(
+                    child: Icon(Icons.confirmation_num, color: Colors.white, size: 24.sp),
                   ),
                 ),
-                const SizedBox(width: 16),
+                SizedBox(width: 16.w),
                 // Voucher Details
                 Expanded(
                   child: Column(
@@ -287,29 +288,29 @@ class VoucherCard extends StatelessWidget {
                     children: [
                       Text(
                         '${voucher.code} : ${voucher.discountAmount.toInt()} TK OFF ON ${voucher.minSpend.toInt()}',
-                        style: const TextStyle(
-                          fontSize: 14,
+                        style: TextStyle(
+                          fontSize: 14.sp,
                           color: Colors.black87,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      SizedBox(height: 4.h),
                       Row(
                         children: [
                           Text(
                             'Tk ${voucher.discountAmount.toInt()}',
-                            style: const TextStyle(
-                              fontSize: 16,
+                            style: TextStyle(
+                              fontSize: 16.sp,
                               fontWeight: FontWeight.bold,
                               color: Colors.black,
                             ),
                           ),
-                          const SizedBox(width: 4),
-                          const Icon(Icons.info_outline, size: 14, color: Colors.grey),
-                          const SizedBox(width: 4),
+                          SizedBox(width: 4.w),
+                          Icon(Icons.info_outline, size: 14.sp, color: Colors.grey),
+                          SizedBox(width: 4.w),
                           Text(
                             voucher.merchantName,
-                            style: const TextStyle(
-                              fontSize: 12,
+                            style: TextStyle(
+                              fontSize: 12.sp,
                               color: Colors.grey,
                             ),
                           ),
@@ -323,14 +324,14 @@ class VoucherCard extends StatelessWidget {
           ),
           // Dashed Divider
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Row(
               children: List.generate(
                 30,
                 (index) => Expanded(
                   child: Container(
                     color: index % 2 == 0 ? Colors.transparent : Colors.grey.shade300,
-                    height: 1,
+                    height: 1.h,
                   ),
                 ),
               ),
@@ -338,13 +339,13 @@ class VoucherCard extends StatelessWidget {
           ),
           // Bottom section
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 RichText(
                   text: TextSpan(
-                    style: const TextStyle(fontSize: 12, color: Colors.black87),
+                    style: TextStyle(fontSize: 12.sp, color: Colors.black87),
                     children: [
                       TextSpan(
                         text: 'Min. spend Tk ${voucher.minSpend.toInt()} • ',
@@ -359,10 +360,10 @@ class VoucherCard extends StatelessWidget {
                 ),
                 GestureDetector(
                   onTap: () {},
-                  child: const Text(
+                  child: Text(
                     'Use now',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 14.sp,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF6A9B5D),
                     ),

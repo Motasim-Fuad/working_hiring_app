@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
@@ -99,23 +100,23 @@ class _MapPickerViewState extends State<MapPickerView> {
           if (_isLoading)
             const Center(child: CircularProgressIndicator()),
           Positioned(
-            bottom: 20,
-            left: 20,
-            right: 20,
+            bottom: 20.h,
+            left: 20.w,
+            right: 20.w,
             child: ElevatedButton(
               onPressed: () {
                 Get.back(result: _selectedLocation);
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF6CA34D),
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: EdgeInsets.symmetric(vertical: 16.h),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
               ),
               child: Text(
                 "Confirm Location".tr,
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold),
               ),
             ),
           ),

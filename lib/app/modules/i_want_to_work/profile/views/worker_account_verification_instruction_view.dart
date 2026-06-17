@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -37,33 +38,33 @@ class WorkerAccountVerificationInstructionView
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                padding: EdgeInsets.symmetric(horizontal: 24.0.w),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10.h),
                     Text(
                       AppStrings.documentVerification.tr,
-                      style: const TextStyle(
-                        fontSize: 24,
+                      style: TextStyle(
+                        fontSize: 24.sp,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8.h),
                     Text(
                       AppStrings.takePicturesOfId.tr,
-                      style: const TextStyle(
-                        fontSize: 14,
+                      style: TextStyle(
+                        fontSize: 14.sp,
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 40),
+                    SizedBox(height: 40.h),
 
                     // ID Card Illustration
                     Center(child: _buildIdCardIllustration()),
-                    const SizedBox(
-                      height: 20,
+                    SizedBox(
+                      height: 20.h,
                     ), // Add some bottom spacing for scrollable content
                   ],
                 ),
@@ -72,23 +73,23 @@ class WorkerAccountVerificationInstructionView
 
             // Continue Button - Pinned to bottom
             Padding(
-              padding: const EdgeInsets.all(24.0),
+              padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 24.0.h),
               child: SizedBox(
                 width: double.infinity,
-                height: 50,
+                height: 50.h,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(12.r),
                     ),
                     elevation: 0,
                   ),
                   onPressed: () => controller.goToCamera(),
                   child: Text(
                     AppStrings.continueText.tr,
-                    style: const TextStyle(
-                      fontSize: 16,
+                    style: TextStyle(
+                      fontSize: 16.sp,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
@@ -104,11 +105,11 @@ class WorkerAccountVerificationInstructionView
 
   Widget _buildIdCardIllustration() {
     return Container(
-      width: 300,
-      height: 190,
+      width: 300.w,
+      height: 190.h,
       decoration: BoxDecoration(
         color: const Color(0xFF78A8B6), // Teal-ish background
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
       ),
       child: Stack(
         children: [

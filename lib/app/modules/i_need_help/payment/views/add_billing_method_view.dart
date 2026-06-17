@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
@@ -25,27 +26,27 @@ class AddBillingMethodView extends StatelessWidget {
         ),
         title: Text(
           AppStrings.addBillingMethod.tr, // Or "Billing & payment" as design header? Design shows "Billing & payment" but subheader "Add a billing method". I'll stick to Title being Billing or Add... Design shows < Billing & payment.
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textPrimary,
-            fontSize: 18,
+            fontSize: 18.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 AppStrings.addBillingMethod.tr,
-                style: const TextStyle(
-                  fontSize: 18,
+                style: TextStyle(
+                  fontSize: 18.sp,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: 24.h),
 
               // Cancel button? Design shows a wide 'cancel' button outline at top?
               // "cancel" in green outline box. Strange UI pattern but I will follow design.
@@ -54,10 +55,10 @@ class AddBillingMethodView extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: () => Get.back(),
                   style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    padding: EdgeInsets.symmetric(vertical: 12.h),
                     side: const BorderSide(color: Color(0xFF6A9B5D)),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(8.r),
                     ),
                   ),
                   child: Text(
@@ -70,18 +71,18 @@ class AddBillingMethodView extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 24),
+              SizedBox(height: 24.h),
 
               // Card Icons
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   // SvgPicture.asset(AppImages.mastercard),
-                  SvgPicture.asset(AppImages.visa, width: 32),
+                  SvgPicture.asset(AppImages.visa, width: 32.w),
                   // SvgPicture.asset(AppImages.amex),
                 ],
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
 
               // Form
               CustomTextField(
@@ -92,26 +93,26 @@ class AddBillingMethodView extends StatelessWidget {
                 ),
                 keyboardType: TextInputType.number,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               CustomTextField(hintText: AppStrings.cardHolderName.tr),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               Row(
                 children: [
                   Expanded(child: CustomTextField(hintText: "MM")),
-                  const SizedBox(width: 16),
+                  SizedBox(width: 16.w),
                   Expanded(child: CustomTextField(hintText: "YY")),
                 ],
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               CustomTextField(hintText: AppStrings.cvc.tr),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               CustomTextField(hintText: AppStrings.address.tr),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               CustomTextField(hintText: AppStrings.city.tr),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               CustomTextField(hintText: AppStrings.postalCode.tr),
 
-              const SizedBox(height: 32),
+              SizedBox(height: 32.h),
 
               SizedBox(
                 width: double.infinity,
@@ -122,9 +123,9 @@ class AddBillingMethodView extends StatelessWidget {
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF6A9B5D),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: EdgeInsets.symmetric(vertical: 16.h),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(8.r),
                     ),
                   ),
                   child: Text(
@@ -136,7 +137,7 @@ class AddBillingMethodView extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h),
             ],
           ),
         ),

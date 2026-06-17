@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../data/repositories/chat_repository.dart';
@@ -25,11 +26,11 @@ class MessageListView extends GetView<MessageController> {
         elevation: 0,
         centerTitle: true,
         automaticallyImplyLeading: false,
-        title: const Text(
+        title: Text(
           "Message",
           style: TextStyle(
             color: Colors.black,
-            fontSize: 18,
+            fontSize: 18.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -47,7 +48,7 @@ class MessageListView extends GetView<MessageController> {
           );
         }
         return ListView.separated(
-          padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+          padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8.h),
           itemCount: controller.chats.length,
           separatorBuilder: (c, i) => const Divider(
             height: 1,
@@ -56,15 +57,15 @@ class MessageListView extends GetView<MessageController> {
           itemBuilder: (context, index) {
             final chat = controller.chats[index];
             return ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                vertical: 8,
-                horizontal: 16,
+              contentPadding: EdgeInsets.symmetric(
+                vertical: 8.h,
+                horizontal: 16.w,
               ),
               onTap: () => Get.to(() => ChatView(chat: chat)),
               leading: Stack(
                 children: [
                   CircleAvatar(
-                    radius: 28,
+                    radius: 28.r,
                     backgroundColor: Colors.grey.shade200,
                     backgroundImage: chat.avatar.isNotEmpty
                         ? NetworkImage(chat.avatar)
@@ -75,18 +76,18 @@ class MessageListView extends GetView<MessageController> {
                   ),
                   Positioned(
                     right: 0,
-                    bottom: 2,
+                    bottom: 2.h,
                     child: Container(
-                      width: 16,
-                      height: 16,
+                      width: 16.w,
+                      height: 16.h,
                       decoration: BoxDecoration(
                         color: const Color(0xFF007AFF),
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white, width: 2),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.check,
-                        size: 10,
+                        size: 10.sp,
                         color: Colors.white,
                       ),
                     ),
@@ -100,10 +101,10 @@ class MessageListView extends GetView<MessageController> {
                 children: [
                   Text(
                     chat.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Colors.black,
-                      fontSize: 16,
+                      fontSize: 16.sp,
                     ),
                   ),
                   Flexible(
@@ -111,24 +112,24 @@ class MessageListView extends GetView<MessageController> {
                       chat.timeAgo,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.end,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.black87,
-                        fontSize: 13,
+                        fontSize: 13.sp,
                       ),
                     ),
                   ),
                 ],
               ),
               subtitle: Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: EdgeInsets.only(top: 4.h),
                 child: Text(
                   chat.lastMessage,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.black,
                     fontWeight: FontWeight.w600,
-                    fontSize: 14,
+                    fontSize: 14.sp,
                   ),
                 ),
               ),

@@ -53,7 +53,7 @@ class OrderSnapshot {
   });
 
   factory OrderSnapshot.fromJson(Map<String, dynamic> j) => OrderSnapshot(
-        id: j['id'] as int,
+        id: (j['id'] as num?)?.toInt() ?? 0,
         title: j['title'] as String?,
         description: j['description'] as String?,
         area: j['area'] as String?,
@@ -94,7 +94,7 @@ class OrderChangesRequest {
 
   factory OrderChangesRequest.fromJson(Map<String, dynamic> j) =>
       OrderChangesRequest(
-        id: j['id'] as int,
+        id: (j['id'] as num?)?.toInt() ?? 0,
         requestBy: j['request_by'] as String?,
         status: j['status'] as String?,
         changesType: j['changes_type'] as String?,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -20,28 +21,28 @@ class RequestDetailView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 20),
+            SizedBox(height: 20.h),
             Center(
               child: Column(
                 children: [
                   CircleAvatar(
-                    radius: 40,
+                    radius: 40.r,
                     backgroundImage: tasker.photo != null
                         ? NetworkImage(tasker.photo!)
                         : null,
                     child: tasker.photo == null
-                        ? const Icon(Icons.person, size: 40)
+                        ? Icon(Icons.person, size: 40.sp)
                         : null,
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   Text(
                     tasker.companyName ?? 'Helper',
-                    style: const TextStyle(
-                      fontSize: 20,
+                    style: TextStyle(
+                      fontSize: 20.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4.h),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -49,42 +50,42 @@ class RequestDetailView extends StatelessWidget {
                         "${tasker.rating ?? 0}",
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      const Icon(Icons.star, color: Colors.amber, size: 16),
+                      Icon(Icons.star, color: Colors.amber, size: 16.sp),
                       Text(
                         " (${tasker.totalTasks ?? 0} ${AppStrings.taskCompletedCount.tr})",
                         style: const TextStyle(color: AppColors.textSecondary),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.check_circle_outline,
                         color: AppColors.primary,
-                        size: 16,
+                        size: 16.sp,
                       ),
-                      const SizedBox(width: 4),
+                      SizedBox(width: 4.w),
                       Text(
                         "${tasker.totalTasks ?? 0} ${AppStrings.taskCompletedCount.tr}",
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.bold,
-                          fontSize: 12,
+                          fontSize: 12.sp,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4.h),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.only(right: 4),
+                        padding: EdgeInsets.only(right: 4.w),
                         child: SvgPicture.asset(
                           AppImages.location,
-                          width: 14,
+                          width: 14.sp,
                           colorFilter: const ColorFilter.mode(
                             Color(0xFFFF3366),
                             BlendMode.srcIn,
@@ -93,9 +94,9 @@ class RequestDetailView extends StatelessWidget {
                       ),
                       Text(
                         tasker.location ?? AppStrings.sanFranciscoCA.tr,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
-                          fontSize: 12,
+                          fontSize: 12.sp,
                         ),
                       ),
                     ],
@@ -104,40 +105,40 @@ class RequestDetailView extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             const Divider(thickness: 1, color: Color(0xFFF0F0F0)),
 
             if (tasker.categories != null && tasker.categories!.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       AppStrings.skills.tr,
-                      style: const TextStyle(
-                        fontSize: 18,
+                      style: TextStyle(
+                        fontSize: 18.sp,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16.h),
                     ...tasker.categories!.map(
                       (skill) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
+                        padding: EdgeInsets.only(bottom: 12.h),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.work_outline,
-                              size: 20,
+                              size: 20.sp,
                               color: AppColors.textSecondary,
                             ),
-                            const SizedBox(width: 12),
+                            SizedBox(width: 12.w),
                             Expanded(
                               child: Text(
                                 skill,
-                                style: const TextStyle(
-                                  fontSize: 14,
+                                style: TextStyle(
+                                  fontSize: 14.sp,
                                   color: AppColors.textPrimary,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -154,23 +155,23 @@ class RequestDetailView extends StatelessWidget {
             const Divider(thickness: 1, color: Color(0xFFF0F0F0)),
 
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     AppStrings.review.tr,
-                    style: const TextStyle(
-                      fontSize: 18,
+                    style: TextStyle(
+                      fontSize: 18.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
                   Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFAFAFA),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(12.r),
                     ),
                     child: Row(
                       children: [
@@ -179,8 +180,8 @@ class RequestDetailView extends StatelessWidget {
                           children: [
                             Text(
                               "${tasker.rating ?? 0}",
-                              style: const TextStyle(
-                                fontSize: 40,
+                              style: TextStyle(
+                                fontSize: 40.sp,
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.textPrimary,
                               ),
@@ -194,7 +195,7 @@ class RequestDetailView extends StatelessWidget {
                                   color: index < (tasker.rating ?? 0)
                                       ? Colors.amber
                                       : Colors.grey.shade300,
-                                  size: 16,
+                                  size: 16.sp,
                                 ),
                               ),
                             ),
@@ -206,7 +207,7 @@ class RequestDetailView extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 80),
+            SizedBox(height: 80.h),
           ],
         ),
       ),

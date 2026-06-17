@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
 
@@ -36,7 +37,7 @@ class CustomButton extends StatelessWidget {
 
     return SizedBox(
       width: buttonWidth,
-      height: height,
+      height: height.h,
       child: _buildButtonChild(),
     );
   }
@@ -49,7 +50,7 @@ class CustomButton extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             side: BorderSide(color: backgroundColor ?? AppColors.primary),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(12.r),
             ),
           ),
           child: _buildButtonContent(AppColors.primary),
@@ -68,7 +69,7 @@ class CustomButton extends StatelessWidget {
             backgroundColor: backgroundColor ?? AppColors.primary,
             elevation: 0,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(12.r),
             ),
           ),
           child: _buildButtonContent(textColor ?? Colors.white),
@@ -80,8 +81,8 @@ class CustomButton extends StatelessWidget {
     if (isLoading) {
       return Center(
         child: SizedBox(
-          width: 24,
-          height: 24,
+          width: 24.w,
+          height: 24.h,
           child: CircularProgressIndicator(
             strokeWidth: 2,
             color: color,
@@ -97,10 +98,10 @@ class CustomButton extends StatelessWidget {
           SvgPicture.asset(
             icon!,
             colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-            width: 24,
-            height: 24,
+            width: 24.sp,
+            height: 24.sp,
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8.w),
         ],
         Flexible(
           child: FittedBox(
@@ -109,7 +110,7 @@ class CustomButton extends StatelessWidget {
               text,
               style: TextStyle(
                 color: color,
-                fontSize: 16,
+                fontSize: 16.sp,
                 fontWeight: FontWeight.w600,
                 height: 1.0, // Fix vertical alignment/clipping
               ),

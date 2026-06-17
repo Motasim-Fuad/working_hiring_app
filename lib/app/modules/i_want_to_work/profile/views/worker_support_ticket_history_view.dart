@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../data/repositories/ticket_repository.dart';
@@ -25,14 +26,14 @@ class WorkerSupportTicketHistoryView extends GetView<WorkerSupportTicketControll
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 24),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 24.sp),
           onPressed: () => Get.back(),
         ),
         title: Text(
           AppStrings.ticketHistory.tr,
-          style: const TextStyle(
+          style: TextStyle(
             color: Colors.black,
-            fontSize: 18,
+            fontSize: 18.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -42,20 +43,20 @@ class WorkerSupportTicketHistoryView extends GetView<WorkerSupportTicketControll
           return const Center(child: Text('No ticket history found.'));
         }
         return ListView.separated(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
           itemCount: controller.ticketHistory.length,
-          separatorBuilder: (context, index) => const SizedBox(height: 12),
+          separatorBuilder: (context, index) => SizedBox(height: 12.h),
           itemBuilder: (context, index) {
             final ticket = controller.ticketHistory[index];
 
             return GestureDetector(
               onTap: () => Get.to(() => const SupportTicketFeedbackView()),
               child: Container(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   border: Border.all(color: const Color(0xFFE5E5E5)),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.02),
@@ -73,44 +74,44 @@ class WorkerSupportTicketHistoryView extends GetView<WorkerSupportTicketControll
                         ClipOval(
                           child: Image.asset(
                             AppImages.alexSmith, // Mock user avatar
-                            width: 36,
-                            height: 36,
+                            width: 36.w,
+                            height: 36.h,
                             fit: BoxFit.cover,
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        SizedBox(width: 12.w),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 "Alex Smith",
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 15,
+                                  fontSize: 15.sp,
                                   color: Colors.black,
                                 ),
                               ),
                               Text(
                                 ticket['date'] ?? "Today, 11:40 AM",
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: Color(0xFF9E9E9E),
-                                  fontSize: 12,
+                                  fontSize: 12.sp,
                                 ),
                               ),
                             ],
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 10.w,
+                            vertical: 4.h,
                           ),
                           decoration: BoxDecoration(
                             color: ticket['status'] == 'Pending'
                                 ? const Color(0xFFFFF4E5)
                                 : const Color(0xFFE8F5E9),
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(20.r),
                           ),
                           child: Text(
                             ticket['status'] ?? "Pending",
@@ -118,39 +119,39 @@ class WorkerSupportTicketHistoryView extends GetView<WorkerSupportTicketControll
                               color: ticket['status'] == 'Pending'
                                   ? const Color(0xFFFF9500)
                                   : const Color(0xFF4CAF50),
-                              fontSize: 12,
+                              fontSize: 12.sp,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16.h),
 
                     // Subject & Order
                     Text(
                       "Subject: ${ticket['subject'] ?? 'Issue with order'}",
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                        fontSize: 16.sp,
                         color: Colors.black87,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    const Text(
+                    SizedBox(height: 6.h),
+                    Text(
                       "Order: Assemble an IKEA Desk", // Can be dynamic if added to dummy data
                       style: TextStyle(
                         color: Color(0xFF6CA34D),
-                        fontSize: 13,
+                        fontSize: 13.sp,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12.h),
 
                     // Description/Message
-                    const Text(
+                    Text(
                       "Hi, I tried to pay for the IKEA desk assembly order, but the app crashed and now I can't proceed. Could you please check this issue? I have attached the screenshot of the error.",
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 14,
                         color: Colors.black87,
                         height: 1.4,
@@ -158,42 +159,42 @@ class WorkerSupportTicketHistoryView extends GetView<WorkerSupportTicketControll
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16.h),
 
                     // Attachment File
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12.w,
+                        vertical: 10.h,
                       ),
                       decoration: BoxDecoration(
                         border: Border.all(color: const Color(0xFFE5E5E5)),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(8.r),
                         color: const Color(0xFFF9FBF9),
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.image_outlined,
                             color: Colors.blue,
-                            size: 24,
+                            size: 24.sp,
                           ),
-                          const SizedBox(width: 10),
-                          const Expanded(
+                          SizedBox(width: 10.w),
+                          Expanded(
                             child: Text(
                               "error_screenshot.jpg",
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 13.sp,
                                 fontWeight: FontWeight.w500,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const Icon(
+                          Icon(
                             Icons.remove_red_eye_outlined,
                             color: Color(0xFF6CA34D),
-                            size: 20,
+                            size: 20.sp,
                           ),
                         ],
                       ),

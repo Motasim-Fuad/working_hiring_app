@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_images.dart';
 
@@ -14,14 +15,14 @@ class SupportTicketFeedbackView extends StatelessWidget {
         elevation: 0,
         centerTitle: false,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black, size: 24),
+          icon: Icon(Icons.arrow_back, color: Colors.black, size: 24.sp),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
+        title: Text(
           "Support Ticket Feedback",
           style: TextStyle(
             color: Colors.black,
-            fontSize: 20,
+            fontSize: 20.sp,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -30,15 +31,15 @@ class SupportTicketFeedbackView extends StatelessWidget {
         children: [
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
               children: [
                 // Initial Ticket Submission Summary
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF9FBF9), // Very light greenish/grey tint
                     border: Border.all(color: const Color(0xFFE5E5E5)),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,82 +50,82 @@ class SupportTicketFeedbackView extends StatelessWidget {
                           ClipOval(
                             child: Image.asset(
                               AppImages.alexSmith, // Mock user avatar
-                              width: 36,
-                              height: 36,
+                              width: 36.w,
+                              height: 36.h,
                               fit: BoxFit.cover,
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          const Expanded(
+                          SizedBox(width: 12.w),
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   "Alex Smith",
-                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp),
                                 ),
                                 Text(
                                   "Today, 11:40 AM",
-                                  style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12),
+                                  style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12.sp),
                                 ),
                               ],
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                             decoration: BoxDecoration(
                               color: const Color(0xFFFFF4E5), // Light Orange
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(20.r),
                             ),
-                            child: const Text(
+                            child: Text(
                               "Pending",
-                              style: TextStyle(color: Color(0xFFFF9500), fontSize: 12, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: Color(0xFFFF9500), fontSize: 12.sp, fontWeight: FontWeight.bold),
                             ),
                           )
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: 16.h),
                       
                       // Subject & Order
-                      const Text(
+                      Text(
                         "Subject: Payment failed during checkout",
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.black87),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp, color: Colors.black87),
                       ),
-                      const SizedBox(height: 6),
-                      const Text(
+                      SizedBox(height: 6.h),
+                      Text(
                         "Order: Assemble an IKEA Desk",
-                        style: TextStyle(color: Color(0xFF6CA34D), fontSize: 13, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: Color(0xFF6CA34D), fontSize: 13.sp, fontWeight: FontWeight.w600),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12.h),
                       
                       // Description/Message
-                      const Text(
+                      Text(
                         "Hi, I tried to pay for the IKEA desk assembly order, but the app crashed and now I can't proceed. Could you please check this issue? I have attached the screenshot of the error.",
-                        style: TextStyle(fontSize: 14, color: Colors.black87, height: 1.4),
+                        style: TextStyle(fontSize: 14.sp, color: Colors.black87, height: 1.4),
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: 16.h),
                       
                       // Attachment File
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
                         decoration: BoxDecoration(
                           border: Border.all(color: const Color(0xFFE5E5E5)),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(8.r),
                           color: Colors.white,
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.image_outlined, color: Colors.blue, size: 24),
-                            const SizedBox(width: 10),
-                            const Expanded(
+                            Icon(Icons.image_outlined, color: Colors.blue, size: 24.sp),
+                            SizedBox(width: 10.w),
+                            Expanded(
                               child: Text(
                                 "error_screenshot.jpg",
-                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                                style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w500),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            const Icon(Icons.remove_red_eye_outlined, color: Color(0xFF6CA34D), size: 20),
+                            Icon(Icons.remove_red_eye_outlined, color: Color(0xFF6CA34D), size: 20.sp),
                           ],
                         ),
                       ),
@@ -133,16 +134,16 @@ class SupportTicketFeedbackView extends StatelessWidget {
                 ),
                 
                 // Divider indicating response area
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24.h),
                   child: Row(
                     children: [
                       Expanded(child: Divider(color: Color(0xFFE5E5E5), thickness: 1)),
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        padding: EdgeInsets.symmetric(horizontal: 12.w),
                         child: Text(
                           "Support Responses",
-                          style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12, fontWeight: FontWeight.w500),
+                          style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12.sp, fontWeight: FontWeight.w500),
                         ),
                       ),
                       Expanded(child: Divider(color: Color(0xFFE5E5E5), thickness: 1)),
@@ -156,7 +157,7 @@ class SupportTicketFeedbackView extends StatelessWidget {
                   text: "That's awesome. I think our users will really appreciate the improvements.",
                   hasAttachment: true,
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h),
                 _buildMessageRow(
                   isAdmin: false,
                   name: "Justine",
@@ -182,10 +183,10 @@ class SupportTicketFeedbackView extends StatelessWidget {
   }) {
     final bubble = Container(
       constraints: BoxConstraints(maxWidth: Get.width * 0.75),
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       decoration: BoxDecoration(
         color: const Color(0xFFF7F7F7), // Light grey background
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
       ),
       child: Column(
         crossAxisAlignment: isAdmin ? CrossAxisAlignment.start : CrossAxisAlignment.end,
@@ -197,44 +198,44 @@ class SupportTicketFeedbackView extends StatelessWidget {
               ClipOval(
                 child: Image.asset(
                   AppImages.alexSmith, // Mock avatar
-                  width: 24,
-                  height: 24,
+                  width: 24.w,
+                  height: 24.h,
                   fit: BoxFit.cover,
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
               Text(
                 name,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
               Text(
                 time,
-                style: const TextStyle(color: Color(0xFF9E9E9E), fontSize: 12),
+                style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12.sp),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           // Message Text
           Text(
             text,
-            style: const TextStyle(color: Colors.black87, fontSize: 14, height: 1.4),
+            style: TextStyle(color: Colors.black87, fontSize: 14.sp, height: 1.4),
             textAlign: isAdmin ? TextAlign.left : TextAlign.right,
           ),
           // Attachment Box
           if (hasAttachment) ...[
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
               decoration: BoxDecoration(
                 border: Border.all(color: const Color(0xFFE5E5E5)),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(8.r),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.picture_as_pdf, color: Colors.black54, size: 20),
+                  Icon(Icons.picture_as_pdf, color: Colors.black54, size: 20.sp),
                   Spacer(),
-                  Icon(Icons.download, color: Color(0xFF6CA34D), size: 20), // Green download icon
+                  Icon(Icons.download, color: Color(0xFF6CA34D), size: 20.sp), // Green download icon
                 ],
               ),
             ),
@@ -243,16 +244,16 @@ class SupportTicketFeedbackView extends StatelessWidget {
       ),
     );
 
-    final moreIcon = const Icon(Icons.more_vert, color: Colors.black54, size: 20);
+    final moreIcon = Icon(Icons.more_vert, color: Colors.black54, size: 20.sp);
 
     return Row(
       mainAxisAlignment: isAdmin ? MainAxisAlignment.start : MainAxisAlignment.end,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         if (!isAdmin) moreIcon,
-        if (!isAdmin) const SizedBox(width: 8),
+        if (!isAdmin) SizedBox(width: 8.w),
         Flexible(child: bubble),
-        if (isAdmin) const SizedBox(width: 8),
+        if (isAdmin) SizedBox(width: 8.w),
         if (isAdmin) moreIcon,
       ],
     );
@@ -260,34 +261,34 @@ class SupportTicketFeedbackView extends StatelessWidget {
 
   Widget _buildBottomInputArea() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12).copyWith(bottom: 24), // SafeArea bottom spacing
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h).copyWith(bottom: 24.h), // SafeArea bottom spacing
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(top: BorderSide(color: Color(0xFFF0F0F0))),
       ),
       child: Row(
         children: [
-          const Icon(Icons.add, color: Color(0xFF6CA34D), size: 28), // Green plus
-          const SizedBox(width: 12),
+          Icon(Icons.add, color: Color(0xFF6CA34D), size: 28.sp), // Green plus
+          SizedBox(width: 12.w),
           Expanded(
             child: Container(
-              height: 48,
+              height: 48.h,
               decoration: BoxDecoration(
                 border: Border.all(color: const Color(0xFFE5E5E5)),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(8.r),
               ),
-              child: const TextField(
+              child: TextField(
                 decoration: InputDecoration(
                   hintText: "Write message",
-                  hintStyle: TextStyle(color: Color(0xFF9E9E9E), fontSize: 14),
+                  hintStyle: TextStyle(color: Color(0xFF9E9E9E), fontSize: 14.sp),
                   border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 12),
-          const Icon(Icons.send_outlined, color: Color(0xFF535763), size: 24),
+          SizedBox(width: 12.w),
+          Icon(Icons.send_outlined, color: Color(0xFF535763), size: 24.sp),
         ],
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -27,19 +28,19 @@ class CreateCustomOfferView extends StatelessWidget {
         Get.find<CategoryRepository>(),
       ),
     );
-    
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        leading: const SizedBox(), 
-        title: const Text(
+        leading: const SizedBox(),
+        title: Text(
           "Request Form",
           style: TextStyle(
             color: Colors.black,
-            fontSize: 18,
+            fontSize: 18.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -51,17 +52,17 @@ class CreateCustomOfferView extends StatelessWidget {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Worker Profile Section
             Container(
-              padding: const EdgeInsets.all(16),
-              margin: const EdgeInsets.only(bottom: 24),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+              margin: EdgeInsets.only(bottom: 24.h),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(16.r),
                 border: Border.all(color: AppColors.border),
                 boxShadow: [
                   BoxShadow(
@@ -75,7 +76,7 @@ class CreateCustomOfferView extends StatelessWidget {
                 children: [
                    // Avatar
                    CircleAvatar(
-                     radius: 28,
+                     radius: 28.r,
                      backgroundColor: Colors.grey.shade200,
                      backgroundImage: controller.workerAvatar.isNotEmpty
                         ? NetworkImage(controller.workerAvatar)
@@ -84,24 +85,24 @@ class CreateCustomOfferView extends StatelessWidget {
                         ? const Icon(Icons.person, color: Colors.grey)
                         : null,
                    ),
-                   const SizedBox(width: 16),
+                   SizedBox(width: 16.w),
                    // Name
                    Expanded(
                      child: Column(
                        crossAxisAlignment: CrossAxisAlignment.start,
                        children: [
-                          const Text(
+                          Text(
                             "Requesting help from",
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: 12.sp,
                               color: AppColors.textSecondary,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          SizedBox(height: 4.h),
                           Text(
                             controller.workerName,
-                            style: const TextStyle(
-                              fontSize: 18,
+                            style: TextStyle(
+                              fontSize: 18.sp,
                               fontWeight: FontWeight.bold,
                               color: AppColors.textPrimary,
                             ),
@@ -114,16 +115,16 @@ class CreateCustomOfferView extends StatelessWidget {
             ),
 
             _buildLabel("Task title"),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             _buildTextField(
               controller: controller.taskTitleController,
               hint: "e.g. Assemble an IKEA Desk",
             ),
 
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
 
             _buildLabel("Description"),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             _buildTextField(
               controller: controller.detailsController,
               hint: "Describe the work",
@@ -131,44 +132,44 @@ class CreateCustomOfferView extends StatelessWidget {
               maxLines: 4,
             ),
 
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
 
             _buildLabel("Category"),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             _buildCategoryField(controller),
 
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
 
             _buildLabel("Add Photos (Optional)"),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             SizedBox(
-              height: 80,
+              height: 80.h,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [
                   _buildPhotoPlaceholder(Icons.camera_alt_outlined),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12.w),
                   _buildPhotoPlaceholder(Icons.image_outlined),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12.w),
                   _buildAddPhotoButton(),
                 ],
               ),
             ),
 
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
 
             _buildLabel("Date"),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             _buildDateField(context, controller),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             _buildLabel("Time"),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             _buildTimeField(context, controller),
 
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
 
             _buildLabel("Location"),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             _buildTextField(
               controller: controller.addressController,
               hint: "e.g. San Francisco CA",
@@ -187,42 +188,42 @@ class CreateCustomOfferView extends StatelessWidget {
               suffixIcon: const Icon(Icons.location_on, color: Colors.grey),
             ),
 
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
 
             _buildLabel("Optional Budget"),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
               decoration: BoxDecoration(
                 color: Colors.grey.shade50,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(12.r),
                 border: Border.all(color: const Color(0xFFE5E5E5)),
               ),
               child: Column(
                 children: [
                   Row(
                     children: [
-                      const Text(
+                      Text(
                         "Your Budget",
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                        style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold),
                       ),
                       const Spacer(),
                       Container(
-                        width: 85,
-                        height: 40,
+                        width: 85.w,
+                        height: 40.h,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(8.r),
                           border: Border.all(color: const Color(0xFFE5E5E5)),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(r"$", style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF6CA34D))),
-                            const SizedBox(width: 4),
+                            SizedBox(width: 4.w),
                             SizedBox(
-                              width: 45,
+                              width: 45.w,
                               child: TextField(
                                 controller: controller.budgetController,
                                 keyboardType: TextInputType.number,
@@ -240,7 +241,7 @@ class CreateCustomOfferView extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
                   Obx(() => SliderTheme(
                     data: SliderThemeData(
                       activeTrackColor: const Color(0xFF6CA34D),
@@ -260,30 +261,30 @@ class CreateCustomOfferView extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
           ],
         ),
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.h),
           child: SizedBox(
             width: double.infinity,
-            height: 52,
+            height: 52.h,
             child: ElevatedButton(
               onPressed: controller.onSendOffer,
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF6CA34D),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
                 elevation: 0,
               ),
-              child: const Text(
+              child: Text(
                 "Send Request",
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 16,
+                  fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -300,34 +301,34 @@ class CreateCustomOfferView extends StatelessWidget {
       final cats = controller.categories;
 
       return InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         onTap: cats.isEmpty
             ? null
             : () {
                 Get.bottomSheet(
                   Container(
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12.h),
                         Container(
-                          width: 40,
-                          height: 4,
+                          width: 40.w,
+                          height: 4.h,
                           decoration: BoxDecoration(
                             color: Colors.grey.shade300,
-                            borderRadius: BorderRadius.circular(2),
+                            borderRadius: BorderRadius.circular(2.r),
                           ),
                         ),
-                        const Padding(
-                          padding: EdgeInsets.all(16),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                           child: Text(
                             "Select Category",
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 16.sp,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -352,18 +353,18 @@ class CreateCustomOfferView extends StatelessWidget {
                             },
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        SizedBox(height: 16.h),
                       ],
                     ),
                   ),
                 );
               },
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
           decoration: BoxDecoration(
             color: Colors.white,
             border: Border.all(color: const Color(0xFFE5E5E5)),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(12.r),
           ),
           child: Row(
             children: [
@@ -371,7 +372,7 @@ class CreateCustomOfferView extends StatelessWidget {
                 child: Text(
                   selected?.title ?? (cats.isEmpty ? 'Loading...' : 'Select category'),
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 16.sp,
                     color: selected == null ? const Color(0xFF9E9E9E) : AppColors.textPrimary,
                   ),
                 ),
@@ -387,10 +388,10 @@ class CreateCustomOfferView extends StatelessWidget {
   Widget _buildLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
-        fontSize: 14,
+      style: TextStyle(
+        fontSize: 14.sp,
         fontWeight: FontWeight.w500,
-        color: Color(0xFF535763),
+        color: const Color(0xFF535763),
       ),
     );
   }
@@ -413,19 +414,19 @@ class CreateCustomOfferView extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hint,
         suffixIcon: suffixIcon,
-        hintStyle: const TextStyle(
-          color: Color(0xFF9E9E9E),
-          fontSize: 16,
+        hintStyle: TextStyle(
+          color: const Color(0xFF9E9E9E),
+          fontSize: 16.sp,
           fontWeight: FontWeight.w400,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(12.r),
           borderSide: const BorderSide(color: Color(0xFFE5E5E5)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF6CA34D)), 
+          borderRadius: BorderRadius.circular(12.r),
+          borderSide: const BorderSide(color: Color(0xFF6CA34D)),
         ),
       ),
     );
@@ -440,25 +441,25 @@ class CreateCustomOfferView extends StatelessWidget {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(12.r),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         decoration: BoxDecoration(
           color: Colors.white,
           border: Border.all(color: const Color(0xFFE5E5E5)),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(12.r),
         ),
         child: Row(
           children: [
             if (leadingIcon != null) ...[
               leadingIcon,
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
             ],
             Expanded(
               child: Text(
                 value ?? hint,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: 16.sp,
                   color: value == null ? const Color(0xFF9E9E9E) : AppColors.textPrimary,
                 ),
               ),
@@ -482,7 +483,7 @@ class CreateCustomOfferView extends StatelessWidget {
         value: displayValue,
         leadingIcon: SvgPicture.asset(
           AppImages.calendar,
-          width: 20,
+          width: 20.sp,
           colorFilter: const ColorFilter.mode(
             Color(0xFF676767),
             BlendMode.srcIn,
@@ -505,27 +506,27 @@ class CreateCustomOfferView extends StatelessWidget {
 
   Widget _buildPhotoPlaceholder(IconData icon) {
     return Container(
-      width: 80,
-      height: 80,
+      width: 80.w,
+      height: 80.h,
       decoration: BoxDecoration(
         color: Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: Colors.grey.shade300, style: BorderStyle.solid),
       ),
-      child: Icon(icon, color: Colors.grey.shade400, size: 28),
+      child: Icon(icon, color: Colors.grey.shade400, size: 28.sp),
     );
   }
 
   Widget _buildAddPhotoButton() {
     return Container(
-      width: 80,
-      height: 80,
+      width: 80.w,
+      height: 80.h,
       decoration: BoxDecoration(
         color: const Color(0xFF6CA34D).withOpacity(0.05),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: const Color(0xFF6CA34D).withOpacity(0.3), style: BorderStyle.solid),
       ),
-      child: const Icon(Icons.add, color: Color(0xFF6CA34D), size: 28),
+      child: Icon(Icons.add, color: const Color(0xFF6CA34D), size: 28.sp),
     );
   }
 
@@ -539,7 +540,7 @@ class CreateCustomOfferView extends StatelessWidget {
       return _buildDropdownLikeField(
         hint: "Select time",
         value: displayValue,
-        leadingIcon: const Icon(Icons.access_time, size: 20, color: Color(0xFF676767)),
+        leadingIcon: Icon(Icons.access_time, size: 20.sp, color: const Color(0xFF676767)),
         trailingIcon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
         onTap: () async {
           final time = await showTimePicker(

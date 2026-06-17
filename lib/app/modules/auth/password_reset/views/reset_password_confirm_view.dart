@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/custom_button.dart';
@@ -25,41 +26,41 @@ class ResetPasswordConfirmView extends GetView<PasswordResetController> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Form(
             key: controller.resetFormKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 10),
-                const Text(
+                SizedBox(height: 10.h),
+                Text(
                   'Reset Password',
                   style: TextStyle(
-                    fontSize: 28,
+                    fontSize: 28.sp,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8.h),
                 Text(
                   'Code sent to $email',
-                  style: const TextStyle(
-                    fontSize: 14,
+                  style: TextStyle(
+                    fontSize: 14.sp,
                     color: AppColors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 40),
+                SizedBox(height: 40.h),
 
                 // OTP Fields
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 20.0),
+                  padding: EdgeInsets.symmetric(vertical: 20.0.h),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: List.generate(6, (index) => _buildOtpDigit(context, index)),
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                SizedBox(height: 20.h),
 
                 // New Password Field
                 Obx(() => Column(
@@ -90,12 +91,12 @@ class ResetPasswordConfirmView extends GetView<PasswordResetController> {
                     ),
                     if (controller.passwordStrength.value.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(top: 4, right: 8),
+                        padding: EdgeInsets.only(top: 4.h, right: 8.w),
                         child: Text(
                           controller.passwordStrength.value,
                           style: TextStyle(
                             color: controller.strengthColor.value,
-                            fontSize: 12,
+                            fontSize: 12.sp,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -103,7 +104,7 @@ class ResetPasswordConfirmView extends GetView<PasswordResetController> {
                   ],
                 )),
 
-                const SizedBox(height: 20),
+                SizedBox(height: 20.h),
 
                 // Reset Action Button
                 Obx(() => CustomButton(
@@ -111,7 +112,7 @@ class ResetPasswordConfirmView extends GetView<PasswordResetController> {
                   onPressed: controller.isResettingPassword.value ? () {} : controller.resetPasswordConfirm,
                   isLoading: controller.isResettingPassword.value,
                 )),
-                const SizedBox(height: 30),
+                SizedBox(height: 30.h),
               ],
             ),
           ),
@@ -122,12 +123,12 @@ class ResetPasswordConfirmView extends GetView<PasswordResetController> {
 
   Widget _buildOtpDigit(BuildContext context, int index) {
     return Container(
-      width: 48,
-      height: 48,
+      width: 48.w,
+      height: 48.h,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: AppColors.border),
       ),
       child: TextField(
@@ -143,7 +144,7 @@ class ResetPasswordConfirmView extends GetView<PasswordResetController> {
           }
         },
         decoration: const InputDecoration(counterText: "", border: InputBorder.none),
-        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+        style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w600),
       ),
     );
   }

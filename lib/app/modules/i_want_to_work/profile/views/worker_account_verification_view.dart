@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -55,9 +56,9 @@ class WorkerAccountVerificationView
               children: [
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 16,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 24.w,
+                      vertical: 16.h,
                     ),
                     child: controller.selectedDocumentType.value.isEmpty
                         ? _buildDocumentSelection()
@@ -68,15 +69,15 @@ class WorkerAccountVerificationView
                 // Continue Button
                 SafeArea(
                   child: Padding(
-                    padding: const EdgeInsets.all(24.0),
+                    padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 24.0.h),
                     child: SizedBox(
                       width: double.infinity,
-                      height: 50,
+                      height: 50.h,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(12.r),
                           ),
                           elevation: 0,
                         ),
@@ -89,8 +90,8 @@ class WorkerAccountVerificationView
                         },
                         child: Text(
                           AppStrings.continueText.tr,
-                          style: const TextStyle(
-                            fontSize: 16,
+                          style: TextStyle(
+                            fontSize: 16.sp,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                           ),
@@ -111,58 +112,58 @@ class WorkerAccountVerificationView
   Widget _buildAlreadyVerifiedState() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32.0),
+        padding: EdgeInsets.symmetric(horizontal: 32.0.w, vertical: 32.0.h),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
               decoration: BoxDecoration(
                 color: const Color(0xFF00C853).withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.check_circle,
                 color: Color(0xFF00C853),
-                size: 64,
+                size: 64.sp,
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             Text(
               AppStrings.verificationSuccessful.tr,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 20,
+              style: TextStyle(
+                fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 12),
-            const Text(
+            SizedBox(height: 12.h),
+            Text(
               'Your account has been verified.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 14.sp,
                 color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(height: 32),
+            SizedBox(height: 32.h),
             SizedBox(
               width: double.infinity,
-              height: 50,
+              height: 50.h,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                   elevation: 0,
                 ),
                 onPressed: () => controller.finishVerification(),
-                child: const Text(
+                child: Text(
                   'Go to Dashboard',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 16.sp,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                   ),
@@ -182,22 +183,22 @@ class WorkerAccountVerificationView
       children: [
         Text(
           AppStrings.documentVerification.tr,
-          style: const TextStyle(
-            fontSize: 22,
+          style: TextStyle(
+            fontSize: 22.sp,
             fontWeight: FontWeight.bold,
             color: AppColors.textPrimary,
           ),
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: 24.h),
         Text(
           AppStrings.documentType.tr,
-          style: const TextStyle(
-            fontSize: 14,
+          style: TextStyle(
+            fontSize: 14.sp,
             fontWeight: FontWeight.w500,
             color: AppColors.textSecondary,
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12.h),
 
         // ID Card Option
         _buildSelectionCard(
@@ -213,7 +214,7 @@ class WorkerAccountVerificationView
             // But to keep it simple, let's say tapping "Continue" moves to the form.
           },
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h),
 
         // Passport Option
         _buildSelectionCard(
@@ -236,14 +237,14 @@ class WorkerAccountVerificationView
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         decoration: BoxDecoration(
           color: isSelected ? Colors.white : const Color(0xFFF9F9F9),
           border: Border.all(
             color: isSelected ? AppColors.primary : Colors.transparent,
             width: 1.5,
           ),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(8.r),
           boxShadow: isSelected
               ? [
                   BoxShadow(
@@ -259,14 +260,14 @@ class WorkerAccountVerificationView
             Icon(
               iconData,
               color: isSelected ? AppColors.primary : AppColors.textPrimary,
-              size: 24,
+              size: 24.sp,
             ), // Custom icon in asset would be better
-            const SizedBox(width: 16),
+            SizedBox(width: 16.w),
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
-                  fontSize: 16,
+                style: TextStyle(
+                  fontSize: 16.sp,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
                 ),
@@ -274,8 +275,8 @@ class WorkerAccountVerificationView
             ),
             // Radio Circle
             Container(
-              width: 20,
-              height: 20,
+              width: 20.w,
+              height: 20.h,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
@@ -286,8 +287,8 @@ class WorkerAccountVerificationView
               child: isSelected
                   ? Center(
                       child: Container(
-                        width: 10,
-                        height: 10,
+                        width: 10.w,
+                        height: 10.h,
                         decoration: const BoxDecoration(
                           color: AppColors.primary,
                           shape: BoxShape.circle,
@@ -309,32 +310,32 @@ class WorkerAccountVerificationView
       children: [
         Text(
           AppStrings.documentVerification.tr,
-          style: const TextStyle(
-            fontSize: 22,
+          style: TextStyle(
+            fontSize: 22.sp,
             fontWeight: FontWeight.bold,
             color: AppColors.textPrimary,
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8.h),
         Text(
           AppStrings.provideIdInfo.tr,
-          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 14.sp, color: AppColors.textSecondary),
         ),
-        const SizedBox(height: 32),
+        SizedBox(height: 32.h),
 
         // Full Name
         _buildLabel(AppStrings.fullName.tr),
-        const SizedBox(height: 8),
+        SizedBox(height: 8.h),
         _buildTextField(
           controller: controller.nameController,
           hintText: "Alex Smith",
         ),
 
-        const SizedBox(height: 20),
+        SizedBox(height: 20.h),
 
         // DOB
         _buildLabel(AppStrings.dateOfBirth.tr),
-        const SizedBox(height: 8),
+        SizedBox(height: 8.h),
         _buildTextField(
           controller: controller.dobController,
           hintText: "mm/dd/yy",
@@ -342,11 +343,11 @@ class WorkerAccountVerificationView
           onTap: () => controller.pickDateOfBirth(Get.context!),
         ),
 
-        const SizedBox(height: 20),
+        SizedBox(height: 20.h),
 
         // ID Number
         _buildLabel(AppStrings.idNumber.tr),
-        const SizedBox(height: 8),
+        SizedBox(height: 8.h),
         _buildTextField(
           controller: controller.idNumberController,
           hintText: "45246282554252",
@@ -361,8 +362,8 @@ class WorkerAccountVerificationView
   Widget _buildLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
-        fontSize: 14,
+      style: TextStyle(
+        fontSize: 14.sp,
         fontWeight: FontWeight.w500,
         color: Color(0xFF424242),
       ),
@@ -382,20 +383,20 @@ class WorkerAccountVerificationView
       decoration: InputDecoration(
         hintText: hintText,
         hintStyle: const TextStyle(color: Color(0xFFBDBDBD)),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: 16.w,
+          vertical: 14.h,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(10.r),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(10.r),
           borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(10.r),
           borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
       ),
@@ -410,34 +411,34 @@ class WorkerAccountVerificationView
   }) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32.0),
+        padding: EdgeInsets.symmetric(horizontal: 32.0.w, vertical: 32.0.h),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
               decoration: BoxDecoration(
                 color: iconColor.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: iconColor, size: 64),
+              child: Icon(icon, color: iconColor, size: 64.sp),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 20,
+              style: TextStyle(
+                fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 14,
+              style: TextStyle(
+                fontSize: 14.sp,
                 color: AppColors.textSecondary,
               ),
             ),

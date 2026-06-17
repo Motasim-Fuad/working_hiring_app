@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -18,19 +19,19 @@ class WorkerAddBankDetailsView extends GetView<WorkerProfileController> {
         showLeading: true,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               "Add Bank Account",
               style: TextStyle(
-                fontSize: 20,
+                fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
 
             // Cancel Button
             SizedBox(
@@ -39,9 +40,9 @@ class WorkerAddBankDetailsView extends GetView<WorkerProfileController> {
                 onPressed: () => Get.back(),
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Color(0xFF6A9B5D)),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.symmetric(vertical: 16.h),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(8.r),
                   ),
                 ),
                 child: Text(
@@ -53,17 +54,17 @@ class WorkerAddBankDetailsView extends GetView<WorkerProfileController> {
                 ),
               ),
             ),
-            const SizedBox(height: 32),
+            SizedBox(height: 32.h),
 
             CustomTextField(hintText: "Account Holder Name"),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             CustomTextField(hintText: "Bank Name"),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             CustomTextField(hintText: "Account Number"),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             CustomTextField(hintText: "Routing / Sort Code"),
 
-            const SizedBox(height: 32),
+            SizedBox(height: 32.h),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -73,9 +74,9 @@ class WorkerAddBankDetailsView extends GetView<WorkerProfileController> {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF6A9B5D),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.symmetric(vertical: 16.h),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(8.r),
                   ),
                 ),
                 child: Text(

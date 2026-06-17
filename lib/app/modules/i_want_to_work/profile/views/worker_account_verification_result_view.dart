@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -29,13 +30,13 @@ class WorkerAccountVerificationResultView
             Expanded(
               child: Center(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(24.0),
+                  padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 24.0.h),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       // Icon
                       Container(
-                        padding: const EdgeInsets.all(20),
+                        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
                         decoration: BoxDecoration(
                           color: isSuccess
                               ? const Color(0xFF69F0AE).withValues(alpha: 0.2)
@@ -46,19 +47,19 @@ class WorkerAccountVerificationResultView
                         // Success: Green scalloped shape with check
                         // Failure: Red circle with X
                         child: isSuccess
-                            ? const Icon(
+                            ? Icon(
                                 Icons.check,
                                 color: Color(0xFF00C853),
-                                size: 60,
+                                size: 60.sp,
                               ) // Placeholder for scalloped shape
-                            : const Icon(
+                            : Icon(
                                 Icons.close,
                                 color: Color(0xFFD32F2F),
-                                size: 60,
+                                size: 60.sp,
                               ),
                       ),
 
-                      const SizedBox(height: 24),
+                      SizedBox(height: 24.h),
 
                       // Title
                       Text(
@@ -66,8 +67,8 @@ class WorkerAccountVerificationResultView
                             ? AppStrings.verificationSuccessful.tr
                             : AppStrings.verificationFailed.tr,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 20,
+                        style: TextStyle(
+                          fontSize: 20.sp,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
                         ),
@@ -81,15 +82,15 @@ class WorkerAccountVerificationResultView
             // Button - Pinned to bottom with SafeArea
             SafeArea(
               child: Padding(
-                padding: const EdgeInsets.all(24.0),
+                padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 24.0.h),
                 child: SizedBox(
                   width: double.infinity,
-                  height: 50,
+                  height: 50.h,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(12.r),
                       ),
                       elevation: 0,
                     ),
@@ -102,8 +103,8 @@ class WorkerAccountVerificationResultView
                     },
                     child: Text(
                       isSuccess ? AppStrings.close.tr : AppStrings.tryAgain.tr,
-                      style: const TextStyle(
-                        fontSize: 16,
+                      style: TextStyle(
+                        fontSize: 16.sp,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),

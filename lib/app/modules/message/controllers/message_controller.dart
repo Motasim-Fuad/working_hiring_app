@@ -183,6 +183,7 @@ class MessageController extends GetxController {
   final RxList<ChatModel> chats = <ChatModel>[].obs;
   final RxBool isLoadingRooms = false.obs;
   String? _activeRoomUuid;
+  ChatModel? _activeChatModel;
 
   RxBool isDeclined = false.obs;
   RxBool isJobUnderNegotiation = false.obs;
@@ -233,69 +234,97 @@ class MessageController extends GetxController {
   }
 
   Future<void> loadMessages(ChatModel chat) async {
-    if (chat.roomId == null) return;
+    final int? roomId = chat.roomId;
+    debugPrint('[MSG] loadMessages start — roomId=$roomId uuid=${chat.roomUuid}');
+    if (roomId == null) {
+      // Backend /room/customer/ and /room/provider/ do not return the integer
+      // room id yet. History cannot load without it; WS still delivers new messages.
+      debugPrint('[MSG] loadMessages EXIT — roomId null (backend must add id to room list response)');
+      return;
+    }
     try {
-      final msgs = await _chatRepo.getMessages(chat.roomId!, profileType: _profileType);
-      chat.messages.value = msgs.map((m) {
-        final isMe = _isProvider
-            ? m.senderRole == 'PROVIDER'
-            : m.senderRole == 'CUSTOMER';
-        final senderRole = isMe ? _currentRole : (_isProvider ? 'client' : 'provider');
+      debugPrint('[MSG] loadMessages fetching /room/$roomId/message/ as $_profileType');
+      final msgs = await _chatRepo.getMessages(roomId, profileType: _profileType);
+      debugPrint('[MSG] loadMessages got ${msgs.length} messages from API');
+      final newMsgs = <MessageModel>[];
+      for (final m in msgs) {
+        try {
+          final isMe = _isProvider
+              ? m.senderRole == 'PROVIDER'
+              : m.senderRole == 'CUSTOMER';
+          final senderRole = isMe ? _currentRole : (_isProvider ? 'client' : 'provider');
+          // Normalise case so "event" and "EVENT" both work.
+          final mtype = (m.messageType ?? '').toUpperCase();
+          debugPrint('[MSG] msg id=${m.id} raw_type="${m.messageType}" mtype=$mtype sender=${m.senderRole} eventType=${m.eventType}');
 
-        if (m.messageType == 'EVENT' && m.eventData != null) {
-          final order = OrderSnapshot.fromJson(m.eventData!);
-          final reference = m.referenceData != null
-              ? OrderChangesRequest.fromJson(m.referenceData!)
-              : null;
-          final event = OrderEvent(
-            id: m.id ?? 0,
-            eventType: m.eventType ?? '',
-            order: order,
-            reference: reference,
-            createdAt: m.createdAt,
-            sender: m.senderRole,
-            chatMessageId: m.id,
-            timestamp: m.createdAt,
-            roomUuid: chat.roomUuid,
-          );
-          return _buildEventMessage(
-            event,
-            isMe: isMe,
-            senderRole: senderRole,
-            chatMessageId: m.id,
-            timestamp: m.createdAt ?? '',
-          );
+          if (mtype == 'EVENT') {
+            final order = m.eventData != null
+                ? OrderSnapshot.fromJson(m.eventData!)
+                : null;
+            final reference = m.referenceData != null
+                ? OrderChangesRequest.fromJson(m.referenceData!)
+                : null;
+            final event = OrderEvent(
+              id: m.id ?? 0,
+              eventType: m.eventType ?? '',
+              order: order,
+              reference: reference,
+              createdAt: m.createdAt,
+              sender: m.senderRole,
+              chatMessageId: m.id,
+              timestamp: m.createdAt,
+              roomUuid: chat.roomUuid,
+            );
+            newMsgs.add(_buildEventMessage(
+              event,
+              isMe: isMe,
+              senderRole: senderRole,
+              chatMessageId: m.id,
+              timestamp: m.createdAt ?? '',
+            ));
+          } else if (_isMediaMessageType(mtype)) {
+            final att = m.attachmentData;
+            newMsgs.add(MessageModel(
+              id: m.id,
+              text: m.text ?? '',
+              isMe: isMe,
+              senderRole: senderRole,
+              time: m.createdAt ?? '',
+              type: _mapMediaMessageType(mtype),
+              attachmentUrl: att?['url'] as String?,
+              attachmentName: att?['name'] as String?,
+              attachmentSize: (att?['size'] as num?)?.toInt(),
+              attachmentMime: att?['mime'] as String?,
+            ));
+          } else {
+            newMsgs.add(MessageModel(
+              id: m.id,
+              text: m.text ?? '',
+              isMe: isMe,
+              senderRole: senderRole,
+              time: m.createdAt ?? '',
+              type: MessageType.text,
+            ));
+          }
+        } catch (e) {
+          // One malformed message must not abort the entire history load.
+          debugPrint('loadMessages: skipping malformed message id=${m.id}: $e');
         }
-
-        if (_isMediaMessageType(m.messageType ?? '')) {
-          final att = m.attachmentData;
-          return MessageModel(
-            id: m.id,
-            text: m.text ?? '',
-            isMe: isMe,
-            senderRole: senderRole,
-            time: m.createdAt ?? '',
-            type: _mapMediaMessageType(m.messageType!),
-            attachmentUrl: att?['url'] as String?,
-            attachmentName: att?['name'] as String?,
-            attachmentSize: (att?['size'] as num?)?.toInt(),
-            attachmentMime: att?['mime'] as String?,
-          );
-        }
-
-        return MessageModel(
-          id: m.id,
-          text: m.text ?? '',
-          isMe: isMe,
-          senderRole: senderRole,
-          time: m.createdAt ?? '',
-          type: MessageType.text,
-        );
-      }).toList();
+      }
+      // Merge REST history with any live WS messages already in the list.
+      // WS messages have no server-assigned id (null) or an id not yet in
+      // history — keep them so a racing live event is not wiped.
+      final historyIds = newMsgs.map((m) => m.id).whereType<int>().toSet();
+      final liveOnly = chat.messages
+          .where((m) => m.id == null || !historyIds.contains(m.id))
+          .toList();
+      debugPrint('[MSG] loadMessages setting ${newMsgs.length} history + ${liveOnly.length} live messages');
+      chat.messages.value = [...newMsgs, ...liveOnly];
     } on ApiException catch (e) {
+      debugPrint('[MSG] loadMessages ApiException: ${e.message}');
       Get.snackbar("Error", e.message);
     } catch (e) {
-      debugPrint('MessageController.loadMessages error: $e');
+      debugPrint('[MSG] loadMessages unexpected error: $e');
     }
   }
 
@@ -555,6 +584,7 @@ class MessageController extends GetxController {
     final ws = _findWsService();
     if (ws == null) return;
     _activeRoomUuid = roomUuid;
+    _activeChatModel = chats.firstWhereOrNull((c) => c.roomUuid == roomUuid);
     ws.onChatMessage = _onWsChatMessage;
     // Spec §7.5: on reconnect, fill any gap of missed history.
     ws.onChatReconnected = (uuid) {
@@ -568,6 +598,7 @@ class MessageController extends GetxController {
     final ws = _findWsService();
     if (ws == null) return;
     _activeRoomUuid = null;
+    _activeChatModel = null;
     ws.onChatMessage = null;
     ws.onChatReconnected = null;
     ws.disconnectChat();
@@ -688,7 +719,7 @@ class MessageController extends GetxController {
     //    background screens.
     if (roomUuid == null) return;
 
-    final chat = chats.firstWhereOrNull((c) => c.roomUuid == roomUuid);
+    final chat = _activeChatModel ?? chats.firstWhereOrNull((c) => c.roomUuid == roomUuid);
     if (chat == null) return;
 
     final senderUpper = (event.sender ?? '').toUpperCase();

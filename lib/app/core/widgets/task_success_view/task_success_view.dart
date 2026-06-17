@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../constants/app_strings.dart';
@@ -31,26 +32,26 @@ class TaskSuccessCoustomView extends StatelessWidget {
       ), // Light green background from design
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Column(
             children: [
-              const SizedBox(height: 80),
+              SizedBox(height: 80.h),
 
               // "Let's Go" Text added to match design requirements and avoid image bleed
               Text(
                 AppStrings.letsGo.tr,
-                style: const TextStyle(
-                  fontSize: 32,
+                style: TextStyle(
+                  fontSize: 32.sp,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1B1C1E),
+                  color: const Color(0xFF1B1C1E),
                 ),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10.h),
 
               // "Let's Go" Image
               Image.asset(
                 imagePath,
-                height: 200,
+                height: 200.h,
                 fit: BoxFit.contain,
               ), // Assuming 'successful.png' contains the text "Let's Go" logic or similar. If not, text widget.
               // Design shows big "Let's Go" which looks like graphic text.
@@ -59,34 +60,34 @@ class TaskSuccessCoustomView extends StatelessWidget {
               Text(
                 title.tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 18, color: Color(0xFF1B1C1E)),
+                style: TextStyle(fontSize: 18.sp, color: const Color(0xFF1B1C1E)),
               ),
 
-              const SizedBox(height: 40),
+              SizedBox(height: 40.h),
 
               _buildStepRow(subTitleNum1, subTitle1.tr),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               _buildStepRow(subTitleNum2, subTitle2.tr),
 
-              const SizedBox(height: 50),
+              SizedBox(height: 50.h),
               SizedBox(
                 width: double.infinity,
-                height: 56,
+                height: 56.h,
                 child: ElevatedButton(
                   onPressed: onTap,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF1B1C1E), // Black button
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(12.r),
                     ),
                   ),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
                       buttonTitle.tr,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
-                        fontSize: 16,
+                        fontSize: 16.sp,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -94,18 +95,18 @@ class TaskSuccessCoustomView extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 40),
+              SizedBox(height: 40.h),
 
               // Bottom Indicator bar simulation
               Container(
-                width: 140,
-                height: 5,
+                width: 140.w,
+                height: 5.h,
                 decoration: BoxDecoration(
                   color: Colors.black,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(10.r),
                 ),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10.h),
             ],
           ),
         ),
@@ -118,8 +119,8 @@ class TaskSuccessCoustomView extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Container(
-          width: 24,
-          height: 24,
+          width: 24.w,
+          height: 24.h,
           alignment: Alignment.center,
           decoration: const BoxDecoration(
             color: Color(0xFF1B1C1E),
@@ -127,20 +128,20 @@ class TaskSuccessCoustomView extends StatelessWidget {
           ),
           child: Text(
             number,
-            style: const TextStyle(
+            style: TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.bold,
-              fontSize: 12,
+              fontSize: 12.sp,
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12.w),
         Text(
           text,
-          style: const TextStyle(
-            fontSize: 16,
+          style: TextStyle(
+            fontSize: 16.sp,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1B1C1E),
+            color: const Color(0xFF1B1C1E),
           ),
         ),
       ],

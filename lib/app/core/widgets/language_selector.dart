@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -14,10 +15,10 @@ class LanguageSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.symmetric(
-          horizontal: isHomeView ? 12 : 16, vertical: isHomeView ? 8 : 12),
+          horizontal: isHomeView ? 12.w : 16.w, vertical: isHomeView ? 8.h : 12.h),
       decoration: BoxDecoration(
         border: isHomeView ? null : Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(isHomeView ? 25 : 12),
+        borderRadius: BorderRadius.circular(isHomeView ? 25.r : 12.r),
         color: isHomeView ? const Color(0xFFF0F0F0) : Colors.transparent,
         boxShadow: isHomeView
             ? [
@@ -40,12 +41,12 @@ class LanguageSelector extends StatelessWidget {
                 Get.locale?.languageCode == 'zh'
                     ? AppIcons.flagZh
                     : AppIcons.flagEn,
-                width: isHomeView ? 16 : 24,
-                height: isHomeView ? 16 : 24,
+                width: isHomeView ? 16.sp : 24.sp,
+                height: isHomeView ? 16.sp : 24.sp,
                 fit: BoxFit.cover, // Ensures the flag fills the 24x24 circle
               ),
             ),
-            SizedBox(width: isHomeView ? 6 : 12),
+            SizedBox(width: isHomeView ? 6.w : 12.w),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -53,8 +54,8 @@ class LanguageSelector extends StatelessWidget {
                     ? const SizedBox()
                     : Text(
                   AppStrings.selectLanguage.tr,
-                  style: const TextStyle(
-                    fontSize: 12,
+                  style: TextStyle(
+                    fontSize: 12.sp,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -63,14 +64,14 @@ class LanguageSelector extends StatelessWidget {
                       ? AppStrings.chinese
                       : AppStrings.english,
                   style: TextStyle(
-                    fontSize: isHomeView ? 12 : 16,
+                    fontSize: isHomeView ? 12.sp : 16.sp,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
                 ),
               ],
             ),
-            isHomeView ? const SizedBox(width: 2) : const Spacer(),
+            isHomeView ? SizedBox(width: 2.w) : const Spacer(),
             const Icon(
               Icons.keyboard_arrow_down,
               color: AppColors.textSecondary,
@@ -89,11 +90,11 @@ class LanguageSelector extends StatelessWidget {
         child: SafeArea(
           bottom: true,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
             child: Wrap(
               children: [
                 ListTile(
-                  leading: SvgPicture.asset(AppIcons.flagEn, width: 24),
+                  leading: SvgPicture.asset(AppIcons.flagEn, width: 24.sp),
                   title: Text(AppStrings.english),
                   onTap: () {
                     Get.updateLocale(const Locale('en', 'US'));
@@ -102,7 +103,7 @@ class LanguageSelector extends StatelessWidget {
                   },
                 ),
                 ListTile(
-                  leading: SvgPicture.asset(AppIcons.flagZh, width: 24),
+                  leading: SvgPicture.asset(AppIcons.flagZh, width: 24.sp),
                   title: const Text('${AppStrings.chinese} (Simplified)'),
                   onTap: () {
                     Get.updateLocale(const Locale('zh', 'CN'));

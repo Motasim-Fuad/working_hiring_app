@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -18,59 +19,59 @@ class AddBillingView extends StatelessWidget {
       appBar: CustomAppBar(title: AppStrings.billingAndPayments.tr),
 
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24.0),
+        padding: EdgeInsets.symmetric(horizontal: 24.0.w),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h),
               Text(
                 AppStrings.addBillingMethod.tr,
-                style: const TextStyle(
-                  fontSize: 20,
+                style: TextStyle(
+                  fontSize: 20.sp,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h),
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
                   onPressed: () => Get.back(),
                   style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    padding: EdgeInsets.symmetric(vertical: 12.h),
                     side: const BorderSide(
                       color: Color(0xFF6A9B5D),
                     ), // Green border
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(12.r),
                     ),
                   ),
                   child: Text(
                     AppStrings.cancel.tr,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Color(0xFF6A9B5D), // Green text
-                      fontSize: 16,
+                      fontSize: 16.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 30),
+              SizedBox(height: 30.h),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   SvgPicture.asset(
                     'assets/icons/icon_mastercard.svg',
-                    height: 20,
+                    height: 20.h,
                   ),
-                  const SizedBox(width: 8),
-                  SvgPicture.asset('assets/icons/icon_visa.svg', height: 20),
-                  const SizedBox(width: 8),
-                  SvgPicture.asset('assets/icons/icon_amex.svg', height: 20),
+                  SizedBox(width: 8.w),
+                  SvgPicture.asset('assets/icons/icon_visa.svg', height: 20.h),
+                  SizedBox(width: 8.w),
+                  SvgPicture.asset('assets/icons/icon_amex.svg', height: 20.h),
                 ],
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10.h),
 
               CustomTextField(
                 hintText: '8340 3948 9303 2087',
@@ -80,10 +81,10 @@ class AddBillingView extends StatelessWidget {
                 ),
                 keyboardType: TextInputType.number,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
 
               CustomTextField(hintText: AppStrings.cardHolderName.tr),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
 
               Row(
                 children: [
@@ -93,7 +94,7 @@ class AddBillingView extends StatelessWidget {
                       keyboardType: TextInputType.number,
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  SizedBox(width: 16.w),
                   Expanded(
                     child: CustomTextField(
                       hintText: AppStrings.yy.tr,
@@ -102,23 +103,23 @@ class AddBillingView extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
 
               CustomTextField(
                 hintText: AppStrings.cvc.tr,
                 keyboardType: TextInputType.number,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               CustomTextField(hintText: AppStrings.address.tr),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               CustomTextField(hintText: AppStrings.city.tr),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
               CustomTextField(
                 hintText: AppStrings.postalCode.tr, // Ensure postalCode exists
                 keyboardType: TextInputType.number,
               ),
 
-              const SizedBox(height: 40),
+              SizedBox(height: 40.h),
 
               CustomButton(
                 text: AppStrings.save.tr,
@@ -128,7 +129,7 @@ class AddBillingView extends StatelessWidget {
                   Get.snackbar("Success", "Billing method added");
                 },
               ),
-              const SizedBox(height: 40),
+              SizedBox(height: 40.h),
             ],
           ),
         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -23,27 +24,27 @@ class ChangePhotoView extends GetView<ProfileController> {
         ),
         title: Text(
           AppStrings.photo.tr,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textPrimary,
-            fontSize: 18,
+            fontSize: 18.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
       ),
       body: Column(
         children: [
-          const SizedBox(height: 20),
+          SizedBox(height: 20.h),
           Center(
             child: Text(
               AppStrings.changePhoto.tr,
-              style: const TextStyle(
-                fontSize: 20,
+              style: TextStyle(
+                fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
             ),
           ),
-          const SizedBox(height: 40),
+          SizedBox(height: 40.h),
 
           // Avatar
           Center(
@@ -55,11 +56,11 @@ class ChangePhotoView extends GetView<ProfileController> {
                     onTap: () {
                       Get.bottomSheet(
                         Container(
-                          padding: const EdgeInsets.all(24),
-                          decoration: const BoxDecoration(
+                          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
+                          decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.vertical(
-                              top: Radius.circular(20),
+                              top: Radius.circular(20.r),
                             ),
                           ),
                           child: Column(
@@ -67,8 +68,8 @@ class ChangePhotoView extends GetView<ProfileController> {
                             children: [
                               Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
+                                padding: EdgeInsets.symmetric(
+                                  vertical: 16.h,
                                 ),
                                 decoration: const BoxDecoration(
                                   border: Border(
@@ -80,8 +81,8 @@ class ChangePhotoView extends GetView<ProfileController> {
                                   child: Text(
                                     AppStrings.takePhoto.tr,
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 18,
+                                    style: TextStyle(
+                                      fontSize: 18.sp,
                                       fontWeight: FontWeight.bold,
                                       color: AppColors.textPrimary,
                                     ),
@@ -90,34 +91,34 @@ class ChangePhotoView extends GetView<ProfileController> {
                               ),
                               Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
+                                padding: EdgeInsets.symmetric(
+                                  vertical: 16.h,
                                 ),
                                 child: InkWell(
                                   onTap: () => controller.pickImage(false),
                                   child: Text(
                                     AppStrings.chooseFromLibrary.tr,
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 18,
+                                    style: TextStyle(
+                                      fontSize: 18.sp,
                                       fontWeight: FontWeight.bold,
                                       color: AppColors.textPrimary,
                                     ),
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 16),
+                              SizedBox(height: 16.h),
                               SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton(
                                   onPressed: () => Get.back(),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color(0xFF6A9B5D),
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 16,
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 16.h,
                                     ),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
+                                      borderRadius: BorderRadius.circular(8.r),
                                     ),
                                   ),
                                   child: Text(
@@ -138,7 +139,7 @@ class ChangePhotoView extends GetView<ProfileController> {
                       );
                     },
                     child: CircleAvatar(
-                      radius: 60,
+                      radius: 60.r,
                       backgroundImage: controller.displayPhoto,
                       backgroundColor: Colors.grey[200],
                     ),
@@ -153,7 +154,7 @@ class ChangePhotoView extends GetView<ProfileController> {
 
           // Save Button
           Padding(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
             child: SizedBox(
               width: double.infinity,
               child: Obx(
@@ -163,15 +164,15 @@ class ChangePhotoView extends GetView<ProfileController> {
                       : controller.updatePhoto,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF6A9B5D),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: EdgeInsets.symmetric(vertical: 16.h),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(8.r),
                     ),
                   ),
                   child: controller.isUploadingPhoto.value
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
+                      ? SizedBox(
+                          height: 20.h,
+                          width: 20.w,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor:
@@ -189,7 +190,7 @@ class ChangePhotoView extends GetView<ProfileController> {
               ),
             ),
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: 20.h),
         ],
       ),
     );

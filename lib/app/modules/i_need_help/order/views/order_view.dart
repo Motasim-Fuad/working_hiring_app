@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -29,7 +30,7 @@ class OrderView extends GetView<OrderController> {
             indicatorColor: const Color(0xFF6CA34D),
             indicatorWeight: 3,
             dividerHeight: 0,
-            labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp),
             tabs: [
               Tab(text: AppStrings.allOrder.tr),
               Tab(text: AppStrings.confirm.tr),
@@ -71,24 +72,24 @@ class OrderView extends GetView<OrderController> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.volunteer_activism_outlined,
-                size: 64, color: const Color(0xFF6CA34D).withValues(alpha: 0.5)),
-            const SizedBox(height: 16),
+                size: 64.sp, color: const Color(0xFF6CA34D).withValues(alpha: 0.5)),
+            SizedBox(height: 16.h),
             Text(
               AppStrings.beFirstToHelp.tr,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black87),
+              style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w600, color: Colors.black87),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             Text(
               AppStrings.noRequestsRightNow.tr,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, color: Colors.grey),
+              style: TextStyle(fontSize: 14.sp, color: Colors.grey),
             ),
           ],
         ),
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       itemCount: orders.length,
       separatorBuilder: (context, index) => const Divider(height: 32, color: Color(0xFFE5E5E5), thickness: 1),
       itemBuilder: (context, index) {
@@ -130,20 +131,20 @@ class OrderView extends GetView<OrderController> {
       final minutes = difference.inMinutes % 60;
 
       return Container(
-        margin: const EdgeInsets.only(top: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        margin: EdgeInsets.only(top: 12.h),
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
         decoration: BoxDecoration(
           color: const Color(0xFFF0F7EB),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(8.r),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.timer_outlined, size: 16, color: Color(0xFF6CA34D)),
-            const SizedBox(width: 8),
+            Icon(Icons.timer_outlined, size: 16.sp, color: const Color(0xFF6CA34D)),
+            SizedBox(width: 8.w),
             Text(
               "Starts in: ${hours}h ${minutes}m",
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF6CA34D)),
+              style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w600, color: const Color(0xFF6CA34D)),
             ),
           ],
         ),
@@ -166,21 +167,21 @@ class OrderView extends GetView<OrderController> {
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter setState) {
             return Container(
-              padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom, left: 20, right: 20, top: 24),
-              decoration: const BoxDecoration(
+              padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom, left: 20.w, right: 20.w, top: 24.h),
+              decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text("Propose New Time", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black)),
-                  const SizedBox(height: 8),
-                  const Text("Suggest a new time for this order and provide a brief reason.", style: TextStyle(fontSize: 14, color: Colors.grey)),
-                  const SizedBox(height: 24),
-                  const Text("Select Date", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
+                  Text("Propose New Time", style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold, color: Colors.black)),
+                  SizedBox(height: 8.h),
+                  Text("Suggest a new time for this order and provide a brief reason.", style: TextStyle(fontSize: 14.sp, color: Colors.grey)),
+                  SizedBox(height: 24.h),
+                  Text("Select Date", style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600)),
+                  SizedBox(height: 8.h),
                   InkWell(
                     onTap: () async {
                       final picked = await showDatePicker(
@@ -197,72 +198,72 @@ class OrderView extends GetView<OrderController> {
                       if (picked != null) setState(() => selectedDate = picked);
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                      decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(12)),
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+                      decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(12.r)),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
                             selectedDate != null ? "${selectedDate!.year}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}" : "Tap to select date",
-                            style: TextStyle(fontSize: 16, color: selectedDate != null ? Colors.black : Colors.grey),
+                            style: TextStyle(fontSize: 16.sp, color: selectedDate != null ? Colors.black : Colors.grey),
                           ),
-                          const Icon(Icons.calendar_today, size: 18, color: Color(0xFF6CA34D)),
+                          Icon(Icons.calendar_today, size: 18.sp, color: const Color(0xFF6CA34D)),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  const Text("Select Time", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 20.h),
+                  Text("Select Time", style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600)),
+                  SizedBox(height: 8.h),
                   InkWell(
                     onTap: () async {
                       final time = await showTimePicker(context: context, initialTime: TimeOfDay.now());
                       if (time != null) setState(() => selectedTime = time);
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                      decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(12)),
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+                      decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(12.r)),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
                             selectedTime != null ? selectedTime!.format(context) : "Tap to select time",
-                            style: TextStyle(fontSize: 16, color: selectedTime != null ? Colors.black : Colors.grey),
+                            style: TextStyle(fontSize: 16.sp, color: selectedTime != null ? Colors.black : Colors.grey),
                           ),
                           const Icon(Icons.access_time, color: Color(0xFF6CA34D)),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  const Text("Description / Reason", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 20.h),
+                  Text("Description / Reason", style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600)),
+                  SizedBox(height: 8.h),
                   TextField(
                     controller: descriptionController,
                     maxLines: 4,
                     decoration: InputDecoration(
                       hintText: "Enter your reason here...",
                       hintStyle: const TextStyle(color: Colors.grey),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF6CA34D), width: 1.5)),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Colors.grey.shade300)),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Colors.grey.shade300)),
+                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFF6CA34D), width: 1.5)),
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  SizedBox(height: 32.h),
                   Row(
                     children: [
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () => Navigator.pop(context),
                           style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            padding: EdgeInsets.symmetric(vertical: 14.h),
                             side: BorderSide(color: Colors.grey.shade300),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                           ),
-                          child: const Text("Cancel", style: TextStyle(color: Colors.black87, fontSize: 16, fontWeight: FontWeight.bold)),
+                          child: Text("Cancel", style: TextStyle(color: Colors.black87, fontSize: 16.sp, fontWeight: FontWeight.bold)),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: 12.w),
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () async {
@@ -275,17 +276,17 @@ class OrderView extends GetView<OrderController> {
                             await controller.proposeNewTime(order.id, dateStr, timeStr, descriptionController.text.trim());
                           },
                           style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            padding: EdgeInsets.symmetric(vertical: 14.h),
                             backgroundColor: const Color(0xFF6CA34D),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                             elevation: 0,
                           ),
-                          child: const Text("Submit", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                          child: Text("Submit", style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
                 ],
               ),
             );
@@ -335,77 +336,77 @@ class OrderView extends GetView<OrderController> {
           builder: (context, setState) {
             return Container(
               padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-              decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(20.r))),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text("Report an Issue", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black)),
-                    const SizedBox(height: 24),
-                    const Text("Select Issue Category", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 8),
+                    Text("Report an Issue", style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold, color: Colors.black)),
+                    SizedBox(height: 24.h),
+                    Text("Select Issue Category", style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600)),
+                    SizedBox(height: 8.h),
                     DropdownButtonFormField<String>(
                       value: selectedCategory,
-                      hint: const Text("Select a category", style: TextStyle(color: Colors.grey, fontSize: 14)),
+                      hint: Text("Select a category", style: TextStyle(color: Colors.grey, fontSize: 14.sp)),
                       items: ['Unprofessional Behavior', 'Service Not Completed', 'Payment Issue', 'Safety Concern', 'Other'].map((String value) {
                         return DropdownMenuItem<String>(value: value, child: Text(value));
                       }).toList(),
                       onChanged: (newValue) => setState(() => selectedCategory = newValue),
                       decoration: InputDecoration(
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF6CA34D), width: 1.5)),
+                        contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Colors.grey.shade300)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Colors.grey.shade300)),
+                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFF6CA34D), width: 1.5)),
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    const Text("Issue Title", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 20.h),
+                    Text("Issue Title", style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600)),
+                    SizedBox(height: 8.h),
                     TextField(
                       controller: titleController,
                       decoration: InputDecoration(
                         hintText: "Enter issue title",
                         hintStyle: const TextStyle(color: Colors.grey),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF6CA34D), width: 1.5)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Colors.grey.shade300)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Colors.grey.shade300)),
+                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFF6CA34D), width: 1.5)),
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    const Text("Describe the issue", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 20.h),
+                    Text("Describe the issue", style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600)),
+                    SizedBox(height: 8.h),
                     TextField(
                       controller: descriptionController,
                       maxLines: 4,
                       decoration: InputDecoration(
                         hintText: "Describe the issue in detail",
                         hintStyle: const TextStyle(color: Colors.grey),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF6CA34D), width: 1.5)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Colors.grey.shade300)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Colors.grey.shade300)),
+                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFF6CA34D), width: 1.5)),
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    const Text("Upload Photo", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 20.h),
+                    Text("Upload Photo", style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600)),
+                    SizedBox(height: 8.h),
                     InkWell(
                       onTap: () {},
                       child: Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.symmetric(vertical: 24),
-                        decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(12)),
+                        padding: EdgeInsets.symmetric(vertical: 24.h),
+                        decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(12.r)),
                         child: Column(
                           children: [
-                            Icon(Icons.camera_alt_outlined, size: 32, color: Colors.grey.shade400),
-                            const SizedBox(height: 8),
-                            Text("Upload Photo of the problem", style: TextStyle(color: Colors.grey.shade500, fontSize: 13)),
+                            Icon(Icons.camera_alt_outlined, size: 32.sp, color: Colors.grey.shade400),
+                            SizedBox(height: 8.h),
+                            Text("Upload Photo of the problem", style: TextStyle(color: Colors.grey.shade500, fontSize: 13.sp)),
                           ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 32),
+                    SizedBox(height: 32.h),
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
@@ -414,11 +415,11 @@ class OrderView extends GetView<OrderController> {
                           Navigator.pop(context);
                           Get.snackbar("Report Submitted", "Issue for \"${order.title}\" has been reported successfully.", backgroundColor: const Color(0xFF6CA34D), colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
                         },
-                        style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14), backgroundColor: Colors.redAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), elevation: 0),
-                        child: const Text("Submit Report", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                        style: ElevatedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 14.h), backgroundColor: Colors.redAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)), elevation: 0),
+                        child: Text("Submit Report", style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: 24.h),
                   ],
                 ),
               ),
@@ -431,7 +432,7 @@ class OrderView extends GetView<OrderController> {
 
   Widget _buildReportMenu(BuildContext context, OrderModel order) {
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert, color: Colors.grey, size: 20),
+      icon: Icon(Icons.more_vert, color: Colors.grey, size: 20.sp),
       onSelected: (value) {
         if (value == 'report') _showReportIssueSheet(context, order);
       },
@@ -458,41 +459,41 @@ class OrderView extends GetView<OrderController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: Text(order.title ?? '', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.black)),
+                      child: Text(order.title ?? '', style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600, color: Colors.black)),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8.w),
                     _buildStatusBadge(order.status ?? ''),
                     _buildReportMenu(context, order),
                   ],
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 Row(
                   children: [
-                    SvgPicture.asset(AppImages.homeAssistance, width: 18, height: 18),
-                    const SizedBox(width: 6),
-                    Text(order.categoryName ?? '', style: const TextStyle(fontSize: 14, color: Colors.black87, fontWeight: FontWeight.w500)),
+                    SvgPicture.asset(AppImages.homeAssistance, width: 18.sp, height: 18.sp),
+                    SizedBox(width: 6.w),
+                    Text(order.categoryName ?? '', style: TextStyle(fontSize: 14.sp, color: Colors.black87, fontWeight: FontWeight.w500)),
                   ],
                 ),
-                const SizedBox(height: 8),
-                const Row(
-                  children: [
-                    Text("Posted by You", style: TextStyle(fontSize: 14, color: Colors.black87)),
-                    SizedBox(width: 4),
-                    Icon(Icons.verified, color: Color(0xFF007AFF), size: 16),
-                  ],
-                ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8.h),
                 Row(
                   children: [
-                    SvgPicture.asset(AppImages.location, width: 14, height: 14, colorFilter: const ColorFilter.mode(Color(0xFFFF3B30), BlendMode.srcIn)),
-                    const SizedBox(width: 6),
-                    Text(order.address == 'San Francisco CA' ? AppStrings.sanFranciscoCA.tr : (order.address ?? ''), style: const TextStyle(fontSize: 14, color: Colors.black87)),
+                    Text("Posted by You", style: TextStyle(fontSize: 14.sp, color: Colors.black87)),
+                    SizedBox(width: 4.w),
+                    Icon(Icons.verified, color: const Color(0xFF007AFF), size: 16.sp),
+                  ],
+                ),
+                SizedBox(height: 8.h),
+                Row(
+                  children: [
+                    SvgPicture.asset(AppImages.location, width: 14.sp, height: 14.sp, colorFilter: const ColorFilter.mode(Color(0xFFFF3B30), BlendMode.srcIn)),
+                    SizedBox(width: 6.w),
+                    Text(order.address == 'San Francisco CA' ? AppStrings.sanFranciscoCA.tr : (order.address ?? ''), style: TextStyle(fontSize: 14.sp, color: Colors.black87)),
                   ],
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -504,26 +505,26 @@ class OrderView extends GetView<OrderController> {
                       onTap: () => Get.to(() => OrderDetailView(order: order)),
                       child: Row(
                         children: [
-                          SvgPicture.asset(AppImages.calendar, width: 14, height: 14, colorFilter: const ColorFilter.mode(Color(0xFF6CA34D), BlendMode.srcIn)),
-                          const SizedBox(width: 4),
-                          Text(_formatDate(order.workingDate), style: const TextStyle(fontSize: 13, color: Colors.black87)),
-                          const SizedBox(width: 12),
-                          SvgPicture.asset(AppImages.time, width: 14, height: 14, colorFilter: const ColorFilter.mode(Color(0xFF6CA34D), BlendMode.srcIn)),
-                          const SizedBox(width: 4),
-                          Text(order.workingStartTime ?? '', style: const TextStyle(fontSize: 13, color: Colors.black87)),
+                          SvgPicture.asset(AppImages.calendar, width: 14.sp, height: 14.sp, colorFilter: const ColorFilter.mode(Color(0xFF6CA34D), BlendMode.srcIn)),
+                          SizedBox(width: 4.w),
+                          Text(_formatDate(order.workingDate), style: TextStyle(fontSize: 13.sp, color: Colors.black87)),
+                          SizedBox(width: 12.w),
+                          SvgPicture.asset(AppImages.time, width: 14.sp, height: 14.sp, colorFilter: const ColorFilter.mode(Color(0xFF6CA34D), BlendMode.srcIn)),
+                          SizedBox(width: 4.w),
+                          Text(order.workingStartTime ?? '', style: TextStyle(fontSize: 13.sp, color: Colors.black87)),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8.h),
                     InkWell(
                       onTap: () => _navigateToProfile(order),
                       child: Row(
                         children: [
                           ClipOval(
-                            child: Image.asset(AppImages.alexSmith, width: 20, height: 20, fit: BoxFit.cover),
+                            child: Image.asset(AppImages.alexSmith, width: 20.w, height: 20.h, fit: BoxFit.cover),
                           ),
-                          const SizedBox(width: 8),
-                          Text(order.providerName ?? 'Pending Worker', style: const TextStyle(fontSize: 14, color: Colors.black87, fontWeight: FontWeight.w500)),
+                          SizedBox(width: 8.w),
+                          Text(order.providerName ?? 'Pending Worker', style: TextStyle(fontSize: 14.sp, color: Colors.black87, fontWeight: FontWeight.w500)),
                         ],
                       ),
                     ),
@@ -532,19 +533,19 @@ class OrderView extends GetView<OrderController> {
               ),
               InkWell(
                 onTap: () => Get.to(() => OrderDetailView(order: order)),
-                child: Text(_formatAmount(order.amount), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black)),
+                child: Text(_formatAmount(order.amount), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18.sp, color: Colors.black)),
               ),
             ],
           ),
           if (order.status == 'COMPLETED' || order.status == 'IN_PROGRESS' || order.status == 'CONFIRM') ...[
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             if (order.status == 'COMPLETED')
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () => Get.to(() => ReviewView(orderId: order.id)),
-                  style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12), backgroundColor: const Color(0xFF6CA34D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), elevation: 0),
-                  child: Text(AppStrings.giveAFeedback.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                  style: ElevatedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 12.h), backgroundColor: const Color(0xFF6CA34D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)), elevation: 0),
+                  child: Text(AppStrings.giveAFeedback.tr, style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
                 ),
               )
             else if (order.status == 'CONFIRM')
@@ -553,16 +554,16 @@ class OrderView extends GetView<OrderController> {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => _showCancelOrderDialog(context, order),
-                      style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12), side: const BorderSide(color: Colors.redAccent), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                      child: const Text("Cancel", style: TextStyle(color: Colors.redAccent, fontSize: 16, fontWeight: FontWeight.bold)),
+                      style: OutlinedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 12.h), side: const BorderSide(color: Colors.redAccent), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r))),
+                      child: Text("Cancel", style: TextStyle(color: Colors.redAccent, fontSize: 16.sp, fontWeight: FontWeight.bold)),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12.w),
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () => _showProposeNewTimeSheet(context, order),
-                      style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12), backgroundColor: const Color(0xFF6CA34D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), elevation: 0),
-                      child: const Text("Propose new time", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                      style: ElevatedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 12.h), backgroundColor: const Color(0xFF6CA34D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)), elevation: 0),
+                      child: Text("Propose new time", style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],
@@ -572,8 +573,8 @@ class OrderView extends GetView<OrderController> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () => Get.to(() => const PaymentView(), arguments: order),
-                  style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12), backgroundColor: const Color(0xFF6CA34D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), elevation: 0),
-                  child: Text(AppStrings.pay.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                  style: ElevatedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 12.h), backgroundColor: const Color(0xFF6CA34D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)), elevation: 0),
+                  child: Text(AppStrings.pay.tr, style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
                 ),
               ),
           ],
@@ -599,40 +600,40 @@ class OrderView extends GetView<OrderController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: Text(order.title ?? '', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.black)),
+                      child: Text(order.title ?? '', style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600, color: Colors.black)),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8.w),
                     _buildStatusBadge(order.status ?? ''),
                   ],
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 Row(
                   children: [
-                    SvgPicture.asset(AppImages.homeAssistance, width: 18, height: 18),
-                    const SizedBox(width: 6),
-                    Text(order.categoryName ?? '', style: const TextStyle(fontSize: 14, color: Colors.black87, fontWeight: FontWeight.w500)),
+                    SvgPicture.asset(AppImages.homeAssistance, width: 18.sp, height: 18.sp),
+                    SizedBox(width: 6.w),
+                    Text(order.categoryName ?? '', style: TextStyle(fontSize: 14.sp, color: Colors.black87, fontWeight: FontWeight.w500)),
                   ],
                 ),
-                const SizedBox(height: 8),
-                const Row(
-                  children: [
-                    Text("Posted by You", style: TextStyle(fontSize: 14, color: Colors.black87)),
-                    SizedBox(width: 4),
-                    Icon(Icons.verified, color: Color(0xFF007AFF), size: 16),
-                  ],
-                ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8.h),
                 Row(
                   children: [
-                    SvgPicture.asset(AppImages.location, width: 14, height: 14, colorFilter: const ColorFilter.mode(Color(0xFFFF3B30), BlendMode.srcIn)),
-                    const SizedBox(width: 6),
-                    Text(order.address == 'San Francisco CA' ? AppStrings.sanFranciscoCA.tr : (order.address ?? ''), style: const TextStyle(fontSize: 14, color: Colors.black87)),
+                    Text("Posted by You", style: TextStyle(fontSize: 14.sp, color: Colors.black87)),
+                    SizedBox(width: 4.w),
+                    Icon(Icons.verified, color: const Color(0xFF007AFF), size: 16.sp),
+                  ],
+                ),
+                SizedBox(height: 8.h),
+                Row(
+                  children: [
+                    SvgPicture.asset(AppImages.location, width: 14.sp, height: 14.sp, colorFilter: const ColorFilter.mode(Color(0xFFFF3B30), BlendMode.srcIn)),
+                    SizedBox(width: 6.w),
+                    Text(order.address == 'San Francisco CA' ? AppStrings.sanFranciscoCA.tr : (order.address ?? ''), style: TextStyle(fontSize: 14.sp, color: Colors.black87)),
                   ],
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -644,26 +645,26 @@ class OrderView extends GetView<OrderController> {
                       onTap: () => Get.to(() => OrderDetailView(order: order)),
                       child: Row(
                         children: [
-                          SvgPicture.asset(AppImages.calendar, width: 14, height: 14, colorFilter: const ColorFilter.mode(Color(0xFF6CA34D), BlendMode.srcIn)),
-                          const SizedBox(width: 4),
-                          Text(_formatDate(order.workingDate), style: const TextStyle(fontSize: 13, color: Colors.black87)),
-                          const SizedBox(width: 12),
-                          SvgPicture.asset(AppImages.time, width: 14, height: 14, colorFilter: const ColorFilter.mode(Color(0xFF6CA34D), BlendMode.srcIn)),
-                          const SizedBox(width: 4),
-                          Text(order.workingStartTime ?? '', style: const TextStyle(fontSize: 13, color: Colors.black87)),
+                          SvgPicture.asset(AppImages.calendar, width: 14.sp, height: 14.sp, colorFilter: const ColorFilter.mode(Color(0xFF6CA34D), BlendMode.srcIn)),
+                          SizedBox(width: 4.w),
+                          Text(_formatDate(order.workingDate), style: TextStyle(fontSize: 13.sp, color: Colors.black87)),
+                          SizedBox(width: 12.w),
+                          SvgPicture.asset(AppImages.time, width: 14.sp, height: 14.sp, colorFilter: const ColorFilter.mode(Color(0xFF6CA34D), BlendMode.srcIn)),
+                          SizedBox(width: 4.w),
+                          Text(order.workingStartTime ?? '', style: TextStyle(fontSize: 13.sp, color: Colors.black87)),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8.h),
                     InkWell(
                       onTap: () => _navigateToProfile(order),
                       child: Row(
                         children: [
                           ClipOval(
-                            child: Image.asset(AppImages.alexSmith, width: 20, height: 20, fit: BoxFit.cover),
+                            child: Image.asset(AppImages.alexSmith, width: 20.w, height: 20.h, fit: BoxFit.cover),
                           ),
-                          const SizedBox(width: 8),
-                          Text(order.providerName ?? AppStrings.alexSmith.tr, style: const TextStyle(fontSize: 14, color: Colors.black87, fontWeight: FontWeight.w500)),
+                          SizedBox(width: 8.w),
+                          Text(order.providerName ?? AppStrings.alexSmith.tr, style: TextStyle(fontSize: 14.sp, color: Colors.black87, fontWeight: FontWeight.w500)),
                         ],
                       ),
                     ),
@@ -672,28 +673,28 @@ class OrderView extends GetView<OrderController> {
               ),
               InkWell(
                 onTap: () => Get.to(() => OrderDetailView(order: order)),
-                child: Text(_formatAmount(order.amount), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black)),
+                child: Text(_formatAmount(order.amount), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18.sp, color: Colors.black)),
               ),
             ],
           ),
           _buildCountdownSection(order),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
           if (order.status == 'CONFIRM')
             Row(
               children: [
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => _showCancelOrderDialog(context, order),
-                    style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12), side: const BorderSide(color: Colors.redAccent), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                    child: const Text("Cancel", style: TextStyle(color: Colors.redAccent, fontSize: 16, fontWeight: FontWeight.bold)),
+                    style: OutlinedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 12.h), side: const BorderSide(color: Colors.redAccent), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r))),
+                    child: Text("Cancel", style: TextStyle(color: Colors.redAccent, fontSize: 16.sp, fontWeight: FontWeight.bold)),
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12.w),
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () => _showProposeNewTimeSheet(context, order),
-                    style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12), backgroundColor: const Color(0xFF6CA34D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), elevation: 0),
-                    child: const Text("Propose new time", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                    style: ElevatedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 12.h), backgroundColor: const Color(0xFF6CA34D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)), elevation: 0),
+                    child: Text("Propose new time", style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
                   ),
                 ),
               ],
@@ -703,8 +704,8 @@ class OrderView extends GetView<OrderController> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () => Get.to(() => const PaymentView(), arguments: order),
-                style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12), backgroundColor: const Color(0xFF6CA34D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), elevation: 0),
-                child: Text(AppStrings.pay.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                style: ElevatedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 12.h), backgroundColor: const Color(0xFF6CA34D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)), elevation: 0),
+                child: Text(AppStrings.pay.tr, style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
               ),
             ),
         ],
@@ -728,41 +729,41 @@ class OrderView extends GetView<OrderController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: Text(order.title ?? '', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.black)),
+                      child: Text(order.title ?? '', style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600, color: Colors.black)),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8.w),
                     _buildStatusBadge('COMPLETED'),
                     _buildReportMenu(context, order),
                   ],
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 Row(
                   children: [
-                    SvgPicture.asset(AppImages.homeAssistance, width: 18, height: 18),
-                    const SizedBox(width: 6),
-                    Text(order.categoryName ?? '', style: const TextStyle(fontSize: 14, color: Colors.black87, fontWeight: FontWeight.w500)),
+                    SvgPicture.asset(AppImages.homeAssistance, width: 18.sp, height: 18.sp),
+                    SizedBox(width: 6.w),
+                    Text(order.categoryName ?? '', style: TextStyle(fontSize: 14.sp, color: Colors.black87, fontWeight: FontWeight.w500)),
                   ],
                 ),
-                const SizedBox(height: 8),
-                const Row(
-                  children: [
-                    Text("Posted by You", style: TextStyle(fontSize: 14, color: Colors.black87)),
-                    SizedBox(width: 4),
-                    Icon(Icons.verified, color: Color(0xFF007AFF), size: 16),
-                  ],
-                ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8.h),
                 Row(
                   children: [
-                    SvgPicture.asset(AppImages.location, width: 14, height: 14, colorFilter: const ColorFilter.mode(Color(0xFFFF3B30), BlendMode.srcIn)),
-                    const SizedBox(width: 6),
-                    Text(order.address == 'San Francisco CA' ? AppStrings.sanFranciscoCA.tr : (order.address ?? ''), style: const TextStyle(fontSize: 14, color: Colors.black87)),
+                    Text("Posted by You", style: TextStyle(fontSize: 14.sp, color: Colors.black87)),
+                    SizedBox(width: 4.w),
+                    Icon(Icons.verified, color: const Color(0xFF007AFF), size: 16.sp),
+                  ],
+                ),
+                SizedBox(height: 8.h),
+                Row(
+                  children: [
+                    SvgPicture.asset(AppImages.location, width: 14.sp, height: 14.sp, colorFilter: const ColorFilter.mode(Color(0xFFFF3B30), BlendMode.srcIn)),
+                    SizedBox(width: 6.w),
+                    Text(order.address == 'San Francisco CA' ? AppStrings.sanFranciscoCA.tr : (order.address ?? ''), style: TextStyle(fontSize: 14.sp, color: Colors.black87)),
                   ],
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -774,26 +775,26 @@ class OrderView extends GetView<OrderController> {
                       onTap: () => Get.to(() => OrderDetailView(order: order)),
                       child: Row(
                         children: [
-                          SvgPicture.asset(AppImages.calendar, width: 14, height: 14, colorFilter: const ColorFilter.mode(Color(0xFF6CA34D), BlendMode.srcIn)),
-                          const SizedBox(width: 4),
-                          Text(_formatDate(order.workingDate), style: const TextStyle(fontSize: 13, color: Colors.black87)),
-                          const SizedBox(width: 12),
-                          SvgPicture.asset(AppImages.time, width: 14, height: 14, colorFilter: const ColorFilter.mode(Color(0xFF6CA34D), BlendMode.srcIn)),
-                          const SizedBox(width: 4),
-                          Text(order.workingStartTime ?? '', style: const TextStyle(fontSize: 13, color: Colors.black87)),
+                          SvgPicture.asset(AppImages.calendar, width: 14.sp, height: 14.sp, colorFilter: const ColorFilter.mode(Color(0xFF6CA34D), BlendMode.srcIn)),
+                          SizedBox(width: 4.w),
+                          Text(_formatDate(order.workingDate), style: TextStyle(fontSize: 13.sp, color: Colors.black87)),
+                          SizedBox(width: 12.w),
+                          SvgPicture.asset(AppImages.time, width: 14.sp, height: 14.sp, colorFilter: const ColorFilter.mode(Color(0xFF6CA34D), BlendMode.srcIn)),
+                          SizedBox(width: 4.w),
+                          Text(order.workingStartTime ?? '', style: TextStyle(fontSize: 13.sp, color: Colors.black87)),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8.h),
                     InkWell(
                       onTap: () => _navigateToProfile(order),
                       child: Row(
                         children: [
                           ClipOval(
-                            child: Image.asset(AppImages.alexSmith, width: 20, height: 20, fit: BoxFit.cover),
+                            child: Image.asset(AppImages.alexSmith, width: 20.w, height: 20.h, fit: BoxFit.cover),
                           ),
-                          const SizedBox(width: 8),
-                          Text(order.providerName ?? AppStrings.alexSmith.tr, style: const TextStyle(fontSize: 14, color: Colors.black87, fontWeight: FontWeight.w500)),
+                          SizedBox(width: 8.w),
+                          Text(order.providerName ?? AppStrings.alexSmith.tr, style: TextStyle(fontSize: 14.sp, color: Colors.black87, fontWeight: FontWeight.w500)),
                         ],
                       ),
                     ),
@@ -802,17 +803,17 @@ class OrderView extends GetView<OrderController> {
               ),
               InkWell(
                 onTap: () => Get.to(() => OrderDetailView(order: order)),
-                child: Text(_formatAmount(order.amount), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black)),
+                child: Text(_formatAmount(order.amount), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18.sp, color: Colors.black)),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () => Get.to(() => ReviewView(orderId: order.id)),
-              style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12), backgroundColor: const Color(0xFF6CA34D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), elevation: 0),
-              child: Text(AppStrings.giveAFeedback.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+              style: ElevatedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 12.h), backgroundColor: const Color(0xFF6CA34D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)), elevation: 0),
+              child: Text(AppStrings.giveAFeedback.tr, style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
             ),
           ),
         ],
@@ -853,9 +854,9 @@ class OrderView extends GetView<OrderController> {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(100)),
-      child: Text(label, style: TextStyle(color: text, fontWeight: FontWeight.w600, fontSize: 12)),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(100.r)),
+      child: Text(label, style: TextStyle(color: text, fontWeight: FontWeight.w600, fontSize: 12.sp)),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
@@ -34,8 +35,8 @@ class HomeView extends GetView<HomeController> {
                     const MoreCategoriesSection(),
                     const RecommendedHelpersSection(),
                     const RecentActivitySection(),
-                    const SizedBox(
-                      height: 120,
+                    SizedBox(
+                      height: 120.h,
                     ), // Space for the floating button
                   ],
                 ),
@@ -49,15 +50,15 @@ class HomeView extends GetView<HomeController> {
 
   Widget _buildServiceGrid() {
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             AppStrings.serviceCategory.tr,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 15),
+          SizedBox(height: 15.h),
 
           Obx(() => GridView.builder(
             shrinkWrap: true,
@@ -78,11 +79,11 @@ class HomeView extends GetView<HomeController> {
                   controller.selectCategory(service.title ?? '');
                   Get.toNamed(Routes.HELPER_LIST, arguments: service.title?.tr ?? '');
                 },
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(12.r),
                 child: Container(
                   decoration: BoxDecoration(
                     color: const Color(0xFFF9F9F9),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(
                       color: isSelected
                           ? const Color(0xFF6CA34D)
@@ -98,14 +99,14 @@ class HomeView extends GetView<HomeController> {
                           children: [
                             SvgPicture.asset(
                               AppImages.categoryIcon(service.icon),
-                              width: 40,
-                              height: 40,
+                              width: 40.w,
+                              height: 40.h,
                             ),
-                            const SizedBox(height: 10),
+                            SizedBox(height: 10.h),
                             Text(
                               service.title?.tr ?? '',
-                              style: const TextStyle(
-                                fontSize: 14,
+                              style: TextStyle(
+                                fontSize: 14.sp,
                                 fontWeight: FontWeight.w500,
                               ),
                               textAlign: TextAlign.center,
@@ -117,13 +118,13 @@ class HomeView extends GetView<HomeController> {
                         Container(
                           decoration: BoxDecoration(
                             color: Colors.white.withAlpha(128), // 0.5 opacity
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(12.r),
                           ),
-                          child: const Center(
+                          child: Center(
                             child: Icon(
                               Icons.check_circle,
-                              color: Color(0xFF6CA34D),
-                              size: 32,
+                              color: const Color(0xFF6CA34D),
+                              size: 32.sp,
                             ),
                           ),
                         ),
@@ -145,15 +146,15 @@ class HomeMyActivitySection extends GetView<HomeController> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             "My Activity",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 15),
+          SizedBox(height: 15.h),
           Obx(() {
             final activity = controller.activityData.value;
             final items = [
@@ -182,10 +183,10 @@ class HomeMyActivitySection extends GetView<HomeController> {
 
   Widget _activityItem(String title, String value, IconData icon, Color color) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: Colors.grey.shade100),
         boxShadow: [
           BoxShadow(
@@ -198,22 +199,22 @@ class HomeMyActivitySection extends GetView<HomeController> {
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
             decoration: BoxDecoration(
               color: color.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 20, color: color),
+            child: Icon(icon, size: 20.sp, color: color),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12.w),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: TextStyle(fontSize: 12, color: Colors.grey.shade600, fontWeight: FontWeight.w500)),
-                const SizedBox(height: 2),
-                Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black)),
+                Text(title, style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600, fontWeight: FontWeight.w500)),
+                SizedBox(height: 2.h),
+                Text(value, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.black)),
               ],
             ),
           ),
@@ -247,7 +248,7 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
       child: TextField(
         controller: _controller,
         onSubmitted: _onSubmit,
@@ -265,7 +266,7 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
           filled: true,
           fillColor: Colors.grey.shade100,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(12.r),
             borderSide: BorderSide.none,
           ),
         ),
@@ -280,45 +281,45 @@ class MoreCategoriesSection extends GetView<HomeController> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             "More Categories",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 15),
+          SizedBox(height: 15.h),
           Obx(() {
             if (controller.moreCategories.isEmpty) {
-              return const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Text("No sub-categories available", style: TextStyle(color: Colors.grey, fontSize: 14)),
+              return Padding(
+                padding: EdgeInsets.symmetric(vertical: 12.h),
+                child: Text("No sub-categories available", style: TextStyle(color: Colors.grey, fontSize: 14.sp)),
               );
             }
             return SizedBox(
-              height: 100,
+              height: 100.h,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: controller.moreCategories.length,
-                separatorBuilder: (_, _2) => const SizedBox(width: 15),
+                separatorBuilder: (_, _2) => SizedBox(width: 15.w),
                 itemBuilder: (context, index) {
                   final cat = controller.moreCategories[index];
                   return Column(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(12),
+                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF9F9F9),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(12.r),
                           border: Border.all(color: Colors.grey.shade200),
                         ),
                         child: const Icon(Icons.category, color: Color(0xFF6CA34D)),
                       ),
-                      const SizedBox(height: 5),
+                      SizedBox(height: 5.h),
                       Text(
                         cat.title ?? '',
-                        style: const TextStyle(fontSize: 12),
+                        style: TextStyle(fontSize: 12.sp),
                         textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -340,43 +341,43 @@ class RecommendedHelpersSection extends GetView<HomeController> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             "Recommended Helpers",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 15),
+          SizedBox(height: 15.h),
           Obx(() {
             if (controller.isLoadingHelpers.value) {
-              return const Center(child: Padding(
-                padding: EdgeInsets.all(16),
-                child: CircularProgressIndicator(),
+              return Center(child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                child: const CircularProgressIndicator(),
               ));
             }
             if (controller.recommendedHelpers.isEmpty) {
-              return const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Text("No recommendations yet", style: TextStyle(color: Colors.grey)),
+              return Padding(
+                padding: EdgeInsets.symmetric(vertical: 12.h),
+                child: const Text("No recommendations yet", style: TextStyle(color: Colors.grey)),
               );
             }
             return ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: controller.recommendedHelpers.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 10),
+              separatorBuilder: (context, index) => SizedBox(height: 10.h),
               itemBuilder: (context, index) {
                 final helper = controller.recommendedHelpers[index];
                 final double score = ((helper.rating ?? 0) * 0.4) +
                     (((helper.totalTasks ?? 0) > 20 ? 4.0 : 2.5) * 0.3) +
                     (((helper.distance ?? 10) < 5 ? 4.0 : 2.5) * 0.3);
                 return Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(color: Colors.grey.shade200),
                     boxShadow: [
                       BoxShadow(
@@ -395,20 +396,20 @@ class RecommendedHelpersSection extends GetView<HomeController> {
                           style: const TextStyle(color: Color(0xFF6CA34D), fontWeight: FontWeight.bold),
                         ),
                       ),
-                      const SizedBox(width: 15),
+                      SizedBox(width: 15.w),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(helper.companyName ?? 'Helper', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                            const SizedBox(height: 4),
+                            Text(helper.companyName ?? 'Helper', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp)),
+                            SizedBox(height: 4.h),
                             Row(
                               children: [
-                                const Icon(Icons.star, size: 14, color: Colors.amber),
-                                const SizedBox(width: 4),
+                                Icon(Icons.star, size: 14.sp, color: Colors.amber),
+                                SizedBox(width: 4.w),
                                 Text(
                                   "${(helper.rating ?? 0).toStringAsFixed(1)}  •  Smart Score: ${score.toStringAsFixed(2)}",
-                                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                                  style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600),
                                 ),
                               ],
                             )
@@ -434,21 +435,21 @@ class RecentActivitySection extends GetView<HomeController> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             "Recent Activity",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 15),
+          SizedBox(height: 15.h),
           Obx(() {
             final activities = controller.activityData.value?.recentActivities ?? [];
             if (activities.isEmpty) {
-              return const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Text("No recent activity", style: TextStyle(color: Colors.grey, fontSize: 14)),
+              return Padding(
+                padding: EdgeInsets.symmetric(vertical: 12.h),
+                child: Text("No recent activity", style: TextStyle(color: Colors.grey, fontSize: 14.sp)),
               );
             }
             return ListView.builder(
@@ -460,15 +461,15 @@ class RecentActivitySection extends GetView<HomeController> {
                 return ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
                     decoration: BoxDecoration(
                       color: Colors.blue.shade50,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.history, color: Colors.blue, size: 20),
+                    child: Icon(Icons.history, color: Colors.blue, size: 20.sp),
                   ),
-                  title: Text(activity.title ?? '', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                  subtitle: Text(activity.timestamp ?? '', style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+                  title: Text(activity.title ?? '', style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500)),
+                  subtitle: Text(activity.timestamp ?? '', style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600)),
                 );
               },
             );

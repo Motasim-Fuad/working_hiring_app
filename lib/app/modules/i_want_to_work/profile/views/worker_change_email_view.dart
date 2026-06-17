@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -15,32 +16,32 @@ class WorkerChangeEmailView extends GetView<WorkerProfileController> {
       backgroundColor: Colors.white,
       appBar: CustomAppBar(title: AppStrings.email.tr, showLeading: true),
       body: Padding(
-        padding: const EdgeInsets.all(24.0),
+        padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 24.0.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               "Change email address", // Or AppStrings.changeEmail.tr if available, checking implementation plan... using hardcoded for now or adding to strings if rigorous
-              style: const TextStyle(
-                fontSize: 20,
+              style: TextStyle(
+                fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
               decoration: BoxDecoration(
                 border: Border.all(color: AppColors.border),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(12.r),
               ),
               child: TextField(
                 controller: controller.emailController,
                 decoration: InputDecoration.collapsed(
                   hintText: AppStrings.email.tr,
-                  hintStyle: const TextStyle(
+                  hintStyle: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 16,
+                    fontSize: 16.sp,
                   ),
                 ),
               ),
@@ -50,7 +51,7 @@ class WorkerChangeEmailView extends GetView<WorkerProfileController> {
               text: AppStrings.update.tr,
               onPressed: controller.updateEmail,
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20.h),
           ],
         ),
       ),

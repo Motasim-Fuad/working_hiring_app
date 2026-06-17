@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -26,9 +27,9 @@ class EditProfileView extends GetView<ProfileController> {
         ),
         title: Text(
           AppStrings.profile.tr,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textPrimary,
-            fontSize: 18,
+            fontSize: 18.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -43,9 +44,9 @@ class EditProfileView extends GetView<ProfileController> {
           GestureDetector(
             onTap: () => Get.to(() => const ChangePhotoView()),
             child: Padding(
-              padding: const EdgeInsets.only(right: 20),
+              padding: EdgeInsets.only(right: 20.w),
               child: CircleAvatar(
-                radius: 16,
+                radius: 16.r,
                 backgroundColor: Colors.grey[200],
                 child: const Icon(
                   Icons.person,
@@ -57,9 +58,9 @@ class EditProfileView extends GetView<ProfileController> {
           // GestureDetector(
           //   onTap: () => Get.to(() => const ChangePhotoView()),
           //   child: Padding(
-          //     padding: const EdgeInsets.only(right: 20),
+          //     padding: EdgeInsets.only(right: 20.w),
           //     child: CircleAvatar(
-          //       radius: 16,
+          //       radius: 16.r,
           //       backgroundColor: Colors.grey[200],
           //       child: const Icon(
           //         Icons.person,
@@ -71,14 +72,14 @@ class EditProfileView extends GetView<ProfileController> {
         ],
       ),
       body: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
         child: Column(
           children: [
             GestureDetector(
               onTap: () => Get.to(() => const ChangePhotoView()),
               child: _buildDetailRow(AppStrings.photo.tr, isPhoto: true),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             GestureDetector(
               onTap: () => Get.to(() => const ChangeNameView()),
               child: _buildDetailRow(
@@ -86,7 +87,7 @@ class EditProfileView extends GetView<ProfileController> {
                 value: controller.nameController.text,
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             GestureDetector(
               onTap: () => Get.to(() => const ChangeEmailView()),
               child: _buildDetailRow(
@@ -94,7 +95,7 @@ class EditProfileView extends GetView<ProfileController> {
                 value: controller.emailController.text,
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             GestureDetector(
               onTap: () => Get.to(() => const ChangePhoneView()),
               child: _buildDetailRow(
@@ -102,7 +103,7 @@ class EditProfileView extends GetView<ProfileController> {
                 value: controller.phoneController.text,
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             GestureDetector(
               onTap: () => Get.to(() => const ChangeCityView()),
               child: _buildDetailRow(
@@ -122,25 +123,25 @@ class EditProfileView extends GetView<ProfileController> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.bold,
-            fontSize: 16,
+            fontSize: 16.sp,
             color: AppColors.textPrimary,
           ),
         ),
         if (isPhoto)
           Obx(
             () => CircleAvatar(
-              radius: 20,
+              radius: 20.r,
               backgroundImage: controller.displayPhoto,
             ),
           )
         else
           Text(
             value ?? "",
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 14,
+              fontSize: 14.sp,
             ),
           ),
       ],

@@ -94,11 +94,10 @@ class ApiUrl {
 
   // ==================== Chat ====================
   static const startChat = "/room/start-chat/";
-  static const allRooms = "/room/";
   static const customerRooms = "/room/customer/";
   static const providerRooms = "/room/provider/";
-  // GET /room/{room_pk}/message/ — room_pk is the integer ChatRoom ID
-  static String roomMessages(int roomId) => "/room/$roomId/message/";
+  // GET /room/{room_pk}/message/ — room_pk is the integer ChatRoom id, not UUID
+  static String roomMessages(int roomPk) => "/room/$roomPk/message/";
 
   // ==================== Notifications ====================
   static const notifications = "/notifications/";

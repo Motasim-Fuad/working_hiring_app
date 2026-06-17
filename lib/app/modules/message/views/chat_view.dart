@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/custom_appBar/custom_app_bar.dart';
@@ -34,42 +35,42 @@ void showCounterOfferBottomSheet(
 
   Get.bottomSheet(
     Container(
-      padding: const EdgeInsets.all(24),
-      decoration: const BoxDecoration(
+      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
+      decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
       ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               "Enter Counteroffer",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 8),
-            const Text(
+            SizedBox(height: 8.h),
+            Text(
               "Propose a new budget to the other party.",
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 14.sp),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             TextField(
               controller: priceController,
               keyboardType: TextInputType.number,
               autofocus: true,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 24.sp, fontWeight: FontWeight.bold),
               decoration: InputDecoration(
                 prefixText: r"$ ",
                 filled: true,
                 fillColor: const Color(0xFFF5F5F5),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                   borderSide: BorderSide.none,
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             Obx(() {
               final fee = budgetAmount.value * 0.20;
               final net = budgetAmount.value - fee;
@@ -78,40 +79,40 @@ void showCounterOfferBottomSheet(
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         "Platform Fee (20%):",
                         style: TextStyle(
                           color: AppColors.textSecondary,
-                          fontSize: 13,
+                          fontSize: 13.sp,
                         ),
                       ),
                       Text(
                         "-\$${fee.toStringAsFixed(2)}",
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Colors.red,
-                          fontSize: 13,
+                          fontSize: 13.sp,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8.h),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         "Net Amount:",
                         style: TextStyle(
                           color: AppColors.textPrimary,
-                          fontSize: 14,
+                          fontSize: 14.sp,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
                         "\$${net.toStringAsFixed(2)}",
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.primary,
-                          fontSize: 16,
+                          fontSize: 16.sp,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -120,16 +121,16 @@ void showCounterOfferBottomSheet(
                 ],
               );
             }),
-            const SizedBox(height: 24),
-            const Text(
+            SizedBox(height: 24.h),
+            Text(
               "Message / Description",
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 14.sp,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h),
             TextField(
               controller: messageController,
               maxLines: 4,
@@ -138,12 +139,12 @@ void showCounterOfferBottomSheet(
                 filled: true,
                 fillColor: const Color(0xFFF5F5F5),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                   borderSide: BorderSide.none,
                 ),
               ),
             ),
-            const SizedBox(height: 32),
+            SizedBox(height: 32.h),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -163,17 +164,17 @@ void showCounterOfferBottomSheet(
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  padding: EdgeInsets.symmetric(vertical: 12.h),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   "Send Counter",
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
-                    fontSize: 16,
+                    fontSize: 16.sp,
                   ),
                 ),
               ),
@@ -246,7 +247,7 @@ class _ChatViewState extends State<ChatView> {
                 );
               }
               return ListView.builder(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                 itemCount: messageList.length,
                 itemBuilder: (context, index) =>
                     _buildMessageBubble(context, messageList[index]),
@@ -261,7 +262,7 @@ class _ChatViewState extends State<ChatView> {
 
   Widget _buildTopProfileSection() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -278,7 +279,7 @@ class _ChatViewState extends State<ChatView> {
           Row(
             children: [
               CircleAvatar(
-                radius: 20,
+                radius: 20.r,
                 backgroundColor: Colors.grey.shade200,
                 backgroundImage: _chat.avatar.isNotEmpty
                     ? NetworkImage(_chat.avatar)
@@ -287,15 +288,15 @@ class _ChatViewState extends State<ChatView> {
                     ? const Icon(Icons.person, color: Colors.grey)
                     : null,
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12.w),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     _chat.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 16,
+                      fontSize: 16.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -319,16 +320,16 @@ class _ChatViewState extends State<ChatView> {
 
             return Column(
               children: [
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  padding: EdgeInsets.symmetric(vertical: 4.h),
                   alignment: Alignment.center,
-                  child: const Text(
+                  child: Text(
                     "STATUS: WAITING FOR RESPONSE",
                     style: TextStyle(
                       color: Colors.grey,
-                      fontSize: 10,
+                      fontSize: 10.sp,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.1,
                     ),
@@ -382,23 +383,23 @@ class _ChatViewState extends State<ChatView> {
     return Align(
       alignment: msg.isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
+        margin: EdgeInsets.only(bottom: 16.h),
         constraints: BoxConstraints(maxWidth: Get.width * 0.75),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         decoration: BoxDecoration(
           color: msg.isMe ? const Color(0xFFF2FBF0) : const Color(0xFFF5F5F5),
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(16),
-            topRight: const Radius.circular(16),
-            bottomLeft: msg.isMe ? const Radius.circular(16) : Radius.zero,
-            bottomRight: msg.isMe ? Radius.zero : const Radius.circular(16),
+            topLeft: Radius.circular(16.r),
+            topRight: Radius.circular(16.r),
+            bottomLeft: msg.isMe ? Radius.circular(16.r) : Radius.zero,
+            bottomRight: msg.isMe ? Radius.zero : Radius.circular(16.r),
           ),
         ),
         child: Text(
           msg.text,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textPrimary,
-            fontSize: 15,
+            fontSize: 15.sp,
             height: 1.4,
           ),
         ),
@@ -409,7 +410,7 @@ class _ChatViewState extends State<ChatView> {
   Widget _buildInputArea() {
     return SafeArea(
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
         decoration: const BoxDecoration(
           color: Colors.white,
           border: Border(top: BorderSide(color: AppColors.border)),
@@ -420,7 +421,7 @@ class _ChatViewState extends State<ChatView> {
               child: Container(
                 decoration: BoxDecoration(
                   color: const Color(0xFFF9F9F9),
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(24.r),
                   border: Border.all(color: AppColors.border),
                 ),
                 child: Obx(() {
@@ -435,21 +436,21 @@ class _ChatViewState extends State<ChatView> {
                           ? "Chat deactivated"
                           : "Type a message...",
                       border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 10.h,
                       ),
                     ),
                   );
                 }),
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8.w),
             CircleAvatar(
               backgroundColor: const Color(0xFF6A9B5D),
-              radius: 22,
+              radius: 22.r,
               child: IconButton(
-                icon: const Icon(Icons.send, color: Colors.white, size: 18),
+                icon: Icon(Icons.send, color: Colors.white, size: 18.sp),
                 onPressed: _sendMessage,
               ),
             ),
@@ -525,11 +526,11 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
     return Align(
       alignment: isSender ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
+        margin: EdgeInsets.only(bottom: 16.h),
         width: Get.width * 0.88,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r),
           border: Border.all(color: AppColors.border),
           boxShadow: [
             BoxShadow(
@@ -544,36 +545,36 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
             // Header
             Container(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
               decoration: BoxDecoration(
                 color: headerBgColor,
                 borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(16)),
+                    BorderRadius.vertical(top: Radius.circular(16.r)),
                 border: const Border(
                     bottom: BorderSide(color: AppColors.border)),
               ),
               child: Row(
                 children: [
-                  Icon(headerIcon, size: 18, color: iconColor),
-                  const SizedBox(width: 8),
+                  Icon(headerIcon, size: 18.sp, color: iconColor),
+                  SizedBox(width: 8.w),
                   Text(headerText,
                       style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 12,
+                          fontSize: 12.sp,
                           color: headerTextColor,
                           letterSpacing: 0.5)),
                   const Spacer(),
                   if (isPending)
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 8.w, vertical: 4.h),
                       decoration: BoxDecoration(
                           color: Colors.white54,
-                          borderRadius: BorderRadius.circular(12)),
+                          borderRadius: BorderRadius.circular(12.r)),
                       child: Text(
                           isSender ? "SENT" : "WAITING",
                           style: TextStyle(
-                              fontSize: 10,
+                              fontSize: 10.sp,
                               fontWeight: FontWeight.bold,
                               color: headerTextColor)),
                     ),
@@ -583,7 +584,7 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
 
             // Body
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -591,35 +592,35 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        height: 50,
-                        width: 50,
+                        height: 50.h,
+                        width: 50.w,
                         decoration: BoxDecoration(
                             color: Colors.grey.shade200,
-                            borderRadius: BorderRadius.circular(10)),
-                        child: const Icon(Icons.build_circle,
-                            color: Colors.grey, size: 30),
+                            borderRadius: BorderRadius.circular(10.r)),
+                        child: Icon(Icons.build_circle,
+                            color: Colors.grey, size: 30.sp),
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: 12.w),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                                 widget.msg.taskTitle ?? 'Task Details',
-                                style: const TextStyle(
+                                style: TextStyle(
                                     fontWeight: FontWeight.w700,
-                                    fontSize: 16)),
-                            const SizedBox(height: 4),
+                                    fontSize: 16.sp)),
+                            SizedBox(height: 4.h),
                             Row(
                               children: [
-                                const Icon(Icons.star,
-                                    size: 16, color: Colors.amber),
-                                const SizedBox(width: 4),
+                                Icon(Icons.star,
+                                    size: 16.sp, color: Colors.amber),
+                                SizedBox(width: 4.w),
                                 Text(
                                     widget.msg.clientRating?.toString() ??
                                         "—",
                                     style: TextStyle(
-                                        fontSize: 13,
+                                        fontSize: 13.sp,
                                         color: Colors.grey.shade700,
                                         fontWeight: FontWeight.w600)),
                               ],
@@ -629,12 +630,12 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
 
                   if (isTimeChange) ...[
                     _infoRow(Icons.history, "Old Time: ${widget.msg.timeSlot}",
                         strike: true),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6.h),
                     _infoRow(Icons.update,
                         "New Time: ${widget.msg.proposedTimeSlot}"),
                   ] else ...[
@@ -643,21 +644,21 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                         "${widget.msg.date?.toString().split(' ')[0] ?? 'Date'} @ ${widget.msg.timeSlot ?? ''}"),
                   ],
 
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6.h),
                   _infoRow(Icons.location_on_outlined,
                       widget.msg.address ?? "Location"),
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6.h),
                   _infoRow(Icons.payments_outlined,
                       "Budget: \$${price.toStringAsFixed(0)}",
                       isBold: true),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
 
-                  const Text("Job Description",
+                  Text("Job Description",
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 12.sp,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textSecondary)),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4.h),
                   Text(
                     widget.msg.description ?? "Please review details.",
                     maxLines: _isExpanded ? null : 2,
@@ -665,7 +666,7 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                         ? TextOverflow.visible
                         : TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 13.sp,
                         color: Colors.grey.shade700,
                         height: 1.4),
                   ),
@@ -673,29 +674,29 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                     onTap: () =>
                         setState(() => _isExpanded = !_isExpanded),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      padding: EdgeInsets.symmetric(vertical: 4.h),
                       child: Text(
                           _isExpanded ? "See less" : "See more",
-                          style: const TextStyle(
+                          style: TextStyle(
                               color: AppColors.primary,
                               fontWeight: FontWeight.bold,
-                              fontSize: 13)),
+                              fontSize: 13.sp)),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
 
                   if (hasCounterMsg)
                     Container(
-                      margin: const EdgeInsets.only(bottom: 16),
+                      margin: EdgeInsets.only(bottom: 16.h),
                       width: double.infinity,
-                      padding: const EdgeInsets.all(14),
+                      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
                       decoration: BoxDecoration(
                         color: isSender
                             ? Colors.blue.shade50
                             : (isTimeChange
                                 ? Colors.purple.shade50
                                 : Colors.orange.shade50),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(12.r),
                         border: Border(
                           left: BorderSide(
                               color: isSender
@@ -720,18 +721,18 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                                     : "Message from Worker:"),
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                fontSize: 13,
+                                fontSize: 13.sp,
                                 color: isSender
                                     ? Colors.blue.shade900
                                     : (isTimeChange
                                         ? Colors.purple.shade900
                                         : Colors.orange.shade900)),
                           ),
-                          const SizedBox(height: 8),
+                          SizedBox(height: 8.h),
                           Text(
                             "\"${widget.msg.counterMessage}\"",
-                            style: const TextStyle(
-                                fontSize: 14,
+                            style: TextStyle(
+                                fontSize: 14.sp,
                                 color: Colors.black87,
                                 fontStyle: FontStyle.italic,
                                 height: 1.4),
@@ -756,7 +757,7 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                                     const Color(0xFF4CAF50),
                                     () => widget.controller
                                         .onAcceptQuote(widget.msg, widget.chat))),
-                            const SizedBox(width: 10),
+                            SizedBox(width: 10.w),
                             Expanded(
                                 child: _actionBtn(
                                     "Counter / Change",
@@ -769,7 +770,7 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                                         currentRole))),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        SizedBox(height: 8.h),
                         _actionBtn(
                             "Decline",
                             Colors.white,
@@ -799,14 +800,14 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
   Widget _statusBanner(String text, Color color) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
       decoration: BoxDecoration(
           color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(8)),
+          borderRadius: BorderRadius.circular(8.r)),
       child: Text(text,
           textAlign: TextAlign.center,
           style: TextStyle(
-              color: color, fontWeight: FontWeight.bold, fontSize: 12)),
+              color: color, fontWeight: FontWeight.bold, fontSize: 12.sp)),
     );
   }
 
@@ -819,12 +820,12 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
         style: ElevatedButton.styleFrom(
           backgroundColor: isOutlined ? Colors.white : color,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: EdgeInsets.symmetric(vertical: 12.h),
           side: isOutlined
               ? BorderSide(color: textColor ?? Colors.grey.shade400)
               : null,
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
         ),
         child: Text(label,
             style: TextStyle(
@@ -832,7 +833,7 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                     ? (textColor ?? Colors.black87)
                     : Colors.white,
                 fontWeight: FontWeight.bold,
-                fontSize: 14)),
+                fontSize: 14.sp)),
       ),
     );
   }
@@ -840,20 +841,20 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
   Widget _infoRow(IconData icon, String text,
       {bool isBold = false, bool strike = false}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: EdgeInsets.only(bottom: 6.h),
       child: Row(
         children: [
           Icon(icon,
-              size: 15,
+              size: 15.sp,
               color: isBold ? Colors.black87 : AppColors.textSecondary),
-          const SizedBox(width: 8),
+          SizedBox(width: 8.w),
           Expanded(
               child: Text(text,
                   style: TextStyle(
                       color: isBold
                           ? Colors.black87
                           : AppColors.textSecondary,
-                      fontSize: 14,
+                      fontSize: 14.sp,
                       fontWeight:
                           isBold ? FontWeight.bold : FontWeight.normal,
                       decoration: strike
@@ -898,36 +899,36 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
     return Align(
       alignment: Alignment.center,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 24, top: 8),
+        margin: EdgeInsets.only(bottom: 24.h, top: 8.h),
         width: Get.width * 0.9,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r),
           border: Border.all(color: const Color(0xFF4CAF50), width: 1.5),
         ),
         child: Column(
           children: [
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: const BoxDecoration(
-                color: Color(0xFFE8F5E9),
+              padding: EdgeInsets.symmetric(vertical: 10.h),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE8F5E9),
                 borderRadius:
-                    BorderRadius.vertical(top: Radius.circular(15)),
+                    BorderRadius.vertical(top: Radius.circular(15.r)),
               ),
               child: Text(
                 isPaid ? "STATUS: PAID SECURELY" : "STATUS: AWAITING PAYMENT",
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Color(0xFF2E7D32),
+                style: TextStyle(
+                  color: const Color(0xFF2E7D32),
                   fontWeight: FontWeight.bold,
-                  fontSize: 13,
+                  fontSize: 13.sp,
                   letterSpacing: 1.2,
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -935,37 +936,37 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        height: 60,
-                        width: 60,
+                        height: 60.h,
+                        width: 60.w,
                         decoration: BoxDecoration(
                             color: Colors.grey.shade200,
-                            borderRadius: BorderRadius.circular(12)),
-                        child: const Icon(Icons.build_circle,
-                            color: Colors.grey, size: 36),
+                            borderRadius: BorderRadius.circular(12.r)),
+                        child: Icon(Icons.build_circle,
+                            color: Colors.grey, size: 36.sp),
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: 12.w),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               widget.msg.taskTitle ?? 'Task Details',
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 16,
+                                  fontSize: 16.sp,
                                   color: AppColors.textPrimary),
                             ),
-                            const SizedBox(height: 4),
+                            SizedBox(height: 4.h),
                             Row(
                               children: [
-                                const Icon(Icons.star,
-                                    size: 16, color: Colors.amber),
-                                const SizedBox(width: 4),
+                                Icon(Icons.star,
+                                    size: 16.sp, color: Colors.amber),
+                                SizedBox(width: 4.w),
                                 Text(
                                     widget.msg.clientRating?.toString() ??
                                         "—",
                                     style: TextStyle(
-                                        fontSize: 13,
+                                        fontSize: 13.sp,
                                         color: Colors.grey.shade700,
                                         fontWeight: FontWeight.w600)),
                               ],
@@ -975,39 +976,39 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
-                  const Text("JOB SUMMARY",
+                  SizedBox(height: 20.h),
+                  Text("JOB SUMMARY",
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 12.sp,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textSecondary)),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
                     decoration: BoxDecoration(
                         color: const Color(0xFFF9F9F9),
-                        borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12.r)),
                     child: Column(
                       children: [
                         _summaryItem("Category:",
                             widget.msg.category ?? "General"),
-                        const SizedBox(height: 8),
+                        SizedBox(height: 8.h),
                         _summaryItem("Date:",
                             widget.msg.date?.toString().split(' ')[0] ??
                                 "Date Not Set"),
-                        const SizedBox(height: 8),
+                        SizedBox(height: 8.h),
                         _summaryItem(
                             "Duration:", widget.msg.duration ?? "—"),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  const Text("Job Description",
+                  SizedBox(height: 16.h),
+                  Text("Job Description",
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 12.sp,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textSecondary)),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4.h),
                   Text(
                     widget.msg.description ?? "No description provided.",
                     maxLines: _isExpanded ? null : 2,
@@ -1015,7 +1016,7 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                         ? TextOverflow.visible
                         : TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 13.sp,
                         color: Colors.grey.shade700,
                         height: 1.4),
                   ),
@@ -1023,50 +1024,50 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                     onTap: () =>
                         setState(() => _isExpanded = !_isExpanded),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      padding: EdgeInsets.symmetric(vertical: 4.h),
                       child: Text(
                           _isExpanded ? "See less" : "See more",
-                          style: const TextStyle(
+                          style: TextStyle(
                               color: AppColors.primary,
                               fontWeight: FontWeight.bold,
-                              fontSize: 13)),
+                              fontSize: 13.sp)),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                     decoration: BoxDecoration(
                         border: Border.all(color: Colors.grey.shade300),
-                        borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12.r)),
                     child: Center(
                       child: Text(
                         "Final Price: \$${total.toStringAsFixed(2)}",
-                        style: const TextStyle(
-                            fontSize: 22,
+                        style: TextStyle(
+                            fontSize: 22.sp,
                             fontWeight: FontWeight.bold,
                             color: AppColors.textPrimary),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
 
                   if (!isPaid) ...[
                     Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
                       decoration: BoxDecoration(
                           color: const Color(0xFFFFF8E1),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(8.r),
                           border: Border.all(
                               color: const Color(0xFFFFECB3))),
-                      child: const Text(
+                      child: Text(
                         "Cancellation Policy: Full refund if cancelled 24h before job start; 50% refund after 24h.",
                         style: TextStyle(
-                            fontSize: 12, color: Color(0xFF795548)),
+                            fontSize: 12.sp, color: const Color(0xFF795548)),
                         textAlign: TextAlign.center,
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: 24.h),
                     if (widget.isClient) ...[
                       SizedBox(
                         width: double.infinity,
@@ -1076,19 +1077,19 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF4CAF50),
                             padding:
-                                const EdgeInsets.symmetric(vertical: 14),
+                                EdgeInsets.symmetric(vertical: 14.h),
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12)),
+                                borderRadius: BorderRadius.circular(12.r)),
                             elevation: 0,
                           ),
-                          child: const Text("Pay and Confirm",
+                          child: Text("Pay and Confirm",
                               style: TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 17)),
+                                  fontSize: 17.sp)),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12.h),
                       Center(
                         child: TextButton(
                           onPressed: () => widget.controller
@@ -1104,24 +1105,24 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                   ] else ...[
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(16),
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                       decoration: BoxDecoration(
                           color: Colors.green.shade50,
-                          borderRadius: BorderRadius.circular(12)),
-                      child: const Row(
+                          borderRadius: BorderRadius.circular(12.r)),
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.check_circle, color: Colors.green),
-                          SizedBox(width: 8),
+                          const Icon(Icons.check_circle, color: Colors.green),
+                          SizedBox(width: 8.w),
                           Text("Payment Completed",
                               style: TextStyle(
                                   color: Colors.green,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 16)),
+                                  fontSize: 16.sp)),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16.h),
                     if (!widget.isClient && widget.msg.orderId != null)
                       SizedBox(
                         width: double.infinity,
@@ -1131,15 +1132,15 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             padding:
-                                const EdgeInsets.symmetric(vertical: 12),
+                                EdgeInsets.symmetric(vertical: 12.h),
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12)),
+                                borderRadius: BorderRadius.circular(12.r)),
                           ),
-                          child: const Text("Set Hours",
+                          child: Text("Set Hours",
                               style: TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 16)),
+                                  fontSize: 16.sp)),
                         ),
                       ),
                   ],
@@ -1157,15 +1158,15 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: const TextStyle(
-                fontSize: 14,
+            style: TextStyle(
+                fontSize: 14.sp,
                 color: AppColors.textSecondary,
                 fontWeight: FontWeight.w500)),
-        const SizedBox(width: 8),
+        SizedBox(width: 8.w),
         Expanded(
             child: Text(text,
-                style: const TextStyle(
-                    fontSize: 14,
+                style: TextStyle(
+                    fontSize: 14.sp,
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w600))),
       ],
@@ -1200,10 +1201,10 @@ class _PaymentCompletedCardWidgetState
         Get.find<MainController>().activePhase.value == 1;
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 12),
+      margin: EdgeInsets.symmetric(vertical: 12.h),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: const Color(0xFFE0E0E0)),
         boxShadow: [
           BoxShadow(
@@ -1217,25 +1218,25 @@ class _PaymentCompletedCardWidgetState
         children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: const BoxDecoration(
-              color: Color(0xFFE8F5E9),
+            padding: EdgeInsets.symmetric(vertical: 10.h),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE8F5E9),
               borderRadius:
-                  BorderRadius.vertical(top: Radius.circular(15)),
+                  BorderRadius.vertical(top: Radius.circular(15.r)),
             ),
-            child: const Center(
+            child: Center(
               child: Text(
                 "STATUS: PAID SECURELY",
                 style: TextStyle(
-                    color: Color(0xFF2E7D32),
+                    color: const Color(0xFF2E7D32),
                     fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                    fontSize: 12.sp,
                     letterSpacing: 1.1),
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1243,37 +1244,37 @@ class _PaymentCompletedCardWidgetState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      height: 60,
-                      width: 60,
+                      height: 60.h,
+                      width: 60.w,
                       decoration: BoxDecoration(
                           color: Colors.grey.shade200,
-                          borderRadius: BorderRadius.circular(12)),
-                      child: const Icon(Icons.build_circle,
-                          color: Colors.grey, size: 36),
+                          borderRadius: BorderRadius.circular(12.r)),
+                      child: Icon(Icons.build_circle,
+                          color: Colors.grey, size: 36.sp),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12.w),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             widget.msg?.taskTitle ?? 'Task Details',
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                fontSize: 16,
+                                fontSize: 16.sp,
                                 color: AppColors.textPrimary),
                           ),
-                          const SizedBox(height: 4),
+                          SizedBox(height: 4.h),
                           Row(
                             children: [
-                              const Icon(Icons.star,
-                                  size: 16, color: Colors.amber),
-                              const SizedBox(width: 4),
+                              Icon(Icons.star,
+                                  size: 16.sp, color: Colors.amber),
+                              SizedBox(width: 4.w),
                               Text(
                                   widget.msg?.clientRating?.toString() ??
                                       "—",
                                   style: TextStyle(
-                                      fontSize: 13,
+                                      fontSize: 13.sp,
                                       color: Colors.grey.shade700,
                                       fontWeight: FontWeight.w600)),
                             ],
@@ -1283,33 +1284,33 @@ class _PaymentCompletedCardWidgetState
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20.h),
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
                   decoration: BoxDecoration(
                       color: const Color(0xFFF5F5F5),
-                      borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12.r)),
                   child: Column(
                     children: [
                       _summaryRow(Icons.work_outline,
                           "Category: ${widget.msg?.category ?? "—"}"),
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8.h),
                       _summaryRow(
                           Icons.calendar_today_outlined,
                           "Date: ${widget.msg?.date?.toString().split(' ')[0] ?? "—"}"),
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8.h),
                       _summaryRow(Icons.access_time,
                           "Duration: ${widget.msg?.duration ?? "—"}"),
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
-                const Text("Job Description",
+                SizedBox(height: 16.h),
+                Text("Job Description",
                     style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 12.sp,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textSecondary)),
-                const SizedBox(height: 4),
+                SizedBox(height: 4.h),
                 Text(
                   widget.msg?.description ?? "No description provided.",
                   maxLines: _isExpanded ? null : 2,
@@ -1317,56 +1318,56 @@ class _PaymentCompletedCardWidgetState
                       ? TextOverflow.visible
                       : TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 13.sp,
                       color: Colors.grey.shade700,
                       height: 1.4),
                 ),
                 GestureDetector(
                   onTap: () => setState(() => _isExpanded = !_isExpanded),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    padding: EdgeInsets.symmetric(vertical: 4.h),
                     child: Text(
                         _isExpanded ? "See less" : "See more",
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: AppColors.primary,
                             fontWeight: FontWeight.bold,
-                            fontSize: 13)),
+                            fontSize: 13.sp)),
                   ),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20.h),
                 Center(
                   child: Text(
                     "Final Price: \$${total.toStringAsFixed(2)}",
-                    style: const TextStyle(
-                        fontSize: 22,
+                    style: TextStyle(
+                        fontSize: 22.sp,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary),
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 Center(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 8, horizontal: 16),
+                    padding: EdgeInsets.symmetric(
+                        vertical: 8.h, horizontal: 16.w),
                     decoration: BoxDecoration(
                         color: const Color(0xFFE8F5E9),
-                        borderRadius: BorderRadius.circular(100)),
-                    child: const Row(
+                        borderRadius: BorderRadius.circular(100.r)),
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.check_circle,
-                            color: Color(0xFF2E7D32), size: 18),
-                        SizedBox(width: 8),
+                            color: const Color(0xFF2E7D32), size: 18.sp),
+                        SizedBox(width: 8.w),
                         Text("Payment Completed",
                             style: TextStyle(
-                                color: Color(0xFF2E7D32),
+                                color: const Color(0xFF2E7D32),
                                 fontWeight: FontWeight.bold,
-                                fontSize: 14)),
+                                fontSize: 14.sp)),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h),
 
                 // Set Hours — provider only
                 if (!isClientMode && widget.msg?.orderId != null)
@@ -1381,14 +1382,14 @@ class _PaymentCompletedCardWidgetState
                         backgroundColor: const Color(0xFF1A237E),
                         foregroundColor: Colors.white,
                         padding:
-                            const EdgeInsets.symmetric(vertical: 14),
+                            EdgeInsets.symmetric(vertical: 14.h),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                            borderRadius: BorderRadius.circular(12.r)),
                         elevation: 0,
                       ),
-                      child: const Text("Set Hours",
+                      child: Text("Set Hours",
                           style: TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 16)),
+                              fontWeight: FontWeight.bold, fontSize: 16.sp)),
                     ),
                   ),
               ],
@@ -1402,12 +1403,12 @@ class _PaymentCompletedCardWidgetState
   Widget _summaryRow(IconData icon, String text) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: const Color(0xFF757575)),
-        const SizedBox(width: 8),
+        Icon(icon, size: 16.sp, color: const Color(0xFF757575)),
+        SizedBox(width: 8.w),
         Text(text,
-            style: const TextStyle(
+            style: TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: 13,
+                fontSize: 13.sp,
                 fontWeight: FontWeight.w500)),
       ],
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/gestures.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -30,39 +31,39 @@ class SignUpView extends GetView<SignupController> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Form(
             key: controller.signupFormKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h),
                 Text(
                   AppStrings.createAccount.tr,
-                  style: const TextStyle(
-                    fontSize: 28,
+                  style: TextStyle(
+                    fontSize: 28.sp,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h),
                 Row(
                   children: [
                     Text(
                       AppStrings.alreadyHaveAccount.tr,
-                      style: const TextStyle(
-                        fontSize: 16,
+                      style: TextStyle(
+                        fontSize: 16.sp,
                         fontWeight: FontWeight.w400,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    SizedBox(width: 3,),
+                    SizedBox(width: 3.w,),
                     GestureDetector(
                       onTap: () => Get.toNamed(Routes.SIGN_IN),
                       child: Text(
                         AppStrings.signIn.tr,
-                        style: const TextStyle(
-                          fontSize: 16,
+                        style: TextStyle(
+                          fontSize: 16.sp,
                           fontWeight: FontWeight.w400,
                           color: AppColors.primary,
                         ),
@@ -70,7 +71,7 @@ class SignUpView extends GetView<SignupController> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 30),
+                SizedBox(height: 30.h),
 
                 // Name Row
                 Row(
@@ -83,7 +84,7 @@ class SignUpView extends GetView<SignupController> {
                             controller.validateRequired(value, "First Name"),
                       ),
                     ),
-                    const SizedBox(width: 16),
+                    SizedBox(width: 16.w),
                     Expanded(
                       child: CustomTextField(
                         hintText: AppStrings.lastName.tr,
@@ -94,7 +95,7 @@ class SignUpView extends GetView<SignupController> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
 
                 // Email
                 Obx(() => CustomTextField(
@@ -103,11 +104,11 @@ class SignUpView extends GetView<SignupController> {
                   controller: controller.emailController,
                   validator: controller.validateEmail,
                   onChanged: controller.validateEmailRealTime,
-                  suffixIcon: controller.isEmailValid.value 
+                  suffixIcon: controller.isEmailValid.value
                     ? const Icon(Icons.check_circle, color: Colors.green)
                     : null,
                 )),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
 
                 // Password
                 Obx(
@@ -140,12 +141,12 @@ class SignUpView extends GetView<SignupController> {
                       ),
                       if (controller.passwordStrength.value.isNotEmpty)
                         Padding(
-                          padding: const EdgeInsets.only(top: 4, right: 8),
+                          padding: EdgeInsets.only(top: 4.h, right: 8.w),
                           child: Text(
                             controller.passwordStrength.value,
                             style: TextStyle(
                               color: controller.strengthColor.value,
-                              fontSize: 12,
+                              fontSize: 12.sp,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -153,37 +154,37 @@ class SignUpView extends GetView<SignupController> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
 
                 // Phone Number
                 IntlPhoneField(
                   controller: controller.phoneController,
                   decoration: InputDecoration(
                     hintText: AppStrings.phoneHint.tr,
-                    hintStyle: const TextStyle(
+                    hintStyle: TextStyle(
                       color: Colors.black38,
-                      fontSize: 14,
+                      fontSize: 14.sp,
                     ),
                     filled: true,
                     fillColor: Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 16.h,
                     ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(12.r),
                       borderSide: const BorderSide(color: AppColors.border),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(12.r),
                       borderSide: const BorderSide(color: AppColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(12.r),
                       borderSide: const BorderSide(color: AppColors.primary),
                     ),
                     errorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(12.r),
                       borderSide: const BorderSide(color: Colors.red),
                     ),
                   ),
@@ -192,7 +193,7 @@ class SignUpView extends GetView<SignupController> {
                     // Handled automatically by controller.phoneController for the number
                   },
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
 
                 // Location/City Picker
                 InkWell(
@@ -212,14 +213,14 @@ class SignUpView extends GetView<SignupController> {
                     final hasLocation = controller.lat.value.isNotEmpty;
 
                     return Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 16,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 16.h,
                       ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         border: Border.all(color: AppColors.border),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: Row(
                         children: [
@@ -227,7 +228,7 @@ class SignUpView extends GetView<SignupController> {
                             Icons.search,
                             color: AppColors.textSecondary,
                           ),
-                          const SizedBox(width: 12),
+                          SizedBox(width: 12.w),
                           Expanded(
                             child: Text(
                               controller.cityController.text.isNotEmpty
@@ -237,7 +238,7 @@ class SignUpView extends GetView<SignupController> {
                                 color: controller.cityController.text.isNotEmpty
                                     ? AppColors.textPrimary
                                     : Colors.black38,
-                                fontSize: 14,
+                                fontSize: 14.sp,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -252,23 +253,23 @@ class SignUpView extends GetView<SignupController> {
                     );
                   }),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
 
                 // Referral Code (Optional)
                 CustomTextField(
                   hintText: 'Referral Code (Optional)',
                   controller: controller.referralCodeController,
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h),
 
                 // Terms & Conditions
                 Center(
                   child: RichText(
                     textAlign: TextAlign.center,
                     text: TextSpan(
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: 13,
+                        fontSize: 13.sp,
                         height: 1.5,
                       ),
                       children: [
@@ -296,7 +297,7 @@ class SignUpView extends GetView<SignupController> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 30),
+                SizedBox(height: 30.h),
 
                 // Sign Up Button
                 Obx(
@@ -308,14 +309,14 @@ class SignUpView extends GetView<SignupController> {
                     isLoading: controller.isLoading.value,
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h),
 
                 // OR Divider
                 Row(
                   children: [
                     const Expanded(child: Divider()),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
                       child: Text(
                         AppStrings.or.tr,
                         style: const TextStyle(color: AppColors.textSecondary),
@@ -324,7 +325,7 @@ class SignUpView extends GetView<SignupController> {
                     const Expanded(child: Divider()),
                   ],
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h),
 
                 // Social Buttons
                 SocialButton(
@@ -332,14 +333,14 @@ class SignUpView extends GetView<SignupController> {
                   iconPath: AppImages.google,
                   onPressed: () {}, // Add logic later or in controller
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 SocialButton(
                   text: AppStrings.continueWithApple.tr,
                   iconPath: AppImages.apple,
                   onPressed: () {}, // Add logic later or in controller
                 ),
 
-                const SizedBox(height: 40),
+                SizedBox(height: 40.h),
               ],
             ),
           ),

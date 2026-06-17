@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../constants/app_colors.dart';
@@ -49,7 +50,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                 icon: Icon(
                   icons ?? Icons.keyboard_arrow_left,
                   color: AppColors.textPrimary,
-                  size: 30,
+                  size: 30.sp,
                 ),
                 onPressed: onPressed ?? () => Get.back(),
               )

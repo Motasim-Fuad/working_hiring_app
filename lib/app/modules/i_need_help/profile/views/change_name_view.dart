@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -22,32 +23,32 @@ class ChangeNameView extends GetView<ProfileController> {
         ),
         title: Text(
           AppStrings.name.tr,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textPrimary,
-            fontSize: 18,
+            fontSize: 18.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               AppStrings.changeName.tr,
-              style: const TextStyle(
-                fontSize: 20,
+              style: TextStyle(
+                fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             CustomTextField(
               hintText: AppStrings.firstName.tr,
               controller: TextEditingController(text: "Justin"), // Mock split
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             CustomTextField(
               hintText: AppStrings.lastName.tr,
               controller: TextEditingController(text: "Leo"),
@@ -62,9 +63,9 @@ class ChangeNameView extends GetView<ProfileController> {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF6A9B5D),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.symmetric(vertical: 16.h),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(8.r),
                   ),
                 ),
                 child: Text(
@@ -76,7 +77,7 @@ class ChangeNameView extends GetView<ProfileController> {
                 ), // "Save" or "Update"? Design shows "Save".
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20.h),
           ],
         ),
       ),

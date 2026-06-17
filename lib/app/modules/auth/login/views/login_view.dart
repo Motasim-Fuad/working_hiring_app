@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_images.dart';
@@ -28,28 +29,28 @@ class LoginView extends GetView<LoginController> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Form(
             key: controller.loginFormKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h),
                 Text(
                   AppStrings.signIn.tr,
-                  style: const TextStyle(
-                    fontSize: 28,
+                  style: TextStyle(
+                    fontSize: 28.sp,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8.h),
                 Row(
                   children: [
-                    const Text(
+                    Text(
                       'or, ',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 16.sp,
                         color: AppColors.textSecondary,
                       ),
                     ),
@@ -57,8 +58,8 @@ class LoginView extends GetView<LoginController> {
                       onTap: () => Get.toNamed(Routes.SIGN_UP),
                       child: Text(
                         AppStrings.createAccount.tr,
-                        style: const TextStyle(
-                          fontSize: 16,
+                        style: TextStyle(
+                          fontSize: 16.sp,
                           color: AppColors.primary,
                           fontWeight: FontWeight.w500,
                         ),
@@ -66,7 +67,7 @@ class LoginView extends GetView<LoginController> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 40),
+                SizedBox(height: 40.h),
 
                 // Email Field
                 Obx(() => CustomTextField(
@@ -84,7 +85,7 @@ class LoginView extends GetView<LoginController> {
                     ? const Icon(Icons.check_circle, color: Colors.green)
                     : null,
                 )),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
 
                 // Password Field
                 Obx(() => Column(
@@ -115,46 +116,50 @@ class LoginView extends GetView<LoginController> {
                     ),
                     if (controller.passwordStrength.value.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(top: 4, right: 8),
+                        padding: EdgeInsets.only(top: 4.h, right: 8.w),
                         child: Text(
                           controller.passwordStrength.value,
                           style: TextStyle(
                             color: controller.strengthColor.value,
-                            fontSize: 12,
+                            fontSize: 12.sp,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
                   ],
                 )),
-                
-                const SizedBox(height: 8),
+
+                SizedBox(height: 8.h),
                 
                 // Forgot Password & Send OTP Instead Row
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    TextButton(
-                      onPressed: () {
-                        // Navigate to ForgotPasswordView
-                        Get.to(() => const ForgotPasswordView());
-                      },
-                      child: Text(
-                        "Forgot password?",
-                        style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w500),
+                    Flexible(
+                      child: TextButton(
+                        onPressed: () {
+                          // Navigate to ForgotPasswordView
+                          Get.to(() => const ForgotPasswordView());
+                        },
+                        child: Text(
+                          "Forgot password?",
+                          style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w500),
+                        ),
                       ),
                     ),
-                    TextButton(
-                      onPressed: () => Get.to(() => const EmailEntryView()),
-                      child: Text(
-                        "Send OTP instead".tr,
-                        style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
+                    Flexible(
+                      child: TextButton(
+                        onPressed: () => Get.to(() => const EmailEntryView()),
+                        child: Text(
+                          "Send OTP instead".tr,
+                          style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
+                        ),
                       ),
                     ),
                   ],
                 ),
 
-                const SizedBox(height: 40),
+                SizedBox(height: 40.h),
 
                 Obx(() => CustomButton(
                   text: AppStrings.continueText.tr,
@@ -162,13 +167,13 @@ class LoginView extends GetView<LoginController> {
                   isLoading: controller.isPasswordLoginLoading.value,
                 )),
 
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h),
 
                 Row(
                   children: [
                     const Expanded(child: Divider()),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
                       child: Text(
                         AppStrings.or.tr,
                         style: const TextStyle(color: AppColors.textSecondary),
@@ -178,7 +183,7 @@ class LoginView extends GetView<LoginController> {
                   ],
                 ),
 
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h),
 
                 Obx(() => SocialButton(
                   text: AppStrings.continueWithGoogle.tr,
@@ -186,13 +191,13 @@ class LoginView extends GetView<LoginController> {
                   onPressed: controller.isGoogleLoginLoading.value ? () {} : controller.loginWithGoogle,
                   isLoading: controller.isGoogleLoginLoading.value,
                 )),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
                 SocialButton(
                   text: AppStrings.continueWithApple.tr,
                   iconPath: AppImages.apple,
                   onPressed: controller.onAppleSignIn,
                 ),
-                const SizedBox(height: 30),
+                SizedBox(height: 30.h),
               ],
             ),
           ),

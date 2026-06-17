@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/custom_button.dart';
@@ -34,30 +35,30 @@ class ForgotPasswordView extends GetView<PasswordResetController> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Form(
             key: controller.emailFormKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 10),
-                const Text(
+                SizedBox(height: 10.h),
+                Text(
                   "Forgot Password",
                   style: TextStyle(
-                    fontSize: 28,
+                    fontSize: 28.sp,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 8),
-                const Text(
+                SizedBox(height: 8.h),
+                Text(
                   "Enter your email to receive a reset code",
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 16.sp,
                     color: AppColors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 40),
+                SizedBox(height: 40.h),
 
                 // Email Field
                 Obx(() => CustomTextField(
@@ -75,15 +76,15 @@ class ForgotPasswordView extends GetView<PasswordResetController> {
                     ? const Icon(Icons.check_circle, color: Colors.green)
                     : null,
                 )),
-                
-                const SizedBox(height: 40),
+
+                SizedBox(height: 40.h),
 
                 Obx(() => CustomButton(
                   text: "Send Reset OTP",
                   onPressed: controller.isRequestingOtp.value ? () {} : controller.requestResetOtp,
                   isLoading: controller.isRequestingOtp.value,
                 )),
-                const SizedBox(height: 30),
+                SizedBox(height: 30.h),
               ],
             ),
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/app_colors.dart';
 
@@ -22,11 +23,11 @@ class AppLinkButton extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque, // Makes the entire area clickable
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+        padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 2.w),
         child: Text(
           text,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: 14.sp,
             color: color,
             fontWeight: FontWeight.w600,
             decoration: underline ? TextDecoration.underline : TextDecoration.none,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../core/constants/app_strings.dart';
@@ -21,16 +22,16 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          padding: EdgeInsets.symmetric(horizontal: 24.0.w),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 40),
+              SizedBox(height: 40.h),
               Text(
                 AppStrings.tellUsAboutYourself.tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 32,
+                style: TextStyle(
+                  fontSize: 32.sp,
                   fontWeight: FontWeight.bold,
                   color: Colors
                       .black, // Assuming AppColors.textPrimary is black or similar, enforcing black for headers usually
@@ -38,15 +39,15 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
                 ),
               ),
               const Spacer(),
-              
+
               // Redesigned "I NEED HELP" Button
               GestureDetector(
                 onTap: () => controller.selectClientRole(),
                 child: Container(
                   width: Get.width * 0.9,
-                  height: 100,
+                  height: 100.h,
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                      EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [
@@ -56,7 +57,7 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(16.r),
                     boxShadow: [
                       BoxShadow(
                         color: const Color(0xFFF37335).withOpacity(0.3),
@@ -68,15 +69,15 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(12),
+                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.2),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.psychology_alt_outlined,
-                            color: Colors.white, size: 30),
+                        child: Icon(Icons.psychology_alt_outlined,
+                            color: Colors.white, size: 30.sp),
                       ),
-                      const SizedBox(width: 20),
+                      SizedBox(width: 20.w),
                       Expanded(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -84,8 +85,8 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
                           children: [
                             Text(
                               AppStrings.iNeedHelp.tr.toUpperCase(),
-                              style: const TextStyle(
-                                fontSize: 18,
+                              style: TextStyle(
+                                fontSize: 18.sp,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
                                 letterSpacing: 1.2,
@@ -93,29 +94,29 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
                             ),
                             Text(
                               AppStrings.iNeedHelpDesc.tr,
-                              style: const TextStyle(
-                                  fontSize: 13, color: Colors.white70),
+                              style: TextStyle(
+                                  fontSize: 13.sp, color: Colors.white70),
                             ),
                           ],
                         ),
                       ),
-                      const Icon(Icons.arrow_forward_ios,
-                          color: Colors.white70, size: 18),
+                      Icon(Icons.arrow_forward_ios,
+                          color: Colors.white70, size: 18.sp),
                     ],
                   ),
                 ),
               ),
 
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h),
 
               // Redesigned "I WANT TO WORK" Button
               GestureDetector(
                 onTap: () => controller.selectWorkerRole(),
                 child: Container(
                   width: Get.width * 0.9,
-                  height: 100,
+                  height: 100.h,
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                      EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [
@@ -125,7 +126,7 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(16.r),
                     boxShadow: [
                       BoxShadow(
                         color: const Color(0xFF0072FF).withOpacity(0.3),
@@ -137,15 +138,15 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(12),
+                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.2),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.handyman_outlined,
-                            color: Colors.white, size: 30),
+                        child: Icon(Icons.handyman_outlined,
+                            color: Colors.white, size: 30.sp),
                       ),
-                      const SizedBox(width: 20),
+                      SizedBox(width: 20.w),
                       Expanded(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -153,8 +154,8 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
                           children: [
                             Text(
                               AppStrings.iWantToWork.tr.toUpperCase(),
-                              style: const TextStyle(
-                                fontSize: 18,
+                              style: TextStyle(
+                                fontSize: 18.sp,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
                                 letterSpacing: 1.2,
@@ -162,14 +163,14 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
                             ),
                             Text(
                               AppStrings.iWantToWorkDesc.tr,
-                              style: const TextStyle(
-                                  fontSize: 13, color: Colors.white70),
+                              style: TextStyle(
+                                  fontSize: 13.sp, color: Colors.white70),
                             ),
                           ],
                         ),
                       ),
-                      const Icon(Icons.arrow_forward_ios,
-                          color: Colors.white70, size: 18),
+                      Icon(Icons.arrow_forward_ios,
+                          color: Colors.white70, size: 18.sp),
                     ],
                   ),
                 ),
