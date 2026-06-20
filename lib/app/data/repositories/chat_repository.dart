@@ -66,7 +66,8 @@ class ChatRoomModel {
     final lastMessageTimestamp = lastMessageObj?['timestamp']?.toString();
 
     return ChatRoomModel(
-      id: json['id'] as int?,
+      // id: json['id'] as int?,
+      id: json['room_id'] as int? ?? json['id'] as int?,
       uuid: json['uuid'] as String,
       name: name,
       photo: photo,
@@ -208,6 +209,23 @@ class ChatRepository {
         .map((e) => ChatRoomModel.fromJson(e as Map<String, dynamic>, isProviderView: true))
         .toList();
   }
+
+// Optional: If backend supports history by UUID
+  Future<List<ChatMessageModel>> getMessagesByUuid(
+      String uuid, {
+        required String profileType, // 'provider' বা 'customer'
+      }) async {
+    _client.profileType = profileType;
+    final response = await _client.get(
+      url: _fullUrl('${ApiUrl.roomMessagesByUuid(profileType)}?uuid=$uuid'),
+    );
+    final data = parseApiResponse(response);
+    final list = data is List ? data : (data as Map)['results'] as List;
+    return list
+        .map((e) => ChatMessageModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
 
   /// Fetches paginated message history for [roomPk] (integer ChatRoom id).
   Future<List<ChatMessageModel>> getMessages(int roomPk,

@@ -1,5 +1,10 @@
+// ================================================================
+// FILE: custom_offer_controller.dart
+// ================================================================
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../../../data/models/category_model.dart';
 import '../../../../data/repositories/category_repository.dart';
 import '../../../../data/models/order_event.dart';
@@ -35,7 +40,6 @@ class CustomOfferController extends GetxController {
   final Rx<DateTime?> selectedDate = Rx<DateTime?>(null);
   final Rx<TimeOfDay?> selectedTime = Rx<TimeOfDay?>(null);
   final RxDouble budget = 50.0.obs;
-  /// Estimated job hours — sent to backend as `working_hour` (spec §7.2).
   final RxInt workingHour = 1.obs;
   final RxList<String> photos = <String>[].obs;
 
@@ -43,7 +47,6 @@ class CustomOfferController extends GetxController {
   final RxList<CategoryModel> categories = <CategoryModel>[].obs;
   final Rx<CategoryModel?> selectedCategoryModel = Rx<CategoryModel?>(null);
 
-  // Lists matching CreateTaskController structure
   final RxList<String> subCategories = [
     'Furniture Assembly',
     'TV Mounting',
@@ -59,11 +62,9 @@ class CustomOfferController extends GetxController {
       workerName = Get.arguments['workerName'] ?? 'Unknown Worker';
       workerAvatar = Get.arguments['workerAvatar'] ?? '';
       categoryID = Get.arguments['categoryID'] ?? '';
-
       selectedCategory.value = categoryID;
     }
 
-    // Sync budget controller and observable
     budgetController.addListener(() {
       final val = double.tryParse(budgetController.text);
       if (val != null && val != budget.value) {
@@ -78,14 +79,13 @@ class CustomOfferController extends GetxController {
     try {
       final list = await _categoryRepo.getCategories();
       categories.value = list;
-      // Pre-select category by matching the name passed as argument
       if (categoryID.isNotEmpty) {
         final intId = int.tryParse(categoryID);
         if (intId != null) {
           selectedCategoryModel.value = list.firstWhereOrNull((c) => c.id == intId);
         } else {
           selectedCategoryModel.value = list.firstWhereOrNull(
-            (c) => c.title?.toLowerCase() == categoryID.toLowerCase(),
+                (c) => c.title?.toLowerCase() == categoryID.toLowerCase(),
           );
         }
       }
@@ -99,13 +99,12 @@ class CustomOfferController extends GetxController {
 
   void selectSubCategory(String subCategory) {
     selectedSubCategory.value = subCategory;
-    Get.back(); // close bottom sheet
+    Get.back();
   }
 
   Future<void> onSendOffer() async {
     if (taskTitleController.text.isEmpty) {
-      Get.snackbar("Error", "Please fill out the task title",
-          colorText: Colors.red);
+      Get.snackbar("Error", "Please fill out the task title", colorText: Colors.red);
       return;
     }
 
@@ -116,19 +115,17 @@ class CustomOfferController extends GetxController {
 
     final category = selectedCategoryModel.value;
     if (category == null) {
-      Get.snackbar("Error", "Please select a category",
-          colorText: Colors.red);
+      Get.snackbar("Error", "Please select a category", colorText: Colors.red);
       return;
     }
 
     try {
+      // ─── 1. Build the payload ────────────────────────────────────
       final payload = <String, dynamic>{
         'title': taskTitleController.text.trim(),
         'description': detailsController.text.trim(),
         'category': category.id,
-        // Spec §2.2: DecimalField must be sent as a string.
         'amount': budget.value.toStringAsFixed(2),
-        // Spec §7.2: working_hour is required.
         'working_hour': workingHour.value,
         'area': addressController.text.trim(),
         'lat': 0.0,
@@ -138,36 +135,28 @@ class CustomOfferController extends GetxController {
 
       if (selectedDate.value != null) {
         payload['working_date'] =
-            '${selectedDate.value!.year}-${selectedDate.value!.month.toString().padLeft(2, '0')}-${selectedDate.value!.day.toString().padLeft(2, '0')}';
+        '${selectedDate.value!.year}-${selectedDate.value!.month.toString().padLeft(2, '0')}-${selectedDate.value!.day.toString().padLeft(2, '0')}';
       }
       if (selectedTime.value != null) {
         final t = selectedTime.value!;
         payload['working_start_time'] =
-            '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+        '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
       }
 
-      // 1. Create / fetch the chat room FIRST. Spec §8 race: `/order-create/`
-      //    broadcasts `ORDER_CREATED` to chat_{roomUUID} immediately, so the
-      //    room needs to exist before we post the order — otherwise the
-      //    broadcast lands in a room the client never sees over WS. (History
-      //    fetch via GET /room/{id}/message/ in ChatView.initState is the
-      //    fallback that picks it up anyway.)
+      // ─── 2. Create the chat room FIRST ────────────────────────
       final room = await _chatRepo.startChat(int.tryParse(workerID) ?? 0);
 
-      // 2. Ensure MessageController exists and is ready to receive frames.
+      // Ensure MessageController exists
       if (!Get.isRegistered<MessageController>()) {
         Get.put(MessageController(_chatRepo, _orderRepo));
       }
       final msgCtrl = Get.find<MessageController>();
       await msgCtrl.loadRooms();
 
-      // 3. Now create the order — the ORDER_CREATED frame will either land on
-      //    the live WS (if ChatView is already mounted) or come through the
-      //    history fetch when ChatView mounts. The customer's Order list
-      //    refreshes via the bus emission below so the user isn't left
-      //    waiting on whichever delivery path wins.
+      // ─── 3. Create the order ────────────────────────────────────
       final created = await _orderRepo.createOrder(payload);
 
+      // Broadcast to OrderEventBus
       if (Get.isRegistered<OrderEventBus>()) {
         Get.find<OrderEventBus>().emit(OrderEvent(
           id: 0,
@@ -186,7 +175,7 @@ class CustomOfferController extends GetxController {
         ));
       }
 
-      // 4. Find or create the chat in MessageController
+      // ─── 4. Find or create the chat in MessageController ────────
       ChatModel chat;
       try {
         chat = msgCtrl.chats.firstWhere((c) => c.roomUuid == room.uuid);
@@ -202,8 +191,10 @@ class CustomOfferController extends GetxController {
         msgCtrl.chats.add(chat);
       }
 
-      // 5. Add offer message locally for immediate feedback
+      // ─── 5. Add the offer message locally WITH the order ID ────
+      final tempId = -DateTime.now().millisecondsSinceEpoch;
       final offerMsg = MessageModel(
+        id: tempId,
         text: 'Request Form',
         isMe: true,
         time: 'Now',
@@ -219,16 +210,19 @@ class CustomOfferController extends GetxController {
         offerStatus: 'sent',
         jobState: 'sent',
         description: detailsController.text,
+        orderId: created.id,
       );
 
       chat.messages.add(offerMsg);
+      // ✅ Use the public method to sort messages
+      msgCtrl.sortChatMessages(chat);
+      chat.messages.refresh();
 
-      // Close bottom sheet if any
+      // ─── 6. Close bottom sheet and navigate ─────────────────────
       if (Get.isBottomSheetOpen == true) {
         Get.back();
       }
 
-      // Navigate to ChatView
       Get.off(() => ChatView(chat: chat));
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);

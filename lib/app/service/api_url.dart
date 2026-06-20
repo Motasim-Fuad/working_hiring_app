@@ -99,6 +99,8 @@ class ApiUrl {
   // GET /room/{room_pk}/message/ — room_pk is the integer ChatRoom id, not UUID
   static String roomMessages(int roomPk) => "/room/$roomPk/message/";
 
+  static String roomMessagesByUuid(String role) => "/room/$role/message/";
+
   // ==================== Notifications ====================
   static const notifications = "/notifications/";
   static String notificationDetail(int id) => "/notifications/$id/";

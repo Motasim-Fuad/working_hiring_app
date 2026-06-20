@@ -13,6 +13,11 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
         backgroundColor: Colors.white,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.black),
+        // automaticallyImplyLeading: false,
+        // leading: IconButton(
+        //     onPressed: (
+        //     Get.offAllNamed(Routes.MAIN)
+        //     ), icon: Icon(Icons.arrow_back)),
       ),
       backgroundColor: Colors.grey[50],
       body: Obx(() {

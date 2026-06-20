@@ -1,3 +1,7 @@
+// ================================================================
+// FILE: message_controller.dart (Complete)
+// ================================================================
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -11,6 +15,10 @@ import '../../../service/order_event_bus.dart';
 import '../../../service/websocket_service.dart';
 import '../../main/controllers/main_controller.dart';
 
+// ─────────────────────────────────────────────────────────────
+// Enums and Models
+// ─────────────────────────────────────────────────────────────
+
 enum MessageType {
   text,
   offer,
@@ -19,8 +27,6 @@ enum MessageType {
   video,
   audio,
   file,
-  /// System-rendered card for non-negotiation order events
-  /// (work start / completed / cancellation request / time-change / hour-set).
   systemEvent,
 }
 
@@ -31,11 +37,8 @@ class ChatModel {
   final String timeAgo;
   final bool isOnline;
   final bool hasUnread;
-  /// UUID — used for WebSocket connection URL
   final String? roomUuid;
-  /// Integer ID — used for REST API (/room/{id}/message/)
   final int? roomId;
-
   final RxList<MessageModel> messages;
 
   ChatModel({
@@ -68,59 +71,121 @@ class MessageModel {
   String? jobState;
   double? budget;
   double? proposedBudget;
-
   bool isRescheduleRequest;
   DateTime? proposedDate;
   String? proposedTimeSlot;
-
   double? laborCost;
   double? materialsCost;
   String? duration;
   DateTime? quoteExpiryTime;
-
   String? description;
   String? photoUrl;
   double? clientRating;
   String? cancellationReason;
   String? counterMessage;
-
-  /// Populated when message_type is IMAGE/VIDEO/AUDIO/FILE (spec §9.1).
   String? attachmentUrl;
   String? attachmentName;
   int? attachmentSize;
   String? attachmentMime;
-
-  /// Backend order ID — needed to make API calls (accept, counter, cancel, pay).
   final int? orderId;
-
-  /// Raw wire `event_type` (e.g. ORDER_WORK_START, ORDER_COMPLETEL).
-  /// Use this to pick the right card layout for `MessageType.systemEvent`.
   String? eventType;
-
-  /// `OrderChangesRequest.id` from `reference_object` — echoed back as
-  /// `changes_request_id` / `request_id` when responding to cancel,
-  /// time-change, or hour-set events.
   int? changesRequestId;
-
-  /// `changes_type` from `reference_object` (e.g. TIME_AND_DATE, SET_HOUR).
   String? changesType;
-
-  /// Proposed estimated hour for SET_HOUR events.
   int? proposedHour;
-
-  /// Proposed working date as raw string ("2026-06-11") for time-change events.
   String? proposedDateStr;
-
-  /// Proposed working time as raw string ("10:00 AM") for time-change events.
   String? proposedTime;
-
-  /// Free-text message attached to a proposal.
   String? proposedMessage;
-
-  /// 6-digit OTP for `ORDER_WORK_START` (customer side). Lazily populated
-  /// after fetching `GET /order/customer/{id}/` since the event frame
-  /// itself does not carry the OTP.
   String? confirmationOtp;
+
+  /// True if this message is a temporary optimistic placeholder (id < 0)
+  bool get isTemporary => id != null && id! < 0;
+
+  /// Creates a copy of this message with updated fields.
+  MessageModel copyWith({
+    int? id,
+    String? text,
+    bool? isMe,
+    String? senderRole,
+    String? time,
+    MessageType? type,
+    String? taskTitle,
+    String? category,
+    String? address,
+    DateTime? date,
+    String? offerStatus,
+    String? timeSlot,
+    String? jobState,
+    double? budget,
+    double? proposedBudget,
+    bool? isRescheduleRequest,
+    DateTime? proposedDate,
+    String? proposedTimeSlot,
+    double? laborCost,
+    double? materialsCost,
+    String? duration,
+    DateTime? quoteExpiryTime,
+    String? description,
+    String? photoUrl,
+    double? clientRating,
+    String? cancellationReason,
+    String? counterMessage,
+    String? attachmentUrl,
+    String? attachmentName,
+    int? attachmentSize,
+    String? attachmentMime,
+    int? orderId,
+    String? eventType,
+    int? changesRequestId,
+    String? changesType,
+    int? proposedHour,
+    String? proposedDateStr,
+    String? proposedTime,
+    String? proposedMessage,
+    String? confirmationOtp,
+  }) {
+    return MessageModel(
+      id: id ?? this.id,
+      text: text ?? this.text,
+      isMe: isMe ?? this.isMe,
+      senderRole: senderRole ?? this.senderRole,
+      time: time ?? this.time,
+      type: type ?? this.type,
+      taskTitle: taskTitle ?? this.taskTitle,
+      category: category ?? this.category,
+      address: address ?? this.address,
+      date: date ?? this.date,
+      offerStatus: offerStatus ?? this.offerStatus,
+      timeSlot: timeSlot ?? this.timeSlot,
+      jobState: jobState ?? this.jobState,
+      budget: budget ?? this.budget,
+      proposedBudget: proposedBudget ?? this.proposedBudget,
+      isRescheduleRequest: isRescheduleRequest ?? this.isRescheduleRequest,
+      proposedDate: proposedDate ?? this.proposedDate,
+      proposedTimeSlot: proposedTimeSlot ?? this.proposedTimeSlot,
+      laborCost: laborCost ?? this.laborCost,
+      materialsCost: materialsCost ?? this.materialsCost,
+      duration: duration ?? this.duration,
+      quoteExpiryTime: quoteExpiryTime ?? this.quoteExpiryTime,
+      description: description ?? this.description,
+      photoUrl: photoUrl ?? this.photoUrl,
+      clientRating: clientRating ?? this.clientRating,
+      cancellationReason: cancellationReason ?? this.cancellationReason,
+      counterMessage: counterMessage ?? this.counterMessage,
+      attachmentUrl: attachmentUrl ?? this.attachmentUrl,
+      attachmentName: attachmentName ?? this.attachmentName,
+      attachmentSize: attachmentSize ?? this.attachmentSize,
+      attachmentMime: attachmentMime ?? this.attachmentMime,
+      orderId: orderId ?? this.orderId,
+      eventType: eventType ?? this.eventType,
+      changesRequestId: changesRequestId ?? this.changesRequestId,
+      changesType: changesType ?? this.changesType,
+      proposedHour: proposedHour ?? this.proposedHour,
+      proposedDateStr: proposedDateStr ?? this.proposedDateStr,
+      proposedTime: proposedTime ?? this.proposedTime,
+      proposedMessage: proposedMessage ?? this.proposedMessage,
+      confirmationOtp: confirmationOtp ?? this.confirmationOtp,
+    );
+  }
 
   MessageModel({
     this.id,
@@ -172,7 +237,14 @@ class MessageModel {
       this.quoteExpiryTime = quoteExpiryTime;
     }
   }
+
+  @override
+  String toString() => 'MessageModel(id: $id, text: $text, isMe: $isMe, time: $time)';
 }
+
+// ─────────────────────────────────────────────────────────────
+// Main Controller
+// ─────────────────────────────────────────────────────────────
 
 class MessageController extends GetxController {
   final ChatRepository _chatRepo;
@@ -180,13 +252,17 @@ class MessageController extends GetxController {
 
   MessageController(this._chatRepo, this._orderRepo);
 
+  // ─── State ──────────────────────────────────────────────────
+
   final RxList<ChatModel> chats = <ChatModel>[].obs;
   final RxBool isLoadingRooms = false.obs;
   String? _activeRoomUuid;
   ChatModel? _activeChatModel;
 
-  RxBool isDeclined = false.obs;
-  RxBool isJobUnderNegotiation = false.obs;
+  final RxBool isDeclined = false.obs;
+  final RxBool isJobUnderNegotiation = false.obs;
+
+  // ─── Dependencies ───────────────────────────────────────────
 
   MainController get _mainCtrl => Get.find<MainController>();
 
@@ -199,6 +275,8 @@ class MessageController extends GetxController {
   /// Backend profile-type header value ("provider" or "customer").
   String get _profileType => _isProvider ? 'provider' : 'customer';
 
+  // ─── Lifecycle ─────────────────────────────────────────────
+
   @override
   void onInit() {
     super.onInit();
@@ -207,24 +285,145 @@ class MessageController extends GetxController {
     ever(_mainCtrl.activePhase, (_) => loadRooms());
   }
 
+  @override
+  void onClose() {
+    disconnectFromChatRoom();
+    super.onClose();
+  }
+
+  // ─── Room Loading ──────────────────────────────────────────
+
+  // Future<void> loadRooms() async {
+  //   if (isLoadingRooms.value) return;
+  //   isLoadingRooms.value = true;
+  //   try {
+  //     final rooms = _isProvider
+  //         ? await _chatRepo.getProviderRooms()
+  //         : await _chatRepo.getCustomerRooms();
+  //     chats.value = rooms
+  //         .map((r) => ChatModel(
+  //       name: r.name ?? 'User',
+  //       avatar: r.photo ?? '',
+  //       lastMessage: r.lastMessage ?? '',
+  //       timeAgo: _formatTimeAgo(r.lastMessageTime),
+  //       isOnline: r.isOnline ?? false,
+  //       hasUnread: (r.unreadCount ?? 0) > 0,
+  //       roomUuid: r.uuid,
+  //       roomId: r.id,
+  //     ))
+  //         .toList();
+  //   } on ApiException catch (e) {
+  //     Get.snackbar("Error", e.message);
+  //   } catch (e) {
+  //     debugPrint('MessageController.loadRooms error: $e');
+  //   }
+  //   isLoadingRooms.value = false;
+  // }
+
+  // ─── Message History Loading ──────────────────────────────
+
+  Future<void> loadMessages(ChatModel chat) async {
+    final int? roomId = chat.roomId;
+    final String? uuid = chat.roomUuid;
+    debugPrint('[MSG] loadMessages start — roomId=$roomId uuid=$uuid');
+
+    // Try by roomId first
+    if (roomId != null) {
+      try {
+        final msgs = await _chatRepo.getMessages(roomId, profileType: _profileType);
+        _processAndSetMessages(chat, msgs);
+        return;
+      } catch (e) {
+        debugPrint('[MSG] loadMessages with roomId failed: $e, falling back to UUID');
+      }
+    }
+
+    // Fallback to UUID
+    if (uuid != null && uuid.isNotEmpty) {
+      try {
+        final msgs = await _chatRepo.getMessagesByUuid(uuid, profileType: _profileType);
+        _processAndSetMessages(chat, msgs);
+        return;
+      } catch (e) {
+        debugPrint('[MSG] loadMessages with UUID failed: $e');
+        Get.snackbar("Error", "Could not load message history.");
+      }
+    } else {
+      debugPrint('[MSG] Neither roomId nor UUID available for history.');
+    }
+  }
+
   Future<void> loadRooms() async {
+    if (isLoadingRooms.value) return;
     isLoadingRooms.value = true;
     try {
       final rooms = _isProvider
           ? await _chatRepo.getProviderRooms()
           : await _chatRepo.getCustomerRooms();
-      chats.value = rooms
-          .map((r) => ChatModel(
-                name: r.name ?? 'User',
-                avatar: r.photo ?? '',
-                lastMessage: r.lastMessage ?? '',
-                timeAgo: _formatTimeAgo(r.lastMessageTime),
-                isOnline: r.isOnline ?? false,
-                hasUnread: (r.unreadCount ?? 0) > 0,
-                roomUuid: r.uuid,
-                roomId: r.id,
-              ))
-          .toList();
+
+      // পুরনো চ্যাটগুলোর একটি ম্যাপ তৈরি করি (roomUuid/roomId দিয়ে)
+      final existingChats = <String, ChatModel>{};
+      for (final c in chats) {
+        if (c.roomUuid != null) {
+          existingChats[c.roomUuid!] = c;
+        } else if (c.roomId != null) {
+          existingChats['id_${c.roomId}'] = c;
+        }
+      }
+
+      final newChats = <ChatModel>[];
+      for (final r in rooms) {
+        // কোনো পুরনো চ্যাট আছে কিনা দেখি
+        ChatModel? existing;
+        if (r.uuid != null) {
+          existing = existingChats[r.uuid!];
+        } else if (r.id != null) {
+          existing = existingChats['id_${r.id}'];
+        }
+
+        if (existing != null) {
+          // ✅ পুরনো চ্যাটটি রেখে শুধু API থেকে আসা নতুন ফিল্ডগুলো আপডেট করি
+          // (name, avatar, lastMessage, timeAgo, hasUnread, etc.)
+          // কিন্তু messages ও অন্যান্য স্থানীয় ডেটা অপরিবর্তিত রাখি
+          final updatedChat = ChatModel(
+            name: r.name ?? existing.name,
+            avatar: r.photo ?? existing.avatar,
+            lastMessage: r.lastMessage ?? existing.lastMessage,
+            timeAgo: _formatTimeAgo(r.lastMessageTime) ?? existing.timeAgo,
+            isOnline: r.isOnline ?? existing.isOnline,
+            hasUnread: (r.unreadCount ?? 0) > 0 || existing.hasUnread,
+            roomUuid: r.uuid,
+            roomId: r.id,
+            messages: existing.messages, // ← গুরুত্বপূর্ণ: পুরনো messages রাখি
+          );
+          newChats.add(updatedChat);
+        } else {
+          // নতুন চ্যাট তৈরি করি
+          newChats.add(ChatModel(
+            name: r.name ?? 'User',
+            avatar: r.photo ?? '',
+            lastMessage: r.lastMessage ?? '',
+            timeAgo: _formatTimeAgo(r.lastMessageTime),
+            isOnline: r.isOnline ?? false,
+            hasUnread: (r.unreadCount ?? 0) > 0,
+            roomUuid: r.uuid,
+            roomId: r.id,
+          ));
+        }
+      }
+
+      // এখন যেসব চ্যাট API-তে নেই কিন্তু লোকালে আছে (যেমন CustomOfferController-এ ম্যানুয়ালি যোগ করা),
+      // সেগুলোও রাখি
+      for (final c in existingChats.values) {
+        final stillExists = newChats.any((nc) =>
+        (c.roomUuid != null && nc.roomUuid == c.roomUuid) ||
+            (c.roomId != null && nc.roomId == c.roomId));
+        if (!stillExists) {
+          newChats.add(c);
+        }
+      }
+
+      chats.value = newChats;
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
@@ -233,126 +432,212 @@ class MessageController extends GetxController {
     isLoadingRooms.value = false;
   }
 
-  Future<void> loadMessages(ChatModel chat) async {
-    final int? roomId = chat.roomId;
-    debugPrint('[MSG] loadMessages start — roomId=$roomId uuid=${chat.roomUuid}');
-    if (roomId == null) {
-      // Backend /room/customer/ and /room/provider/ do not return the integer
-      // room id yet. History cannot load without it; WS still delivers new messages.
-      debugPrint('[MSG] loadMessages EXIT — roomId null (backend must add id to room list response)');
+  /// Processes API history messages with enhanced deduplication.
+  /// Replaces temporary (negative ID) messages with real ones from
+  /// the API when the orderId matches.
+  void _processAndSetMessages(ChatModel chat, List<ChatMessageModel> msgs) {
+    debugPrint('[MSG] got ${msgs.length} messages from API');
+    final newMsgs = <MessageModel>[];
+
+    // Build a map of existing messages by orderId + eventType for deduplication
+    final existingKeys = <String>{};
+    // Also track temporary messages by orderId so we can replace them
+    final tempMessagesByOrderId = <int, MessageModel>{};
+
+    for (final m in chat.messages) {
+      // Track existing EVENT keys for deduplication
+      if (m.orderId != null && m.eventType != null) {
+        existingKeys.add('${m.orderId}_${m.eventType}');
+      }
+      // Track temporary messages (negative IDs) by orderId
+      if (m.isTemporary && m.orderId != null) {
+        tempMessagesByOrderId[m.orderId!] = m;
+      }
+    }
+
+    for (final m in msgs) {
+      try {
+        final isMe = _isProvider
+            ? m.senderRole == 'PROVIDER'
+            : m.senderRole == 'CUSTOMER';
+        final senderRole = isMe ? _currentRole : (_isProvider ? 'client' : 'provider');
+        final mtype = (m.messageType ?? '').toUpperCase();
+        MessageModel? newMsg;
+
+        if (mtype == 'EVENT') {
+          final order = m.eventData != null ? OrderSnapshot.fromJson(m.eventData!) : null;
+          final reference = m.referenceData != null ? OrderChangesRequest.fromJson(m.referenceData!) : null;
+          final event = OrderEvent(
+            id: m.id ?? 0,
+            eventType: m.eventType ?? '',
+            order: order,
+            reference: reference,
+            createdAt: m.createdAt,
+            sender: m.senderRole,
+            chatMessageId: m.id,
+            timestamp: m.createdAt,
+            roomUuid: chat.roomUuid,
+          );
+          newMsg = _buildEventMessage(
+            event,
+            isMe: isMe,
+            senderRole: senderRole,
+            chatMessageId: m.id,
+            timestamp: m.createdAt ?? '',
+          );
+        } else if (_isMediaMessageType(mtype)) {
+          final att = m.attachmentData;
+          newMsg = MessageModel(
+            id: m.id,
+            text: m.text ?? '',
+            isMe: isMe,
+            senderRole: senderRole,
+            time: m.createdAt ?? '',
+            type: _mapMediaMessageType(mtype),
+            attachmentUrl: att?['url'] as String?,
+            attachmentName: att?['name'] as String?,
+            attachmentSize: (att?['size'] as num?)?.toInt(),
+            attachmentMime: att?['mime'] as String?,
+          );
+        } else {
+          newMsg = MessageModel(
+            id: m.id,
+            text: m.text ?? '',
+            isMe: isMe,
+            senderRole: senderRole,
+            time: m.createdAt ?? '',
+            type: MessageType.text,
+          );
+        }
+
+        if (newMsg != null) {
+          // ── DEDUPLICATION LOGIC ──────────────────────────────────
+          // 1. If this is an EVENT and we already have one with same orderId+eventType, skip
+          if (newMsg.orderId != null && newMsg.eventType != null) {
+            final key = '${newMsg.orderId}_${newMsg.eventType}';
+            if (existingKeys.contains(key)) {
+              debugPrint('[MSG] Skipping duplicate event: orderId=${newMsg.orderId}, eventType=${newMsg.eventType}');
+              continue;
+            }
+            existingKeys.add(key);
+          }
+
+          // 2. If this message has an orderId and there is a temporary message
+          //    with the same orderId, REPLACE the temporary one instead of adding a new one.
+          if (newMsg.orderId != null && tempMessagesByOrderId.containsKey(newMsg.orderId)) {
+            final tempMsg = tempMessagesByOrderId[newMsg.orderId!]!;
+            // Find the index of the temporary message in the chat list
+            final idx = chat.messages.indexOf(tempMsg);
+            if (idx != -1) {
+              // Replace the temporary message with the real one
+              // But keep the same id (temp id) so we don't break the list
+              // We'll create a new MessageModel with the real data but same temp id
+              final replacedMsg = newMsg.copyWith(
+                id: tempMsg.id, // Keep the temporary ID for list integrity
+              );
+              chat.messages[idx] = replacedMsg;
+              debugPrint('[MSG] Replaced temporary message (orderId=${newMsg.orderId}) with real API data');
+              // Don't add to newMsgs because it's already in the chat
+              continue;
+            }
+          }
+
+          // 3. If not a duplicate and not replacing a temp, add to newMsgs
+          newMsgs.add(newMsg);
+        }
+      } catch (e) {
+        debugPrint('loadMessages: skipping malformed message id=${m.id}: $e');
+      }
+    }
+
+    // Merge with existing live (temporary) messages that weren't replaced
+    final historyIds = newMsgs.map((m) => m.id).whereType<int>().toSet();
+    final liveOnly = chat.messages
+        .where((m) => m.id == null || (!historyIds.contains(m.id) && !m.isTemporary))
+        .toList();
+
+    final allMsgs = <MessageModel>[...newMsgs, ...liveOnly];
+    _sortMessages(allMsgs);
+    chat.messages.value = allMsgs;
+    debugPrint('[MSG] loaded ${newMsgs.length} history + ${liveOnly.length} live messages, sorted');
+  }
+
+  // ─── Message Sorting ───────────────────────────────────────
+
+  /// Internal sorting method (private). Sorts messages by time ascending.
+  void _sortMessages(List<MessageModel> messages) {
+    messages.sort((a, b) {
+      final DateTime? timeA = _parseTime(a.time);
+      final DateTime? timeB = _parseTime(b.time);
+      if (timeA == null && timeB == null) return 0;
+      if (timeA == null) return 1;
+      if (timeB == null) return -1;
+      return timeA.compareTo(timeB);
+    });
+  }
+
+  /// Public method to sort messages of a given chat.
+  /// This allows external controllers (like CustomOfferController) to sort messages.
+  void sortChatMessages(ChatModel chat) {
+    _sortMessages(chat.messages);
+  }
+
+  DateTime? _parseTime(String timeStr) {
+    if (timeStr == 'Now' || timeStr.isEmpty) return null;
+    try {
+      return DateTime.parse(timeStr);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // ─── Sending Messages (with Duplicate Prevention) ────────
+
+  /// Sends a text message. Optimistically adds a temporary message with a
+  /// negative ID. When the real message arrives via WebSocket, it replaces
+  /// the temporary one.
+  Future<void> sendMessage(ChatModel chat, String text) async {
+    if (chat.roomUuid == null || text.trim().isEmpty) return;
+
+    final wsService = _findWsService();
+    final wsConnected = wsService != null && wsService.isChatConnected.value;
+
+    if (!wsConnected) {
+      Get.snackbar(
+        "Not Connected",
+        "Reconnecting… please try again in a moment.",
+        snackPosition: SnackPosition.TOP,
+      );
       return;
     }
-    try {
-      debugPrint('[MSG] loadMessages fetching /room/$roomId/message/ as $_profileType');
-      final msgs = await _chatRepo.getMessages(roomId, profileType: _profileType);
-      debugPrint('[MSG] loadMessages got ${msgs.length} messages from API');
-      final newMsgs = <MessageModel>[];
-      for (final m in msgs) {
-        try {
-          final isMe = _isProvider
-              ? m.senderRole == 'PROVIDER'
-              : m.senderRole == 'CUSTOMER';
-          final senderRole = isMe ? _currentRole : (_isProvider ? 'client' : 'provider');
-          // Normalise case so "event" and "EVENT" both work.
-          final mtype = (m.messageType ?? '').toUpperCase();
-          debugPrint('[MSG] msg id=${m.id} raw_type="${m.messageType}" mtype=$mtype sender=${m.senderRole} eventType=${m.eventType}');
 
-          if (mtype == 'EVENT') {
-            final order = m.eventData != null
-                ? OrderSnapshot.fromJson(m.eventData!)
-                : null;
-            final reference = m.referenceData != null
-                ? OrderChangesRequest.fromJson(m.referenceData!)
-                : null;
-            final event = OrderEvent(
-              id: m.id ?? 0,
-              eventType: m.eventType ?? '',
-              order: order,
-              reference: reference,
-              createdAt: m.createdAt,
-              sender: m.senderRole,
-              chatMessageId: m.id,
-              timestamp: m.createdAt,
-              roomUuid: chat.roomUuid,
-            );
-            newMsgs.add(_buildEventMessage(
-              event,
-              isMe: isMe,
-              senderRole: senderRole,
-              chatMessageId: m.id,
-              timestamp: m.createdAt ?? '',
-            ));
-          } else if (_isMediaMessageType(mtype)) {
-            final att = m.attachmentData;
-            newMsgs.add(MessageModel(
-              id: m.id,
-              text: m.text ?? '',
-              isMe: isMe,
-              senderRole: senderRole,
-              time: m.createdAt ?? '',
-              type: _mapMediaMessageType(mtype),
-              attachmentUrl: att?['url'] as String?,
-              attachmentName: att?['name'] as String?,
-              attachmentSize: (att?['size'] as num?)?.toInt(),
-              attachmentMime: att?['mime'] as String?,
-            ));
-          } else {
-            newMsgs.add(MessageModel(
-              id: m.id,
-              text: m.text ?? '',
-              isMe: isMe,
-              senderRole: senderRole,
-              time: m.createdAt ?? '',
-              type: MessageType.text,
-            ));
-          }
-        } catch (e) {
-          // One malformed message must not abort the entire history load.
-          debugPrint('loadMessages: skipping malformed message id=${m.id}: $e');
-        }
-      }
-      // Merge REST history with any live WS messages already in the list.
-      // WS messages have no server-assigned id (null) or an id not yet in
-      // history — keep them so a racing live event is not wiped.
-      final historyIds = newMsgs.map((m) => m.id).whereType<int>().toSet();
-      final liveOnly = chat.messages
-          .where((m) => m.id == null || !historyIds.contains(m.id))
-          .toList();
-      debugPrint('[MSG] loadMessages setting ${newMsgs.length} history + ${liveOnly.length} live messages');
-      chat.messages.value = [...newMsgs, ...liveOnly];
-    } on ApiException catch (e) {
-      debugPrint('[MSG] loadMessages ApiException: ${e.message}');
-      Get.snackbar("Error", e.message);
-    } catch (e) {
-      debugPrint('[MSG] loadMessages unexpected error: $e');
-    }
+    // Create a unique temporary negative ID
+    final tempId = -DateTime.now().millisecondsSinceEpoch;
+
+    final sentMsg = MessageModel(
+      id: tempId,
+      text: text,
+      isMe: true,
+      senderRole: _currentRole,
+      time: 'Now',
+      type: MessageType.text,
+    );
+
+    chat.messages.add(sentMsg);
+    _sortMessages(chat.messages);
+    chat.messages.refresh();
+
+    // Send via WebSocket
+    wsService.sendChatMessage({'message': text, 'type': 'text'});
   }
 
-  bool _isMediaMessageType(String t) =>
-      t == 'IMAGE' || t == 'VIDEO' || t == 'AUDIO' || t == 'FILE';
-
-  MessageType _mapMediaMessageType(String t) {
-    switch (t) {
-      case 'IMAGE':
-        return MessageType.image;
-      case 'VIDEO':
-        return MessageType.video;
-      case 'AUDIO':
-        return MessageType.audio;
-      default:
-        return MessageType.file;
-    }
-  }
-
-  /// Sends a file/image/video/audio attachment over the chat WS.
-  /// Returns true on success, false if the attachment was rejected
-  /// (no connection, missing file, or > 25 MB).
+  /// Sends a file/image/video/audio attachment.
   Future<bool> sendAttachment(
-    ChatModel chat,
-    File file,
-    String type, {
-    String? caption,
-  }) async {
+      ChatModel chat,
+      File file,
+      String type, {
+        String? caption,
+      }) async {
     final ws = _findWsService();
     if (ws == null || !ws.isChatConnected.value) {
       Get.snackbar(
@@ -377,25 +662,362 @@ class MessageController extends GetxController {
     return ok;
   }
 
-  /// Deletes a previously-sent message for everyone in the room.
-  void deleteMessage(ChatModel chat, MessageModel msg) {
-    final ws = _findWsService();
-    final msgId = msg.id;
-    final roomUuid = chat.roomUuid;
-    if (ws == null || !ws.isChatConnected.value || msgId == null || roomUuid == null) {
+  // ─── WebSocket Message Handler (Incoming) ─────────────────
+
+  void _onWsChatMessage(Map<String, dynamic> data) {
+    final outerType = data['type'] as String?;
+    if (outerType != null && outerType != 'chat_message') {
+      debugPrint('[WS] Ignoring unknown frame type: $outerType');
       return;
     }
-    ws.sendChatDelete(messageId: msgId, roomUuid: roomUuid);
-    // Optimistic local removal — the broadcast will arrive shortly too.
-    chat.messages.removeWhere((m) => m.id == msgId);
-    chat.messages.refresh();
+
+    final messageType = (data['message_type'] as String?) ?? '';
+
+    // Handle delete events
+    if (messageType == 'delete') {
+      final messageId = data['message_id'] as int?;
+      if (_activeRoomUuid != null && messageId != null) {
+        for (final c in chats) {
+          if (c.roomUuid == _activeRoomUuid) {
+            c.messages.removeWhere((m) => m.id == messageId);
+            c.messages.refresh();
+            break;
+          }
+        }
+      }
+      return;
+    }
+
+    // Event frames are handled separately; they also may update existing cards.
+    if (messageType == 'EVENT') {
+      _handleEventFrame(data);
+      return;
+    }
+
+    if (_activeRoomUuid == null) return;
+
+    final sender = ((data['sender'] as String?) ?? '').toUpperCase();
+    final isMe = sender == _profileType.toUpperCase();
+    final senderRole = isMe ? _currentRole : (_isProvider ? 'client' : 'provider');
+    final wsId = data['id'] as int?;
+    final wsText = (data['content'] as String?) ?? '';
+    final wsTime = data['timestamp']?.toString() ?? 'Now';
+
+    // Find the target chat
+    ChatModel? targetChat;
+    for (final c in chats) {
+      if (c.roomUuid == _activeRoomUuid) {
+        targetChat = c;
+        break;
+      }
+    }
+    if (targetChat == null) return;
+
+    // Look for a temporary message with same sender and text (id < 0)
+    MessageModel? tempMsg;
+    if (wsId != null) {
+      // Try to match by content and sender
+      tempMsg = targetChat.messages.firstWhereOrNull(
+            (m) => m.isTemporary && m.text == wsText && m.isMe == isMe,
+      );
+    }
+
+    if (tempMsg != null && wsId != null) {
+      // Replace the temporary message with the real one, keeping its position
+      final index = targetChat.messages.indexOf(tempMsg);
+      if (index != -1) {
+        final realMsg = tempMsg.copyWith(
+          id: wsId,
+          time: wsTime,
+          // Keep all other fields from temp (isMe, senderRole, type, etc.)
+        );
+        targetChat.messages[index] = realMsg;
+        _sortMessages(targetChat.messages);
+        targetChat.messages.refresh();
+        debugPrint('[WS] Replaced temporary message (id=$wsId)');
+        return;
+      }
+    }
+
+    // If no temp found, add as a new message
+    MessageModel newMsg;
+    if (_isMediaMessageType(messageType)) {
+      final rawAttachments = data['attachments'];
+      final attachments = rawAttachments is Map<String, dynamic> && rawAttachments.isNotEmpty
+          ? rawAttachments
+          : null;
+      newMsg = MessageModel(
+        id: wsId,
+        text: wsText,
+        isMe: isMe,
+        senderRole: senderRole,
+        time: wsTime,
+        type: _mapMediaMessageType(messageType),
+        attachmentUrl: attachments?['url'] as String?,
+        attachmentName: attachments?['name'] as String?,
+        attachmentSize: (attachments?['size'] as num?)?.toInt(),
+        attachmentMime: attachments?['mime'] as String?,
+      );
+    } else {
+      newMsg = MessageModel(
+        id: wsId,
+        text: wsText,
+        isMe: isMe,
+        senderRole: senderRole,
+        time: wsTime,
+        type: MessageType.text,
+      );
+    }
+
+    targetChat.messages.add(newMsg);
+    _sortMessages(targetChat.messages);
+    targetChat.messages.refresh();
   }
 
-  /// Spec §9 `OrderStatus` → UI-facing offerStatus.
-  /// The mapping is intentionally finer than before so the view can branch
-  /// between "paid, awaiting start" (CONFIRM), "in progress" (IN_PROGRESS),
-  /// "completed" (drives feedback CTA), and "cancellation requested" (drives
-  /// the other role's Accept/Decline UI).
+  // ─── Event Frame Handler ──────────────────────────────────
+
+  void _handleEventFrame(Map<String, dynamic> data) {
+    final roomUuid = _activeRoomUuid;
+    final event = OrderEvent.fromChatFrame(data, roomUuid: roomUuid);
+
+    _findBus()?.emit(event);
+
+    if (roomUuid == null) return;
+
+    final chat = _activeChatModel ?? chats.firstWhereOrNull((c) => c.roomUuid == roomUuid);
+    if (chat == null) return;
+
+    final senderUpper = (event.sender ?? '').toUpperCase();
+    final isMe = senderUpper == _profileType.toUpperCase();
+    final senderRole = isMe ? _currentRole : (_isProvider ? 'client' : 'provider');
+    final timestamp = event.timestamp ?? 'Now';
+    final chatMessageId = event.chatMessageId;
+    final orderId = event.order?.id;
+    final eventType = event.eventType;
+
+    // ── DEDUPLICATION: Check if this event already exists ──
+    if (orderId != null && eventType != null) {
+      final key = '${orderId}_$eventType';
+      final exists = chat.messages.any((m) {
+        if (m.orderId == orderId && m.eventType == eventType) return true;
+        return false;
+      });
+      if (exists) {
+        debugPrint('[WS] Event already exists (orderId=$orderId, type=$eventType) — skipping duplicate');
+        return;
+      }
+    } else {
+      final exists = chat.messages.any((m) {
+        if (chatMessageId != null && m.id == chatMessageId) return true;
+        if (m.time == timestamp) return true;
+        return false;
+      });
+      if (exists) {
+        debugPrint('[WS] Event already exists (timestamp=$timestamp) — skipping duplicate');
+        return;
+      }
+    }
+
+    // ── STATUS TRANSITION: update existing card in place ──
+    if (event.isStatusTransition) {
+      if (orderId != null) {
+        final existing = chat.messages.firstWhereOrNull(
+              (m) => m.orderId == orderId &&
+              (m.type == MessageType.offer ||
+                  m.type == MessageType.quote ||
+                  m.type == MessageType.systemEvent),
+        );
+        if (existing != null) {
+          final newStatus = event.order?.status ?? 'PENDING';
+          existing.offerStatus = _mapOrderStatus(newStatus, existing.isMe);
+          existing.jobState = newStatus.toLowerCase();
+          chat.messages.refresh();
+          debugPrint('[WS] Updated existing card for order $orderId to status $newStatus');
+          return;
+        }
+      }
+    }
+
+    // ── BUILD the event message ─────────────────────────────
+    final msg = _buildEventMessage(
+      event,
+      isMe: isMe,
+      senderRole: senderRole,
+      chatMessageId: chatMessageId,
+      timestamp: timestamp,
+    );
+
+    // ── Check if there's a temporary message with same orderId ──
+    if (orderId != null) {
+      final tempMsg = chat.messages.firstWhereOrNull(
+            (m) => m.isTemporary && m.orderId == orderId,
+      );
+      if (tempMsg != null) {
+        final idx = chat.messages.indexOf(tempMsg);
+        if (idx != -1) {
+          final replacedMsg = msg.copyWith(id: tempMsg.id);
+          chat.messages[idx] = replacedMsg;
+          _sortMessages(chat.messages);
+          chat.messages.refresh();
+          debugPrint('[WS] Replaced temporary message (orderId=$orderId) with real event data');
+          return;
+        }
+      }
+    }
+
+    // ── Add as a new message ────────────────────────────────
+    chat.messages.add(msg);
+    _sortMessages(chat.messages);
+    chat.messages.refresh();
+
+    // ── ORDER_WORK_START → fetch OTP ─────────────────────────
+    if (event.eventType == OrderEventType.orderWorkStart &&
+        !_isProvider &&
+        event.order?.id != null) {
+      _enrichWorkStartWithOtp(chat, msg, event.order!.id);
+    }
+  }
+
+  // ─── WebSocket Connection Management ──────────────────────
+
+  WebSocketService? _findWsService() {
+    if (Get.isRegistered<WebSocketService>()) {
+      return Get.find<WebSocketService>();
+    }
+    return null;
+  }
+
+  void connectToChatRoom(String roomUuid) {
+    final ws = _findWsService();
+    if (ws == null) return;
+
+    if (_activeRoomUuid == roomUuid && ws.isChatConnected.value) {
+      debugPrint('[WS] Already connected to room $roomUuid');
+      return;
+    }
+
+    _activeRoomUuid = roomUuid;
+    _activeChatModel = chats.firstWhereOrNull((c) => c.roomUuid == roomUuid);
+
+    ws.onChatMessage = null;
+    ws.onChatReconnected = null;
+
+    ws.onChatMessage = _onWsChatMessage;
+    ws.onChatReconnected = (uuid) async {
+      final chat = chats.firstWhereOrNull((c) => c.roomUuid == uuid);
+      if (chat == null) return;
+      await loadMessages(chat);
+      debugPrint('[WS] Reconnected and reloaded messages for room $uuid');
+    };
+
+    ws.connectToChat(roomUuid, _profileType);
+  }
+
+  void disconnectFromChatRoom() {
+    final ws = _findWsService();
+    if (ws == null) return;
+    _activeRoomUuid = null;
+    _activeChatModel = null;
+    ws.onChatMessage = null;
+    ws.onChatReconnected = null;
+    ws.disconnectChat();
+  }
+
+  // ─── Notification Setup ────────────────────────────────────
+
+  void _setupWebSocketNotifications() {
+    final ws = _findWsService();
+    if (ws == null) return;
+    ws.onNotification = (data) {
+      final notifyText = data['notify_text'] as String?;
+      final entityType = (data['entity_type'] as String?)?.toLowerCase();
+      final entityId = data['entity'];
+
+      if (notifyText != null && notifyText.isNotEmpty) {
+        Get.snackbar(
+          'Notification',
+          notifyText,
+          snackPosition: SnackPosition.TOP,
+          duration: const Duration(seconds: 4),
+          mainButton: (entityType == 'order' && entityId is int)
+              ? TextButton(
+            onPressed: () {
+              Get.closeAllSnackbars();
+              _openOrderDeepLink(entityId);
+            },
+            child: const Text('View'),
+          )
+              : null,
+        );
+      }
+
+      if (entityType == 'order' && entityId is int) {
+        _enrichAndEmitOrderEvent(entityId);
+      }
+
+      if (entityType == null || entityType == 'message' || entityType == 'chat') {
+        loadRooms();
+      }
+    };
+  }
+
+  Future<void> _enrichAndEmitOrderEvent(int orderId) async {
+    final bus = _findBus();
+    if (bus == null) return;
+    try {
+      final order = _isProvider
+          ? await _orderRepo.getProviderOrderDetail(orderId)
+          : await _orderRepo.getCustomerOrderDetail(orderId);
+      final snapshot = OrderSnapshot(
+        id: order.id,
+        title: order.title,
+        description: order.description,
+        amount: order.amount,
+        status: order.status,
+        paymentStatus: order.paymentStatus,
+        workingDate: order.workingDate,
+        workingStartTime: order.workingStartTime,
+        workingHour: order.workingHour,
+        endTime: order.endTime,
+        createdAt: order.createdAt,
+      );
+      bus.emit(OrderEvent(
+        id: 0,
+        eventType: OrderEventType.orderUpdated,
+        order: snapshot,
+      ));
+    } catch (e) {
+      debugPrint('Failed to enrich order #$orderId from notification: $e');
+    }
+  }
+
+  void _openOrderDeepLink(int orderId) {
+    try {
+      final route = _isProvider ? '/my-job-detail' : '/order-detail';
+      Get.toNamed(route, arguments: {'orderId': orderId});
+    } catch (e) {
+      debugPrint('Failed to deep-link to order #$orderId: $e');
+    }
+  }
+
+  // ─── Utility Methods ───────────────────────────────────────
+
+  bool _isMediaMessageType(String t) =>
+      t == 'IMAGE' || t == 'VIDEO' || t == 'AUDIO' || t == 'FILE';
+
+  MessageType _mapMediaMessageType(String t) {
+    switch (t) {
+      case 'IMAGE':
+        return MessageType.image;
+      case 'VIDEO':
+        return MessageType.video;
+      case 'AUDIO':
+        return MessageType.audio;
+      default:
+        return MessageType.file;
+    }
+  }
+
   String _mapOrderStatus(String backendStatus, bool isMe) {
     switch (backendStatus.toUpperCase()) {
       case 'ACCEPT':
@@ -419,12 +1041,6 @@ class MessageController extends GetxController {
     }
   }
 
-  /// Picks the `MessageType` used to render a given event_type.
-  ///
-  /// Negotiation-style events (CREATED, COUNTER, STATUS, UPDATED) still flow
-  /// through the existing offer card so we keep the rich Pay / Counter UI.
-  /// Lifecycle events (WORK_START, COMPLETEL) and one-shot proposals
-  /// (CANCEL, CHANGE_REQUEST, HOUR_SET) render as a centered system card.
   MessageType _typeForEvent(String eventType) {
     switch (eventType) {
       case OrderEventType.orderCreated:
@@ -436,23 +1052,20 @@ class MessageController extends GetxController {
       case OrderEventType.orderChangeRequest:
       case OrderEventType.orderHourSet:
       case OrderEventType.orderWorkStart:
-      case OrderEventType.orderCompleted: // ORDER_COMPLETEL (sic)
+      case OrderEventType.orderCompleted:
         return MessageType.systemEvent;
       default:
         return MessageType.systemEvent;
     }
   }
 
-  /// Converts a typed `OrderEvent` to the `MessageModel` shape the view layer
-  /// consumes. Single source of truth for event → bubble translation; used
-  /// both by `loadMessages` (history) and `_onWsChatMessage` (live).
   MessageModel _buildEventMessage(
-    OrderEvent event, {
-    required bool isMe,
-    required String senderRole,
-    required int? chatMessageId,
-    required String timestamp,
-  }) {
+      OrderEvent event, {
+        required bool isMe,
+        required String senderRole,
+        required int? chatMessageId,
+        required String timestamp,
+      }) {
     final order = event.order;
     final ref = event.reference;
     final backendStatus = order?.status ?? 'PENDING';
@@ -461,8 +1074,6 @@ class MessageController extends GetxController {
     final dateStr = order?.workingDate;
     if (dateStr != null) workingDate = DateTime.tryParse(dateStr);
 
-    // Prefer the proposed amount from reference_object when this is a counter,
-    // otherwise fall back to the order's current amount. (Spec §4.6 COUNTER.)
     final amountFromRef = ref?.proposedBudget;
     final amount = amountFromRef ?? order?.amount;
 
@@ -514,7 +1125,7 @@ class MessageController extends GetxController {
         return 'Updated estimated hours';
       case OrderEventType.orderWorkStart:
         return 'Work started';
-      case OrderEventType.orderCompleted: // ORDER_COMPLETEL (sic)
+      case OrderEventType.orderCompleted:
         return 'Work completed';
       case OrderEventType.orderUpdated:
         return 'Order updated';
@@ -523,34 +1134,28 @@ class MessageController extends GetxController {
     }
   }
 
-  Future<void> sendMessage(ChatModel chat, String text) async {
-    if (chat.roomUuid == null || text.trim().isEmpty) return;
-
-    final wsService = _findWsService();
-    final wsConnected = wsService != null && wsService.isChatConnected.value;
-
-    if (!wsConnected) {
-      Get.snackbar(
-        "Not Connected",
-        "Reconnecting… please try again in a moment.",
-        snackPosition: SnackPosition.TOP,
-      );
-      return;
+  Future<void> _enrichWorkStartWithOtp(
+      ChatModel chat,
+      MessageModel msg,
+      int orderId,
+      ) async {
+    try {
+      final detail = await _orderRepo.getCustomerOrderDetail(orderId);
+      msg.confirmationOtp = detail.confirmationOtp;
+      chat.messages.refresh();
+    } catch (e) {
+      debugPrint('Failed to fetch OTP for order #$orderId: $e');
     }
-
-    // Optimistic UI update
-    final sentMsg = MessageModel(
-      text: text,
-      isMe: true,
-      senderRole: _currentRole,
-      time: 'Now',
-      type: MessageType.text,
-    );
-    chat.messages.add(sentMsg);
-    chat.messages.refresh();
-
-    wsService.sendChatMessage({'message': text, 'type': 'text'});
   }
+
+  OrderEventBus? _findBus() {
+    if (Get.isRegistered<OrderEventBus>()) {
+      return Get.find<OrderEventBus>();
+    }
+    return null;
+  }
+
+  // ─── Starting a new chat ───────────────────────────────────
 
   Future<ChatModel> startChat(int providerId, String name, {String? photo}) async {
     try {
@@ -571,310 +1176,21 @@ class MessageController extends GetxController {
     }
   }
 
-  // ── WebSocket helpers ────────────────────────────────────────
+  // ─── Delete Message ────────────────────────────────────────
 
-  WebSocketService? _findWsService() {
-    if (Get.isRegistered<WebSocketService>()) {
-      return Get.find<WebSocketService>();
-    }
-    return null;
-  }
-
-  void connectToChatRoom(String roomUuid) {
+  void deleteMessage(ChatModel chat, MessageModel msg) {
     final ws = _findWsService();
-    if (ws == null) return;
-    _activeRoomUuid = roomUuid;
-    _activeChatModel = chats.firstWhereOrNull((c) => c.roomUuid == roomUuid);
-    ws.onChatMessage = _onWsChatMessage;
-    // Spec §7.5: on reconnect, fill any gap of missed history.
-    ws.onChatReconnected = (uuid) {
-      final chat = chats.firstWhereOrNull((c) => c.roomUuid == uuid);
-      if (chat != null) loadMessages(chat);
-    };
-    ws.connectToChat(roomUuid, _profileType);
-  }
-
-  void disconnectFromChatRoom() {
-    final ws = _findWsService();
-    if (ws == null) return;
-    _activeRoomUuid = null;
-    _activeChatModel = null;
-    ws.onChatMessage = null;
-    ws.onChatReconnected = null;
-    ws.disconnectChat();
-  }
-
-  OrderEventBus? _findBus() {
-    if (Get.isRegistered<OrderEventBus>()) {
-      return Get.find<OrderEventBus>();
-    }
-    return null;
-  }
-
-  void _onWsChatMessage(Map<String, dynamic> data) {
-    // Spec §9.1: every inbound frame has type == "chat_message".
-    final outerType = data['type'] as String?;
-    if (outerType != null && outerType != 'chat_message') {
-      debugPrint('[WS] Ignoring unknown frame type: $outerType');
+    final msgId = msg.id;
+    final roomUuid = chat.roomUuid;
+    if (ws == null || !ws.isChatConnected.value || msgId == null || roomUuid == null) {
       return;
     }
-
-    final messageType = (data['message_type'] as String?) ?? '';
-
-    // Handle delete events
-    if (messageType == 'delete') {
-      final messageId = data['message_id'] as int?;
-      if (_activeRoomUuid != null && messageId != null) {
-        for (final c in chats) {
-          if (c.roomUuid == _activeRoomUuid) {
-            c.messages.removeWhere((m) => m.id == messageId);
-            c.messages.refresh();
-            break;
-          }
-        }
-      }
-      return;
-    }
-
-    // EVENT frames are processed even when no room is "active" so the
-    // OrderEventBus can drive non-chat screens (My Jobs, Order list, etc.).
-    if (messageType == 'EVENT') {
-      _handleEventFrame(data);
-      return;
-    }
-
-    if (_activeRoomUuid == null) return;
-
-    final sender = ((data['sender'] as String?) ?? '').toUpperCase();
-    final isMe = sender == _profileType.toUpperCase();
-    final senderRole = isMe ? _currentRole : (_isProvider ? 'client' : 'provider');
-
-    MessageModel msg;
-
-    if (_isMediaMessageType(messageType)) {
-      // Spec §8: attachments is `{}` (empty), not null, when not applicable.
-      // Treat empty as missing so we don't build a broken media bubble.
-      final rawAttachments = data['attachments'];
-      final attachments = rawAttachments is Map<String, dynamic> &&
-              rawAttachments.isNotEmpty
-          ? rawAttachments
-          : null;
-      msg = MessageModel(
-        id: data['id'] as int?,
-        text: (data['content'] as String?) ?? '',
-        isMe: isMe,
-        senderRole: senderRole,
-        time: data['timestamp']?.toString() ?? 'Now',
-        type: _mapMediaMessageType(messageType),
-        attachmentUrl: attachments?['url'] as String?,
-        attachmentName: attachments?['name'] as String?,
-        attachmentSize: (attachments?['size'] as num?)?.toInt(),
-        attachmentMime: attachments?['mime'] as String?,
-      );
-    } else {
-      msg = MessageModel(
-        id: data['id'] as int?,
-        text: (data['content'] as String?) ?? '',
-        isMe: isMe,
-        senderRole: senderRole,
-        time: data['timestamp']?.toString() ?? 'Now',
-        type: MessageType.text,
-      );
-    }
-
-    for (final c in chats) {
-      if (c.roomUuid == _activeRoomUuid) {
-        c.messages.add(msg);
-        c.messages.refresh();
-        break;
-      }
-    }
-  }
-
-  /// Handles a `message_type:"EVENT"` chat frame.
-  ///
-  /// Behaviour by event_type:
-  ///   - ORDER_STATUS / ORDER_UPDATED → update the existing card for that
-  ///     order in place (no new card appended). This prevents the duplicated
-  ///     card UI from before.
-  ///   - ORDER_CREATED / ORDER_COUNTER → append an offer card (negotiation UI).
-  ///   - ORDER_CANCEL / ORDER_CHANGE_REQUEST / ORDER_HOUR_SET → append a
-  ///     system-event card; the receiver can Accept / Decline via REST.
-  ///   - ORDER_WORK_START → append a system card; on the customer side fetch
-  ///     the order detail to retrieve `confirmation_OTP` (spec §4.6).
-  ///   - ORDER_COMPLETEL → append a "Work completed" system card with the
-  ///     feedback CTA (note the deliberate L — spec §8 typo).
-  ///
-  /// The typed `OrderEvent` is also pushed onto the `OrderEventBus` so
-  /// non-chat screens can react.
-  void _handleEventFrame(Map<String, dynamic> data) {
-    final roomUuid = _activeRoomUuid;
-    final event = OrderEvent.fromChatFrame(data, roomUuid: roomUuid);
-
-    // 1. Broadcast to global subscribers regardless of whether the room is
-    //    currently open. Order list / My Jobs subscribe to this.
-    _findBus()?.emit(event);
-
-    // 2. If no chat view is open, we're done — the bus has already informed
-    //    background screens.
-    if (roomUuid == null) return;
-
-    final chat = _activeChatModel ?? chats.firstWhereOrNull((c) => c.roomUuid == roomUuid);
-    if (chat == null) return;
-
-    final senderUpper = (event.sender ?? '').toUpperCase();
-    final isMe = senderUpper == _profileType.toUpperCase();
-    final senderRole =
-        isMe ? _currentRole : (_isProvider ? 'client' : 'provider');
-    final timestamp = event.timestamp ?? 'Now';
-    final chatMessageId = event.chatMessageId;
-
-    // 3. ORDER_STATUS / ORDER_UPDATED → update the existing card for this
-    //    order in place. Spec §4.6: "Update the order header / chip".
-    if (event.isStatusTransition) {
-      final orderId = event.order?.id;
-      MessageModel? existing;
-      if (orderId != null) {
-        existing = chat.messages.firstWhereOrNull(
-          (m) => m.orderId == orderId &&
-              (m.type == MessageType.offer ||
-                  m.type == MessageType.quote ||
-                  m.type == MessageType.systemEvent),
-        );
-      }
-      if (existing != null) {
-        final newStatus = event.order?.status ?? 'PENDING';
-        existing.offerStatus = _mapOrderStatus(newStatus, existing.isMe);
-        existing.jobState = newStatus.toLowerCase();
-        chat.messages.refresh();
-        return;
-      }
-      // Fall through to append if we haven't seen the order yet.
-    }
-
-    final msg = _buildEventMessage(
-      event,
-      isMe: isMe,
-      senderRole: senderRole,
-      chatMessageId: chatMessageId,
-      timestamp: timestamp,
-    );
-
-    chat.messages.add(msg);
+    ws.sendChatDelete(messageId: msgId, roomUuid: roomUuid);
+    chat.messages.removeWhere((m) => m.id == msgId);
     chat.messages.refresh();
-
-    // 4. ORDER_WORK_START on the customer side: fetch the OTP from order
-    //    detail (the event frame does not carry it).
-    if (event.eventType == OrderEventType.orderWorkStart &&
-        !_isProvider &&
-        event.order?.id != null) {
-      _enrichWorkStartWithOtp(chat, msg, event.order!.id);
-    }
   }
 
-  Future<void> _enrichWorkStartWithOtp(
-    ChatModel chat,
-    MessageModel msg,
-    int orderId,
-  ) async {
-    try {
-      final detail = await _orderRepo.getCustomerOrderDetail(orderId);
-      msg.confirmationOtp = detail.confirmationOtp;
-      chat.messages.refresh();
-    } catch (e) {
-      debugPrint('Failed to fetch OTP for order #$orderId: $e');
-    }
-  }
-
-  void _setupWebSocketNotifications() {
-    final ws = _findWsService();
-    if (ws == null) return;
-    ws.onNotification = (data) {
-      // Spec §5.2 shape: { notify_text, entity_type, entity, is_read }
-      final notifyText = data['notify_text'] as String?;
-      final entityType = (data['entity_type'] as String?)?.toLowerCase();
-      final entityId = data['entity'];
-
-      if (notifyText != null && notifyText.isNotEmpty) {
-        Get.snackbar(
-          'Notification',
-          notifyText,
-          snackPosition: SnackPosition.TOP,
-          duration: const Duration(seconds: 4),
-          mainButton: (entityType == 'order' && entityId is int)
-              ? TextButton(
-                  onPressed: () {
-                    Get.closeAllSnackbars();
-                    _openOrderDeepLink(entityId);
-                  },
-                  child: const Text('View'),
-                )
-              : null,
-        );
-      }
-
-      // For order notifications, fetch the current order state and feed the
-      // OrderEventBus. This is the only signal non-chat screens (Order list,
-      // My Jobs) get when the matching chat WS isn't open — see the producer
-      // contract in OrderEventBus.
-      if (entityType == 'order' && entityId is int) {
-        _enrichAndEmitOrderEvent(entityId);
-      }
-
-      // Chat-list updates need a refresh too.
-      if (entityType == null || entityType == 'message' || entityType == 'chat') {
-        loadRooms();
-      }
-    };
-  }
-
-  /// Fetches the current order and emits a synthetic OrderEvent to the bus so
-  /// list screens can react. The notification frame itself carries only an
-  /// order id (spec §5.2), so we hydrate from REST before broadcasting.
-  Future<void> _enrichAndEmitOrderEvent(int orderId) async {
-    final bus = _findBus();
-    if (bus == null) return;
-    try {
-      final order = _isProvider
-          ? await _orderRepo.getProviderOrderDetail(orderId)
-          : await _orderRepo.getCustomerOrderDetail(orderId);
-      final snapshot = OrderSnapshot(
-        id: order.id,
-        title: order.title,
-        description: order.description,
-        amount: order.amount,
-        status: order.status,
-        paymentStatus: order.paymentStatus,
-        workingDate: order.workingDate,
-        workingStartTime: order.workingStartTime,
-        workingHour: order.workingHour,
-        endTime: order.endTime,
-        createdAt: order.createdAt,
-      );
-      // Use ORDER_UPDATED as a generic "something changed" marker — bus
-      // subscribers always reload on any event regardless of type.
-      bus.emit(OrderEvent(
-        id: 0,
-        eventType: OrderEventType.orderUpdated,
-        order: snapshot,
-      ));
-    } catch (e) {
-      debugPrint('Failed to enrich order #$orderId from notification: $e');
-    }
-  }
-
-  void _openOrderDeepLink(int orderId) {
-    // Navigate to whichever order detail screen matches the current role.
-    // Fall back silently if the route isn't registered.
-    try {
-      final route = _isProvider ? '/my-job-detail' : '/order-detail';
-      Get.toNamed(route, arguments: {'orderId': orderId});
-    } catch (e) {
-      debugPrint('Failed to deep-link to order #$orderId: $e');
-    }
-  }
-
-  // ── Order negotiation actions — all wired to real APIs ───────
+  // ─── Order Actions (Accept, Counter, etc.) ────────────────
 
   Future<void> onAcceptQuote(MessageModel quote, ChatModel chat) async {
     final orderId = quote.orderId;
@@ -905,12 +1221,12 @@ class MessageController extends GetxController {
   }
 
   Future<void> sendCounterOffer(
-    ChatModel chat,
-    MessageModel originalQuote,
-    double newPrice,
-    String currentRole,
-    String message,
-  ) async {
+      ChatModel chat,
+      MessageModel originalQuote,
+      double newPrice,
+      String currentRole,
+      String message,
+      ) async {
     final orderId = originalQuote.orderId;
     if (orderId == null) {
       Get.snackbar("Error", "Order information missing.");
@@ -934,11 +1250,6 @@ class MessageController extends GetxController {
   }
 
   void onDeclineQuote(MessageModel quote, ChatModel chat) {
-    // Spec §4.6 / §6: there is no backend endpoint for "decline counter".
-    // The order simply stays in its current state until one side accepts,
-    // sends a fresh counter, or cancels. So decline is a local UI hint only:
-    // we mark the card as declined but the server keeps the OrderChangesRequest
-    // open (status=NO_RESPONSE) until a follow-up action.
     quote.offerStatus = 'declined';
     chat.messages.refresh();
     Get.snackbar("Declined", "You have declined the offer.",
@@ -949,7 +1260,6 @@ class MessageController extends GetxController {
       {String reason = "Cancelled by user"}) async {
     final orderId = msg.orderId;
     if (orderId == null) {
-      // Fallback: local-only update (e.g. unsaved offer)
       msg.offerStatus = 'cancelled';
       msg.cancellationReason = reason;
       chat.messages.refresh();
@@ -1012,16 +1322,11 @@ class MessageController extends GetxController {
     }
   }
 
-  /// Responds to an `ORDER_CANCEL` request (status=CANCELLATION_REQUEST) by
-  /// posting to the current role's `/cancel-accept/` endpoint with the
-  /// `changes_request_id` echoed back from the event frame.
-  ///
-  /// [action] — "ACCEPT" or "DECLINED" (spec §7.2 cancel-accept).
   Future<void> respondToCancellation(
-    MessageModel msg,
-    ChatModel chat,
-    String action,
-  ) async {
+      MessageModel msg,
+      ChatModel chat,
+      String action,
+      ) async {
     final orderId = msg.orderId;
     final requestId = msg.changesRequestId;
     if (orderId == null || requestId == null) {
@@ -1049,16 +1354,11 @@ class MessageController extends GetxController {
     }
   }
 
-  /// Responds to an `ORDER_CHANGE_REQUEST` (time/date proposal) by posting
-  /// `action="update"` to the current role's `/propose-new-time/` endpoint
-  /// with the original `request_id` and the chosen `status`.
-  ///
-  /// [action] — "ACCEPT" or "DECLINED".
   Future<void> respondToTimeChange(
-    MessageModel msg,
-    ChatModel chat,
-    String action,
-  ) async {
+      MessageModel msg,
+      ChatModel chat,
+      String action,
+      ) async {
     final orderId = msg.orderId;
     final requestId = msg.changesRequestId;
     if (orderId == null || requestId == null) {
@@ -1094,27 +1394,14 @@ class MessageController extends GetxController {
     }
   }
 
-  /// Customer's response to an `ORDER_HOUR_SET` proposal.
-  ///
-  /// **Spec gap:** WEBSOCKET_ORDER_DOCUMENTATION.md §6 documents the
-  /// `ORDER_HOUR_SET` event but does *not* document the endpoint to accept
-  /// or decline it. Backend `OrderChangesRequest` plumbing is shared with
-  /// time-change proposals, so we route through `/propose-new-time/`
-  /// (action=update + SET_HOUR request_id). If the backend rejects this
-  /// (changes_type mismatch), a dedicated endpoint must be added — confirm
-  /// with the backend team before relying on this in production.
   Future<void> confirmHourChange(
-    MessageModel msg,
-    ChatModel chat,
-    String action,
-  ) {
+      MessageModel msg,
+      ChatModel chat,
+      String action,
+      ) {
     return respondToTimeChange(msg, chat, action);
   }
 
-  /// Provider-side completion of work. The customer reads the 6-digit OTP
-  /// from their `ORDER_WORK_START` banner and shares it; the provider enters
-  /// it here. Backend transitions order → COMPLETED and broadcasts
-  /// `ORDER_COMPLETEL` (sic) to the room.
   Future<void> completeWorkWithOtp(int orderId, String otp) async {
     try {
       await _orderRepo.completeWork(orderId, otp);
@@ -1131,7 +1418,6 @@ class MessageController extends GetxController {
     }
   }
 
-  /// Customer's rate-and-review CTA after receiving `ORDER_COMPLETEL`.
   Future<void> submitFeedback(int orderId, int rating, String review) async {
     try {
       if (_isProvider) {
@@ -1146,6 +1432,8 @@ class MessageController extends GetxController {
       Get.snackbar('Error', 'Failed to submit feedback. Please try again.');
     }
   }
+
+  // ─── Time Formatting ───────────────────────────────────────
 
   String _formatTimeAgo(String? isoTimestamp) {
     if (isoTimestamp == null || isoTimestamp.isEmpty) return '';
