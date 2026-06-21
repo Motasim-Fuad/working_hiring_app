@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:working_hiring/app/data/models/category_model.dart';
 import 'helper_profile_controller.dart';
 
 class CreateHelperProfileView extends GetView<HelperProfileController> {
@@ -13,11 +14,6 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
         backgroundColor: Colors.white,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.black),
-        // automaticallyImplyLeading: false,
-        // leading: IconButton(
-        //     onPressed: (
-        //     Get.offAllNamed(Routes.MAIN)
-        //     ), icon: Icon(Icons.arrow_back)),
       ),
       backgroundColor: Colors.grey[50],
       body: Obx(() {
@@ -38,14 +34,14 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
                     style: TextStyle(fontSize: 14, color: Colors.grey),
                   ),
                   const SizedBox(height: 32),
-                  
+
                   _buildTextField(
                     controller: controller.companyNameController,
                     label: 'Company / Individual Name',
                     hint: 'Enter your name or company',
                   ),
                   const SizedBox(height: 20),
-                  
+
                   Row(
                     children: [
                       Expanded(
@@ -68,13 +64,10 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  
-                  _buildTextField(
-                    controller: controller.serviceCategoryController,
-                    label: 'Service Categories (IDs)',
-                    hint: 'e.g. 1, 2, 3 (comma separated)',
-                    keyboardType: TextInputType.text,
-                  ),
+
+                  // ---------- CATEGORY DROPDOWN ----------
+                  const _CategoryDropdown(),
+                  // -------------------------------------
 
                   const SizedBox(height: 24),
                   const Text(
@@ -88,43 +81,15 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
                   ),
                   const SizedBox(height: 16),
 
-                  _buildTextField(
+                  // ---------- Address Line (read-only) ----------
+                  _buildReadOnlyTextField(
                     controller: controller.addressLineController,
                     label: 'Address Line',
-                    hint: 'e.g. 123 Main Street',
+                    hint: 'Address will be auto-filled from current location',
                   ),
                   const SizedBox(height: 16),
 
-                  _buildTextField(
-                    controller: controller.cityController,
-                    label: 'City',
-                    hint: 'e.g. New York',
-                  ),
-                  const SizedBox(height: 16),
-
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildTextField(
-                          controller: controller.latController,
-                          label: 'Latitude',
-                          hint: 'e.g. 40.7128',
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: _buildTextField(
-                          controller: controller.lngController,
-                          label: 'Longitude',
-                          hint: 'e.g. -74.006 (west = negative)',
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 12),
+                  // ---------- Use Current Location Button ----------
                   Obx(() => SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
@@ -133,10 +98,10 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
                           : () => controller.getCurrentLocation(),
                       icon: controller.isLocating.value
                           ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
                           : const Icon(Icons.my_location, size: 18),
                       label: Text(
                         controller.isLocating.value
@@ -153,17 +118,21 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
                       ),
                     ),
                   )),
+                  // -------------------------------------------------
+
+                  // ----- City, Lat, Lng fields are HIDDEN (only in controller) -----
+
                   const SizedBox(height: 40),
-                  
+
                   SizedBox(
                     width: double.infinity,
                     height: 55,
                     child: ElevatedButton(
                       onPressed: controller.isLoading.value ? null : () => controller.createProfile(),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF4CAF50), // Green Primary Button
+                        backgroundColor: const Color(0xFF4CAF50),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12), // Slightly rounded borders
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         elevation: 0,
                       ),
@@ -186,6 +155,7 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
     );
   }
 
+  // Regular editable text field
   Widget _buildTextField({
     required TextEditingController controller,
     required String label,
@@ -222,6 +192,186 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
               borderSide: const BorderSide(color: Color(0xFF4CAF50), width: 1.5),
             ),
           ),
+        ),
+      ],
+    );
+  }
+
+  // Read-only text field (for address)
+  Widget _buildReadOnlyTextField({
+    required TextEditingController controller,
+    required String label,
+    required String hint,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: controller,
+          enabled: false, // ← makes it read-only
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: TextStyle(color: Colors.grey.shade400),
+            filled: true,
+            fillColor: Colors.grey.shade50, // subtle background to indicate read-only
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: Colors.grey.shade300),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: Colors.grey.shade300),
+            ),
+            disabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: Colors.grey.shade300),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ============================================================
+//  Private Dropdown Widget (same as before, no changes)
+// ============================================================
+class _CategoryDropdown extends StatefulWidget {
+  const _CategoryDropdown({Key? key}) : super(key: key);
+
+  @override
+  State<_CategoryDropdown> createState() => _CategoryDropdownState();
+}
+
+class _CategoryDropdownState extends State<_CategoryDropdown> {
+  bool _isExpanded = false;
+  HelperProfileController get c => Get.find<HelperProfileController>();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Service Categories',
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87),
+        ),
+        const SizedBox(height: 8),
+        GestureDetector(
+          onTap: () => setState(() => _isExpanded = !_isExpanded),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: _isExpanded ? const Color(0xFF4CAF50) : Colors.grey.shade300,
+                width: _isExpanded ? 1.5 : 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Obx(() {
+                    final selected = c.selectedCategoryIds;
+                    if (selected.isEmpty) {
+                      return Text(
+                        'Select categories',
+                        style: TextStyle(color: Colors.grey.shade400, fontSize: 14),
+                      );
+                    }
+                    return Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: selected.map((id) {
+                        final cat = c.availableCategories.firstWhere(
+                              (cat) => cat.id == id,
+                          orElse: () => CategoryModel(id: id, title: 'Unknown'),
+                        );
+                        return Chip(
+                          label: Text(cat.title ?? ''),
+                          backgroundColor: const Color(0xFF4CAF50).withOpacity(0.1),
+                          labelStyle: const TextStyle(fontSize: 12, color: Color(0xFF4CAF50)),
+                          padding: EdgeInsets.zero,
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          deleteIcon: const Icon(Icons.close, size: 14, color: Color(0xFF4CAF50)),
+                          onDeleted: () => c.toggleCategory(id),
+                        );
+                      }).toList(),
+                    );
+                  }),
+                ),
+                Icon(
+                  _isExpanded ? Icons.expand_less : Icons.expand_more,
+                  color: Colors.grey.shade600,
+                ),
+              ],
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeInOut,
+          child: _isExpanded
+              ? Container(
+            margin: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey.shade300),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: Obx(() {
+                final categories = c.availableCategories;
+                final selectedIds = c.selectedCategoryIds;
+                if (categories.isEmpty && c.isLoading.value) {
+                  return const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                if (categories.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Center(child: Text('No categories available')),
+                  );
+                }
+                return ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 200),
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: categories.map((cat) {
+                      final isSelected = selectedIds.contains(cat.id);
+                      return CheckboxListTile(
+                        title: Text(cat.title ?? ''),
+                        value: isSelected,
+                        onChanged: (_) => c.toggleCategory(cat.id),
+                        controlAffinity: ListTileControlAffinity.leading,
+                        dense: true,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                      );
+                    }).toList(),
+                  ),
+                );
+              }),
+            ),
+          )
+              : const SizedBox.shrink(),
         ),
       ],
     );

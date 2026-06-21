@@ -5,7 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:responsive_framework/responsive_framework.dart';
-import 'package:working_hiring/app/modules/role_selection/controllers/role_controller.dart';
 
 import 'app/core/constants/app_strings.dart';
 import 'app/core/theme/app_theme.dart';
@@ -17,11 +16,7 @@ void main() async {
   await GetStorage.init();
   Get.put(OrderEventBus(), permanent: true);
   Get.put(WebSocketService(), permanent: true);
-  // Get.put(RoleController(), permanent: true);
   runApp(const MyApp());
-  // runApp(
-  //   DevicePreview(enabled: !kReleaseMode, builder: (context) => const MyApp()),
-  // );
 }
 
 class MyApp extends StatelessWidget {

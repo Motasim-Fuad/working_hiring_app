@@ -12,6 +12,9 @@ class OtpView extends GetView<OtpVerificationController> {
 
   @override
   Widget build(BuildContext context) {
+
+    final args = Get.arguments as Map<String, dynamic>?;
+    final String email = args?['email'] ;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: CustomAppBar(),
@@ -31,7 +34,7 @@ class OtpView extends GetView<OtpVerificationController> {
             ),
             SizedBox(height: 8.h),
             Text(
-              '${'codeSentTo'.tr} +1 948 393 9399', // Mock phone
+              '${'codeSentTo'.tr} ${email}', // Mock phone
               style: TextStyle(
                 fontSize: 14.sp,
                 color: AppColors.textSecondary,

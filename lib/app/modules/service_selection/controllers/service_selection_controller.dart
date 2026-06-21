@@ -45,7 +45,8 @@ class ServiceSelectionController extends GetxController {
 
   void onDone() {
     if (selectedServiceIds.isEmpty) return;
-    Get.offAllNamed(Routes.MAIN);
+    //Get.offAllNamed(Routes.MAIN);
+    Get.toNamed(Routes.CREATE_HELPER_PROFILE);
   }
 
   void onSkip() {

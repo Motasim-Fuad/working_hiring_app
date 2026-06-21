@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:working_hiring/app/data/models/category_model.dart';
+import 'package:working_hiring/app/data/repositories/category_repository.dart';
 import 'helper_profile_model.dart';
 import '../../../data/repositories/helper_repository.dart';
 import '../../../service/api_service.dart';
@@ -9,19 +11,26 @@ import '../../../routes/app_pages.dart';
 
 class HelperProfileController extends GetxController {
   final HelperRepository _helperRepo;
+  final CategoryRepository _categoryRepo;
 
-  HelperProfileController(this._helperRepo);
+  HelperProfileController(this._helperRepo, this._categoryRepo);
 
+  // Observables
   Rx<HelperProfileModel?> profileData = Rx<HelperProfileModel?>(null);
   RxBool isLoading = false.obs;
   RxBool isAvailable = false.obs;
   RxBool isLocating = false.obs;
 
+  // Available categories from backend
+  final RxList<CategoryModel> availableCategories = <CategoryModel>[].obs;
+  // Selected category IDs
+  final RxList<int> selectedCategoryIds = <int>[].obs;
+
+  // Text controllers (serviceCategoryController removed)
   final companyNameController = TextEditingController();
   final hourlyRateController = TextEditingController();
   final minBookingHoursController = TextEditingController();
   final detailsController = TextEditingController();
-  final serviceCategoryController = TextEditingController();
   final addressLineController = TextEditingController();
   final cityController = TextEditingController();
   final latController = TextEditingController();
@@ -31,14 +40,34 @@ class HelperProfileController extends GetxController {
   void onInit() {
     super.onInit();
     fetchProfile();
+    loadCategories(); // load available categories
   }
 
   @override
   void onClose() {
-    // Don't dispose TextEditingControllers here — GetX may dispose the
-    // controller during a route transition while the text fields are still
-    // briefly in the widget tree, causing "used after disposed" errors.
+    // Dispose controllers if needed (but keep them for now)
     super.onClose();
+  }
+
+  // Load categories from API
+  Future<void> loadCategories() async {
+    try {
+      final categories = await _categoryRepo.getCategories();
+      availableCategories.assignAll(categories);
+    } on ApiException catch (e) {
+      Get.snackbar('Error', 'Failed to load categories: ${e.message}');
+    } catch (_) {
+      Get.snackbar('Error', 'Failed to load categories');
+    }
+  }
+
+  // Toggle selection of a category
+  void toggleCategory(int id) {
+    if (selectedCategoryIds.contains(id)) {
+      selectedCategoryIds.remove(id);
+    } else {
+      selectedCategoryIds.add(id);
+    }
   }
 
   Future<void> fetchProfile() async {
@@ -47,14 +76,11 @@ class HelperProfileController extends GetxController {
       final data = await _helperRepo.getMyHelperProfile();
       profileData.value = HelperProfileModel.fromJson(data);
       populateEditFields();
-      // If we're on the create profile page but a profile already exists,
-      // redirect to the main dashboard instead of showing the create form.
       if (Get.currentRoute == Routes.CREATE_HELPER_PROFILE) {
         Get.offAllNamed(Routes.MAIN);
         return;
       }
     } on ApiException catch (_) {
-      // Profile may not exist yet — that's OK for new users
       profileData.value = null;
     } catch (_) {
       profileData.value = null;
@@ -71,10 +97,10 @@ class HelperProfileController extends GetxController {
       minBookingHoursController.text = profile.minBookingHours ?? '';
       detailsController.text = profile.details ?? '';
       isAvailable.value = profile.availabilityStatus ?? false;
-      serviceCategoryController.text = profile.serviceCategory
-              ?.map((c) => c.id.toString())
-              .join(',') ??
-          '';
+      // Populate selected IDs from existing profile
+      selectedCategoryIds.assignAll(
+        profile.serviceCategory?.map((c) => c.id).whereType<int>().toList() ?? [],
+      );
       final loc = profile.officeLocation;
       addressLineController.text = loc?.addressLine ?? '';
       cityController.text = loc?.city ?? '';
@@ -84,9 +110,9 @@ class HelperProfileController extends GetxController {
   }
 
   Future<void> getCurrentLocation() async {
+    // (unchanged)
     try {
       isLocating.value = true;
-
       final permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         final requested = await Geolocator.requestPermission();
@@ -99,14 +125,11 @@ class HelperProfileController extends GetxController {
           return;
         }
       }
-
       final position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
       );
-
       latController.text = position.latitude.toStringAsFixed(6);
       lngController.text = position.longitude.toStringAsFixed(6);
-
       try {
         final placemarks = await placemarkFromCoordinates(
           position.latitude,
@@ -114,24 +137,18 @@ class HelperProfileController extends GetxController {
         );
         if (placemarks.isNotEmpty) {
           final place = placemarks.first;
-          final street = place.street ?? '';
-          addressLineController.text = street;
+          addressLineController.text = place.street ?? '';
           cityController.text = place.locality ?? '';
         }
-      } catch (_) {
-        // Reverse geocoding is best-effort — lat/lng are already filled
-      }
+      } catch (_) {}
     } catch (e) {
-      Get.snackbar('Error', 'Failed to get current location. Please check your GPS settings.');
+      Get.snackbar('Error', 'Failed to get current location.');
     } finally {
       isLocating.value = false;
     }
   }
 
   Future<void> createProfile() async {
-    // If a profile was already fetched (profileData is not null), the user
-    // already has a helper profile. Redirect to the main dashboard instead
-    // of trying to create a duplicate (which would fail with 500).
     if (profileData.value != null) {
       Get.snackbar(
         'Profile Exists',
@@ -148,21 +165,18 @@ class HelperProfileController extends GetxController {
       final lat = double.tryParse(latController.text.trim());
       final lng = double.tryParse(lngController.text.trim());
       if (lat == null || lng == null) {
-        Get.snackbar('Error', 'Office location is required. Please provide a valid address or use current location.');
+        Get.snackbar('Error', 'Office location is required.');
         return;
       }
       final addressLine = addressLineController.text.trim();
       final city = cityController.text.trim();
       if (addressLine.isEmpty || city.isEmpty) {
-        Get.snackbar('Error', 'Address line and city are required for office location.');
+        Get.snackbar('Error', 'Address line and city are required.');
         return;
       }
 
-      final categoryIds = serviceCategoryController.text
-          .split(',')
-          .map((s) => int.tryParse(s.trim()))
-          .where((i) => i != null)
-          .toList();
+      // Use selectedCategoryIds directly (no parsing needed)
+      final categoryIds = selectedCategoryIds.toList();
 
       final data = await _helperRepo.createHelperProfile({
         'company_name': companyNameController.text.trim(),
@@ -185,7 +199,7 @@ class HelperProfileController extends GetxController {
       } on ApiException catch (e) {
         Get.snackbar('Warning', 'Profile created but office location failed: ${e.message}');
       } catch (_) {
-        Get.snackbar('Warning', 'Profile created but office location could not be saved. You can update it later in Edit Profile.');
+        Get.snackbar('Warning', 'Profile created but office location could not be saved.');
       }
 
       Get.offAllNamed(Routes.WORKER_ACCOUNT_VERIFICATION);
@@ -205,21 +219,17 @@ class HelperProfileController extends GetxController {
       final lat = double.tryParse(latController.text.trim());
       final lng = double.tryParse(lngController.text.trim());
       if (lat == null || lng == null) {
-        Get.snackbar('Error', 'Office location is required. Please provide a valid address or use current location.');
+        Get.snackbar('Error', 'Office location is required.');
         return;
       }
       final addressLine = addressLineController.text.trim();
       final city = cityController.text.trim();
       if (addressLine.isEmpty || city.isEmpty) {
-        Get.snackbar('Error', 'Address line and city are required for office location.');
+        Get.snackbar('Error', 'Address line and city are required.');
         return;
       }
 
-      final categoryIds = serviceCategoryController.text
-          .split(',')
-          .map((s) => int.tryParse(s.trim()))
-          .where((i) => i != null)
-          .toList();
+      final categoryIds = selectedCategoryIds.toList();
 
       final data = await _helperRepo.updateHelperProfile({
         'company_name': companyNameController.text.trim(),
@@ -242,7 +252,7 @@ class HelperProfileController extends GetxController {
       } on ApiException catch (e) {
         Get.snackbar('Warning', 'Profile updated but office location failed: ${e.message}');
       } catch (_) {
-        Get.snackbar('Warning', 'Profile updated but office location could not be saved. Please try again.');
+        Get.snackbar('Warning', 'Profile updated but office location could not be saved.');
       }
 
       Get.back();

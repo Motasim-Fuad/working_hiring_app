@@ -34,7 +34,8 @@ class WorkerDashboardController extends GetxController {
           // Profile exists — hasProviderProfile was wrong, don't redirect.
         } catch (_) {
           // No helper profile found — redirect to create one.
-          Get.offAllNamed(Routes.CREATE_HELPER_PROFILE);
+         // Get.offAllNamed(Routes.CREATE_HELPER_PROFILE);
+          Get.toNamed(Routes.CREATE_HELPER_PROFILE);
           return;
         }
       }

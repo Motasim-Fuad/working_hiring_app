@@ -86,12 +86,42 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                   ),
                   const SizedBox(height: 20),
                   
-                  _buildTextField(
-                    controller: controller.serviceCategoryController,
-                    label: 'Service Categories (Enter IDs separated by comma)',
-                    hint: 'e.g. 1, 2, 3',
-                    keyboardType: TextInputType.text,
-                  ),
+                  // _buildTextField(
+                  //   controller: controller.serviceCategoryController,
+                  //   label: 'Service Categories (Enter IDs separated by comma)',
+                  //   hint: 'e.g. 1, 2, 3',
+                  //   keyboardType: TextInputType.text,
+                  // ),
+
+
+                  Obx(() => SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: controller.isLocating.value
+                          ? null
+                          : () => controller.getCurrentLocation(),
+                      icon: controller.isLocating.value
+                          ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                          : const Icon(Icons.my_location, size: 18),
+                      label: Text(
+                        controller.isLocating.value
+                            ? 'Detecting location...'
+                            : 'Use Current Location',
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF4CAF50),
+                        side: const BorderSide(color: Color(0xFF4CAF50)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                    ),
+                  )),
                   const SizedBox(height: 24),
 
                   const Text(

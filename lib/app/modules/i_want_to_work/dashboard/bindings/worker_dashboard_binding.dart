@@ -1,9 +1,11 @@
+// worker_dashboard_binding.dart
 import 'package:get/get.dart';
 import '../../../../../app/data/repositories/user_repository.dart';
 import '../../../../../app/data/repositories/order_repository.dart';
 import '../../../../../app/data/repositories/availability_repository.dart';
 import '../../../../../app/data/repositories/chat_repository.dart';
 import '../../../../../app/data/repositories/helper_repository.dart';
+import '../../../../../app/data/repositories/category_repository.dart'; // add this
 import '../../../../../app/service/api_service.dart';
 import '../../../i_need_help/profile/controllers/profile_controller.dart';
 import '../controllers/worker_dashboard_controller.dart';
@@ -23,6 +25,8 @@ class WorkerDashboardBinding extends Bindings {
     Get.lazyPut<OrderRepository>(() => OrderRepository(Get.find()), fenix: true);
     Get.lazyPut<AvailabilityRepository>(() => AvailabilityRepository(Get.find()), fenix: true);
     Get.lazyPut<HelperRepository>(() => HelperRepository(Get.find()), fenix: true);
+    Get.lazyPut<CategoryRepository>(() => CategoryRepository(Get.find()), fenix: true); // added
+
     Get.lazyPut<WorkerDashboardController>(() => WorkerDashboardController(), fenix: true);
     Get.lazyPut<WorkerHomeController>(() => WorkerHomeController(Get.find(), Get.find(), Get.find()), fenix: true);
     Get.lazyPut<MyJobController>(() => MyJobController(Get.find()), fenix: true);
@@ -30,6 +34,14 @@ class WorkerDashboardBinding extends Bindings {
     Get.lazyPut<MessageController>(() => MessageController(Get.find<ChatRepository>(), Get.find<OrderRepository>()), fenix: true);
     Get.lazyPut<ProfileController>(() => ProfileController(Get.find()), fenix: true);
     Get.lazyPut<WorkerProfileController>(() => WorkerProfileController(Get.find()), fenix: true);
-    Get.lazyPut<HelperProfileController>(() => HelperProfileController(Get.find()), fenix: true);
+
+    // Fix: pass both repositories
+    Get.lazyPut<HelperProfileController>(
+          () => HelperProfileController(
+        Get.find<HelperRepository>(),
+        Get.find<CategoryRepository>(),
+      ),
+      fenix: true,
+    );
   }
 }
