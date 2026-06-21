@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:camera/camera.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:working_hiring/app/core/constants/app_constants.dart';
+import 'package:working_hiring/app/service/shared_prefs_helper.dart';
 
 import '../../../../data/repositories/user_repository.dart';
 import '../../../../service/api_service.dart';
@@ -158,7 +160,12 @@ class WorkerAccountVerificationController extends GetxController {
   }
 
   void finishVerification() {
+    // 1. Save the user’s default profile as PROVIDER
+    SharedPrefsHelper.setString(AppConstants.defaultProfile, 'PROVIDER');
+
+    // 2. Navigate to the main view – it will now show the provider dashboard
     Get.offAllNamed(Routes.MAIN);
+    // i want to work   is here ...........
   }
 
   void retryVerification() {

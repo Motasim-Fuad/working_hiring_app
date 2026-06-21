@@ -25,12 +25,14 @@ class WorkerAccountVerificationView
         backgroundColor: Colors.white,
         appBar: CustomAppBar(
           title: AppStrings.accountVerification.tr,
+
           showLeading: true,
           onPressed: () {
             // Override the default Get.back() — if the stack is empty
             // (arrived via splash), go to main instead.
             controller.finishVerification();
           },
+
         ),
         body: Obx(
           () {
