@@ -17,7 +17,7 @@ class OrderController extends GetxController {
   final RxBool isLoading = false.obs;
   StreamSubscription<OrderEvent>? _busSub;
 
-  // ✅ একটি সেট রাখি যাতে ডুপ্লিকেট অর্ডার শনাক্ত করা যায়
+  // Set to track order IDs and avoid duplicates
   final Set<int> _orderIds = {};
 
   List<OrderModel> get createdOrders =>
@@ -31,10 +31,8 @@ class OrderController extends GetxController {
   List<OrderModel> get confirmOrders =>
       allOrders.where((o) => o.status == 'CONFIRM' || o.status == 'ACCEPT').toList();
 
-
   final Rx<OrderModel?> selectedOrder = Rx<OrderModel?>(null);
   final RxBool isDetailLoading = false.obs;
-
 
   @override
   void onInit() {
@@ -54,27 +52,20 @@ class OrderController extends GetxController {
     final bus = Get.find<OrderEventBus>();
     _busSub = bus.events.listen((event) {
       if (event.order?.id == null) return;
-      // ✅ ইভেন্ট এলে অর্ডার রিলোড করি, কিন্তু ডুপ্লিকেট যাতে না হয় সেদিকে খেয়াল রাখি
       _reloadOrdersWithDedup();
     });
   }
 
-  /// ✅ ডুপ্লিকেট চেক সহ অর্ডার রিলোড
+  /// Reload orders with duplicate checking
   Future<void> _reloadOrdersWithDedup() async {
     isLoading.value = true;
     try {
       final freshOrders = await _orderRepo.getCustomerOrders();
-
-      // ডুপ্লিকেট চেক: যদি আগের অর্ডারগুলোর মধ্যে নতুন অর্ডার থাকে, তাহলে সেটা রিপ্লেস করি
-      // অথবা নতুন অর্ডার লিস্ট পুরোপুরি রিপ্লেস করি
       final existingIds = allOrders.map((o) => o.id).toSet();
       final newOrders = <OrderModel>[];
 
       for (final order in freshOrders) {
-        // যদি অর্ডার আইডি আগে থেকেই থাকে, তাহলে পুরানোটা রিপ্লেস করি
-        // অথবা যদি নতুন হয়, তাহলে যোগ করি
         if (existingIds.contains(order.id)) {
-          // পুরানো অর্ডার রিপ্লেস করি
           final index = allOrders.indexWhere((o) => o.id == order.id);
           if (index != -1) {
             allOrders[index] = order;
@@ -86,19 +77,16 @@ class OrderController extends GetxController {
         }
       }
 
-      // নতুন অর্ডারগুলো যোগ করি
       if (newOrders.isNotEmpty) {
         allOrders.addAll(newOrders);
       }
 
-      // ✅ _orderIds সেট আপডেট করি
       _orderIds.clear();
       _orderIds.addAll(allOrders.map((o) => o.id));
-
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
-      // keep empty
+      // ignore
     } finally {
       isLoading.value = false;
     }
@@ -109,19 +97,18 @@ class OrderController extends GetxController {
     try {
       final freshOrders = await _orderRepo.getCustomerOrders();
       allOrders.value = freshOrders;
-      // ✅ _orderIds সেট আপডেট করি
       _orderIds.clear();
       _orderIds.addAll(freshOrders.map((o) => o.id));
-
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
-      // keep empty
+      // ignore
     } finally {
       isLoading.value = false;
     }
   }
 
+  /// Load order detail – used both for initial load and refresh
   Future<void> loadOrderDetail(int id) async {
     isDetailLoading.value = true;
     try {
@@ -130,7 +117,7 @@ class OrderController extends GetxController {
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
-      // keep empty
+      // ignore
     } finally {
       isDetailLoading.value = false;
     }

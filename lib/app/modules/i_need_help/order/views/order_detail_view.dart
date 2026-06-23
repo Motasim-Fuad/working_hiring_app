@@ -19,7 +19,6 @@ class _OrderDetailViewState extends State<OrderDetailView> {
   @override
   void initState() {
     super.initState();
-    // Fetch fresh detail on open
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.loadOrderDetail(widget.order.id);
     });
@@ -29,6 +28,11 @@ class _OrderDetailViewState extends State<OrderDetailView> {
   void dispose() {
     controller.selectedOrder.value = null;
     super.dispose();
+  }
+
+  // --- Refresh method ---
+  Future<void> _refreshOrder() async {
+    await controller.loadOrderDetail(widget.order.id);
   }
 
   @override
@@ -44,155 +48,159 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         );
       }
 
-      // Use fresh detail if available, else fallback to passed order
       final order = controller.selectedOrder.value ?? widget.order;
       final status = order.status ?? '';
       final createdAt = _parseDateTime(order.createdAt);
 
       return Scaffold(
         backgroundColor: Colors.white,
-        appBar: _buildAppBar(),
-        body: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // ----- Header: Order ID & Status -----
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Order #${order.id}',
-                    style: TextStyle(
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
-                    decoration: BoxDecoration(
-                      color: _getStatusColor(status).withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                    child: Text(
-                      status.toUpperCase(),
+        appBar: _buildAppBar(), // now includes refresh button
+        body: RefreshIndicator(
+          onRefresh: _refreshOrder,
+          color: const Color(0xFF6CA34D),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ----- Header: Order ID & Status -----
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Order #${order.id}',
                       style: TextStyle(
-                        color: _getStatusColor(status),
-                        fontSize: 12.sp,
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+                      decoration: BoxDecoration(
+                        color: _getStatusColor(status).withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Text(
+                        status.toUpperCase(),
+                        style: TextStyle(
+                          color: _getStatusColor(status),
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 6.h),
+
+                // ----- Created At -----
+                Text(
+                  'Placed on ${_formatDate(createdAt)}',
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    color: Colors.grey[600],
+                  ),
+                ),
+                SizedBox(height: 20.h),
+
+                // ----- Title & Description -----
+                if (order.title != null && order.title!.isNotEmpty) ...[
+                  _buildInfoTile('Title', order.title!),
+                  SizedBox(height: 12.h),
+                ],
+                if (order.description != null && order.description!.isNotEmpty) ...[
+                  _buildInfoTile('Description', order.description!),
+                  SizedBox(height: 12.h),
+                ],
+
+                // ----- Amount / Budget -----
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Amount',
+                      style: TextStyle(
+                        fontSize: 16.sp,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 6.h),
-
-              // ----- Created At -----
-              Text(
-                'Placed on ${_formatDate(createdAt)}',
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  color: Colors.grey[600],
+                    Text(
+                      _formatCurrency(order.amount ?? order.budget ?? 0),
+                      style: TextStyle(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFF6CA34D),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              SizedBox(height: 20.h),
+                SizedBox(height: 16.h),
 
-              // ----- Title & Description -----
-              if (order.title != null && order.title!.isNotEmpty) ...[
-                _buildInfoTile('Title', order.title!),
-                SizedBox(height: 12.h),
-              ],
-              if (order.description != null && order.description!.isNotEmpty) ...[
-                _buildInfoTile('Description', order.description!),
-                SizedBox(height: 12.h),
-              ],
-
-              // ----- Amount / Budget -----
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Amount',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600,
+                // ----- Working Details -----
+                if (order.workingDate != null || order.workingStartTime != null) ...[
+                  _buildInfoTile(
+                    'Working Schedule',
+                    _formatWorkingSchedule(
+                      order.workingDate,
+                      order.workingStartTime,
+                      order.endTime,
+                      order.workingHour,
                     ),
                   ),
-                  Text(
-                    _formatCurrency(order.amount ?? order.budget ?? 0),
-                    style: TextStyle(
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF6CA34D),
-                    ),
-                  ),
+                  SizedBox(height: 12.h),
                 ],
-              ),
-              SizedBox(height: 16.h),
 
-              // ----- Working Details -----
-              if (order.workingDate != null || order.workingStartTime != null) ...[
-                _buildInfoTile(
-                  'Working Schedule',
-                  _formatWorkingSchedule(
-                    order.workingDate,
-                    order.workingStartTime,
-                    order.endTime,
-                    order.workingHour,
-                  ),
-                ),
-                SizedBox(height: 12.h),
-              ],
+                // ----- Address -----
+                if (order.address != null && order.address!.isNotEmpty) ...[
+                  _buildInfoTile('Address', order.address!),
+                  SizedBox(height: 12.h),
+                ],
 
-              // ----- Address -----
-              if (order.address != null && order.address!.isNotEmpty) ...[
-                _buildInfoTile('Address', order.address!),
-                SizedBox(height: 12.h),
-              ],
+                // ----- Provider & Customer -----
+                if (order.providerName != null && order.providerName!.isNotEmpty) ...[
+                  _buildInfoTile('Provider', order.providerName!),
+                  SizedBox(height: 12.h),
+                ],
+                if (order.customerName != null && order.customerName!.isNotEmpty) ...[
+                  _buildInfoTile('Customer', order.customerName!),
+                  SizedBox(height: 12.h),
+                ],
 
-              // ----- Provider & Customer -----
-              if (order.providerName != null && order.providerName!.isNotEmpty) ...[
-                _buildInfoTile('Provider', order.providerName!),
-                SizedBox(height: 12.h),
-              ],
-              if (order.customerName != null && order.customerName!.isNotEmpty) ...[
-                _buildInfoTile('Customer', order.customerName!),
-                SizedBox(height: 12.h),
-              ],
+                // ----- Category -----
+                if (order.categoryName != null && order.categoryName!.isNotEmpty) ...[
+                  _buildInfoTile('Category', order.categoryName!),
+                  SizedBox(height: 12.h),
+                ],
+                if (order.subCategoryName != null && order.subCategoryName!.isNotEmpty) ...[
+                  _buildInfoTile('Sub-category', order.subCategoryName!),
+                  SizedBox(height: 12.h),
+                ],
 
-              // ----- Category -----
-              if (order.categoryName != null && order.categoryName!.isNotEmpty) ...[
-                _buildInfoTile('Category', order.categoryName!),
-                SizedBox(height: 12.h),
-              ],
-              if (order.subCategoryName != null && order.subCategoryName!.isNotEmpty) ...[
-                _buildInfoTile('Sub-category', order.subCategoryName!),
-                SizedBox(height: 12.h),
-              ],
+                // ----- Confirmation OTP -----
+                if (order.confirmationOtp != null && order.confirmationOtp!.isNotEmpty) ...[
+                  _buildOtpSection(order.confirmationOtp!),
+                  SizedBox(height: 16.h),
+                ],
 
-              // ----- Confirmation OTP -----
-              if (order.confirmationOtp != null && order.confirmationOtp!.isNotEmpty) ...[
-                _buildOtpSection(order.confirmationOtp!),
-                SizedBox(height: 16.h),
-              ],
+                // ----- Attachments -----
+                if (order.attachments != null && order.attachments!.isNotEmpty) ...[
+                  _buildAttachmentsSection(order.attachments!),
+                  SizedBox(height: 16.h),
+                ],
 
-              // ----- Attachments -----
-              if (order.attachments != null && order.attachments!.isNotEmpty) ...[
-                _buildAttachmentsSection(order.attachments!),
-                SizedBox(height: 16.h),
-              ],
+                // ----- Changes Requests -----
+                if (order.changesRequests != null && order.changesRequests!.isNotEmpty) ...[
+                  _buildChangesRequestsSection(order.changesRequests!),
+                ],
 
-              // ----- Changes Requests -----
-              if (order.changesRequests != null && order.changesRequests!.isNotEmpty) ...[
-                _buildChangesRequestsSection(order.changesRequests!),
+                // ----- Status Timeline -----
+                if (order.acceptedAt != null || order.startedAt != null || order.completedAt != null) ...[
+                  SizedBox(height: 16.h),
+                  _buildStatusTimeline(order),
+                ],
               ],
-
-              // Divider for status timestamps (optional)
-              if (order.acceptedAt != null || order.startedAt != null || order.completedAt != null) ...[
-                SizedBox(height: 16.h),
-                _buildStatusTimeline(order),
-              ],
-            ],
+            ),
           ),
         ),
       );
@@ -217,6 +225,12 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         icon: const Icon(Icons.arrow_back, color: Colors.black),
         onPressed: () => Get.back(),
       ),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.refresh, color: Colors.black),
+          onPressed: _refreshOrder,
+        ),
+      ],
     );
   }
 
