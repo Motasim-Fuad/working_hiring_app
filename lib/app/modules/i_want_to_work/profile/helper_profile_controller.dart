@@ -148,6 +148,34 @@ class HelperProfileController extends GetxController {
     }
   }
 
+  /// ✅ MapPickerView থেকে lat/lng পেলে — আসল address বের করে field-এ বসায়।
+  /// lat/lng controller-এ আলাদা থাকে (backend-এ ঠিকঠাক যায়),
+  /// address field-এ শুধু মানুষের পড়ার মতো address থাকে।
+  Future<void> setLocationFromMap(double lat, double lng) async {
+    latController.text = lat.toStringAsFixed(6);
+    lngController.text = lng.toStringAsFixed(6);
+    try {
+      final placemarks = await placemarkFromCoordinates(lat, lng);
+      if (placemarks.isNotEmpty) {
+        final place = placemarks.first;
+        // আসল address — সংখ্যা না
+        final street = place.street ?? '';
+        final sub = place.subLocality ?? '';
+        final locality = place.locality ?? '';
+        addressLineController.text =
+            [street, sub, locality].where((s) => s.isNotEmpty).join(', ');
+        cityController.text = locality.isNotEmpty
+            ? locality
+            : (place.subAdministrativeArea ?? '');
+      }
+    } catch (e) {
+      // geocoding fail করলে অন্তত খালি না রেখে একটা fallback
+      if (addressLineController.text.trim().isEmpty) {
+        addressLineController.text = 'Selected location';
+      }
+    }
+  }
+
   Future<void> createProfile() async {
     if (profileData.value != null) {
       Get.snackbar(

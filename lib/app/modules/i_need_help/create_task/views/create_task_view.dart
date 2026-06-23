@@ -8,8 +8,9 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_images.dart';
 import '../../../main/controllers/main_controller.dart';
 import '../controllers/create_task_controller.dart';
-import '../widgets/location_picker_dialog.dart';
 import '../../../../core/constants/app_strings.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import '../../../auth/sign_up/views/map_picker_view.dart';
 
 
 class CreateTaskView extends GetView<CreateTaskController> {
@@ -110,18 +111,18 @@ class CreateTaskView extends GetView<CreateTaskController> {
             SizedBox(height: 8.h),
             _buildTextField(
               controller: controller.addressController,
-              hint: "e.g. San Francisco CA",
+              hint: "Tap to pick location on map",
               readOnly: true,
-              onTap: () {
-                Get.dialog(
-                  LocationPickerDialog(
-                    onLocationSelected: () {
-                      controller.addressController.text = "San Francisco CA";
-                      Get.back();
-                    },
-                  ),
-                  barrierDismissible: true,
-                );
+              onTap: () async {
+                final result = await Get.to(() => const MapPickerView());
+                if (result != null && result is LatLng) {
+                  controller.setSelectedLocation(
+                    result.latitude,
+                    result.longitude,
+                    addressText:
+                    "Lat: ${result.latitude.toStringAsFixed(4)}, Lng: ${result.longitude.toStringAsFixed(4)}",
+                  );
+                }
               },
               suffixIcon: const Icon(Icons.location_on, color: Colors.grey),
             ),

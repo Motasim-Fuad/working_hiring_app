@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import '../../../../data/repositories/user_repository.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_images.dart';
 import '../../../../data/repositories/category_repository.dart';
@@ -11,6 +12,8 @@ import '../../../../data/repositories/order_repository.dart';
 import '../../../../service/api_service.dart';
 import '../../create_task/widgets/location_picker_dialog.dart';
 import '../controllers/custom_offer_controller.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import '../../../auth/sign_up/views/map_picker_view.dart';
 
 class CreateCustomOfferView extends StatelessWidget {
   const CreateCustomOfferView({super.key});
@@ -26,9 +29,9 @@ class CreateCustomOfferView extends StatelessWidget {
         Get.find<OrderRepository>(),
         Get.find<ChatRepository>(),
         Get.find<CategoryRepository>(),
+        Get.find<UserRepository>(),
       ),
     );
-
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -172,18 +175,18 @@ class CreateCustomOfferView extends StatelessWidget {
             SizedBox(height: 8.h),
             _buildTextField(
               controller: controller.addressController,
-              hint: "e.g. San Francisco CA",
+              hint: "Tap to pick location on map",
               readOnly: true,
-              onTap: () {
-                Get.dialog(
-                  LocationPickerDialog(
-                    onLocationSelected: () {
-                      controller.addressController.text = "San Francisco CA";
-                      Get.back();
-                    },
-                  ),
-                  barrierDismissible: true,
-                );
+              onTap: () async {
+                final result = await Get.to(() => const MapPickerView());
+                if (result != null && result is LatLng) {
+                  controller.setSelectedLocation(
+                    result.latitude,
+                    result.longitude,
+                    addressText:
+                    "Lat: ${result.latitude.toStringAsFixed(4)}, Lng: ${result.longitude.toStringAsFixed(4)}",
+                  );
+                }
               },
               suffixIcon: const Icon(Icons.location_on, color: Colors.grey),
             ),

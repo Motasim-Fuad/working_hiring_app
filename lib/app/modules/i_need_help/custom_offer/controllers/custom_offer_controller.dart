@@ -1,5 +1,5 @@
 // ================================================================
-// FILE: custom_offer_controller.dart
+// FILE: custom_offer_controller.dart  (FIXED — sends real lat/lng)
 // ================================================================
 
 import 'package:flutter/material.dart';
@@ -10,6 +10,7 @@ import '../../../../data/repositories/category_repository.dart';
 import '../../../../data/models/order_event.dart';
 import '../../../../data/repositories/chat_repository.dart';
 import '../../../../data/repositories/order_repository.dart';
+import '../../../../data/repositories/user_repository.dart';
 import '../../../../service/api_service.dart';
 import '../../../../service/order_event_bus.dart';
 import '../../../message/controllers/message_controller.dart';
@@ -19,8 +20,14 @@ class CustomOfferController extends GetxController {
   final OrderRepository _orderRepo;
   final ChatRepository _chatRepo;
   final CategoryRepository _categoryRepo;
+  final UserRepository _userRepo; // ✅ নতুন: current user-এর address থেকে lat/lng নিতে
 
-  CustomOfferController(this._orderRepo, this._chatRepo, this._categoryRepo);
+  CustomOfferController(
+      this._orderRepo,
+      this._chatRepo,
+      this._categoryRepo,
+      this._userRepo, // ✅ নতুন
+      );
 
   // Arguments
   String workerID = '';
@@ -42,6 +49,10 @@ class CustomOfferController extends GetxController {
   final RxDouble budget = 50.0.obs;
   final RxInt workingHour = 1.obs;
   final RxList<String> photos = <String>[].obs;
+
+  // ✅ নতুন: selected location coordinates (default 0.0, current-user থেকে fill হবে)
+  final RxDouble selectedLat = 0.0.obs;
+  final RxDouble selectedLng = 0.0.obs;
 
   // Category picker
   final RxList<CategoryModel> categories = <CategoryModel>[].obs;
@@ -73,6 +84,7 @@ class CustomOfferController extends GetxController {
     });
 
     _loadCategories();
+    _loadUserLocation(); // ✅ নতুন: app খুললেই customer-এর saved location নিয়ে রাখি
   }
 
   Future<void> _loadCategories() async {
@@ -82,7 +94,8 @@ class CustomOfferController extends GetxController {
       if (categoryID.isNotEmpty) {
         final intId = int.tryParse(categoryID);
         if (intId != null) {
-          selectedCategoryModel.value = list.firstWhereOrNull((c) => c.id == intId);
+          selectedCategoryModel.value =
+              list.firstWhereOrNull((c) => c.id == intId);
         } else {
           selectedCategoryModel.value = list.firstWhereOrNull(
                 (c) => c.title?.toLowerCase() == categoryID.toLowerCase(),
@@ -90,6 +103,33 @@ class CustomOfferController extends GetxController {
         }
       }
     } catch (_) {}
+  }
+
+  /// ✅ নতুন: current user-এর default address থেকে lat/lng নাও।
+  /// log অনুযায়ী /current-user/ response-এ address.lat ও address.lng থাকে।
+  Future<void> _loadUserLocation() async {
+    try {
+      final user = await _userRepo.getCurrentUser(profileType: 'customer');
+      final lat = user.address?.lat;
+      final lng = user.address?.lng;
+      if (lat != null && lng != null) {
+        selectedLat.value = lat is num ? lat.toDouble() : (double.tryParse(lat.toString()) ?? 0.0);
+        selectedLng.value = lng is num ? lng.toDouble() : (double.tryParse(lng.toString()) ?? 0.0);
+      }
+      debugPrint('[CustomOffer] loaded location lat=${selectedLat.value}, lng=${selectedLng.value}');
+    } catch (e) {
+      debugPrint('[CustomOffer] _loadUserLocation failed: $e');
+    }
+  }
+
+  /// LocationPickerDialog থেকে আসল lat/lng পেলে এটা call করো।
+  /// (এখন dialog শুধু text বসায়; পরে Google Map বসালে এখানে আসল মান পাঠাবে।)
+  void setSelectedLocation(double lat, double lng, {String? addressText}) {
+    selectedLat.value = lat;
+    selectedLng.value = lng;
+    if (addressText != null && addressText.isNotEmpty) {
+      addressController.text = addressText;
+    }
   }
 
   void updateBudget(double value) {
@@ -104,7 +144,8 @@ class CustomOfferController extends GetxController {
 
   Future<void> onSendOffer() async {
     if (taskTitleController.text.isEmpty) {
-      Get.snackbar("Error", "Please fill out the task title", colorText: Colors.red);
+      Get.snackbar("Error", "Please fill out the task title",
+          colorText: Colors.red);
       return;
     }
 
@@ -119,6 +160,11 @@ class CustomOfferController extends GetxController {
       return;
     }
 
+    // ✅ যদি কোনো কারণে location এখনো load না হয়, শেষবার চেষ্টা করি
+    if (selectedLat.value == 0.0 && selectedLng.value == 0.0) {
+      await _loadUserLocation();
+    }
+
     try {
       // ─── 1. Build the payload ────────────────────────────────────
       final payload = <String, dynamic>{
@@ -128,8 +174,8 @@ class CustomOfferController extends GetxController {
         'amount': budget.value.toStringAsFixed(2),
         'working_hour': workingHour.value,
         'area': addressController.text.trim(),
-        'lat': 0.0,
-        'lng': 0.0,
+        'lat': selectedLat.value, // ✅ আসল lat (আগে hardcode 0.0 ছিল)
+        'lng': selectedLng.value, // ✅ আসল lng (আগে hardcode 0.0 ছিল)
         'provider_id': int.tryParse(workerID) ?? 0,
       };
 

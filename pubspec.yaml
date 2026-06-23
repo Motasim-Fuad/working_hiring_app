@@ -61,6 +61,7 @@ dependencies:
   mime: ^1.0.6
   web_socket_channel: ^3.0.2
   flutter_screenutil: ^5.9.3
+  flutter_dotenv: ^5.1.0
 
 dev_dependencies:
   flutter_test:
@@ -82,3 +83,4 @@ flutter:
     - assets/icon/
     - assets/icons/
     - assets/images/
+    - .env

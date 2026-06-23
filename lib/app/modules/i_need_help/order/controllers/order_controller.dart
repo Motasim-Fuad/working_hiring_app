@@ -31,6 +31,11 @@ class OrderController extends GetxController {
   List<OrderModel> get confirmOrders =>
       allOrders.where((o) => o.status == 'CONFIRM' || o.status == 'ACCEPT').toList();
 
+
+  final Rx<OrderModel?> selectedOrder = Rx<OrderModel?>(null);
+  final RxBool isDetailLoading = false.obs;
+
+
   @override
   void onInit() {
     super.onInit();
@@ -104,7 +109,6 @@ class OrderController extends GetxController {
     try {
       final freshOrders = await _orderRepo.getCustomerOrders();
       allOrders.value = freshOrders;
-
       // ✅ _orderIds সেট আপডেট করি
       _orderIds.clear();
       _orderIds.addAll(freshOrders.map((o) => o.id));
@@ -115,6 +119,20 @@ class OrderController extends GetxController {
       // keep empty
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  Future<void> loadOrderDetail(int id) async {
+    isDetailLoading.value = true;
+    try {
+      final detail = await _orderRepo.getCustomerOrderDetail(id);
+      selectedOrder.value = detail;
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (_) {
+      // keep empty
+    } finally {
+      isDetailLoading.value = false;
     }
   }
 

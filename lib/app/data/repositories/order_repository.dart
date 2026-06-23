@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import '../../service/api_service.dart';
 import '../../service/api_url.dart';
 import '../models/order_model.dart';
@@ -42,8 +44,34 @@ class OrderRepository {
   Future<OrderModel> getCustomerOrderDetail(int id) async {
     _client.profileType = 'customer';
     final response = await _client.get(url: _fullUrl(ApiUrl.customerOrderDetail(id)));
+
+    // 🐛 DEBUG — full raw response
+    debugPrint('===== ORDER DETAIL RAW (id=$id) =====');
+    debugPrint('statusCode: ${response.statusCode}');
+    _printLong(response.body.toString());
+    debugPrint('=====================================');
+
     final data = parseApiResponse(response);
-    return OrderModel.fromJson(data as Map<String, dynamic>);
+
+    if (data is Map) {
+      debugPrint('keys: ${data.keys.toList()}');
+      debugPrint('confirmation_otp (raw key): ${data['confirmation_otp']}');
+      debugPrint('confirmationOtp (alt key):  ${data['confirmationOtp']}');
+      debugPrint('otp (alt key):              ${data['otp']}');
+    }
+
+    final order = OrderModel.fromJson(data as Map<String, dynamic>);
+    debugPrint('>>> parsed order.confirmationOtp = ${order.confirmationOtp}');
+    debugPrint('>>> parsed order.status          = ${order.status}');
+
+    return order;
+  }
+
+// debugPrint boro JSON-e line truncate kore, tai chunk kore print kori
+  void _printLong(String text, {int chunk = 800}) {
+    for (var i = 0; i < text.length; i += chunk) {
+      debugPrint(text.substring(i, i + chunk > text.length ? text.length : i + chunk));
+    }
   }
 
   Future<void> acceptOrder(int id) async {

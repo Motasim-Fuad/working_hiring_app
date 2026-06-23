@@ -24,8 +24,13 @@ class CreateTaskController extends GetxController {
   final RxString selectedSubCategory = ''.obs;
   final RxInt selectedCategoryId = 0.obs;
   final RxInt selectedSubCategoryId = 0.obs;
+
   /// Estimated job hours — sent to backend as `working_hour` (spec §7.2).
   final RxInt workingHour = 1.obs;
+
+  // ✅ নতুন: map থেকে নেওয়া আসল location (default 0.0)
+  final RxDouble selectedLat = 0.0.obs;
+  final RxDouble selectedLng = 0.0.obs;
 
   final RxList<CategoryModel> categories = <CategoryModel>[].obs;
   final RxBool isLoadingCategories = false.obs;
@@ -54,6 +59,15 @@ class CreateTaskController extends GetxController {
       if (args['category'] != null && args['category'] != '') {
         selectedCategory.value = args['category'];
       }
+    }
+  }
+
+  /// ✅ নতুন: MapPickerView থেকে আসল lat/lng পেলে এটা call করো।
+  void setSelectedLocation(double lat, double lng, {String? addressText}) {
+    selectedLat.value = lat;
+    selectedLng.value = lng;
+    if (addressText != null && addressText.isNotEmpty) {
+      addressController.text = addressText;
     }
   }
 
@@ -120,18 +134,18 @@ class CreateTaskController extends GetxController {
         // Spec §7.2: working_hour is required.
         'working_hour': workingHour.value,
         'area': addressController.text.trim(),
-        'lat': 0.0,
-        'lng': 0.0,
+        'lat': selectedLat.value, // ✅ আসল lat (আগে hardcode 0.0 ছিল)
+        'lng': selectedLng.value, // ✅ আসল lng (আগে hardcode 0.0 ছিল)
       };
 
       if (selectedDate.value != null) {
         payload['working_date'] =
-            '${selectedDate.value!.year}-${selectedDate.value!.month.toString().padLeft(2, '0')}-${selectedDate.value!.day.toString().padLeft(2, '0')}';
+        '${selectedDate.value!.year}-${selectedDate.value!.month.toString().padLeft(2, '0')}-${selectedDate.value!.day.toString().padLeft(2, '0')}';
       }
       if (selectedTime.value != null) {
         final t = selectedTime.value!;
         payload['working_start_time'] =
-            '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+        '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
       }
 
       final created = await _orderRepo.createOrder(payload);

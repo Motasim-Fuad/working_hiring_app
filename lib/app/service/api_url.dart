@@ -1,7 +1,4 @@
 class ApiUrl {
-  /// Base URL for the locally running Django backend.
-  /// The backend serves mobile APIs under /api/v1/.
-  // static const baseUrl = "http://127.0.0.1:8000/api/v1";
   static const baseUrl = "http://15.222.112.196:8001/api/v1";
 
   // ==================== Auth ====================
@@ -31,23 +28,16 @@ class ApiUrl {
   static const providerVerification = "/provider-verification/";
   static const providerNextJobOrders = "/provider/next-job-orders/";
   static const providerEarningsOverview = "/provider/earnings-overview/";
-  static const providerEarningsTransactions =
-      "/provider/earnings-transactions/";
+  static const providerEarningsTransactions = "/provider/earnings-transactions/";
 
   // ==================== Availability ====================
   static const helperWeeklyAvailability = "/user/helper-weekly-availability/";
-  static const helperWeeklyDayList =
-      "/user/helper-weekly-availability/weekly-day-list/";
-  static String helperSetWeeklyAvailability =
-      "/user/helper-weekly-availability/set-weekly-availability/";
-  static String helperUpdateAvailability(String day) =>
-      "/user/helper-weekly-availability/update-availability/$day/";
-  static String helperDateSlotList(String date) =>
-      "/user/helper-weekly-availability/date-slot-list/$date/";
-  static String helperSlotException(String date) =>
-      "/user/helper-weekly-availability/slot-exception/$date/";
-  static String helperSpecialDate(String date) =>
-      "/user/helper-weekly-availability/special-date/$date/";
+  static const helperWeeklyDayList = "/user/helper-weekly-availability/weekly-day-list/";
+  static String helperSetWeeklyAvailability = "/user/helper-weekly-availability/set-weekly-availability/";
+  static String helperUpdateAvailability(String day) => "/user/helper-weekly-availability/update-availability/$day/";
+  static String helperDateSlotList(String date) => "/user/helper-weekly-availability/date-slot-list/$date/";
+  static String helperSlotException(String date) => "/user/helper-weekly-availability/slot-exception/$date/";
+  static String helperSpecialDate(String date) => "/user/helper-weekly-availability/special-date/$date/";
 
   // ==================== Categories ====================
   static const categories = "/category/";
@@ -60,33 +50,23 @@ class ApiUrl {
 
   static String customerOrderDetail(int id) => "/order/customer/$id/";
   static String customerOrderAccept(int id) => "/order/customer/$id/accept/";
-  static String customerOrderPayAndConfirm(int id) =>
-      "/order/customer/$id/pay-and-confirm/";
+  static String customerOrderPayAndConfirm(int id) => "/order/customer/$id/pay-and-confirm/";
   static String customerOrderCounter(int id) => "/order/customer/$id/counter/";
-  static String customerOrderProposeNewTime(int id) =>
-      "/order/customer/$id/propose-new-time/";
+  static String customerOrderProposeNewTime(int id) => "/order/customer/$id/propose-new-time/";
   static String customerOrderCancel(int id) => "/order/customer/$id/cancel/";
-  static String customerOrderCancelAccept(int id) =>
-      "/order/customer/$id/cancel-accept/";
-  static String customerOrderGiveFeedback(int id) =>
-      "/order/customer/$id/give-feedback/";
+  static String customerOrderCancelAccept(int id) => "/order/customer/$id/cancel-accept/";
+  static String customerOrderGiveFeedback(int id) => "/order/customer/$id/give-feedback/";
 
   static String providerOrderDetail(int id) => "/order/provider/$id/";
   static String providerOrderAccept(int id) => "/order/provider/$id/accept/";
   static String providerOrderCounter(int id) => "/order/provider/$id/counter/";
-  static String providerOrderSetWorkHour(int id) =>
-      "/order/provider/$id/set-work-hour/";
-  static String providerOrderProposeNewTime(int id) =>
-      "/order/provider/$id/propose-new-time/";
+  static String providerOrderSetWorkHour(int id) => "/order/provider/$id/set-work-hour/";
+  static String providerOrderProposeNewTime(int id) => "/order/provider/$id/propose-new-time/";
   static String providerOrderCancel(int id) => "/order/provider/$id/cancel/";
-  static String providerOrderCancelAccept(int id) =>
-      "/order/provider/$id/cancel-accept/";
-  static String providerOrderStartWork(int id) =>
-      "/order/provider/$id/start-work/";
-  static String providerOrderComplete(int id) =>
-      "/order/provider/$id/complete/";
-  static String providerOrderGiveFeedback(int id) =>
-      "/order/provider/$id/give-feedback/";
+  static String providerOrderCancelAccept(int id) => "/order/provider/$id/cancel-accept/";
+  static String providerOrderStartWork(int id) => "/order/provider/$id/start-work/";
+  static String providerOrderComplete(int id) => "/order/provider/$id/complete/";
+  static String providerOrderGiveFeedback(int id) => "/order/provider/$id/give-feedback/";
 
   // ==================== Helpers / Search ====================
   static const helpers = "/helper/";
@@ -96,9 +76,7 @@ class ApiUrl {
   static const startChat = "/room/start-chat/";
   static const customerRooms = "/room/customer/";
   static const providerRooms = "/room/provider/";
-  // GET /room/{room_pk}/message/ — room_pk is the integer ChatRoom id, not UUID
   static String roomMessages(int roomPk) => "/room/$roomPk/message/";
-
   static String roomMessagesByUuid(String role) => "/room/$role/message/";
 
   // ==================== Notifications ====================

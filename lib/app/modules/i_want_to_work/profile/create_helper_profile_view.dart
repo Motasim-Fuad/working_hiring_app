@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:working_hiring/app/data/models/category_model.dart';
 import 'helper_profile_controller.dart';
-
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import '../../auth/sign_up/views/map_picker_view.dart';
 class CreateHelperProfileView extends GetView<HelperProfileController> {
   const CreateHelperProfileView({Key? key}) : super(key: key);
 
@@ -89,25 +90,21 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
                   ),
                   const SizedBox(height: 16),
 
-                  // ---------- Use Current Location Button ----------
-                  Obx(() => SizedBox(
+
+                  SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
-                      onPressed: controller.isLocating.value
-                          ? null
-                          : () => controller.getCurrentLocation(),
-                      icon: controller.isLocating.value
-                          ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                          : const Icon(Icons.my_location, size: 18),
-                      label: Text(
-                        controller.isLocating.value
-                            ? 'Detecting location...'
-                            : 'Use Current Location',
-                      ),
+                      onPressed: () async {
+                        final result = await Get.to(() => const MapPickerView());
+                        if (result != null && result is LatLng) {
+                          await controller.setLocationFromMap(
+                            result.latitude,
+                            result.longitude,
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.map, size: 18),
+                      label: const Text("Pick on Map"),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF4CAF50),
                         side: const BorderSide(color: Color(0xFF4CAF50)),
@@ -117,9 +114,7 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                     ),
-                  )),
-                  // -------------------------------------------------
-
+                  ),
                   // ----- City, Lat, Lng fields are HIDDEN (only in controller) -----
 
                   const SizedBox(height: 40),

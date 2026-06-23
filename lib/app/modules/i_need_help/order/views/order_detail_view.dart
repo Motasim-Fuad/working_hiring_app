@@ -1,277 +1,471 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/constants/app_images.dart';
-import '../../../../core/constants/app_strings.dart';
-import '../../../../core/widgets/contextual_warning_banner.dart';
-import '../../../../data/models/order_model.dart';
-import '../../payment/views/payment_view.dart';
-import 'review_view.dart';
+import 'package:working_hiring/app/modules/i_need_help/order/controllers/order_controller.dart';
+import '../../../../../app/data/models/order_model.dart';
 
-class OrderDetailView extends StatelessWidget {
+class OrderDetailView extends StatefulWidget {
   final OrderModel order;
-
   const OrderDetailView({super.key, required this.order});
 
   @override
+  State<OrderDetailView> createState() => _OrderDetailViewState();
+}
+
+class _OrderDetailViewState extends State<OrderDetailView> {
+  final OrderController controller = Get.find<OrderController>();
+
+  @override
+  void initState() {
+    super.initState();
+    // Fetch fresh detail on open
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.loadOrderDetail(widget.order.id);
+    });
+  }
+
+  @override
+  void dispose() {
+    controller.selectedOrder.value = null;
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final status = order.status ?? '';
-    String bannerMsg;
-    Color bgCol;
-    Color txtCol;
-    Color icnCol;
-    IconData icn;
+    return Obx(() {
+      // Loading state
+      if (controller.isDetailLoading.value) {
+        return Scaffold(
+          appBar: _buildAppBar(),
+          body: const Center(
+            child: CircularProgressIndicator(color: Color(0xFF6CA34D)),
+          ),
+        );
+      }
 
-    switch (status) {
-      case 'PENDING':
-        bannerMsg = "Your order is live. Wait sometimes for a request from workers.";
-        bgCol = const Color(0xFFE5F0FF);
-        txtCol = const Color(0xFF004085);
-        icnCol = const Color(0xFF007AFF);
-        icn = Icons.info_outline;
-      case 'IN_PROGRESS':
-      case 'ACCEPT':
-      case 'CONFIRM':
-        bannerMsg = "Don't share the completing OTP with your worker if the work is undone.";
-        bgCol = const Color(0xFFFFE5E5);
-        txtCol = const Color(0xFFB30000);
-        icnCol = const Color(0xFFFF3B30);
-        icn = Icons.warning_amber_rounded;
-      case 'COMPLETED':
-        bannerMsg = "Order completed successfully. Thank you for using our service!";
-        bgCol = const Color(0xFFE8FCEC);
-        txtCol = const Color(0xFF155724);
-        icnCol = const Color(0xFF28A745);
-        icn = Icons.check_circle_outline;
-      default:
-        bannerMsg = "Waiting for your confirmation. Please verify the completed work.";
-        bgCol = const Color(0xFFFFF4E5);
-        txtCol = const Color(0xFF663D00);
-        icnCol = const Color(0xFFFF9500);
-        icn = Icons.pending_actions;
-    }
+      // Use fresh detail if available, else fallback to passed order
+      final order = controller.selectedOrder.value ?? widget.order;
+      final status = order.status ?? '';
+      final createdAt = _parseDateTime(order.createdAt);
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
+      return Scaffold(
         backgroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 20.sp),
-          onPressed: () => Get.back(),
+        appBar: _buildAppBar(),
+        body: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ----- Header: Order ID & Status -----
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Order #${order.id}',
+                    style: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+                    decoration: BoxDecoration(
+                      color: _getStatusColor(status).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    child: Text(
+                      status.toUpperCase(),
+                      style: TextStyle(
+                        color: _getStatusColor(status),
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 6.h),
+
+              // ----- Created At -----
+              Text(
+                'Placed on ${_formatDate(createdAt)}',
+                style: TextStyle(
+                  fontSize: 13.sp,
+                  color: Colors.grey[600],
+                ),
+              ),
+              SizedBox(height: 20.h),
+
+              // ----- Title & Description -----
+              if (order.title != null && order.title!.isNotEmpty) ...[
+                _buildInfoTile('Title', order.title!),
+                SizedBox(height: 12.h),
+              ],
+              if (order.description != null && order.description!.isNotEmpty) ...[
+                _buildInfoTile('Description', order.description!),
+                SizedBox(height: 12.h),
+              ],
+
+              // ----- Amount / Budget -----
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Amount',
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    _formatCurrency(order.amount ?? order.budget ?? 0),
+                    style: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF6CA34D),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 16.h),
+
+              // ----- Working Details -----
+              if (order.workingDate != null || order.workingStartTime != null) ...[
+                _buildInfoTile(
+                  'Working Schedule',
+                  _formatWorkingSchedule(
+                    order.workingDate,
+                    order.workingStartTime,
+                    order.endTime,
+                    order.workingHour,
+                  ),
+                ),
+                SizedBox(height: 12.h),
+              ],
+
+              // ----- Address -----
+              if (order.address != null && order.address!.isNotEmpty) ...[
+                _buildInfoTile('Address', order.address!),
+                SizedBox(height: 12.h),
+              ],
+
+              // ----- Provider & Customer -----
+              if (order.providerName != null && order.providerName!.isNotEmpty) ...[
+                _buildInfoTile('Provider', order.providerName!),
+                SizedBox(height: 12.h),
+              ],
+              if (order.customerName != null && order.customerName!.isNotEmpty) ...[
+                _buildInfoTile('Customer', order.customerName!),
+                SizedBox(height: 12.h),
+              ],
+
+              // ----- Category -----
+              if (order.categoryName != null && order.categoryName!.isNotEmpty) ...[
+                _buildInfoTile('Category', order.categoryName!),
+                SizedBox(height: 12.h),
+              ],
+              if (order.subCategoryName != null && order.subCategoryName!.isNotEmpty) ...[
+                _buildInfoTile('Sub-category', order.subCategoryName!),
+                SizedBox(height: 12.h),
+              ],
+
+              // ----- Confirmation OTP -----
+              if (order.confirmationOtp != null && order.confirmationOtp!.isNotEmpty) ...[
+                _buildOtpSection(order.confirmationOtp!),
+                SizedBox(height: 16.h),
+              ],
+
+              // ----- Attachments -----
+              if (order.attachments != null && order.attachments!.isNotEmpty) ...[
+                _buildAttachmentsSection(order.attachments!),
+                SizedBox(height: 16.h),
+              ],
+
+              // ----- Changes Requests -----
+              if (order.changesRequests != null && order.changesRequests!.isNotEmpty) ...[
+                _buildChangesRequestsSection(order.changesRequests!),
+              ],
+
+              // Divider for status timestamps (optional)
+              if (order.acceptedAt != null || order.startedAt != null || order.completedAt != null) ...[
+                SizedBox(height: 16.h),
+                _buildStatusTimeline(order),
+              ],
+            ],
+          ),
         ),
-        title: Text(
-          AppStrings.viewOrder.tr,
-          style: TextStyle(color: Colors.black, fontSize: 18.sp, fontWeight: FontWeight.w600),
+      );
+    });
+  }
+
+  // ===== Helper Widgets =====
+
+  AppBar _buildAppBar() {
+    return AppBar(
+      backgroundColor: Colors.white,
+      elevation: 0,
+      title: Text(
+        'Order Detail',
+        style: TextStyle(
+          fontSize: 18.sp,
+          fontWeight: FontWeight.w600,
+          color: Colors.black,
         ),
       ),
-      body: Column(
-        children: [
-          ContextualWarningBanner(
-            message: bannerMsg,
-            backgroundColor: bgCol,
-            textColor: txtCol,
-            iconColor: icnCol,
-            icon: icn,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back, color: Colors.black),
+        onPressed: () => Get.back(),
+      ),
+    );
+  }
+
+  Widget _buildInfoTile(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 16.sp,
+            fontWeight: FontWeight.w600,
           ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+        ),
+        SizedBox(height: 4.h),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 14.sp,
+            color: Colors.grey[800],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOtpSection(String otp) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Confirmation OTP',
+          style: TextStyle(
+            fontSize: 16.sp,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        SizedBox(height: 4.h),
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+          decoration: BoxDecoration(
+            color: Colors.orange.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(8.r),
+            border: Border.all(color: Colors.orange.shade300),
+          ),
+          child: Text(
+            otp,
+            style: TextStyle(
+              fontSize: 20.sp,
+              fontWeight: FontWeight.bold,
+              color: Colors.orange[700],
+              letterSpacing: 6,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAttachmentsSection(List<String> attachments) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Attachments',
+          style: TextStyle(
+            fontSize: 16.sp,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        SizedBox(height: 8.h),
+        SizedBox(
+          height: 100.h,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: attachments.length,
+            separatorBuilder: (_, __) => SizedBox(width: 8.w),
+            itemBuilder: (context, index) {
+              return ClipRRect(
+                borderRadius: BorderRadius.circular(8.r),
+                child: Image.network(
+                  attachments[index],
+                  width: 100.w,
+                  height: 100.h,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    width: 100.w,
+                    height: 100.h,
+                    color: Colors.grey[200],
+                    child: const Icon(Icons.broken_image),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildChangesRequestsSection(List<ChangesRequestModel> requests) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Change Requests',
+          style: TextStyle(
+            fontSize: 16.sp,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        SizedBox(height: 8.h),
+        ...requests.map((req) {
+          return Card(
+            margin: EdgeInsets.only(bottom: 8.h),
+            color: Colors.grey[50],
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8.r),
+              side: BorderSide(color: Colors.grey.shade200),
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(12.w),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    order.title ?? '',
-                    style: TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold, color: Colors.black),
-                  ),
-                  SizedBox(height: 12.h),
-                  Row(
-                    children: [
-                      SvgPicture.asset(AppImages.homeAssistance, width: 18.sp),
-                      SizedBox(width: 6.w),
-                      Text(order.categoryName ?? '', style: TextStyle(fontSize: 14.sp, color: Colors.black87)),
-                    ],
-                  ),
-                  SizedBox(height: 8.h),
-                  Row(
-                    children: [
-                      Text(
-                        "${AppStrings.postedBy.tr} ${order.customerName ?? 'Nicolas'}",
-                        style: TextStyle(fontSize: 14.sp, color: Colors.black54),
-                      ),
-                      SizedBox(width: 4.w),
-                      Icon(Icons.verified, color: const Color(0xFF007AFF), size: 16.sp),
-                    ],
-                  ),
-                  SizedBox(height: 8.h),
-                  Row(
-                    children: [
-                      SvgPicture.asset(
-                        AppImages.location,
-                        width: 14.sp,
-                        colorFilter: const ColorFilter.mode(Color(0xFFFF3B30), BlendMode.srcIn),
-                      ),
-                      SizedBox(width: 6.w),
-                      Text(order.address ?? '', style: TextStyle(fontSize: 14.sp, color: Colors.black)),
-                    ],
-                  ),
-                  SizedBox(height: 8.h),
-                  if (order.workingDate != null)
-                    Row(
-                      children: [
-                        SvgPicture.asset(
-                          AppImages.calendar,
-                          width: 14.sp,
-                          colorFilter: const ColorFilter.mode(Color(0xFF6CA34D), BlendMode.srcIn),
-                        ),
-                        SizedBox(width: 6.w),
-                        Text(order.workingDate!, style: TextStyle(fontSize: 14.sp, color: Colors.black)),
-                        if (order.workingStartTime != null) ...[
-                          SizedBox(width: 16.w),
-                          SvgPicture.asset(
-                            AppImages.time,
-                            width: 14.sp,
-                            colorFilter: const ColorFilter.mode(Color(0xFF6CA34D), BlendMode.srcIn),
-                          ),
-                          SizedBox(width: 6.w),
-                          Text(order.workingStartTime!, style: TextStyle(fontSize: 14.sp, color: Colors.black)),
-                        ],
-                      ],
-                    ),
-                  SizedBox(height: 8.h),
-                  if (order.providerName != null)
-                    Row(
-                      children: [
-                        Icon(Icons.person, size: 24.sp),
-                        SizedBox(width: 8.w),
-                        Text(
-                          order.providerName ?? "Alex Smith",
-                          style: TextStyle(fontSize: 14.sp, color: Colors.black, fontWeight: FontWeight.w500),
-                        ),
-                      ],
-                    ),
-                  SizedBox(height: 16.h),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        '\$${(order.amount ?? 0).toStringAsFixed(0)}',
-                        style: TextStyle(fontSize: 24.sp, fontWeight: FontWeight.bold, color: Colors.black),
-                      ),
-                      _buildStatusChip(status),
-                    ],
-                  ),
-                  SizedBox(height: 12.h),
-                  if (order.confirmationOtp != null)
+                  if (req.requestType != null)
                     Text(
-                      "${AppStrings.orderOtp.tr}: ${order.confirmationOtp}",
-                      style: TextStyle(fontSize: 14.sp, color: const Color(0xFF999999)),
+                      'Type: ${req.requestType}',
+                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
                     ),
-                  SizedBox(height: 24.h),
-                  Text(
-                    AppStrings.details.tr,
-                    style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.black),
-                  ),
-                  SizedBox(height: 12.h),
-                  Text(
-                    order.description ?? '',
-                    style: TextStyle(fontSize: 14.sp, color: Colors.black87, height: 1.5),
-                  ),
-                  SizedBox(height: 20.h),
+                  if (req.status != null)
+                    Text(
+                      'Status: ${req.status}',
+                      style: TextStyle(fontSize: 13.sp, color: _getStatusColor(req.status!)),
+                    ),
+                  if (req.message != null)
+                    Text(
+                      'Message: ${req.message}',
+                      style: TextStyle(fontSize: 13.sp, color: Colors.grey[700]),
+                    ),
+                  if (req.proposedDate != null)
+                    Text(
+                      'Proposed Date: ${req.proposedDate}',
+                      style: TextStyle(fontSize: 13.sp, color: Colors.grey[700]),
+                    ),
+                  if (req.proposedTime != null)
+                    Text(
+                      'Proposed Time: ${req.proposedTime}',
+                      style: TextStyle(fontSize: 13.sp, color: Colors.grey[700]),
+                    ),
+                  if (req.proposedAmount != null)
+                    Text(
+                      'Proposed Amount: ${_formatCurrency(req.proposedAmount!)}',
+                      style: TextStyle(fontSize: 13.sp, color: Colors.grey[700]),
+                    ),
                 ],
               ),
             ),
+          );
+        }).toList(),
+      ],
+    );
+  }
+
+  Widget _buildStatusTimeline(OrderModel order) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Timeline',
+          style: TextStyle(
+            fontSize: 16.sp,
+            fontWeight: FontWeight.w600,
           ),
-          if (status == 'COMPLETED' || status == 'IN_PROGRESS')
-            SafeArea(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 20.h),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      if (status == 'COMPLETED') {
-                        Get.to(() => ReviewView(orderId: order.id));
-                      } else {
-                        Get.to(() => const PaymentView());
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6CA34D),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                      padding: EdgeInsets.symmetric(vertical: 14.h),
-                      elevation: 0,
-                    ),
-                    child: Text(
-                      status == 'COMPLETED' ? AppStrings.giveAFeedback.tr : AppStrings.pay.tr,
-                      style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+        ),
+        SizedBox(height: 8.h),
+        if (order.acceptedAt != null)
+          _timelineItem('Accepted', order.acceptedAt!),
+        if (order.startedAt != null)
+          _timelineItem('Started', order.startedAt!),
+        if (order.completedAt != null)
+          _timelineItem('Completed', order.completedAt!),
+      ],
+    );
+  }
+
+  Widget _timelineItem(String label, String date) {
+    final dt = _parseDateTime(date);
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 4.h),
+      child: Row(
+        children: [
+          Icon(Icons.circle, size: 10.w, color: const Color(0xFF6CA34D)),
+          SizedBox(width: 8.w),
+          Text(
+            '$label: ${_formatDate(dt)}',
+            style: TextStyle(fontSize: 13.sp, color: Colors.grey[700]),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildIconRow(String icon, String text, {Color? iconColor}) {
-    return Row(
-      children: [
-        SvgPicture.asset(
-          icon,
-          width: 18.sp,
-          colorFilter: iconColor != null ? ColorFilter.mode(iconColor, BlendMode.srcIn) : null,
-        ),
-        SizedBox(width: 6.w),
-        Text(text, style: TextStyle(fontSize: 14.sp, color: Colors.black87)),
-      ],
-    );
+  // ===== Utility Functions =====
+
+  DateTime? _parseDateTime(String? dateStr) {
+    if (dateStr == null) return null;
+    try {
+      return DateTime.parse(dateStr);
+    } catch (_) {
+      return null;
+    }
   }
 
-  Widget _buildStatusChip(String status) {
-    Color bg;
-    Color text;
-    String label;
+  String _formatDate(DateTime? dt) {
+    if (dt == null) return 'N/A';
+    return DateFormat('dd MMM yyyy, hh:mm a').format(dt);
+  }
 
-    switch (status) {
+  String _formatWorkingSchedule(String? date, String? start, String? end, int? hours) {
+    final parts = <String>[];
+    if (date != null) parts.add('Date: $date');
+    if (start != null) parts.add('Start: $start');
+    if (end != null) parts.add('End: $end');
+    if (hours != null) parts.add('Duration: ${hours}h');
+    return parts.join('\n');
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status.toUpperCase()) {
       case 'PENDING':
-        bg = const Color(0xFFE5F6FF);
-        text = const Color(0xFF0091FF);
-        label = AppStrings.created.tr;
+        return Colors.orange;
       case 'IN_PROGRESS':
       case 'ACCEPT':
       case 'CONFIRM':
-        bg = const Color(0xFFFFF4E5);
-        text = const Color(0xFFFF9500);
-        label = AppStrings.progress.tr;
+        return Colors.blue;
       case 'COMPLETED':
-        bg = const Color(0xFFE8FCEC);
-        text = const Color(0xFF28A745);
-        label = AppStrings.completed.tr;
+        return Colors.green;
       case 'CANCELLED':
-        bg = const Color(0xFFFFE5E5);
-        text = const Color(0xFFFF3B30);
-        label = "Cancelled";
+        return Colors.red;
       default:
-        bg = const Color(0xFFE8FCEC);
-        text = const Color(0xFF28A745);
-        label = "Confirmed";
+        return Colors.grey;
     }
+  }
 
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(100.r),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(color: text, fontWeight: FontWeight.w600, fontSize: 14.sp),
-      ),
-    );
+  String _formatCurrency(double amount) {
+    return NumberFormat.currency(
+      symbol: '৳',
+      decimalDigits: 0,
+    ).format(amount);
   }
 }

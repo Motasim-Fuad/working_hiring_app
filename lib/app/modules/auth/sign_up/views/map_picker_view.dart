@@ -23,17 +23,14 @@ class _MapPickerViewState extends State<MapPickerView> {
   }
 
   Future<void> _getCurrentLocation() async {
-    bool serviceEnabled;
-    LocationPermission permission;
-
     try {
-      serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         setState(() => _isLoading = false);
         return;
       }
 
-      permission = await Geolocator.checkPermission();
+      LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
@@ -41,13 +38,12 @@ class _MapPickerViewState extends State<MapPickerView> {
           return;
         }
       }
-
       if (permission == LocationPermission.deniedForever) {
         setState(() => _isLoading = false);
         return;
       }
 
-      final Position position = await Geolocator.getCurrentPosition();
+      final position = await Geolocator.getCurrentPosition();
       setState(() {
         _selectedLocation = LatLng(position.latitude, position.longitude);
         _isLoading = false;
@@ -69,10 +65,8 @@ class _MapPickerViewState extends State<MapPickerView> {
         actions: [
           IconButton(
             icon: const Icon(Icons.check),
-            onPressed: () {
-              Get.back(result: _selectedLocation);
-            },
-          )
+            onPressed: () => Get.back(result: _selectedLocation),
+          ),
         ],
       ),
       body: Stack(
@@ -84,9 +78,7 @@ class _MapPickerViewState extends State<MapPickerView> {
             ),
             onMapCreated: (controller) => _mapController = controller,
             onTap: (latLng) {
-              setState(() {
-                _selectedLocation = latLng;
-              });
+              setState(() => _selectedLocation = latLng);
             },
             markers: {
               Marker(
@@ -96,27 +88,38 @@ class _MapPickerViewState extends State<MapPickerView> {
             },
             myLocationEnabled: true,
             myLocationButtonEnabled: true,
+            // ✅ Google-এর my-location button উপরে সরানো হলো যাতে
+            //    নিচের Confirm button এর সাথে overlap না হয়
+            padding: EdgeInsets.only(bottom: 120.h),
           ),
+
           if (_isLoading)
             const Center(child: CircularProgressIndicator()),
+
+          // ✅ Confirm button — নিচে safe area সহ
           Positioned(
-            bottom: 20.h,
             left: 20.w,
             right: 20.w,
-            child: ElevatedButton(
-              onPressed: () {
-                Get.back(result: _selectedLocation);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6CA34D),
-                padding: EdgeInsets.symmetric(vertical: 16.h),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.r),
+            bottom: 14.h,
+            child: SafeArea(
+              top: false,
+              child: ElevatedButton(
+                onPressed: () => Get.back(result: _selectedLocation),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF6CA34D),
+                  padding: EdgeInsets.symmetric(vertical: 16.h),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
                 ),
-              ),
-              child: Text(
-                "Confirm Location".tr,
-                style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold),
+                child: Text(
+                  "Confirm Location".tr,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ),
           ),
