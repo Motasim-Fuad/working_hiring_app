@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
+import 'package:google_places_flutter/google_places_flutter.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class MapPickerView extends StatefulWidget {
   const MapPickerView({super.key});
@@ -12,7 +14,12 @@ class MapPickerView extends StatefulWidget {
 }
 
 class _MapPickerViewState extends State<MapPickerView> {
+  // 🔑 .env থেকে key নেওয়া হচ্ছে (Places API enable থাকতে হবে)
+  final String _googleApiKey = dotenv.env['GOOGLE_MAP_API_KEY'] ?? '';
+
   GoogleMapController? _mapController;
+  final TextEditingController _searchController = TextEditingController();
+
   LatLng _selectedLocation = const LatLng(23.758353, 90.374057); // Default: Dhaka
   bool _isLoading = true;
 
@@ -20,6 +27,13 @@ class _MapPickerViewState extends State<MapPickerView> {
   void initState() {
     super.initState();
     _getCurrentLocation();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _mapController?.dispose();
+    super.dispose();
   }
 
   Future<void> _getCurrentLocation() async {
@@ -57,6 +71,16 @@ class _MapPickerViewState extends State<MapPickerView> {
     }
   }
 
+  // ✅ Search থেকে select করা location-এ map move করা
+  void _moveToLocation(double lat, double lng) {
+    final newLatLng = LatLng(lat, lng);
+    setState(() => _selectedLocation = newLatLng);
+    _mapController?.animateCamera(
+      CameraUpdate.newLatLngZoom(newLatLng, 16),
+    );
+    FocusScope.of(context).unfocus(); // keyboard hide
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -79,6 +103,7 @@ class _MapPickerViewState extends State<MapPickerView> {
             onMapCreated: (controller) => _mapController = controller,
             onTap: (latLng) {
               setState(() => _selectedLocation = latLng);
+              FocusScope.of(context).unfocus();
             },
             markers: {
               Marker(
@@ -88,15 +113,66 @@ class _MapPickerViewState extends State<MapPickerView> {
             },
             myLocationEnabled: true,
             myLocationButtonEnabled: true,
-            // ✅ Google-এর my-location button উপরে সরানো হলো যাতে
-            //    নিচের Confirm button এর সাথে overlap না হয়
-            padding: EdgeInsets.only(bottom: 120.h),
+            padding: EdgeInsets.only(bottom: 120.h, top: 70.h),
+          ),
+
+          // ✅ Search bar — উপরে
+          Positioned(
+            top: 12.h,
+            left: 16.w,
+            right: 16.w,
+            child: SafeArea(
+              bottom: false,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.15),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: GooglePlaceAutoCompleteTextField(
+                  textEditingController: _searchController,
+                  googleAPIKey: _googleApiKey,
+                  // worldwide search — কোনো country filter নাই
+                  debounceTime: 600,
+                  isLatLngRequired: true,
+                  isCrossBtnShown: true, // ✅ একটাই clear button
+                  inputDecoration: InputDecoration(
+                    hintText: "Search location".tr,
+                    prefixIcon: const Icon(Icons.search),
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 14.h,
+                    ),
+                  ),
+                  getPlaceDetailWithLatLng: (prediction) {
+                    final lat = double.tryParse(prediction.lat ?? "");
+                    final lng = double.tryParse(prediction.lng ?? "");
+                    if (lat != null && lng != null) {
+                      _moveToLocation(lat, lng);
+                    }
+                  },
+                  itemClick: (prediction) {
+                    _searchController.text = prediction.description ?? "";
+                    _searchController.selection = TextSelection.fromPosition(
+                      TextPosition(offset: _searchController.text.length),
+                    );
+                  },
+                ),
+              ),
+            ),
           ),
 
           if (_isLoading)
             const Center(child: CircularProgressIndicator()),
 
-          // ✅ Confirm button — নিচে safe area সহ
+          // ✅ Confirm button
           Positioned(
             left: 20.w,
             right: 20.w,

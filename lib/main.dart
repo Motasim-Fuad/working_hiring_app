@@ -1,6 +1,7 @@
 import 'package:device_preview/device_preview.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -13,6 +14,8 @@ import 'app/service/order_event_bus.dart';
 import 'app/service/websocket_service.dart';
 
 void main() async {
+  WidgetsFlutterBinding.ensureInitialized(); // ✅ এটা লাগবে
+  await dotenv.load(fileName: ".env");
   await GetStorage.init();
   Get.put(OrderEventBus(), permanent: true);
   Get.put(WebSocketService(), permanent: true);
