@@ -11,12 +11,12 @@ import '../../main/controllers/main_controller.dart';
 // Counter-offer bottom sheet
 // ─────────────────────────────────────────────────────────────
 void showCounterOfferBottomSheet(
-  BuildContext context,
-  MessageModel msg,
-  MessageController controller,
-  ChatModel chat,
-  String currentRole,
-) {
+    BuildContext context,
+    MessageModel msg,
+    MessageController controller,
+    ChatModel chat,
+    String currentRole,
+    ) {
   final priceController = TextEditingController();
   final messageController = TextEditingController();
   final budgetAmount = 0.0.obs;
@@ -208,14 +208,24 @@ class _ChatViewState extends State<ChatView> {
   void initState() {
     super.initState();
     if (_chat.roomUuid != null) {
-      _ctrl.loadMessages(_chat);
-      _ctrl.connectToChatRoom(_chat.roomUuid!);
+      // ✅ FIX: connect once after the first frame. connectToChatRoom()
+      // itself guards against reconnecting to a room it's already on,
+      // so rebuilds won't tear the socket down and back up.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _ctrl.loadMessages(_chat);
+        _ctrl.connectToChatRoom(_chat.roomUuid!);
+      });
     }
   }
 
   @override
   void dispose() {
-    _ctrl.disconnectFromChatRoom();
+    // ✅ FIX: do NOT disconnect here. A GetX rebuild was disposing this
+    // widget and killing the WebSocket on every order action (counter,
+    // accept, start, complete), which caused the endless
+    // "[WS] Chat closed → reconnect" loop. The MessageController now owns
+    // the socket lifecycle and switches rooms only when a different chat
+    // is opened.
     _inputCtrl.dispose();
     super.dispose();
   }
@@ -231,7 +241,10 @@ class _ChatViewState extends State<ChatView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: CustomAppBar(title: _chat.name),
+      // ✅ FIX: app bar title left blank. The user's name already shows once
+      // inside _buildTopProfileSection() below; having it in the app bar too
+      // produced the "double line" under the name.
+      appBar: const CustomAppBar(title: ''),
       body: Column(
         children: [
           _buildTopProfileSection(),
@@ -310,8 +323,8 @@ class _ChatViewState extends State<ChatView> {
             if (!isClientMode) return const SizedBox.shrink();
 
             final hasPendingRequest = _chat.messages.any(
-              (m) =>
-                  (m.type == MessageType.offer || m.type == MessageType.quote) &&
+                  (m) =>
+              (m.type == MessageType.offer || m.type == MessageType.quote) &&
                   m.senderRole == 'client' &&
                   (m.offerStatus == 'pending' || m.offerStatus == 'sent'),
             );
@@ -498,6 +511,31 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
     final isCancelled = widget.msg.offerStatus == 'cancelled';
     final isDeclined = widget.msg.offerStatus == 'declined';
 
+    // ─────────────────────────────────────────────────────────
+    // ✅ NEGOTIATION RULES (UI-enforced, see _negotiationRole logic):
+    //   • counterCount == 0  → original request (no counter yet)
+    //       - provider sees: Accept + Counter
+    //       - client (own request) sees: Cancel only
+    //   • counterCount == 1  → provider has countered once
+    //       - client sees: Accept + Counter (client's one and only counter)
+    //       - provider sees: waiting (no buttons)
+    //   • counterCount >= 2  → client has countered back
+    //       - provider sees: Accept + Decline ONLY (NO second counter)
+    //       - client sees: waiting
+    // counterCount is read from the message (set by the controller when it
+    // builds the card from ORDER_COUNTER events).
+    // ─────────────────────────────────────────────────────────
+    final int counterCount = widget.msg.counterCount;
+    final bool providerCanCounter = !isClientMode && counterCount == 0;
+    final bool clientCanCounter = isClientMode && counterCount == 1;
+    final bool canCounter = providerCanCounter || clientCanCounter;
+
+    // Whose turn is it to act?
+    final bool providerTurn = !isClientMode &&
+        (counterCount == 0 || counterCount >= 2);
+    final bool clientTurn = isClientMode && counterCount == 1;
+    final bool myTurn = providerTurn || clientTurn;
+
     String headerText = "NEW JOB REQUEST";
     Color headerBgColor = const Color(0xFFF9F9F9);
     Color headerTextColor = Colors.black87;
@@ -510,14 +548,13 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
       headerTextColor = Colors.purple.shade900;
       iconColor = Colors.purple.shade700;
       headerIcon = Icons.update;
-    } else if (hasCounterMsg) {
-      headerText = isSender ? "YOUR COUNTER OFFER" : "COUNTER OFFER RECEIVED";
-      headerBgColor =
-          isSender ? Colors.blue.shade50 : Colors.orange.shade50;
-      headerTextColor =
-          isSender ? Colors.blue.shade900 : Colors.orange.shade900;
-      iconColor =
-          isSender ? Colors.blue.shade700 : Colors.orange.shade800;
+    } else if (hasCounterMsg || counterCount > 0) {
+      headerText = counterCount >= 2
+          ? "COUNTER OFFER (FINAL)"
+          : (isClientMode ? "COUNTER OFFER RECEIVED" : "YOUR COUNTER OFFER");
+      headerBgColor = Colors.orange.shade50;
+      headerTextColor = Colors.orange.shade900;
+      iconColor = Colors.orange.shade800;
       headerIcon = Icons.handshake_outlined;
     } else if (isSender) {
       headerText = "SENT REQUEST SUMMARY";
@@ -545,11 +582,11 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
             // Header
             Container(
               padding:
-                  EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+              EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
               decoration: BoxDecoration(
                 color: headerBgColor,
                 borderRadius:
-                    BorderRadius.vertical(top: Radius.circular(16.r)),
+                BorderRadius.vertical(top: Radius.circular(16.r)),
                 border: const Border(
                     bottom: BorderSide(color: AppColors.border)),
               ),
@@ -557,14 +594,15 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                 children: [
                   Icon(headerIcon, size: 18.sp, color: iconColor),
                   SizedBox(width: 8.w),
-                  Text(headerText,
-                      style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12.sp,
-                          color: headerTextColor,
-                          letterSpacing: 0.5)),
-                  const Spacer(),
-                  if (isPending)
+                  Expanded(
+                    child: Text(headerText,
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12.sp,
+                            color: headerTextColor,
+                            letterSpacing: 0.5)),
+                  ),
+                  if (isPending && !myTurn)
                     Container(
                       padding: EdgeInsets.symmetric(
                           horizontal: 8.w, vertical: 4.h),
@@ -572,7 +610,7 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                           color: Colors.white54,
                           borderRadius: BorderRadius.circular(12.r)),
                       child: Text(
-                          isSender ? "SENT" : "WAITING",
+                          "WAITING",
                           style: TextStyle(
                               fontSize: 10.sp,
                               fontWeight: FontWeight.bold,
@@ -685,25 +723,22 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                   ),
                   SizedBox(height: 16.h),
 
-                  if (hasCounterMsg)
+                  if ((hasCounterMsg) &&
+                      widget.msg.counterMessage != null)
                     Container(
                       margin: EdgeInsets.only(bottom: 16.h),
                       width: double.infinity,
                       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
                       decoration: BoxDecoration(
-                        color: isSender
-                            ? Colors.blue.shade50
-                            : (isTimeChange
-                                ? Colors.purple.shade50
-                                : Colors.orange.shade50),
+                        color: isTimeChange
+                            ? Colors.purple.shade50
+                            : Colors.orange.shade50,
                         borderRadius: BorderRadius.circular(12.r),
                         border: Border(
                           left: BorderSide(
-                              color: isSender
-                                  ? Colors.blue.shade400
-                                  : (isTimeChange
-                                      ? Colors.purple.shade400
-                                      : Colors.orange.shade400),
+                              color: isTimeChange
+                                  ? Colors.purple.shade400
+                                  : Colors.orange.shade400,
                               width: 5),
                           top: BorderSide(color: Colors.grey.shade200),
                           right: BorderSide(color: Colors.grey.shade200),
@@ -714,19 +749,15 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            isSender
-                                ? "Your Note / Reason:"
-                                : (isTimeChange
-                                    ? "Reason for Time Change:"
-                                    : "Message from Worker:"),
+                            isTimeChange
+                                ? "Reason for Time Change:"
+                                : "Message:",
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13.sp,
-                                color: isSender
-                                    ? Colors.blue.shade900
-                                    : (isTimeChange
-                                        ? Colors.purple.shade900
-                                        : Colors.orange.shade900)),
+                                color: isTimeChange
+                                    ? Colors.purple.shade900
+                                    : Colors.orange.shade900),
                           ),
                           SizedBox(height: 8.h),
                           Text(
@@ -741,53 +772,61 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                       ),
                     ),
 
-                  // Status / Action buttons
+                  // ── Status / Action buttons (rule-driven) ──
                   if (isCancelled)
                     _statusBanner("REQUEST CANCELLED", Colors.grey)
                   else if (isDeclined)
                     _statusBanner("OFFER DECLINED", Colors.red)
-                  else if (!isSender && isPending)
-                    Column(
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                                child: _actionBtn(
-                                    "Accept",
-                                    const Color(0xFF4CAF50),
+                  else if (isPending && myTurn) ...[
+                      // Accept is always available on your turn.
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _actionBtn(
+                                "Accept",
+                                const Color(0xFF4CAF50),
                                     () => widget.controller
-                                        .onAcceptQuote(widget.msg, widget.chat))),
+                                    .onAcceptQuote(widget.msg, widget.chat)),
+                          ),
+                          if (canCounter) ...[
                             SizedBox(width: 10.w),
                             Expanded(
-                                child: _actionBtn(
-                                    "Counter / Change",
-                                    const Color(0xFF9E9E9E),
-                                    () => showCounterOfferBottomSheet(
-                                        context,
-                                        widget.msg,
-                                        widget.controller,
-                                        widget.chat,
-                                        currentRole))),
+                              child: _actionBtn(
+                                  "Counter",
+                                  const Color(0xFF9E9E9E),
+                                      () => showCounterOfferBottomSheet(
+                                      context,
+                                      widget.msg,
+                                      widget.controller,
+                                      widget.chat,
+                                      currentRole)),
+                            ),
                           ],
-                        ),
-                        SizedBox(height: 8.h),
+                        ],
+                      ),
+                      SizedBox(height: 8.h),
+                      // Decline available to provider (esp. on the final round
+                      // where they can no longer counter).
+                      if (!isClientMode)
                         _actionBtn(
                             "Decline",
                             Colors.white,
-                            () => widget.controller
+                                () => widget.controller
                                 .onDeclineQuote(widget.msg, widget.chat),
                             isOutlined: true,
                             textColor: Colors.red),
-                      ],
-                    )
-                  else if (isSender && isPending)
-                    _actionBtn(
-                        "Cancel Request",
-                        Colors.white,
-                        () => widget.controller
-                            .cancelRequest(widget.msg, widget.chat),
-                        isOutlined: true,
-                        textColor: Colors.red),
+                    ] else if (isPending &&
+                        isClientMode &&
+                        counterCount == 0) ...[
+                      // Client's own original request → only Cancel.
+                      _actionBtn(
+                          "Cancel Request",
+                          Colors.white,
+                              () => widget.controller
+                              .cancelRequest(widget.msg, widget.chat),
+                          isOutlined: true,
+                          textColor: Colors.red),
+                    ],
                 ],
               ),
             ),
@@ -825,7 +864,7 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
               ? BorderSide(color: textColor ?? Colors.grey.shade400)
               : null,
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
         ),
         child: Text(label,
             style: TextStyle(
@@ -856,7 +895,7 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                           : AppColors.textSecondary,
                       fontSize: 14.sp,
                       fontWeight:
-                          isBold ? FontWeight.bold : FontWeight.normal,
+                      isBold ? FontWeight.bold : FontWeight.normal,
                       decoration: strike
                           ? TextDecoration.lineThrough
                           : null))),
@@ -914,7 +953,7 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
               decoration: BoxDecoration(
                 color: const Color(0xFFE8F5E9),
                 borderRadius:
-                    BorderRadius.vertical(top: Radius.circular(15.r)),
+                BorderRadius.vertical(top: Radius.circular(15.r)),
               ),
               child: Text(
                 isPaid ? "STATUS: PAID SECURELY" : "STATUS: AWAITING PAYMENT",
@@ -1077,7 +1116,7 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF4CAF50),
                             padding:
-                                EdgeInsets.symmetric(vertical: 14.h),
+                            EdgeInsets.symmetric(vertical: 14.h),
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12.r)),
                             elevation: 0,
@@ -1099,6 +1138,33 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                                   color: Colors.red,
                                   fontWeight: FontWeight.w600,
                                   decoration: TextDecoration.underline)),
+                        ),
+                      ),
+                    ] else ...[
+                      // Provider's view while awaiting client payment.
+                      Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 16.w, vertical: 16.h),
+                        decoration: BoxDecoration(
+                            color: Colors.amber.shade50,
+                            borderRadius: BorderRadius.circular(12.r)),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.hourglass_top,
+                                color: Colors.amber.shade800, size: 18.sp),
+                            SizedBox(width: 8.w),
+                            Flexible(
+                              child: Text(
+                                "Waiting for the client to pay.",
+                                style: TextStyle(
+                                    color: Colors.amber.shade900,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 14.sp),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -1132,7 +1198,7 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             padding:
-                                EdgeInsets.symmetric(vertical: 12.h),
+                            EdgeInsets.symmetric(vertical: 12.h),
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12.r)),
                           ),
@@ -1222,7 +1288,7 @@ class _PaymentCompletedCardWidgetState
             decoration: BoxDecoration(
               color: const Color(0xFFE8F5E9),
               borderRadius:
-                  BorderRadius.vertical(top: Radius.circular(15.r)),
+              BorderRadius.vertical(top: Radius.circular(15.r)),
             ),
             child: Center(
               child: Text(
@@ -1382,7 +1448,7 @@ class _PaymentCompletedCardWidgetState
                         backgroundColor: const Color(0xFF1A237E),
                         foregroundColor: Colors.white,
                         padding:
-                            EdgeInsets.symmetric(vertical: 14.h),
+                        EdgeInsets.symmetric(vertical: 14.h),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12.r)),
                         elevation: 0,
@@ -1419,15 +1485,15 @@ class _PaymentCompletedCardWidgetState
 // Set-hours dialogs — both call the real API
 // ─────────────────────────────────────────────────────────────
 void _showSetHoursDialog(
-  BuildContext context,
-  int orderId,
-  MessageController controller,
-) {
+    BuildContext context,
+    int orderId,
+    MessageController controller,
+    ) {
   final hoursCtrl = TextEditingController();
   Get.dialog(
     Dialog(
       shape:
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -1436,7 +1502,7 @@ void _showSetHoursDialog(
           children: [
             const Text("Set Hours Worked",
                 style:
-                    TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             const Text("Enter the actual hours needed for this task.",
                 style: TextStyle(
@@ -1491,10 +1557,10 @@ void _showSetHoursDialog(
 }
 
 void _showSetLogHoursBottomSheet(
-  BuildContext context,
-  int orderId,
-  MessageController controller,
-) {
+    BuildContext context,
+    int orderId,
+    MessageController controller,
+    ) {
   String? selectedHours;
   final notesCtrl = TextEditingController();
 
@@ -1507,7 +1573,7 @@ void _showSetLogHoursBottomSheet(
           decoration: const BoxDecoration(
             color: Colors.white,
             borderRadius:
-                BorderRadius.vertical(top: Radius.circular(25)),
+            BorderRadius.vertical(top: Radius.circular(25)),
           ),
           child: Padding(
             padding: EdgeInsets.only(
@@ -1536,16 +1602,16 @@ void _showSetLogHoursBottomSheet(
                         color: AppColors.textPrimary)),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
-                  value: selectedHours, // ignore: deprecated_member_use
+                  initialValue: selectedHours,
                   hint: const Text("Select hours",
                       style:
-                          TextStyle(color: Colors.grey, fontSize: 14)),
+                      TextStyle(color: Colors.grey, fontSize: 14)),
                   items: [
                     '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'
                   ]
                       .map((v) => DropdownMenuItem(
-                          value: v,
-                          child: Text("$v hour${v == '1' ? '' : 's'}")))
+                      value: v,
+                      child: Text("$v hour${v == '1' ? '' : 's'}")))
                       .toList(),
                   onChanged: (v) => setState(() => selectedHours = v),
                   decoration: InputDecoration(
@@ -1599,7 +1665,7 @@ void _showSetLogHoursBottomSheet(
                       backgroundColor: const Color(0xFF6DA54B),
                       foregroundColor: Colors.white,
                       padding:
-                          const EdgeInsets.symmetric(vertical: 16),
+                      const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),
                       elevation: 0,
@@ -1620,10 +1686,7 @@ void _showSetLogHoursBottomSheet(
 }
 
 // ─────────────────────────────────────────────────────────────
-// System-event card — centered system message for non-negotiation
-// order lifecycle events (work start, completed, cancellation request,
-// time change, hour set). Spec §8: events are system messages, not chat
-// bubbles. The card layout switches on msg.eventType.
+// System-event card
 // ─────────────────────────────────────────────────────────────
 class SystemEventCardWidget extends StatelessWidget {
   final MessageModel msg;
@@ -1672,29 +1735,29 @@ class SystemEventCardWidget extends StatelessWidget {
   }
 
   Widget _title(String t) => Text(
-        t,
-        style: const TextStyle(
-          fontWeight: FontWeight.bold,
-          fontSize: 15,
-          color: AppColors.textPrimary,
-        ),
-      );
+    t,
+    style: const TextStyle(
+      fontWeight: FontWeight.bold,
+      fontSize: 15,
+      color: AppColors.textPrimary,
+    ),
+  );
 
   Widget _sub(String t) => Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Text(
-          t,
-          style: const TextStyle(
-            fontSize: 13,
-            color: AppColors.textSecondary,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(top: 4),
+    child: Text(
+      t,
+      style: const TextStyle(
+        fontSize: 13,
+        color: AppColors.textSecondary,
+      ),
+    ),
+  );
 
   Widget _genericBody() => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [_title(msg.text)],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [_title(msg.text)],
+  );
 
   Widget _workStartBody() {
     if (_isClient) {
@@ -1708,7 +1771,7 @@ class SystemEventCardWidget extends StatelessWidget {
           if (otp != null && otp.isNotEmpty)
             Container(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 color: Colors.white,
                 border: Border.all(color: const Color(0xFF6DA54B)),
@@ -1757,7 +1820,10 @@ class SystemEventCardWidget extends StatelessWidget {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8)),
             ),
-            child: const Text('Rate & Review'),
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: const Text('Rate & Review'),
+            ),
           ),
         ],
       ],
@@ -1845,20 +1911,20 @@ class SystemEventCardWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Obx(() => Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(5, (i) {
-                    final value = i + 1;
-                    return IconButton(
-                      onPressed: () => rating.value = value,
-                      icon: Icon(
-                        value <= rating.value
-                            ? Icons.star
-                            : Icons.star_border,
-                        color: const Color(0xFFFFB400),
-                      ),
-                    );
-                  }),
-                )),
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(5, (i) {
+                final value = i + 1;
+                return IconButton(
+                  onPressed: () => rating.value = value,
+                  icon: Icon(
+                    value <= rating.value
+                        ? Icons.star
+                        : Icons.star_border,
+                    color: const Color(0xFFFFB400),
+                  ),
+                );
+              }),
+            )),
             const SizedBox(height: 12),
             TextField(
               controller: reviewCtrl,
@@ -1884,7 +1950,10 @@ class SystemEventCardWidget extends StatelessWidget {
                 reviewCtrl.text.trim(),
               );
             },
-            child: const Text('Submit'),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: const Text('Submit'),
+            ),
           ),
         ],
       ),

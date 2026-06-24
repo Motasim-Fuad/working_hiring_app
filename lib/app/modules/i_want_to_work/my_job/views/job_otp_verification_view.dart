@@ -113,6 +113,7 @@ class _JobOtpVerificationViewState extends State<JobOtpVerificationView> {
                   return;
                 }
                 controller.completeWork(widget.job.id, _otp);
+                Get.back();
               },
               height: 50.h,
               backgroundColor: const Color(0xFF589C3E),

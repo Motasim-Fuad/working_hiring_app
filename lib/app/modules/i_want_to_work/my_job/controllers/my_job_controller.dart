@@ -109,6 +109,7 @@ class MyJobController extends GetxController {
       await _orderRepo.completeWork(id, otp);
       await loadJobs();
       Get.snackbar("Success", "Work completed!");
+
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     }

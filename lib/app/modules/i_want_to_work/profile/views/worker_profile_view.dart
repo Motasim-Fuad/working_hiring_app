@@ -1,22 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../routes/app_pages.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../common/payout/views/payout_view.dart';
 import '../controllers/worker_profile_controller.dart';
 import '../helper_profile_controller.dart';
 import '../create_helper_profile_view.dart';
 import '../edit_helper_profile_view.dart';
-import 'worker_account_view.dart';
-import '../../../i_need_help/profile/views/worker_billing_list_view.dart';
-import 'worker_report_view.dart';
-import 'worker_support_ticket_view.dart';
-import 'worker_support_ticket_history_view.dart';
-import '../../saved_tasks/views/saved_tasks_view.dart';
+import '../helper_profile_model.dart';
 
 class WorkerProfileView extends GetView<WorkerProfileController> {
   const WorkerProfileView({super.key});
@@ -43,7 +36,9 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
       ),
       body: Obx(() {
         if (helperController.isLoading.value) {
-          return const Center(child: CircularProgressIndicator(color: Color(0xFF4CAF50)));
+          return const Center(
+            child: CircularProgressIndicator(color: Color(0xFF4CAF50)),
+          );
         }
 
         if (helperController.profileData.value == null) {
@@ -51,20 +46,30 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.account_circle_outlined, size: 80.sp, color: Colors.grey),
+                Icon(Icons.account_circle_outlined,
+                    size: 80.sp, color: Colors.grey),
                 SizedBox(height: 16.h),
-                Text('No Profile Set Up', style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold)),
+                Text('No Profile Set Up',
+                    style: TextStyle(
+                        fontSize: 20.sp, fontWeight: FontWeight.bold)),
                 SizedBox(height: 8.h),
-                const Text('Create your helper profile to start offering services.', style: TextStyle(color: Colors.grey)),
+                const Text(
+                  'Create your helper profile to start offering services.',
+                  style: TextStyle(color: Colors.grey),
+                ),
                 SizedBox(height: 24.h),
                 ElevatedButton(
                   onPressed: () => Get.to(() => const CreateHelperProfileView()),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF4CAF50),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                    padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 12.h),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r)),
+                    padding: EdgeInsets.symmetric(
+                        horizontal: 32.w, vertical: 12.h),
                   ),
-                  child: const Text('Create Profile', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                  child: const Text('Create Profile',
+                      style: TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.bold)),
                 ),
               ],
             ),
@@ -82,39 +87,36 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
               SizedBox(height: 32.h),
               _buildPricingSection(helperController),
               SizedBox(height: 32.h),
-              _buildAccountStatusSection(),
+              _buildAccountStatusSection(helperController),
               SizedBox(height: 32.h),
-              _buildAvailabilitySection(),
+              _buildAvailabilitySection(helperController),
               SizedBox(height: 32.h),
               _buildSkillsSection(helperController),
               SizedBox(height: 32.h),
-              _buildPortfolioSection(),
+              _buildPortfolioSection(helperController),
               SizedBox(height: 32.h),
-              _buildReviewsSection(),
-              SizedBox(height: 100.h), // Spacing for bottom button
+              _buildReviewsSection(helperController),
+              SizedBox(height: 100.h),
             ],
           ),
         );
       }),
-      // bottomNavigationBar: _buildBottomButton(),
     );
   }
 
+  // ─── Profile Header ───────────────────────────────────────────────────────
   Widget _buildProfileHeader(HelperProfileController helperController) {
     return Center(
       child: Column(
         children: [
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
+            padding: EdgeInsets.all(4.w),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(
-                color: const Color(0xFF6CA34D),
-                width: 1,
-              ),
+              border: Border.all(color: const Color(0xFF6CA34D), width: 1),
             ),
             child: Obx(
-              () => CircleAvatar(
+                  () => CircleAvatar(
                 radius: 50.r,
                 backgroundImage: controller.displayPhoto,
               ),
@@ -122,12 +124,11 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
           ),
           SizedBox(height: 16.h),
           Text(
-            helperController.profileData.value?.companyName ?? "No Name Set",
+            helperController.profileData.value?.companyName ?? 'No Name Set',
             style: TextStyle(
-              fontSize: 24.sp,
-              fontWeight: FontWeight.bold,
-              color: Colors.black,
-            ),
+                fontSize: 24.sp,
+                fontWeight: FontWeight.bold,
+                color: Colors.black),
           ),
           SizedBox(height: 8.h),
           Row(
@@ -136,11 +137,26 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
               Icon(Icons.location_on, color: Colors.redAccent, size: 16.sp),
               SizedBox(width: 4.w),
               Text(
-                helperController.profileData.value?.officeLocation?.addressLine ?? 'No location set',
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  color: Colors.grey,
-                ),
+                helperController.profileData.value?.officeLocation?.addressLine
+                    ?? 'No location set',
+                style: TextStyle(fontSize: 14.sp, color: Colors.grey),
+              ),
+            ],
+          ),
+          SizedBox(height: 8.h),
+          // Total jobs & rating chips
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildStatChip(
+                Icons.work_outline,
+                '${helperController.profileData.value?.totalJobs ?? 0} Jobs',
+              ),
+              SizedBox(width: 12.w),
+              _buildStatChip(
+                Icons.star,
+                '${(helperController.profileData.value?.rating ?? 0.0).toStringAsFixed(1)}',
+                iconColor: Colors.amber,
               ),
             ],
           ),
@@ -149,41 +165,55 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
     );
   }
 
+  Widget _buildStatChip(IconData icon, String label,
+      {Color iconColor = const Color(0xFF6CA34D)}) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(20.r),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 14.sp, color: iconColor),
+          SizedBox(width: 4.w),
+          Text(label,
+              style:
+              TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+
+  // ─── About ────────────────────────────────────────────────────────────────
   Widget _buildAboutSection(HelperProfileController helperController) {
+    final details =
+        helperController.profileData.value?.details ?? '';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'About',
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        Text('About',
+            style:
+            TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
         SizedBox(height: 12.h),
         Text(
-          helperController.profileData.value?.details ?? 'No description provided.',
+          details.isEmpty ? 'No description provided.' : details,
           style: const TextStyle(
-            fontSize: 14,
-            color: Colors.black87,
-            height: 1.5,
-          ),
+              fontSize: 14, color: Colors.black87, height: 1.5),
         ),
       ],
     );
   }
 
+  // ─── Pricing ──────────────────────────────────────────────────────────────
   Widget _buildPricingSection(HelperProfileController helperController) {
+    final profile = helperController.profileData.value;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Pricing Details',
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        Text('Pricing Details',
+            style:
+            TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
         SizedBox(height: 12.h),
         Container(
           decoration: BoxDecoration(
@@ -193,78 +223,75 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
           child: IntrinsicHeight(
             child: Row(
               children: [
+                // Hourly Rate
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 20.h),
                     child: Column(
                       children: [
                         Icon(Icons.account_balance_wallet_outlined,
-                            color: Color(0xFF6CA34D), size: 24.sp),
+                            color: const Color(0xFF6CA34D), size: 24.sp),
                         SizedBox(height: 8.h),
-                        Text(
-                          'Hourly Rate',
-                          style: TextStyle(fontSize: 12.sp, color: Colors.grey),
-                        ),
+                        Text('Hourly Rate',
+                            style: TextStyle(
+                                fontSize: 12.sp, color: Colors.grey)),
                         SizedBox(height: 4.h),
                         Text(
-                          '\$${helperController.profileData.value?.hourlyRate ?? "0.00"}/hr',
+                          '\$${profile?.hourlyRate ?? "0.00"}/hr',
                           style: TextStyle(
-                              fontSize: 16.sp, fontWeight: FontWeight.bold),
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
                   ),
                 ),
                 VerticalDivider(
-                  color: Colors.grey.shade300,
-                  thickness: 1,
-                  width: 1,
-                ),
+                    color: Colors.grey.shade300, thickness: 1, width: 1),
+                // Min Booking
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 20.h),
                     child: Column(
                       children: [
                         Icon(Icons.access_time,
-                            color: Color(0xFF6CA34D), size: 24.sp),
+                            color: const Color(0xFF6CA34D), size: 24.sp),
                         SizedBox(height: 8.h),
-                        Text(
-                          'Min. Booking',
-                          style: TextStyle(fontSize: 12.sp, color: Colors.grey),
-                        ),
+                        Text('Min. Booking',
+                            style: TextStyle(
+                                fontSize: 12.sp, color: Colors.grey)),
                         SizedBox(height: 4.h),
                         Text(
-                          '${helperController.profileData.value?.minBookingHours ?? 1} Hours',
+                          '${profile?.minBookingHours ?? "1"} hrs',
                           style: TextStyle(
-                              fontSize: 16.sp, fontWeight: FontWeight.bold),
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
                   ),
                 ),
                 VerticalDivider(
-                  color: Colors.grey.shade300,
-                  thickness: 1,
-                  width: 1,
-                ),
+                    color: Colors.grey.shade300, thickness: 1, width: 1),
+                // Completion Rate — real data from API
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 20.h),
                     child: Column(
                       children: [
                         Icon(Icons.check_circle_outline,
-                            color: Color(0xFF6CA34D), size: 24.sp),
+                            color: const Color(0xFF6CA34D), size: 24.sp),
                         SizedBox(height: 8.h),
-                        Text(
-                          'Complete Rate',
-                          style: TextStyle(fontSize: 12.sp, color: Colors.grey),
-                        ),
+                        Text('Complete Rate',
+                            style: TextStyle(
+                                fontSize: 12.sp, color: Colors.grey)),
                         SizedBox(height: 4.h),
-                        Obx(() => Text(
-                          '${controller.completionRate.value}%',
+                        Text(
+                          '${(profile?.completeRate ?? 0.0).toStringAsFixed(0)}%',
                           style: TextStyle(
-                              fontSize: 16.sp, fontWeight: FontWeight.bold),
-                        )),
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.bold),
+                        ),
                       ],
                     ),
                   ),
@@ -277,73 +304,95 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
     );
   }
 
-  Widget _buildAccountStatusSection() {
+  // ─── Account Status ───────────────────────────────────────────────────────
+  Widget _buildAccountStatusSection(HelperProfileController helperController) {
+    final profile = helperController.profileData.value;
+    final strikeCount = profile?.strikeCount ?? 0;
+    final accountStatus = profile?.accountStatus ?? 'GOOD';
+    final isVerified = profile?.isVerified ?? false;
+
+    // Badge color based on account status
+    Color badgeColor;
+    Color badgeBg;
+    switch (accountStatus.toUpperCase()) {
+      case 'GOOD':
+        badgeColor = Colors.green;
+        badgeBg = Colors.green.shade50;
+        break;
+      case 'WARNING':
+        badgeColor = Colors.orange;
+        badgeBg = Colors.orange.shade50;
+        break;
+      case 'SUSPENDED':
+        badgeColor = Colors.red;
+        badgeBg = Colors.red.shade50;
+        break;
+      default:
+        badgeColor = Colors.grey;
+        badgeBg = Colors.grey.shade50;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Account Status',
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        Text('Account Status',
+            style:
+            TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
         SizedBox(height: 12.h),
-        // Verification status banner
-        Obx(() {
-          if (!controller.isVerified.value) {
-            return Container(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-              margin: EdgeInsets.only(bottom: 12.h),
-              decoration: BoxDecoration(
-                color: Colors.orange.shade50,
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: Colors.orange.shade200),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.verified_user_outlined,
-                      color: Colors.orange, size: 24.sp),
-                  SizedBox(width: 12.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Identity Verification Required',
+
+        // ── Verification banner (only when NOT verified) ──
+        if (!isVerified)
+          Container(
+            padding:
+            EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+            margin: EdgeInsets.only(bottom: 12.h),
+            decoration: BoxDecoration(
+              color: Colors.orange.shade50,
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(color: Colors.orange.shade200),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.verified_user_outlined,
+                    color: Colors.orange, size: 24.sp),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Identity Verification Required',
                           style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14.sp,
-                          ),
-                        ),
-                        SizedBox(height: 4.h),
-                        Text(
-                          'Verify your account to start receiving jobs.',
-                          style: TextStyle(fontSize: 12.sp, color: Colors.grey),
-                        ),
-                      ],
-                    ),
-                  ),
-                  ElevatedButton(
-                    onPressed: () =>
-                        Get.toNamed(Routes.WORKER_ACCOUNT_VERIFICATION),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.r),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14.sp)),
+                      SizedBox(height: 4.h),
+                      Text(
+                        'Verify your account to start receiving jobs.',
+                        style:
+                        TextStyle(fontSize: 12.sp, color: Colors.grey),
                       ),
-                    ),
-                    child: Text('Verify',
-                        style: TextStyle(color: Colors.white, fontSize: 12.sp)),
+                    ],
                   ),
-                ],
-              ),
-            );
-          }
-          return const SizedBox.shrink();
-        }),
+                ),
+                ElevatedButton(
+                  onPressed: () => Get.toNamed(
+                      Routes.WORKER_ACCOUNT_VERIFICATION),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orange,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8.r)),
+                  ),
+                  child: Text('Verify',
+                      style: TextStyle(
+                          color: Colors.white, fontSize: 12.sp)),
+                ),
+              ],
+            ),
+          ),
+
+        // ── Strike & status card ──
         Container(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+          padding:
+          EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16.r),
@@ -358,53 +407,70 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Current Strike Count',
-                        style: TextStyle(fontSize: 14.sp, color: Colors.grey),
-                      ),
+                      Text('Strike Count',
+                          style: TextStyle(
+                              fontSize: 14.sp, color: Colors.grey)),
                       SizedBox(height: 4.h),
-                      Obx(() => Text(
-                        '${controller.strikes.value}',
+                      Text(
+                        '$strikeCount',
                         style: TextStyle(
-                            fontSize: 24.sp, fontWeight: FontWeight.bold),
-                      )),
+                            fontSize: 24.sp,
+                            fontWeight: FontWeight.bold),
+                      ),
                     ],
                   ),
                   Container(
                     padding: EdgeInsets.symmetric(
                         horizontal: 16.w, vertical: 8.h),
                     decoration: BoxDecoration(
-                      color: Colors.orange.shade100,
+                      color: badgeBg,
                       borderRadius: BorderRadius.circular(20.r),
                     ),
                     child: Text(
-                      'Warning',
+                      accountStatus,
                       style: TextStyle(
-                        color: Colors.orange,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14.sp,
-                      ),
+                          color: badgeColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14.sp),
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: 16.h),
-              Row(
-                children: [
-                  Icon(Icons.info_outline, color: Colors.orange, size: 18.sp),
-                  SizedBox(width: 8.w),
-                  Expanded(
-                    child: Text(
-                      '1 more strike may reduce your visibility.',
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        color: Colors.orange.shade900,
-                        fontWeight: FontWeight.w500,
+              if (strikeCount > 0) ...[
+                SizedBox(height: 16.h),
+                Row(
+                  children: [
+                    Icon(Icons.info_outline,
+                        color: Colors.orange, size: 18.sp),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: Text(
+                        '$strikeCount strike(s) recorded — more may reduce your visibility.',
+                        style: TextStyle(
+                            fontSize: 13.sp,
+                            color: Colors.orange.shade900,
+                            fontWeight: FontWeight.w500),
                       ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ] else ...[
+                SizedBox(height: 16.h),
+                Row(
+                  children: [
+                    Icon(Icons.check_circle_outline,
+                        color: Colors.green, size: 18.sp),
+                    SizedBox(width: 8.w),
+                    Text(
+                      'No strikes — keep up the great work!',
+                      style: TextStyle(
+                          fontSize: 13.sp,
+                          color: Colors.green.shade700,
+                          fontWeight: FontWeight.w500),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
@@ -412,48 +478,63 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
     );
   }
 
-  Widget _buildAvailabilitySection() {
+  // ─── Availability ─────────────────────────────────────────────────────────
+  Widget _buildAvailabilitySection(HelperProfileController helperController) {
+    final isAvailable =
+        helperController.profileData.value?.availabilityStatus ?? false;
     final days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Availability',
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-          ),
+        Row(
+          children: [
+            Text('Availability',
+                style: TextStyle(
+                    fontSize: 18.sp, fontWeight: FontWeight.bold)),
+            SizedBox(width: 12.w),
+            Container(
+              padding:
+              EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+              decoration: BoxDecoration(
+                color: isAvailable
+                    ? Colors.green.shade50
+                    : Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              child: Text(
+                isAvailable ? 'Available' : 'Unavailable',
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.bold,
+                  color: isAvailable ? Colors.green : Colors.grey,
+                ),
+              ),
+            ),
+          ],
         ),
         SizedBox(height: 16.h),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
             children: days.map((day) {
-              Color bgColor;
-              Color borderColor;
-              Color textColor;
-
-              if (day == 'Tue') {
-                // Booked
-                bgColor = Colors.red.shade50;
-                borderColor = Colors.red.shade100;
-                textColor = Colors.red.shade400;
-              } else if (day == 'Sat' || day == 'Sun') {
-                // Unavailable
-                bgColor = Colors.grey.shade100;
-                borderColor = Colors.grey.shade200;
-                textColor = Colors.grey.shade400;
-              } else {
-                // Available
-                bgColor = const Color(0xFFF0F9EA);
-                borderColor = const Color(0xFF6CA34D).withOpacity(0.3);
-                textColor = const Color(0xFF6CA34D);
-              }
+              // Static display — connect to real schedule data when API supports it
+              final bool available =
+                  isAvailable && day != 'Sat' && day != 'Sun';
+              Color bgColor = available
+                  ? const Color(0xFFF0F9EA)
+                  : Colors.grey.shade100;
+              Color borderColor = available
+                  ? const Color(0xFF6CA34D).withOpacity(0.3)
+                  : Colors.grey.shade200;
+              Color textColor = available
+                  ? const Color(0xFF6CA34D)
+                  : Colors.grey.shade400;
 
               return Container(
                 margin: EdgeInsets.only(right: 8.w),
-                padding:
-                    EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                padding: EdgeInsets.symmetric(
+                    horizontal: 16.w, vertical: 12.h),
                 decoration: BoxDecoration(
                   color: bgColor,
                   borderRadius: BorderRadius.circular(12.r),
@@ -462,10 +543,9 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                 child: Text(
                   day,
                   style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.bold,
-                    color: textColor,
-                  ),
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.bold,
+                      color: textColor),
                 ),
               );
             }).toList(),
@@ -475,8 +555,6 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
         Row(
           children: [
             _buildLegendItem(const Color(0xFF6CA34D), 'Available'),
-            SizedBox(width: 16.w),
-            _buildLegendItem(Colors.red.shade400, 'Booked'),
             SizedBox(width: 16.w),
             _buildLegendItem(Colors.grey.shade400, 'Unavailable'),
           ],
@@ -491,106 +569,125 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
         Container(
           width: 8.w,
           height: 8.h,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         SizedBox(width: 6.w),
-        Text(
-          label,
-          style: TextStyle(fontSize: 12.sp, color: Colors.grey),
-        ),
+        Text(label,
+            style: TextStyle(fontSize: 12.sp, color: Colors.grey)),
       ],
     );
   }
 
+  // ─── Skills ───────────────────────────────────────────────────────────────
   Widget _buildSkillsSection(HelperProfileController helperController) {
-    final categories = helperController.profileData.value?.serviceCategory ?? [];
+    final categories =
+        helperController.profileData.value?.serviceCategory ?? [];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Skills',
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        Text('Skills',
+            style:
+            TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
         SizedBox(height: 12.h),
         categories.isEmpty
-          ? const Text('No skills provided.', style: TextStyle(color: Colors.grey))
-          : Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: categories.map((cat) {
-              return Container(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20.r),
-                  border: Border.all(color: const Color(0xFF6CA34D)),
-                ),
-                child: Text(
-                  cat.title ?? 'Service',
-                  style: TextStyle(
-                    color: Color(0xFF6CA34D),
+            ? const Text('No skills provided.',
+            style: TextStyle(color: Colors.grey))
+            : Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: categories.map((cat) {
+            return Container(
+              padding: EdgeInsets.symmetric(
+                  horizontal: 16.w, vertical: 8.h),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20.r),
+                border:
+                Border.all(color: const Color(0xFF6CA34D)),
+              ),
+              child: Text(
+                cat.title ?? 'Service',
+                style: TextStyle(
+                    color: const Color(0xFF6CA34D),
                     fontSize: 13.sp,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
+                    fontWeight: FontWeight.w500),
+              ),
+            );
+          }).toList(),
+        ),
       ],
     );
   }
 
-  Widget _buildPortfolioSection() {
+  // ─── Portfolio ────────────────────────────────────────────────────────────
+  Widget _buildPortfolioSection(HelperProfileController helperController) {
+    final portfolio =
+        helperController.profileData.value?.portfolio ?? [];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Portfolio',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            TextButton(
-              onPressed: () {},
-              child: const Text(
-                'View all',
+            Text('Portfolio',
                 style: TextStyle(
-                  color: Color(0xFF6CA34D),
-                  fontWeight: FontWeight.bold,
-                ),
+                    fontSize: 18.sp, fontWeight: FontWeight.bold)),
+            if (portfolio.isNotEmpty)
+              TextButton(
+                onPressed: () {},
+                child: const Text('View all',
+                    style: TextStyle(
+                        color: Color(0xFF6CA34D),
+                        fontWeight: FontWeight.bold)),
               ),
-            ),
           ],
         ),
         SizedBox(height: 8.h),
-        SizedBox(
+        portfolio.isEmpty
+            ? Container(
+          padding: EdgeInsets.symmetric(vertical: 24.h),
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: Colors.grey.shade50,
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: Colors.grey.shade200),
+          ),
+          child: Column(
+            children: [
+              Icon(Icons.photo_library_outlined,
+                  size: 36.sp, color: Colors.grey),
+              SizedBox(height: 8.h),
+              Text('No portfolio items yet',
+                  style: TextStyle(
+                      color: Colors.grey, fontSize: 14.sp)),
+            ],
+          ),
+        )
+            : SizedBox(
           height: 100.h,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            itemCount: 4,
+            itemCount: portfolio.length,
             itemBuilder: (context, index) {
+              final item = portfolio[index];
               return Container(
                 width: 100.w,
                 margin: EdgeInsets.only(right: 12.w),
                 decoration: BoxDecoration(
                   color: Colors.grey.shade100,
                   borderRadius: BorderRadius.circular(12.r),
+                  image: item.picture != null
+                      ? DecorationImage(
+                    image: NetworkImage(item.picture!),
+                    fit: BoxFit.cover,
+                  )
+                      : null,
                 ),
-                child: const Center(
-                  child: Icon(
-                    Icons.image_outlined,
-                    color: Colors.grey,
-                  ),
-                ),
+                child: item.picture == null
+                    ? const Center(
+                  child: Icon(Icons.image_outlined,
+                      color: Colors.grey),
+                )
+                    : null,
               );
             },
           ),
@@ -599,79 +696,174 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
     );
   }
 
-  Widget _buildReviewsSection() {
+  // ─── Reviews ──────────────────────────────────────────────────────────────
+  Widget _buildReviewsSection(HelperProfileController helperController) {
+    final profile = helperController.profileData.value;
+    final reviews = profile?.reviewsAndRatings ?? [];
+    final avgRating = profile?.rating ?? 0.0;
+    final totalJobs = profile?.totalJobs ?? 0;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Reviews',
-          style: TextStyle(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        Text('Reviews',
+            style:
+            TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
         SizedBox(height: 16.h),
-        Row(
+        reviews.isEmpty
+            ? Container(
+          padding: EdgeInsets.symmetric(vertical: 32.h),
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: Colors.grey.shade50,
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: Colors.grey.shade200),
+          ),
+          child: Column(
+            children: [
+              Icon(Icons.rate_review_outlined,
+                  size: 40.sp, color: Colors.grey),
+              SizedBox(height: 8.h),
+              Text('No reviews yet',
+                  style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w500)),
+              SizedBox(height: 4.h),
+              Text('Complete jobs to receive your first review.',
+                  style: TextStyle(
+                      color: Colors.grey.shade400,
+                      fontSize: 12.sp)),
+            ],
+          ),
+        )
+            : Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // ── Left: summary ──
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '4.8',
+                  avgRating.toStringAsFixed(1),
                   style: TextStyle(
-                    fontSize: 32.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
+                      fontSize: 32.sp,
+                      fontWeight: FontWeight.bold),
                 ),
                 Row(
-                  children: List.generate(
-                    5,
-                    (index) => Icon(Icons.star,
-                        color: Colors.amber, size: 16.sp),
-                  ),
+                  children: List.generate(5, (i) {
+                    if (i < avgRating.floor()) {
+                      return Icon(Icons.star,
+                          color: Colors.amber, size: 16.sp);
+                    } else if (i < avgRating) {
+                      return Icon(Icons.star_half,
+                          color: Colors.amber, size: 16.sp);
+                    }
+                    return Icon(Icons.star_border,
+                        color: Colors.amber, size: 16.sp);
+                  }),
                 ),
                 SizedBox(height: 4.h),
-                Text(
-                  '35 Reviews',
-                  style: TextStyle(color: Colors.grey, fontSize: 13.sp),
-                ),
+                Text('${reviews.length} Reviews',
+                    style: TextStyle(
+                        color: Colors.grey, fontSize: 13.sp)),
+                Text('$totalJobs Jobs',
+                    style: TextStyle(
+                        color: Colors.grey, fontSize: 13.sp)),
               ],
             ),
             SizedBox(width: 24.w),
+            // ── Right: review cards ──
             Expanded(
               child: SizedBox(
-                height: 80.h,
+                height: 100.h,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
-                  itemCount: 3,
+                  itemCount: reviews.length,
                   itemBuilder: (context, index) {
+                    final Review review = reviews[index];
+                    final int stars = review.rating ?? 5;
+                    final String reviewerName =
+                    '${review.customer?.firstName ?? ''} ${review.customer?.lastName ?? ''}'
+                        .trim();
+                    final String? photoUrl =
+                        review.customer?.photo;
+
                     return Container(
                       width: 200.w,
                       margin: EdgeInsets.only(right: 12.w),
-                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 12.w, vertical: 10.h),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(12.r),
-                        border: Border.all(color: Colors.grey.shade200),
+                        borderRadius:
+                        BorderRadius.circular(12.r),
+                        border: Border.all(
+                            color: Colors.grey.shade200),
                       ),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment:
+                        CrossAxisAlignment.start,
                         children: [
+                          // Stars + reviewer name
                           Row(
                             children: [
-                              Icon(Icons.star, color: Colors.amber, size: 12.sp),
-                              Icon(Icons.star, color: Colors.amber, size: 12.sp),
-                              Icon(Icons.star, color: Colors.amber, size: 12.sp),
-                              Icon(Icons.star, color: Colors.amber, size: 12.sp),
-                              Icon(Icons.star, color: Colors.amber, size: 12.sp),
+                              // Avatar
+                              CircleAvatar(
+                                radius: 10.r,
+                                backgroundColor:
+                                Colors.grey.shade200,
+                                backgroundImage: photoUrl != null
+                                    ? NetworkImage(photoUrl)
+                                    : null,
+                                child: photoUrl == null
+                                    ? Icon(Icons.person,
+                                    size: 12.sp,
+                                    color: Colors.grey)
+                                    : null,
+                              ),
+                              SizedBox(width: 6.w),
+                              Expanded(
+                                child: Text(
+                                  reviewerName.isEmpty
+                                      ? 'Anonymous'
+                                      : reviewerName,
+                                  style: TextStyle(
+                                      fontSize: 11.sp,
+                                      fontWeight:
+                                      FontWeight.bold),
+                                  maxLines: 1,
+                                  overflow:
+                                  TextOverflow.ellipsis,
+                                ),
+                              ),
                             ],
                           ),
-                          SizedBox(height: 8.h),
+                          SizedBox(height: 4.h),
+                          // Star rating
+                          Row(
+                            children: List.generate(
+                              5,
+                                  (i) => Icon(
+                                i < stars
+                                    ? Icons.star
+                                    : Icons.star_border,
+                                color: Colors.amber,
+                                size: 11.sp,
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: 4.h),
+                          // Review text
                           Text(
-                            '"Very professional and efficient!"',
+                            review.review?.isNotEmpty == true
+                                ? '"${review.review}"'
+                                : 'No comment',
                             style: TextStyle(
-                                fontSize: 12.sp, fontStyle: FontStyle.italic),
-                            maxLines: 1,
+                                fontSize: 11.sp,
+                                fontStyle: FontStyle.italic,
+                                color: Colors.black87),
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ],
@@ -686,41 +878,4 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
       ],
     );
   }
-
-  // Widget _buildBottomButton() {
-  //   return Container(
-  //     padding: const EdgeInsets.all(24),
-  //     decoration: BoxDecoration(
-  //       color: Colors.white,
-  //       boxShadow: [
-  //         BoxShadow(
-  //           color: Colors.black.withOpacity(0.05),
-  //           blurRadius: 10,
-  //           offset: const Offset(0, -5),
-  //         ),
-  //       ],
-  //     ),
-  //     // child: SafeArea(
-  //     //   // child: ElevatedButton(
-  //     //   //   onPressed: () {},
-  //     //   //   style: ElevatedButton.styleFrom(
-  //     //   //     backgroundColor: const Color(0xFF6CA34D),
-  //     //   //     minimumSize: const Size(double.infinity, 56),
-  //     //   //     shape: RoundedRectangleBorder(
-  //     //   //       borderRadius: BorderRadius.circular(12),
-  //     //   //     ),
-  //     //   //     elevation: 0,
-  //     //   //   ),
-  //     //   //   child: const Text(
-  //     //   //     'Request this helper',
-  //     //   //     style: TextStyle(
-  //     //   //       fontSize: 16,
-  //     //   //       fontWeight: FontWeight.bold,
-  //     //   //       color: Colors.white,
-  //     //   //     ),
-  //     //   //   ),
-  //     //   // ),
-  //     // ),
-  //   );
-  // }
 }

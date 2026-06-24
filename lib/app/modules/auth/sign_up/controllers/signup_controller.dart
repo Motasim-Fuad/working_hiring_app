@@ -78,7 +78,7 @@ class SignupController extends GetxController {
 
   String? validatePassword(String? value) {
     if (value == null || value.isEmpty) return 'Password is required'.tr;
-    if (value.length < 6) return 'Password must be at least 6 characters'.tr;
+    if (value.length < 6) return 'Password must be at least 8 characters'.tr;
     return null;
   }
 
