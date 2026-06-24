@@ -209,8 +209,7 @@ class SignUpView extends GetView<SignupController> {
                     }
                   },
                   child: Obx(() {
-                    // Read an Rx variable to register the Obx dependency
-                    final hasLocation = controller.lat.value.isNotEmpty;
+                    final cityText = controller.city.value; // ✅ এখন Rx পড়ছে → rebuild হবে
 
                     return Container(
                       padding: EdgeInsets.symmetric(
@@ -224,18 +223,13 @@ class SignUpView extends GetView<SignupController> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(
-                            Icons.search,
-                            color: AppColors.textSecondary,
-                          ),
+                          const Icon(Icons.search, color: AppColors.textSecondary),
                           SizedBox(width: 12.w),
                           Expanded(
                             child: Text(
-                              controller.cityController.text.isNotEmpty
-                                  ? controller.cityController.text
-                                  : "City",
+                              cityText.isNotEmpty ? cityText : "City",
                               style: TextStyle(
-                                color: controller.cityController.text.isNotEmpty
+                                color: cityText.isNotEmpty
                                     ? AppColors.textPrimary
                                     : Colors.black38,
                                 fontSize: 14.sp,
@@ -244,10 +238,7 @@ class SignUpView extends GetView<SignupController> {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const Icon(
-                            Icons.location_on,
-                            color: AppColors.primary,
-                          ),
+                          const Icon(Icons.location_on, color: AppColors.primary),
                         ],
                       ),
                     );

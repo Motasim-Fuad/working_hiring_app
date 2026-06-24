@@ -4,6 +4,9 @@ import 'package:geocoding/geocoding.dart';
 import '../../../../data/repositories/auth_repository.dart';
 import '../../../../service/api_service.dart';
 import '../../../../routes/app_pages.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class SignupController extends GetxController {
   final AuthRepository _authRepo;
@@ -63,6 +66,7 @@ class SignupController extends GetxController {
 
   final RxString lat = "".obs;
   final RxString lng = "".obs;
+  final RxString city = "".obs;
 
   final signupFormKey = GlobalKey<FormState>();
 
@@ -87,15 +91,70 @@ class SignupController extends GetxController {
     lat.value = latitude.toString();
     lng.value = longitude.toString();
 
+    // 1) Google Geocoding API দিয়ে চেষ্টা (নির্ভরযোগ্য)
+    final ok = await _reverseGeocodeWithGoogle(latitude, longitude);
+    if (ok) return;
+
+    // 2) Fallback: native geocoding
     try {
-      List<Placemark> placemarks = await placemarkFromCoordinates(latitude, longitude);
+      final placemarks = await placemarkFromCoordinates(latitude, longitude);
       if (placemarks.isNotEmpty) {
-        Placemark place = placemarks[0];
-        cityController.text = place.locality ?? place.subAdministrativeArea ?? "";
-        addressLineController.text = "${place.street}, ${place.subLocality}, ${place.locality}, ${place.country}";
+        final place = placemarks[0];
+        final c = place.locality ?? place.subAdministrativeArea ?? "";
+        city.value = c;
+        cityController.text = c;
+        addressLineController.text =
+        "${place.street}, ${place.subLocality}, ${place.locality}, ${place.country}";
       }
     } catch (e) {
-      Get.snackbar("Error", "Could not fetch address details.");
+      // 3) তাও fail করলে অন্তত খালি না রাখা
+      if (city.value.isEmpty) {
+        city.value = "Selected location";
+        cityController.text = "Selected location";
+      }
+    }
+  }
+
+  /// Google Geocoding API দিয়ে reverse geocode
+  Future<bool> _reverseGeocodeWithGoogle(double latitude, double longitude) async {
+    try {
+      final key = dotenv.env['GOOGLE_MAPS_API_KEY'] ?? '';
+      if (key.isEmpty) return false;
+
+      final url = Uri.parse(
+        'https://maps.googleapis.com/maps/api/geocode/json'
+            '?latlng=$latitude,$longitude&key=$key',
+      );
+      final res = await http.get(url);
+      if (res.statusCode != 200) return false;
+
+      final body = jsonDecode(res.body);
+      if (body['status'] != 'OK') return false;
+
+      final results = body['results'] as List;
+      if (results.isEmpty) return false;
+
+      final first = results.first;
+      addressLineController.text = first['formatted_address'] ?? '';
+
+      String c = '';
+      for (final comp in (first['address_components'] as List)) {
+        final types = (comp['types'] as List).cast<String>();
+        if (types.contains('locality')) {
+          c = comp['long_name'] ?? '';
+          break;
+        }
+        if (c.isEmpty && types.contains('administrative_area_level_2')) {
+          c = comp['long_name'] ?? '';
+        }
+      }
+      if (c.isEmpty) c = 'Selected location';
+
+      city.value = c;          // ✅ UI rebuild হবে
+      cityController.text = c;  // ✅ signup body-তে যাবে
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 

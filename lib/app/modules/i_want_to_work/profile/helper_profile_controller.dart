@@ -8,6 +8,9 @@ import 'helper_profile_model.dart';
 import '../../../data/repositories/helper_repository.dart';
 import '../../../service/api_service.dart';
 import '../../../routes/app_pages.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class HelperProfileController extends GetxController {
   final HelperRepository _helperRepo;
@@ -151,14 +154,20 @@ class HelperProfileController extends GetxController {
   /// ✅ MapPickerView থেকে lat/lng পেলে — আসল address বের করে field-এ বসায়।
   /// lat/lng controller-এ আলাদা থাকে (backend-এ ঠিকঠাক যায়),
   /// address field-এ শুধু মানুষের পড়ার মতো address থাকে।
+  /// ✅ MapPickerView থেকে lat/lng পেলে — address বের করে field-এ বসায়।
   Future<void> setLocationFromMap(double lat, double lng) async {
     latController.text = lat.toStringAsFixed(6);
     lngController.text = lng.toStringAsFixed(6);
+
+    // 1) আগে Google Geocoding API দিয়ে চেষ্টা (নির্ভরযোগ্য)
+    final googleOk = await _reverseGeocodeWithGoogle(lat, lng);
+    if (googleOk) return;
+
+    // 2) Google fail করলে native geocoding fallback
     try {
       final placemarks = await placemarkFromCoordinates(lat, lng);
       if (placemarks.isNotEmpty) {
         final place = placemarks.first;
-        // আসল address — সংখ্যা না
         final street = place.street ?? '';
         final sub = place.subLocality ?? '';
         final locality = place.locality ?? '';
@@ -168,11 +177,56 @@ class HelperProfileController extends GetxController {
             ? locality
             : (place.subAdministrativeArea ?? '');
       }
-    } catch (e) {
-      // geocoding fail করলে অন্তত খালি না রেখে একটা fallback
-      if (addressLineController.text.trim().isEmpty) {
-        addressLineController.text = 'Selected location';
+    } catch (_) {}
+
+    // 3) তাও খালি থাকলে fallback (যাতে validation আটকে না যায়)
+    if (addressLineController.text.trim().isEmpty) {
+      addressLineController.text = 'Selected location';
+    }
+    if (cityController.text.trim().isEmpty) {
+      cityController.text = 'Unknown';
+    }
+  }
+
+  /// Google Geocoding API দিয়ে reverse geocode
+  Future<bool> _reverseGeocodeWithGoogle(double lat, double lng) async {
+    try {
+      final key = dotenv.env['GOOGLE_MAPS_API_KEY'] ?? '';
+      if (key.isEmpty) return false;
+
+      final url = Uri.parse(
+        'https://maps.googleapis.com/maps/api/geocode/json'
+            '?latlng=$lat,$lng&key=$key',
+      );
+      final res = await http.get(url);
+      if (res.statusCode != 200) return false;
+
+      final body = jsonDecode(res.body);
+      if (body['status'] != 'OK') return false;
+
+      final results = body['results'] as List;
+      if (results.isEmpty) return false;
+
+      final first = results.first;
+      addressLineController.text = first['formatted_address'] ?? '';
+
+      // city বের করা address_components থেকে
+      String city = '';
+      for (final comp in (first['address_components'] as List)) {
+        final types = (comp['types'] as List).cast<String>();
+        if (types.contains('locality')) {
+          city = comp['long_name'] ?? '';
+          break;
+        }
+        if (city.isEmpty && types.contains('administrative_area_level_2')) {
+          city = comp['long_name'] ?? '';
+        }
       }
+      cityController.text = city;
+
+      return addressLineController.text.trim().isNotEmpty;
+    } catch (_) {
+      return false;
     }
   }
 
