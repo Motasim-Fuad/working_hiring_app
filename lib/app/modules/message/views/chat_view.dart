@@ -251,20 +251,11 @@ class _ChatViewState extends State<ChatView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      // ✅ FIX: app bar title left blank. The user's name already shows once
-      // inside _buildTopProfileSection() below; having it in the app bar too
-      // produced the "double line" under the name.
-      appBar: const CustomAppBar(title: ''),
       body: Column(
         children: [
           _buildTopProfileSection(),
           Expanded(
             child: Obx(() {
-              // ✅ FIX: collapse all offer/quote cards of the same order into
-              // ONE card (the latest status). This stops the bug where an old
-              // ORDER_CREATED / counter card kept showing Pay / Accept /
-              // Counter / Cancel buttons after the order had already moved on,
-              // and removes duplicate cards for one order.
               final messageList = _collapseByOrder(_chat.messages.toList());
               if (messageList.isEmpty) {
                 return const Center(
@@ -372,8 +363,13 @@ class _ChatViewState extends State<ChatView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+           SizedBox(height: 50,),
           Row(
             children: [
+
+
+              IconButton(onPressed: (Get.back), icon: Icon(Icons.arrow_back_ios)),
+
               CircleAvatar(
                 radius: 20.r,
                 backgroundColor: Colors.grey.shade200,
