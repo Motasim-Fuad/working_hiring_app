@@ -203,40 +203,41 @@ class _ChatViewState extends State<ChatView> {
   ChatModel get _chat => widget.chat;
 
   final TextEditingController _inputCtrl = TextEditingController();
+  final ScrollController _scrollController = ScrollController(); // ✅ New
+
+  void _scrollToBottomIfNeeded() {
+    if (_scrollController.hasClients && _chat.messages.isNotEmpty) {
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     if (_chat.roomUuid != null) {
-      // ✅ FIX: connect once after the first frame. connectToChatRoom()
-      // itself guards against reconnecting to a room it's already on,
-      // so rebuilds won't tear the socket down and back up.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _ctrl.loadMessages(_chat);
         _ctrl.connectToChatRoom(_chat.roomUuid!);
+        _scrollToBottomIfNeeded(); // ✅ scroll after first load
       });
 
-      // ✅ SAFETY NET: when a client has JUST created an order and we land
-      // here immediately, the ORDER_CREATED row may not be in the history
-      // response yet (and the socket may connect a beat after the event was
-      // emitted), so the card wouldn't appear until you left and came back.
-      // One short delayed reload pulls it in without leaving the screen.
-      // loadMessages() merges + dedups, so this can't create duplicates.
       Future.delayed(const Duration(milliseconds: 1200), () {
-        if (mounted) _ctrl.loadMessages(_chat);
+        if (mounted) {
+          _ctrl.loadMessages(_chat);
+          _scrollToBottomIfNeeded(); // ✅ scroll after delayed reload
+        }
       });
     }
   }
 
   @override
   void dispose() {
-    // ✅ FIX: do NOT disconnect here. A GetX rebuild was disposing this
-    // widget and killing the WebSocket on every order action (counter,
-    // accept, start, complete), which caused the endless
-    // "[WS] Chat closed → reconnect" loop. The MessageController now owns
-    // the socket lifecycle and switches rooms only when a different chat
-    // is opened.
     _inputCtrl.dispose();
+    _scrollController.dispose(); // ✅ dispose controller
     super.dispose();
   }
 
@@ -266,7 +267,13 @@ class _ChatViewState extends State<ChatView> {
                 );
               }
               return ListView.builder(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                controller: _scrollController, // ✅ attached
+                padding: EdgeInsets.only( // ✅ bottom padding removed
+                  left: 16.w,
+                  right: 16.w,
+                  top: 16.h,
+                  bottom: 0,
+                ),
                 itemCount: messageList.length,
                 itemBuilder: (context, index) =>
                     _buildMessageBubble(context, messageList[index]),
