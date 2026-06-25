@@ -250,7 +250,12 @@ class _ChatViewState extends State<ChatView> {
           _buildTopProfileSection(),
           Expanded(
             child: Obx(() {
-              final messageList = _chat.messages.toList();
+              // ✅ FIX: collapse all offer/quote cards of the same order into
+              // ONE card (the latest status). This stops the bug where an old
+              // ORDER_CREATED / counter card kept showing Pay / Accept /
+              // Counter / Cancel buttons after the order had already moved on,
+              // and removes duplicate cards for one order.
+              final messageList = _collapseByOrder(_chat.messages.toList());
               if (messageList.isEmpty) {
                 return const Center(
                   child: Text(
@@ -271,6 +276,74 @@ class _ChatViewState extends State<ChatView> {
         ],
       ),
     );
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // Collapse every offer/quote card of one order into a single card
+  // that reflects the order's CURRENT status. Plain text messages and
+  // system-event cards (OTP entry, completion/feedback, time-change,
+  // hour-set, cancellation) are left untouched — they are distinct
+  // interactions, not duplicates.
+  // ─────────────────────────────────────────────────────────────
+  List<MessageModel> _collapseByOrder(List<MessageModel> raw) {
+    bool isOfferCard(MessageModel m) =>
+        m.type == MessageType.offer || m.type == MessageType.quote;
+
+    // Pass 1: pick the representative offer card per order (most advanced
+    // status; among equal statuses, the most recent one) and the max
+    // counter count seen for that order.
+    final Map<int, MessageModel> best = {};
+    final Map<int, int> maxCounter = {};
+    for (final m in raw) {
+      if (!isOfferCard(m) || m.orderId == null) continue;
+      final oid = m.orderId!;
+      final prevCnt = maxCounter[oid] ?? 0;
+      maxCounter[oid] = m.counterCount > prevCnt ? m.counterCount : prevCnt;
+      final cur = best[oid];
+      if (cur == null ||
+          _statusRank(m.offerStatus) >= _statusRank(cur.offerStatus)) {
+        best[oid] = m;
+      }
+    }
+
+    // Pass 2: rebuild the list. The representative card takes the position
+    // of the order's first offer card; later duplicates are dropped.
+    final List<MessageModel> out = [];
+    final Set<int> placed = {};
+    for (final m in raw) {
+      if (isOfferCard(m) && m.orderId != null) {
+        final oid = m.orderId!;
+        if (placed.contains(oid)) continue;
+        final rep = best[oid]!;
+        rep.counterCount = maxCounter[oid] ?? rep.counterCount;
+        out.add(rep);
+        placed.add(oid);
+      } else {
+        out.add(m);
+      }
+    }
+    return out;
+  }
+
+  int _statusRank(String s) {
+    switch (s) {
+      case 'completed':
+        return 6;
+      case 'inProgress':
+        return 5;
+      case 'paid':
+        return 4;
+      case 'accepted':
+        return 3;
+      case 'cancelled':
+      case 'declined':
+        return 2;
+      case 'sent':
+      case 'pending':
+        return 1;
+      default:
+        return 0;
+    }
   }
 
   Widget _buildTopProfileSection() {
@@ -499,7 +572,7 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
   @override
   Widget build(BuildContext context) {
     final isClientMode = Get.find<MainController>().activePhase.value == 1;
-    final currentRole = isClientMode ? 'client' : 'worker';
+    final currentRole = isClientMode ? 'client' : 'provider';
 
     final isSender = widget.msg.senderRole == currentRole;
     final hasCounterMsg =
@@ -512,29 +585,33 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
     final isDeclined = widget.msg.offerStatus == 'declined';
 
     // ─────────────────────────────────────────────────────────
-    // ✅ NEGOTIATION RULES (UI-enforced, see _negotiationRole logic):
-    //   • counterCount == 0  → original request (no counter yet)
-    //       - provider sees: Accept + Counter
-    //       - client (own request) sees: Cancel only
-    //   • counterCount == 1  → provider has countered once
-    //       - client sees: Accept + Counter (client's one and only counter)
-    //       - provider sees: waiting (no buttons)
-    //   • counterCount >= 2  → client has countered back
-    //       - provider sees: Accept + Decline ONLY (NO second counter)
-    //       - client sees: waiting
-    // counterCount is read from the message (set by the controller when it
-    // builds the card from ORDER_COUNTER events).
+    // ✅ NEGOTIATION RULES — turn is decided by WHO PROPOSED LAST,
+    //    not by a fragile counter. You can never act on your own
+    //    proposal; you wait. The other party acts.
+    //
+    //    senderRole = who sent the current price (client or provider).
+    //    • If I sent it  → it's NOT my turn (I see "Waiting").
+    //    • If they sent it → it's my turn (Accept, maybe Counter / Decline).
+    //
+    //    counterCount only caps how many counters each side may send:
+    //      0 = original client request   → provider may counter (once)
+    //      1 = provider countered once    → client may counter (once)
+    //      2 = client countered back      → provider may NOT counter again,
+    //                                        only Accept or Decline
     // ─────────────────────────────────────────────────────────
     final int counterCount = widget.msg.counterCount;
-    final bool providerCanCounter = !isClientMode && counterCount == 0;
-    final bool clientCanCounter = isClientMode && counterCount == 1;
-    final bool canCounter = providerCanCounter || clientCanCounter;
+    final bool lastWasClient = widget.msg.senderRole == 'client';
 
-    // Whose turn is it to act?
-    final bool providerTurn = !isClientMode &&
-        (counterCount == 0 || counterCount >= 2);
-    final bool clientTurn = isClientMode && counterCount == 1;
+    // It's my turn only if the OTHER party sent the last proposal.
+    final bool providerTurn = !isClientMode && lastWasClient;
+    final bool clientTurn = isClientMode && !lastWasClient;
     final bool myTurn = providerTurn || clientTurn;
+
+    // Counter cap: provider's single counter answers the original (count 0);
+    // client's single counter answers the provider's counter (count 1).
+    final bool providerCanCounter = providerTurn && counterCount == 0;
+    final bool clientCanCounter = clientTurn && counterCount == 1;
+    final bool canCounter = providerCanCounter || clientCanCounter;
 
     String headerText = "NEW JOB REQUEST";
     Color headerBgColor = const Color(0xFFF9F9F9);
@@ -1189,7 +1266,9 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                       ),
                     ),
                     SizedBox(height: 16.h),
-                    if (!widget.isClient && widget.msg.orderId != null)
+                    if (!widget.isClient &&
+                        widget.msg.orderId != null &&
+                        !widget.msg.hoursSet)
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
@@ -1435,8 +1514,10 @@ class _PaymentCompletedCardWidgetState
                 ),
                 SizedBox(height: 24.h),
 
-                // Set Hours — provider only
-                if (!isClientMode && widget.msg?.orderId != null)
+                // Set Hours — provider only, once per order
+                if (!isClientMode &&
+                    widget.msg?.orderId != null &&
+                    !(widget.msg?.hoursSet ?? false))
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -1760,6 +1841,23 @@ class SystemEventCardWidget extends StatelessWidget {
   );
 
   Widget _workStartBody() {
+    // ✅ one-shot: once the work is completed, neither side should see the
+    // OTP — show a completed confirmation instead.
+    if (msg.workCompleted) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.check_circle, color: Color(0xFF6DA54B), size: 20),
+              const SizedBox(width: 8),
+              _title('Work completed'),
+            ],
+          ),
+          _sub('This job has been marked complete.'),
+        ],
+      );
+    }
     if (_isClient) {
       final otp = msg.confirmationOtp;
       return Column(
@@ -1809,22 +1907,31 @@ class SystemEventCardWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _title('Work completed'),
-        _sub('How was your experience?'),
         if (_isClient && orderId != null) ...[
-          const SizedBox(height: 12),
-          ElevatedButton(
-            onPressed: () => _openFeedbackDialog(orderId),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6DA54B),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
+          if (msg.feedbackGiven) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: const [
+                Icon(Icons.check_circle, color: Color(0xFF6DA54B), size: 18),
+                SizedBox(width: 6),
+                Text('Thanks for your feedback!',
+                    style: TextStyle(color: AppColors.textSecondary)),
+              ],
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
+          ] else ...[
+            _sub('How was your experience?'),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () => _openFeedbackDialog(orderId),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF6DA54B),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8)),
+              ),
               child: const Text('Rate & Review'),
             ),
-          ),
+          ],
         ],
       ],
     );
@@ -1950,10 +2057,7 @@ class SystemEventCardWidget extends StatelessWidget {
                 reviewCtrl.text.trim(),
               );
             },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: const Text('Submit'),
-            ),
+            child: const Text('Submit'),
           ),
         ],
       ),

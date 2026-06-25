@@ -58,7 +58,7 @@ class MessageModel {
   final int? id;
   final String text;
   final bool isMe;
-  final String senderRole;
+  String senderRole;
   final String time;
   final MessageType type;
 
@@ -102,6 +102,17 @@ class MessageModel {
   /// countered back. The ChatView negotiation card reads this to decide
   /// who may Accept / Counter / Decline (see chat_view.dart rules).
   int counterCount;
+
+  /// ✅ NEW: one-shot action guards. Once an action has been performed for
+  /// this order it must not be offered again. These are set optimistically
+  /// when the action succeeds, and re-derived from event history on reload
+  /// (hours/completion have their own events; feedback is session-tracked).
+  ///   hoursSet       → provider already set work hours → hide "Set Hours"
+  ///   workCompleted  → work finished via OTP → hide OTP entry, show "done"
+  ///   feedbackGiven  → client already rated → hide "Rate & Review"
+  bool hoursSet;
+  bool workCompleted;
+  bool feedbackGiven;
 
   /// True if this message is a temporary optimistic placeholder (id < 0)
   bool get isTemporary => id != null && id! < 0;
@@ -149,6 +160,9 @@ class MessageModel {
     String? proposedMessage,
     String? confirmationOtp,
     int? counterCount,
+    bool? hoursSet,
+    bool? workCompleted,
+    bool? feedbackGiven,
   }) {
     return MessageModel(
       id: id ?? this.id,
@@ -192,6 +206,9 @@ class MessageModel {
       proposedMessage: proposedMessage ?? this.proposedMessage,
       confirmationOtp: confirmationOtp ?? this.confirmationOtp,
       counterCount: counterCount ?? this.counterCount,
+      hoursSet: hoursSet ?? this.hoursSet,
+      workCompleted: workCompleted ?? this.workCompleted,
+      feedbackGiven: feedbackGiven ?? this.feedbackGiven,
     );
   }
 
@@ -236,6 +253,9 @@ class MessageModel {
     this.proposedMessage,
     this.confirmationOtp,
     this.counterCount = 0,
+    this.hoursSet = false,
+    this.workCompleted = false,
+    this.feedbackGiven = false,
     DateTime? quoteExpiryTime,
   }) {
     if ((type == MessageType.offer || type == MessageType.quote) &&
@@ -536,6 +556,23 @@ class MessageController extends GetxController {
       }
     }
 
+    // ✅ Re-derive one-shot guards from event history so a restart doesn't
+    // bring back the Set Hours / Complete buttons for work already done.
+    // (Feedback has no chat event, so it stays session-tracked.)
+    final ordersWithHourSet = <int>{};
+    final ordersCompleted = <int>{};
+    for (final m in msgs) {
+      final oid = (m.eventData?['id'] as num?)?.toInt();
+      if (oid == null) continue;
+      if (m.eventType == OrderEventType.orderHourSet) ordersWithHourSet.add(oid);
+      if (m.eventType == OrderEventType.orderCompleted) ordersCompleted.add(oid);
+    }
+    for (final m in [...newMsgs, ...chat.messages]) {
+      if (m.orderId == null) continue;
+      if (ordersWithHourSet.contains(m.orderId)) m.hoursSet = true;
+      if (ordersCompleted.contains(m.orderId)) m.workCompleted = true;
+    }
+
     final historyIds = newMsgs.map((m) => m.id).whereType<int>().toSet();
     final liveOnly = chat.messages
         .where((m) => m.id == null || (!historyIds.contains(m.id) && !m.isTemporary))
@@ -760,19 +797,53 @@ class MessageController extends GetxController {
     final orderId = event.order?.id;
     final eventType = event.eventType;
 
-    // ✅ When a counter arrives live, bump the count on all cards of this order.
+    // ✅ COUNTER handling (turn-based, no double count).
+    // The person who sent the most recent counter is the one waiting; the
+    // OTHER person acts. We update the single offer card for this order in
+    // place: set the new price/message, flip senderRole to whoever sent this
+    // counter, and bump the count. We SKIP our own echoed counter because
+    // sendCounterOffer() already applied it optimistically — counting it
+    // again here is what made the sender wrongly see "Accept" on their own
+    // counter.
     if (eventType == OrderEventType.orderCounter && orderId != null) {
-      for (final m in chat.messages) {
-        if (m.orderId == orderId) m.counterCount += 1;
+      if (isMe) {
+        // My own counter coming back from the server — already applied
+        // optimistically. Just make sure the UI is fresh.
+        chat.messages.refresh();
+        return;
       }
+      final card = chat.messages.firstWhereOrNull(
+            (m) =>
+        m.orderId == orderId &&
+            (m.type == MessageType.offer || m.type == MessageType.quote),
+      );
+      if (card != null) {
+        card.counterCount += 1;
+        card.senderRole = senderRole; // the other party proposed
+        card.offerStatus = 'pending';
+        if (event.reference?.proposedBudget != null) {
+          card.proposedBudget = event.reference!.proposedBudget;
+        } else if (event.order?.amount != null) {
+          card.proposedBudget = event.order!.amount;
+        }
+        if ((event.reference?.message ?? '').isNotEmpty) {
+          card.counterMessage = event.reference!.message;
+        }
+        chat.messages.refresh();
+        debugPrint('[WS] Counter from other party applied to order $orderId '
+            '(count=${card.counterCount}, sender=$senderRole)');
+        return;
+      }
+      // No existing card yet — fall through to build a fresh one below.
     }
 
     if (orderId != null && eventType != null) {
+      // NOTE: counters are handled above; for everything else, one card per
+      // (order, eventType) is correct.
       final exists = chat.messages.any((m) =>
       m.orderId == orderId && m.eventType == eventType);
       if (exists) {
         debugPrint('[WS] Event already exists (orderId=$orderId, type=$eventType) — skipping duplicate');
-        // still refresh so counterCount bump shows
         chat.messages.refresh();
         return;
       }
@@ -1214,10 +1285,16 @@ class MessageController extends GetxController {
       } else {
         await _orderRepo.sendCounterOffer(orderId, newPrice, message);
       }
-      // ✅ optimistic: bump the counter so the buttons update immediately
+      // ✅ optimistic: flip the turn to the OTHER party immediately.
+      // We set senderRole = me (I just proposed), bump the count once, and
+      // update the price/message. Because turn is derived from "who proposed
+      // last", my own buttons disappear right away and I see "Waiting".
+      // The server echo of MY counter is ignored in _handleEventFrame so the
+      // count is never doubled.
       for (final m in chat.messages) {
         if (m.orderId == orderId) {
           m.counterCount += 1;
+          m.senderRole = _currentRole;
           m.offerStatus = 'pending';
           m.proposedBudget = newPrice;
           m.counterMessage = message;
@@ -1293,6 +1370,8 @@ class MessageController extends GetxController {
   Future<void> setWorkHour(int orderId, int hours, {String? message}) async {
     try {
       await _orderRepo.setWorkHour(orderId, hours, message: message);
+      // ✅ one-shot: hide the Set Hours button for this order from now on.
+      _setOrderFlag(orderId, hoursSet: true);
       Get.snackbar(
         "Updated",
         "Work hours set to $hours hour${hours == 1 ? '' : 's'}.",
@@ -1303,6 +1382,35 @@ class MessageController extends GetxController {
       Get.snackbar("Error", e.message);
     } catch (e) {
       Get.snackbar("Error", "Failed to set hours. Please try again.");
+    }
+  }
+
+  /// Sets a one-shot action flag on every card of [orderId] across all chats,
+  /// so the corresponding button disappears everywhere it might be shown.
+  void _setOrderFlag(
+      int orderId, {
+        bool? hoursSet,
+        bool? workCompleted,
+        bool? feedbackGiven,
+      }) {
+    for (final c in chats) {
+      var changed = false;
+      for (final m in c.messages) {
+        if (m.orderId != orderId) continue;
+        if (hoursSet != null) {
+          m.hoursSet = hoursSet;
+          changed = true;
+        }
+        if (workCompleted != null) {
+          m.workCompleted = workCompleted;
+          changed = true;
+        }
+        if (feedbackGiven != null) {
+          m.feedbackGiven = feedbackGiven;
+          changed = true;
+        }
+      }
+      if (changed) c.messages.refresh();
     }
   }
 
@@ -1389,6 +1497,8 @@ class MessageController extends GetxController {
   Future<void> completeWorkWithOtp(int orderId, String otp) async {
     try {
       await _orderRepo.completeWork(orderId, otp);
+      // ✅ one-shot: hide the OTP entry / Complete Work button now.
+      _setOrderFlag(orderId, workCompleted: true);
       Get.snackbar(
         'Completed',
         'Work marked complete.',
@@ -1412,6 +1522,8 @@ class MessageController extends GetxController {
       } else {
         await _orderRepo.giveFeedback(orderId, rating, review);
       }
+      // ✅ one-shot: hide the Rate & Review button now.
+      _setOrderFlag(orderId, feedbackGiven: true);
       Get.snackbar('Thanks!', 'Your feedback has been submitted.');
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
