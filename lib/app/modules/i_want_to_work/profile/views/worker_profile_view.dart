@@ -76,28 +76,36 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
           );
         }
 
-        return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildProfileHeader(helperController),
-              SizedBox(height: 32.h),
-              _buildAboutSection(helperController),
-              SizedBox(height: 32.h),
-              _buildPricingSection(helperController),
-              SizedBox(height: 32.h),
-              _buildAccountStatusSection(helperController),
-              SizedBox(height: 32.h),
-              _buildAvailabilitySection(helperController),
-              SizedBox(height: 32.h),
-              _buildSkillsSection(helperController),
-              SizedBox(height: 32.h),
-              _buildPortfolioSection(helperController),
-              SizedBox(height: 32.h),
-              _buildReviewsSection(helperController),
-              SizedBox(height: 100.h),
-            ],
+        return RefreshIndicator(
+          color: const Color(0xFF6CA34D),
+          onRefresh: () async {
+            await helperController.fetchProfile();
+            await controller.loadProfile();
+          },
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildProfileHeader(helperController),
+                SizedBox(height: 32.h),
+                _buildAboutSection(helperController),
+                SizedBox(height: 32.h),
+                _buildPricingSection(helperController),
+                SizedBox(height: 32.h),
+                _buildAccountStatusSection(helperController),
+                SizedBox(height: 32.h),
+                _buildAvailabilitySection(helperController),
+                SizedBox(height: 32.h),
+                _buildSkillsSection(helperController),
+                SizedBox(height: 32.h),
+                _buildPortfolioSection(helperController),
+                SizedBox(height: 32.h),
+                _buildReviewsSection(helperController),
+                SizedBox(height: 100.h),
+              ],
+            ),
           ),
         );
       }),
@@ -131,17 +139,28 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                 color: Colors.black),
           ),
           SizedBox(height: 8.h),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.location_on, color: Colors.redAccent, size: 16.sp),
-              SizedBox(width: 4.w),
-              Text(
-                helperController.profileData.value?.officeLocation?.addressLine
-                    ?? 'No location set',
-                style: TextStyle(fontSize: 14.sp, color: Colors.grey),
-              ),
-            ],
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.location_on, color: Colors.redAccent, size: 16.sp),
+                SizedBox(width: 4.w),
+                Flexible(
+                  child: Text(
+                    helperController.profileData.value?.officeLocation?.city?.isNotEmpty == true
+                        ? helperController.profileData.value!.officeLocation!.city!
+                        : helperController.profileData.value?.officeLocation?.addressLine
+                        ?? 'No location set',
+                    style: TextStyle(fontSize: 13.sp, color: Colors.grey),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+            ),
           ),
           SizedBox(height: 8.h),
           // Total jobs & rating chips
@@ -700,182 +719,258 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
   Widget _buildReviewsSection(HelperProfileController helperController) {
     final profile = helperController.profileData.value;
     final reviews = profile?.reviewsAndRatings ?? [];
-    final avgRating = profile?.rating ?? 0.0;
-    final totalJobs = profile?.totalJobs ?? 0;
+
+    // ── Correct average rating: calculate from review list ──
+    double avgRating = 0.0;
+    if (reviews.isNotEmpty) {
+      final total = reviews.fold<int>(0, (sum, r) => sum + (r.rating ?? 0));
+      avgRating = total / reviews.length;
+    } else {
+      avgRating = profile?.rating ?? 0.0;
+    }
+
+    // ── Rating bar counts (5★ → 1★) ──
+    final ratingCounts = List.filled(5, 0); // index 0 = 5★, index 4 = 1★
+    for (final r in reviews) {
+      final s = (r.rating ?? 1).clamp(1, 5);
+      ratingCounts[5 - s]++;
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // ── Header ──
         Text('Reviews',
-            style:
-            TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
+            style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
         SizedBox(height: 16.h),
-        reviews.isEmpty
-            ? Container(
-          padding: EdgeInsets.symmetric(vertical: 32.h),
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: Colors.grey.shade50,
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: Colors.grey.shade200),
-          ),
-          child: Column(
-            children: [
-              Icon(Icons.rate_review_outlined,
-                  size: 40.sp, color: Colors.grey),
-              SizedBox(height: 8.h),
-              Text('No reviews yet',
-                  style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w500)),
-              SizedBox(height: 4.h),
-              Text('Complete jobs to receive your first review.',
-                  style: TextStyle(
-                      color: Colors.grey.shade400,
-                      fontSize: 12.sp)),
-            ],
-          ),
-        )
-            : Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Left: summary ──
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+
+        // ── Empty state ──
+        if (reviews.isEmpty)
+          Container(
+            padding: EdgeInsets.symmetric(vertical: 32.h),
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.grey.shade50,
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(color: Colors.grey.shade200),
+            ),
+            child: Column(
               children: [
-                Text(
-                  avgRating.toStringAsFixed(1),
-                  style: TextStyle(
-                      fontSize: 32.sp,
-                      fontWeight: FontWeight.bold),
-                ),
-                Row(
-                  children: List.generate(5, (i) {
-                    if (i < avgRating.floor()) {
-                      return Icon(Icons.star,
-                          color: Colors.amber, size: 16.sp);
-                    } else if (i < avgRating) {
-                      return Icon(Icons.star_half,
-                          color: Colors.amber, size: 16.sp);
-                    }
-                    return Icon(Icons.star_border,
-                        color: Colors.amber, size: 16.sp);
-                  }),
-                ),
+                Icon(Icons.rate_review_outlined,
+                    size: 40.sp, color: Colors.grey),
+                SizedBox(height: 8.h),
+                Text('No reviews yet',
+                    style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w500)),
                 SizedBox(height: 4.h),
-                Text('${reviews.length} Reviews',
-                    style: TextStyle(
-                        color: Colors.grey, fontSize: 13.sp)),
-                Text('$totalJobs Jobs',
-                    style: TextStyle(
-                        color: Colors.grey, fontSize: 13.sp)),
+                Text('Complete jobs to receive your first review.',
+                    style:
+                    TextStyle(color: Colors.grey.shade400, fontSize: 12.sp)),
               ],
             ),
-            SizedBox(width: 24.w),
-            // ── Right: review cards ──
-            Expanded(
-              child: SizedBox(
-                height: 100.h,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: reviews.length,
-                  itemBuilder: (context, index) {
-                    final Review review = reviews[index];
-                    final int stars = review.rating ?? 5;
-                    final String reviewerName =
-                    '${review.customer?.firstName ?? ''} ${review.customer?.lastName ?? ''}'
-                        .trim();
-                    final String? photoUrl =
-                        review.customer?.photo;
-
-                    return Container(
-                      width: 200.w,
-                      margin: EdgeInsets.only(right: 12.w),
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 12.w, vertical: 10.h),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius:
-                        BorderRadius.circular(12.r),
-                        border: Border.all(
-                            color: Colors.grey.shade200),
-                      ),
-                      child: Column(
-                        crossAxisAlignment:
-                        CrossAxisAlignment.start,
-                        children: [
-                          // Stars + reviewer name
-                          Row(
-                            children: [
-                              // Avatar
-                              CircleAvatar(
-                                radius: 10.r,
-                                backgroundColor:
-                                Colors.grey.shade200,
-                                backgroundImage: photoUrl != null
-                                    ? NetworkImage(photoUrl)
-                                    : null,
-                                child: photoUrl == null
-                                    ? Icon(Icons.person,
-                                    size: 12.sp,
-                                    color: Colors.grey)
-                                    : null,
-                              ),
-                              SizedBox(width: 6.w),
-                              Expanded(
-                                child: Text(
-                                  reviewerName.isEmpty
-                                      ? 'Anonymous'
-                                      : reviewerName,
-                                  style: TextStyle(
-                                      fontSize: 11.sp,
-                                      fontWeight:
-                                      FontWeight.bold),
-                                  maxLines: 1,
-                                  overflow:
-                                  TextOverflow.ellipsis,
+          )
+        else ...[
+          // ── Summary card (Play Store top section) ──
+          Container(
+            padding: EdgeInsets.all(16.w),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade50,
+              borderRadius: BorderRadius.circular(16.r),
+              border: Border.all(color: Colors.grey.shade200),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Big rating number
+                Column(
+                  children: [
+                    Text(
+                      avgRating.toStringAsFixed(1),
+                      style: TextStyle(
+                          fontSize: 40.sp, fontWeight: FontWeight.bold),
+                    ),
+                    Row(
+                      children: List.generate(5, (i) {
+                        if (i < avgRating.floor()) {
+                          return Icon(Icons.star,
+                              color: Colors.amber, size: 14.sp);
+                        } else if (i.toDouble() < avgRating) {
+                          return Icon(Icons.star_half,
+                              color: Colors.amber, size: 14.sp);
+                        }
+                        return Icon(Icons.star_border,
+                            color: Colors.amber, size: 14.sp);
+                      }),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text('${reviews.length} reviews',
+                        style:
+                        TextStyle(color: Colors.grey, fontSize: 12.sp)),
+                  ],
+                ),
+                SizedBox(width: 20.w),
+                // Rating bars (5★ → 1★)
+                Expanded(
+                  child: Column(
+                    children: List.generate(5, (i) {
+                      final starLabel = 5 - i;
+                      final count = ratingCounts[i];
+                      final fraction = reviews.isNotEmpty
+                          ? count / reviews.length
+                          : 0.0;
+                      return Padding(
+                        padding: EdgeInsets.symmetric(vertical: 2.h),
+                        child: Row(
+                          children: [
+                            Text('$starLabel',
+                                style: TextStyle(
+                                    fontSize: 11.sp, color: Colors.grey)),
+                            SizedBox(width: 4.w),
+                            Icon(Icons.star,
+                                color: Colors.amber, size: 11.sp),
+                            SizedBox(width: 6.w),
+                            Expanded(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(4.r),
+                                child: LinearProgressIndicator(
+                                  value: fraction,
+                                  minHeight: 6.h,
+                                  backgroundColor: Colors.grey.shade200,
+                                  valueColor:
+                                  const AlwaysStoppedAnimation<Color>(
+                                      Color(0xFF6CA34D)),
                                 ),
                               ),
-                            ],
-                          ),
-                          SizedBox(height: 4.h),
-                          // Star rating
-                          Row(
-                            children: List.generate(
-                              5,
-                                  (i) => Icon(
-                                i < stars
-                                    ? Icons.star
-                                    : Icons.star_border,
-                                color: Colors.amber,
-                                size: 11.sp,
-                              ),
                             ),
-                          ),
-                          SizedBox(height: 4.h),
-                          // Review text
-                          Text(
-                            review.review?.isNotEmpty == true
-                                ? '"${review.review}"'
-                                : 'No comment',
-                            style: TextStyle(
-                                fontSize: 11.sp,
-                                fontStyle: FontStyle.italic,
-                                color: Colors.black87),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                            SizedBox(width: 6.w),
+                            SizedBox(
+                              width: 20.w,
+                              child: Text('$count',
+                                  style: TextStyle(
+                                      fontSize: 11.sp, color: Colors.grey)),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+
+          SizedBox(height: 16.h),
+
+          // ── Review list — vertical (Play Store style) ──
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: reviews.length,
+            separatorBuilder: (_, __) => Divider(
+              color: Colors.grey.shade200,
+              height: 24.h,
+            ),
+            itemBuilder: (context, index) {
+              final Review review = reviews[index];
+              final int stars = (review.rating ?? 5).clamp(1, 5);
+              final String reviewerName =
+              '${review.customer?.firstName ?? ''} ${review.customer?.lastName ?? ''}'
+                  .trim();
+              final String? photoUrl = review.customer?.photo;
+              final String date = review.createdAt != null
+                  ? _formatDate(review.createdAt!)
+                  : '';
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Reviewer info row
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 18.r,
+                        backgroundColor: Colors.grey.shade200,
+                        backgroundImage: photoUrl != null
+                            ? NetworkImage(photoUrl)
+                            : null,
+                        child: photoUrl == null
+                            ? Text(
+                          reviewerName.isNotEmpty
+                              ? reviewerName[0].toUpperCase()
+                              : 'A',
+                          style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.grey.shade600),
+                        )
+                            : null,
+                      ),
+                      SizedBox(width: 10.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              reviewerName.isEmpty ? 'Anonymous' : reviewerName,
+                              style: TextStyle(
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.bold),
+                            ),
+                            if (date.isNotEmpty)
+                              Text(date,
+                                  style: TextStyle(
+                                      fontSize: 11.sp,
+                                      color: Colors.grey)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 8.h),
+                  // Stars
+                  Row(
+                    children: List.generate(
+                      5,
+                          (i) => Icon(
+                        i < stars ? Icons.star : Icons.star_border,
+                        color: Colors.amber,
+                        size: 16.sp,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 6.h),
+                  // Review text
+                  Text(
+                    review.review?.isNotEmpty == true
+                        ? review.review!
+                        : 'No comment provided.',
+                    style: TextStyle(
+                        fontSize: 13.sp,
+                        color: Colors.black87,
+                        height: 1.5),
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
       ],
     );
+  }
+
+  /// createdAt string থেকে readable date বানায় (e.g. "Jun 20, 2025")
+  String _formatDate(String isoDate) {
+    try {
+      final dt = DateTime.parse(isoDate);
+      const months = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      ];
+      return '${months[dt.month - 1]} ${dt.day}, ${dt.year}';
+    } catch (_) {
+      return '';
+    }
   }
 }
