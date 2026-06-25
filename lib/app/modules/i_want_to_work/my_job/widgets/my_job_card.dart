@@ -4,7 +4,9 @@ import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../data/models/order_model.dart';
+import '../../../../service/reviewed_orders.dart';
 import '../../../i_need_help/order/views/review_view.dart';
+import '../controllers/my_job_controller.dart';
 
 class MyJobCard extends StatelessWidget {
   final OrderModel job;
@@ -110,7 +112,14 @@ class MyJobCard extends StatelessWidget {
                   children: [
                     Text(AppStrings.postedBy.tr, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
                     const SizedBox(width: 4),
-                    Text(job.customerName ?? AppStrings.nicolas.tr, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                    // ✅ Show the real customer name when the backend provides it.
+                    // The provider orders API currently returns only the customer
+                    // id (e.g. "customer": 47) and no name, so we fall back to a
+                    // neutral label instead of a hard-coded fake name ("Nicolas").
+                    Text(
+                      _customerLabel(),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    ),
                     const SizedBox(width: 4),
                     const Icon(Icons.verified, color: Colors.blue, size: 16),
                   ],
@@ -245,24 +254,66 @@ class MyJobCard extends StatelessWidget {
                 ],
                 if (status == 'COMPLETED') ...[
                   const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () => Get.to(() => ReviewView(orderId: job.id)),
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        backgroundColor: const Color(0xFF6CA34D),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        elevation: 0,
-                      ),
-                      child: Text(AppStrings.giveAFeedback.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-                    ),
-                  ),
+                  _buildFeedbackButton(),
                 ],
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  String _customerLabel() {
+    final name = job.customerName;
+    if (name != null && name.trim().isNotEmpty) return name;
+    return 'Customer';
+  }
+
+  // ✅ One-shot feedback: once this order has been reviewed (tracked in
+  // ReviewedOrders, persisted to storage + confirmed by the backend's
+  // "already submitted" reply), show a disabled confirmation instead of the
+  // button. After returning from the review screen we reload the job list so
+  // the state updates immediately.
+  Widget _buildFeedbackButton() {
+    if (ReviewedOrders.has(job.id)) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF0F0F0),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.check_circle, color: Color(0xFF6CA34D), size: 18),
+            SizedBox(width: 8),
+            Text(
+              "Feedback submitted",
+              style: TextStyle(color: Color(0xFF6CA34D), fontSize: 15, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      );
+    }
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: () async {
+          await Get.to(() => ReviewView(orderId: job.id));
+          // Refresh so the button flips to "submitted" right away.
+          if (Get.isRegistered<MyJobController>()) {
+            Get.find<MyJobController>().loadJobs();
+          }
+        },
+        style: ElevatedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          backgroundColor: const Color(0xFF6CA34D),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          elevation: 0,
+        ),
+        child: Text(AppStrings.giveAFeedback.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
       ),
     );
   }

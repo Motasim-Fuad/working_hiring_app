@@ -4,6 +4,10 @@ import 'package:get/get.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../data/repositories/order_repository.dart';
+import '../../../../service/api_service.dart';
+import '../../../../service/reviewed_orders.dart';
+import '../../../main/controllers/main_controller.dart';
 import '../controllers/order_controller.dart';
 
 class ReviewView extends StatefulWidget {
@@ -36,23 +40,86 @@ class _ReviewViewState extends State<ReviewView> {
     if (_isSubmitting) return;
     setState(() => _isSubmitting = true);
 
-    final controller = Get.find<OrderController>();
-    await controller.giveFeedback(
-      widget.orderId,
-      _selectedRating,
-      _feedbackController.text.trim(),
-    );
+    final orderId = widget.orderId;
+    final rating = _selectedRating;
+    final review = _feedbackController.text.trim();
+
+    // ✅ Decide which side is reviewing. In provider mode OrderController
+    // isn't registered (only MyJobController is) — calling it caused the
+    // "OrderController not found" crash. We talk to the repository directly
+    // and pick the endpoint by mode, so it never crashes either way.
+    final isProvider = Get.isRegistered<MainController>() &&
+        Get.find<MainController>().activePhase.value == 2;
+
+    bool success = false;
+    bool alreadyReviewed = false;
+    String? errorMsg;
+
+    try {
+      final repo = Get.find<OrderRepository>();
+      if (isProvider) {
+        await repo.giveProviderFeedback(orderId, rating, review);
+      } else {
+        await repo.giveFeedback(orderId, rating, review);
+      }
+      success = true;
+    } on ApiException catch (e) {
+      // ✅ Backend enforces one review per order and replies
+      // "Your feedback already submited!". Treat that as "already reviewed"
+      // rather than a scary error, and remember it so the button hides.
+      if (e.message.toLowerCase().contains('already')) {
+        alreadyReviewed = true;
+      } else {
+        errorMsg = e.message;
+      }
+    } catch (_) {
+      errorMsg = 'Failed to submit review. Please try again.';
+    }
+
+    if (success || alreadyReviewed) {
+      // Persist so the feedback button stays hidden across hot reload /
+      // restart, on every screen (Order list, Completed tab, ChatView).
+      ReviewedOrders.mark(orderId);
+      // Refresh the customer order list if it's in memory.
+      if (Get.isRegistered<OrderController>()) {
+        Get.find<OrderController>().loadOrders();
+      }
+    }
 
     if (mounted) setState(() => _isSubmitting = false);
+
+    if (errorMsg != null) {
+      // Real failure — stay on the screen so the user can retry.
+      Get.snackbar(
+        'Error',
+        errorMsg,
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+      );
+      return;
+    }
+
     Get.back();
-    Get.snackbar(
-      "Review Submitted",
-      "Your review is saved but hidden.\nUnder the Double-Blind policy, it will only become public once the other party reviews you, or 14 days pass.",
-      duration: const Duration(seconds: 6),
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: Colors.blueGrey.shade800,
-      colorText: Colors.white,
-    );
+
+    if (alreadyReviewed) {
+      Get.snackbar(
+        'Already reviewed',
+        'You have already submitted feedback for this order.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.blueGrey.shade800,
+        colorText: Colors.white,
+      );
+    } else {
+      Get.snackbar(
+        "Review Submitted",
+        "Your review is saved but hidden.\nUnder the Double-Blind policy, it will only become public once the other party reviews you, or 14 days pass.",
+        duration: const Duration(seconds: 6),
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.blueGrey.shade800,
+        colorText: Colors.white,
+      );
+    }
   }
 
   @override
@@ -167,7 +234,16 @@ class _ReviewViewState extends State<ReviewView> {
                   ),
                   elevation: 0,
                 ),
-                child: Text(
+                child: _isSubmitting
+                    ? SizedBox(
+                  height: 20.h,
+                  width: 20.h,
+                  child: const CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
+                    : Text(
                   AppStrings.submitReview.tr,
                   style: TextStyle(
                     color: Colors.white,
