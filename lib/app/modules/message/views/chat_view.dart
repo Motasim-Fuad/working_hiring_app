@@ -215,6 +215,16 @@ class _ChatViewState extends State<ChatView> {
         _ctrl.loadMessages(_chat);
         _ctrl.connectToChatRoom(_chat.roomUuid!);
       });
+
+      // ✅ SAFETY NET: when a client has JUST created an order and we land
+      // here immediately, the ORDER_CREATED row may not be in the history
+      // response yet (and the socket may connect a beat after the event was
+      // emitted), so the card wouldn't appear until you left and came back.
+      // One short delayed reload pulls it in without leaving the screen.
+      // loadMessages() merges + dedups, so this can't create duplicates.
+      Future.delayed(const Duration(milliseconds: 1200), () {
+        if (mounted) _ctrl.loadMessages(_chat);
+      });
     }
   }
 
