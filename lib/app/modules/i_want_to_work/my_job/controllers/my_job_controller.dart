@@ -10,6 +10,7 @@ import '../../../../../app/data/models/order_model.dart';
 import '../../../../../app/data/models/order_event.dart';
 import '../../../../../app/service/api_service.dart';
 import '../../../../../app/service/order_event_bus.dart';
+import '../../../../../app/service/reviewed_orders.dart';
 import '../widgets/finish_work_sheet.dart';
 import '../widgets/task_detail_sheet.dart';
 
@@ -118,6 +119,9 @@ class MyJobController extends GetxController {
   Future<void> giveFeedback(int id, int rating, String review) async {
     try {
       await _orderRepo.giveProviderFeedback(id, rating, review);
+      // ✅ remember this order is reviewed so the feedback button hides
+      // everywhere (MyJob, Order, ChatView) for this session.
+      ReviewedOrders.mark(id);
       await loadJobs();
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);

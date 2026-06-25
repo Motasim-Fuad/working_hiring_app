@@ -7,6 +7,7 @@ import '../../../../../app/data/models/order_model.dart';
 import '../../../../../app/data/models/order_event.dart';
 import '../../../../../app/service/api_service.dart';
 import '../../../../../app/service/order_event_bus.dart';
+import '../../../../../app/service/reviewed_orders.dart';
 
 class OrderController extends GetxController {
   final OrderRepository _orderRepo;
@@ -153,6 +154,9 @@ class OrderController extends GetxController {
   Future<void> giveFeedback(int id, int rating, String review) async {
     try {
       await _orderRepo.giveFeedback(id, rating, review);
+      // ✅ remember this order is reviewed so the feedback button hides
+      // everywhere (Order list, Completed tab, ChatView) for this session.
+      ReviewedOrders.mark(id);
       await _reloadOrdersWithDedup();
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);

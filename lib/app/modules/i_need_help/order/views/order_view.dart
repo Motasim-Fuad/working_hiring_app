@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import '../../../../core/constants/app_images.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../data/models/order_model.dart';
+import '../../../../service/reviewed_orders.dart';
 import '../controllers/order_controller.dart';
 import 'order_detail_view.dart';
 import 'review_view.dart';
@@ -537,17 +538,17 @@ class OrderView extends GetView<OrderController> {
               ),
             ],
           ),
-          if (order.status == 'COMPLETED' || order.status == 'IN_PROGRESS' || order.status == 'CONFIRM') ...[
+          // ✅ FIX: action buttons strictly by status.
+          //  ACCEPT      → awaiting payment → Pay
+          //  CONFIRM     → paid/scheduled   → Cancel + Propose new time
+          //  COMPLETED   → Give Feedback (hidden once reviewed)
+          //  IN_PROGRESS → work ongoing     → NO button (was wrongly showing Pay)
+          if (order.status == 'ACCEPT' ||
+              order.status == 'CONFIRM' ||
+              order.status == 'COMPLETED') ...[
             SizedBox(height: 16.h),
             if (order.status == 'COMPLETED')
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Get.to(() => ReviewView(orderId: order.id)),
-                  style: ElevatedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 12.h), backgroundColor: const Color(0xFF6CA34D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)), elevation: 0),
-                  child: Text(AppStrings.giveAFeedback.tr, style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
-                ),
-              )
+              _feedbackButton(order)
             else if (order.status == 'CONFIRM')
               Row(
                 children: [
@@ -568,7 +569,7 @@ class OrderView extends GetView<OrderController> {
                   ),
                 ],
               )
-            else
+            else // ACCEPT → payment due
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -699,7 +700,7 @@ class OrderView extends GetView<OrderController> {
                 ),
               ],
             )
-          else
+          else if (order.status == 'ACCEPT') // ✅ Pay only when payment is due
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -707,7 +708,9 @@ class OrderView extends GetView<OrderController> {
                 style: ElevatedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 12.h), backgroundColor: const Color(0xFF6CA34D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)), elevation: 0),
                 child: Text(AppStrings.pay.tr, style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
               ),
-            ),
+            )
+          else
+            const SizedBox.shrink(),
         ],
       ),
     );
@@ -808,15 +811,48 @@ class OrderView extends GetView<OrderController> {
             ],
           ),
           SizedBox(height: 16.h),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () => Get.to(() => ReviewView(orderId: order.id)),
-              style: ElevatedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 12.h), backgroundColor: const Color(0xFF6CA34D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)), elevation: 0),
-              child: Text(AppStrings.giveAFeedback.tr, style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
-            ),
-          ),
+          _feedbackButton(order),
         ],
+      ),
+    );
+  }
+
+  // Feedback button that turns into a disabled "Feedback submitted" state once
+  // the user has already reviewed this order (synced across ChatView / Order /
+  // MyJob via ReviewedOrders).
+  Widget _feedbackButton(OrderModel order) {
+    final reviewed = ReviewedOrders.has(order.id);
+    if (reviewed) {
+      return Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(vertical: 12.h),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF0F0F0),
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.check_circle, color: const Color(0xFF6CA34D), size: 18.sp),
+            SizedBox(width: 8.w),
+            Text(
+              "Feedback submitted",
+              style: TextStyle(
+                color: const Color(0xFF6CA34D),
+                fontSize: 15.sp,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: () => Get.to(() => ReviewView(orderId: order.id)),
+        style: ElevatedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 12.h), backgroundColor: const Color(0xFF6CA34D), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)), elevation: 0),
+        child: Text(AppStrings.giveAFeedback.tr, style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
       ),
     );
   }

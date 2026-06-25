@@ -12,6 +12,7 @@ import '../../../data/repositories/chat_repository.dart';
 import '../../../data/repositories/order_repository.dart';
 import '../../../service/api_service.dart';
 import '../../../service/order_event_bus.dart';
+import '../../../service/reviewed_orders.dart';
 import '../../../service/websocket_service.dart';
 import '../../main/controllers/main_controller.dart';
 
@@ -1524,6 +1525,9 @@ class MessageController extends GetxController {
       }
       // ✅ one-shot: hide the Rate & Review button now.
       _setOrderFlag(orderId, feedbackGiven: true);
+      // ✅ sync with the Order / MyJob sections so their feedback button
+      // hides too.
+      ReviewedOrders.mark(orderId);
       Get.snackbar('Thanks!', 'Your feedback has been submitted.');
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
