@@ -111,19 +111,19 @@ class CreateCustomOfferView extends StatelessWidget {
             SizedBox(height: 16.h),
 
             // ✅ Attachments (image + PDF)
-           // _buildLabel("Add Photos / Files (Optional)"),
+            _buildLabel("Add Photos / Files (Optional)"),
             SizedBox(height: 12.h),
-            // Obx(() => SizedBox(
-            //   height: 88.h,
-            //   child: ListView(
-            //     scrollDirection: Axis.horizontal,
-            //     children: [
-            //       ...controller.attachments.map((f) => _buildAttachmentTile(controller, f)),
-            //       if (controller.attachments.length < 5)
-            //         _buildAddAttachmentButton(controller),
-            //     ],
-            //   ),
-            // )),
+            Obx(() => SizedBox(
+              height: 88.h,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  ...controller.attachments.map((f) => _buildAttachmentTile(controller, f)),
+                  if (controller.attachments.length < 5)
+                    _buildAddAttachmentButton(controller),
+                ],
+              ),
+            )),
 
             SizedBox(height: 16.h),
 
@@ -134,6 +134,12 @@ class CreateCustomOfferView extends StatelessWidget {
             _buildLabel("Time"),
             SizedBox(height: 8.h),
             _buildTimeField(context, controller),
+            SizedBox(height: 16.h),
+
+            // ✅ Working hours (respects provider's minimum booking hours)
+            _buildLabel("How many hours?"),
+            SizedBox(height: 8.h),
+            _buildHoursField(controller),
             SizedBox(height: 16.h),
 
             _buildLabel("Location"),
@@ -505,6 +511,75 @@ class CreateCustomOfferView extends StatelessWidget {
         },
       );
     });
+  }
+
+  Widget _buildHoursField(CustomOfferController controller) {
+    return Obx(() {
+      final h = controller.workingHour.value;
+      final est = controller.estimatedTotal;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildDropdownLikeField(
+            hint: "Select hours",
+            value: "$h hour${h == 1 ? '' : 's'}",
+            leadingIcon: Icon(Icons.timelapse, size: 20.sp, color: const Color(0xFF676767)),
+            trailingIcon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
+            onTap: () => _showHoursPicker(controller),
+          ),
+          SizedBox(height: 6.h),
+          Text(
+            controller.hourlyRate > 0
+                ? "Minimum ${controller.minBookingHours}h • Est. \$${est.toStringAsFixed(0)} ($h h × \$${controller.hourlyRate.toStringAsFixed(0)}/hr)"
+                : "Minimum ${controller.minBookingHours} hour${controller.minBookingHours == 1 ? '' : 's'}",
+            style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600),
+          ),
+        ],
+      );
+    });
+  }
+
+  void _showHoursPicker(CustomOfferController controller) {
+    Get.bottomSheet(
+      Container(
+        constraints: BoxConstraints(maxHeight: Get.height * 0.5),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(height: 12.h),
+            Container(width: 40.w, height: 4.h, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2.r))),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+              child: Text("How many hours?", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
+            ),
+            Flexible(
+              child: Obx(() => ListView(
+                shrinkWrap: true,
+                children: controller.hoursOptions.map((h) {
+                  final isSelected = controller.workingHour.value == h;
+                  return ListTile(
+                    title: Text("$h hour${h == 1 ? '' : 's'}"),
+                    subtitle: controller.hourlyRate > 0
+                        ? Text("\$${(controller.hourlyRate * h).toStringAsFixed(0)}")
+                        : null,
+                    trailing: isSelected ? const Icon(Icons.check, color: Color(0xFF6CA34D)) : null,
+                    onTap: () {
+                      controller.selectHours(h);
+                      Get.back();
+                    },
+                  );
+                }).toList(),
+              )),
+            ),
+            SizedBox(height: 16.h),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildTimeField(BuildContext context, CustomOfferController controller) {

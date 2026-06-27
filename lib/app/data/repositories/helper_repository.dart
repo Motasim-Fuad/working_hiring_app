@@ -75,6 +75,7 @@ class HelperDetailModel {
   final String? companyName;
   final String? photo;
   final double? hourlyRate;
+  final double? minBookingHours;
   final double? rating;
   final int? totalTasks;
   final String? location;
@@ -90,6 +91,7 @@ class HelperDetailModel {
     this.companyName,
     this.photo,
     this.hourlyRate,
+    this.minBookingHours,
     this.rating,
     this.totalTasks,
     this.location,
@@ -121,6 +123,7 @@ class HelperDetailModel {
       companyName: json['company_name'] as String?,
       photo: json['logo'] as String?,
       hourlyRate: _parseDouble(json['hourly_rate']),
+      minBookingHours: _parseDouble(json['min_booking_hours']),
       rating: _parseDouble(json['rating']),
       totalTasks: _parseInt(json['total_jobs']),
       location: buildLocation(json['office_location'] as Map<String, dynamic>?),

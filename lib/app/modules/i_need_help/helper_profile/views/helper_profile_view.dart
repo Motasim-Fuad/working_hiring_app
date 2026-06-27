@@ -477,6 +477,8 @@ class HelperProfileView extends GetView<HelperDetailController> {
                 'workerName': h.companyName ?? 'Helper',
                 'workerAvatar': h.photo ?? '',
                 'categoryID': h.categories?.isNotEmpty == true ? h.categories!.first : '',
+                'minBookingHours': h.minBookingHours ?? 1,
+                'hourlyRate': h.hourlyRate ?? 0,
               },
             );
           },

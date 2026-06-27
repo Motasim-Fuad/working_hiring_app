@@ -46,6 +46,10 @@ class CustomOfferController extends GetxController {
   String workerAvatar = '';
   String categoryID = '';
 
+  // ✅ NEW: from helper detail — used to enforce minimum hours + auto price.
+  int minBookingHours = 1;
+  double hourlyRate = 0.0;
+
   // Form Controllers
   final taskTitleController = TextEditingController();
   final addressController = TextEditingController();
@@ -97,6 +101,20 @@ class CustomOfferController extends GetxController {
       workerAvatar = Get.arguments['workerAvatar'] ?? '';
       categoryID = Get.arguments['categoryID'] ?? '';
       selectedCategory.value = categoryID;
+
+      // ✅ minimum booking hours + hourly rate from helper detail
+      minBookingHours = (Get.arguments['minBookingHours'] as num?)?.toInt() ?? 1;
+      if (minBookingHours < 1) minBookingHours = 1;
+      hourlyRate = (Get.arguments['hourlyRate'] as num?)?.toDouble() ?? 0.0;
+
+      // Start at the minimum allowed hours and pre-fill the budget with the
+      // computed total (rate × hours) so the proposal starts sensibly.
+      workingHour.value = minBookingHours;
+      if (hourlyRate > 0) {
+        final initial = hourlyRate * minBookingHours;
+        budget.value = initial;
+        budgetController.text = initial.toInt().toString();
+      }
     }
 
     budgetController.addListener(() {
@@ -154,6 +172,25 @@ class CustomOfferController extends GetxController {
   void updateBudget(double value) {
     budget.value = value;
     budgetController.text = value.toInt().toString();
+  }
+
+  // ─── Working hours (respects the provider's minimum) ────────
+
+  /// Selectable hours: from the minimum up to minimum + 9 (10 choices).
+  List<int> get hoursOptions =>
+      List<int>.generate(10, (i) => minBookingHours + i);
+
+  /// Estimated total for the current hours at the provider's hourly rate.
+  double get estimatedTotal => hourlyRate * workingHour.value;
+
+  /// Client picked a number of hours (never below the minimum). The
+  /// "Optional Budget" is refreshed to rate × hours; the client can still
+  /// adjust it afterwards since it's their proposal.
+  void selectHours(int hours) {
+    workingHour.value = hours < minBookingHours ? minBookingHours : hours;
+    if (hourlyRate > 0) {
+      updateBudget(hourlyRate * workingHour.value);
+    }
   }
 
   // ─── Availability (date → available time slots) ─────────────

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
+import '../../../../data/repositories/chat_repository.dart';
+import '../../../../data/repositories/order_repository.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../controllers/helper_list_controller.dart';
@@ -37,6 +38,48 @@ class _HelperListViewState extends State<HelperListView> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  /// Opens a chat with the helper using the SAME room flow as "Request This
+  /// Helper": create/fetch the backend room (→ roomUuid + roomId), reuse an
+  /// existing chat if there is one (no duplicates), then open ChatView. The
+  /// roomUuid is what makes ChatView connect to the WebSocket and actually
+  /// send messages.
+  Future<void> _openChat(helper) async {
+    try {
+      if (!Get.isRegistered<MessageController>()) {
+        Get.put(MessageController(
+          Get.find<ChatRepository>(),
+          Get.find<OrderRepository>(),
+        ));
+      }
+      final msgCtrl = Get.find<MessageController>();
+
+      // 1) Create (or fetch existing) room on the backend.
+      final room = await Get.find<ChatRepository>().startChat(helper.id);
+
+      // 2) Load existing rooms, then reuse the chat if it already exists.
+      await msgCtrl.loadRooms();
+      ChatModel chat;
+      try {
+        chat = msgCtrl.chats.firstWhere((c) => c.roomUuid == room.uuid);
+      } catch (_) {
+        chat = ChatModel(
+          name: helper.name,
+          avatar: helper.avatarUrl,
+          lastMessage: '',
+          timeAgo: 'Just now',
+          roomUuid: room.uuid,
+          roomId: room.id,
+        );
+        msgCtrl.chats.add(chat);
+      }
+
+      // 3) Open the chat — roomUuid present → WebSocket connects → messages send.
+      Get.to(() => ChatView(chat: chat));
+    } catch (e) {
+      Get.snackbar('Error', 'Could not start chat. Please try again.');
+    }
   }
 
   @override
@@ -604,18 +647,7 @@ class _HelperListViewState extends State<HelperListView> {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () {
-                      Get.to(() => ChatView(
-                        chat: ChatModel(
-                          name: helper.name,
-                          avatar: helper.avatarUrl,
-                          lastMessage: 'Let\'s discuss your project...',
-                          timeAgo: 'Just now',
-                          isOnline: true,
-                          messages: [],
-                        ),
-                      ));
-                    },
+                    onPressed: () => _openChat(helper),
                     style: OutlinedButton.styleFrom(
                       side: BorderSide(color: Colors.grey.shade300),
                       foregroundColor: Colors.black87,
