@@ -32,7 +32,7 @@ class HomeView extends GetView<HomeController> {
                     const HomeSearchBar(),
                     const HomeMyActivitySection(),
                     _buildServiceGrid(),
-                    const MoreCategoriesSection(),
+                   // const MoreCategoriesSection(),
                     const RecommendedHelpersSection(),
                     const RecentActivitySection(),
                     SizedBox(

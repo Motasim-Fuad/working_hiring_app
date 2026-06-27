@@ -16,12 +16,6 @@ class HelperProfileView extends GetView<HelperDetailController> {
       backgroundColor: Colors.white,
       appBar: CustomAppBar(
         title: "Helper Profile",
-        // actions: [
-        //   IconButton(
-        //     icon: const Icon(Icons.settings, color: Colors.black87),
-        //     onPressed: () => Get.toNamed(Routes.SETTINGS),
-        //   ),
-        // ],
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
@@ -38,7 +32,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
             SizedBox(height: 32.h),
             _buildSkillsSection(),
             SizedBox(height: 32.h),
-            _buildPortfolioSection(),
+           // _buildPortfolioSection(),
             SizedBox(height: 32.h),
             _buildReviewsSection(),
             SizedBox(height: 40.h),
@@ -105,13 +99,19 @@ class HelperProfileView extends GetView<HelperDetailController> {
           ],
           SizedBox(height: 4.h),
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.location_on, color: Colors.redAccent, size: 16.sp),
               SizedBox(width: 4.w),
-              Text(
-                "${helper.location ?? 'San Francisco'} • ${(helper.distance ?? 0).toStringAsFixed(1)} km away",
-                style: TextStyle(fontSize: 13.sp, color: Colors.grey.shade600),
+              Flexible(
+                child: Text(
+                  "${helper.location ?? 'San Francisco'} • ${(helper.distance ?? 0).toStringAsFixed(1)} km away",
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    color: Colors.grey.shade600,
+                  ),
+                ),
               ),
             ],
           )

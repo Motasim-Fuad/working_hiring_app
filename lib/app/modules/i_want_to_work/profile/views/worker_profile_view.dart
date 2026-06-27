@@ -100,7 +100,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                 SizedBox(height: 32.h),
                 _buildSkillsSection(helperController),
                 SizedBox(height: 32.h),
-                _buildPortfolioSection(helperController),
+                //_buildPortfolioSection(helperController),
                 SizedBox(height: 32.h),
                 _buildReviewsSection(helperController),
                 SizedBox(height: 100.h),
@@ -638,82 +638,82 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
   }
 
   // ─── Portfolio ────────────────────────────────────────────────────────────
-  Widget _buildPortfolioSection(HelperProfileController helperController) {
-    final portfolio =
-        helperController.profileData.value?.portfolio ?? [];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('Portfolio',
-                style: TextStyle(
-                    fontSize: 18.sp, fontWeight: FontWeight.bold)),
-            if (portfolio.isNotEmpty)
-              TextButton(
-                onPressed: () {},
-                child: const Text('View all',
-                    style: TextStyle(
-                        color: Color(0xFF6CA34D),
-                        fontWeight: FontWeight.bold)),
-              ),
-          ],
-        ),
-        SizedBox(height: 8.h),
-        portfolio.isEmpty
-            ? Container(
-          padding: EdgeInsets.symmetric(vertical: 24.h),
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: Colors.grey.shade50,
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: Colors.grey.shade200),
-          ),
-          child: Column(
-            children: [
-              Icon(Icons.photo_library_outlined,
-                  size: 36.sp, color: Colors.grey),
-              SizedBox(height: 8.h),
-              Text('No portfolio items yet',
-                  style: TextStyle(
-                      color: Colors.grey, fontSize: 14.sp)),
-            ],
-          ),
-        )
-            : SizedBox(
-          height: 100.h,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: portfolio.length,
-            itemBuilder: (context, index) {
-              final item = portfolio[index];
-              return Container(
-                width: 100.w,
-                margin: EdgeInsets.only(right: 12.w),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
-                  borderRadius: BorderRadius.circular(12.r),
-                  image: item.picture != null
-                      ? DecorationImage(
-                    image: NetworkImage(item.picture!),
-                    fit: BoxFit.cover,
-                  )
-                      : null,
-                ),
-                child: item.picture == null
-                    ? const Center(
-                  child: Icon(Icons.image_outlined,
-                      color: Colors.grey),
-                )
-                    : null,
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
+  // Widget _buildPortfolioSection(HelperProfileController helperController) {
+  //   final portfolio =
+  //       helperController.profileData.value?.portfolio ?? [];
+  //   return Column(
+  //     crossAxisAlignment: CrossAxisAlignment.start,
+  //     children: [
+  //       Row(
+  //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //         children: [
+  //           Text('Portfolio',
+  //               style: TextStyle(
+  //                   fontSize: 18.sp, fontWeight: FontWeight.bold)),
+  //           if (portfolio.isNotEmpty)
+  //             TextButton(
+  //               onPressed: () {},
+  //               child: const Text('View all',
+  //                   style: TextStyle(
+  //                       color: Color(0xFF6CA34D),
+  //                       fontWeight: FontWeight.bold)),
+  //             ),
+  //         ],
+  //       ),
+  //       SizedBox(height: 8.h),
+  //       portfolio.isEmpty
+  //           ? Container(
+  //         padding: EdgeInsets.symmetric(vertical: 24.h),
+  //         width: double.infinity,
+  //         decoration: BoxDecoration(
+  //           color: Colors.grey.shade50,
+  //           borderRadius: BorderRadius.circular(12.r),
+  //           border: Border.all(color: Colors.grey.shade200),
+  //         ),
+  //         child: Column(
+  //           children: [
+  //             Icon(Icons.photo_library_outlined,
+  //                 size: 36.sp, color: Colors.grey),
+  //             SizedBox(height: 8.h),
+  //             Text('No portfolio items yet',
+  //                 style: TextStyle(
+  //                     color: Colors.grey, fontSize: 14.sp)),
+  //           ],
+  //         ),
+  //       )
+  //           : SizedBox(
+  //         height: 100.h,
+  //         child: ListView.builder(
+  //           scrollDirection: Axis.horizontal,
+  //           itemCount: portfolio.length,
+  //           itemBuilder: (context, index) {
+  //             final item = portfolio[index];
+  //             return Container(
+  //               width: 100.w,
+  //               margin: EdgeInsets.only(right: 12.w),
+  //               decoration: BoxDecoration(
+  //                 color: Colors.grey.shade100,
+  //                 borderRadius: BorderRadius.circular(12.r),
+  //                 image: item.picture != null
+  //                     ? DecorationImage(
+  //                   image: NetworkImage(item.picture!),
+  //                   fit: BoxFit.cover,
+  //                 )
+  //                     : null,
+  //               ),
+  //               child: item.picture == null
+  //                   ? const Center(
+  //                 child: Icon(Icons.image_outlined,
+  //                     color: Colors.grey),
+  //               )
+  //                   : null,
+  //             );
+  //           },
+  //         ),
+  //       ),
+  //     ],
+  //   );
+  // }
 
   // ─── Reviews ──────────────────────────────────────────────────────────────
   Widget _buildReviewsSection(HelperProfileController helperController) {

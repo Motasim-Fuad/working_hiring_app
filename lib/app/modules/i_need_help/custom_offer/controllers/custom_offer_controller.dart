@@ -1,13 +1,22 @@
 // ================================================================
-// FILE: custom_offer_controller.dart  (FIXED — sends real lat/lng)
+// FILE: custom_offer_controller.dart
+//   - sends real lat/lng
+//   - supports image + PDF attachments (multipart)
 // ================================================================
+
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
 
 import '../../../../data/models/category_model.dart';
+import '../../../../data/models/availability_model.dart';
 import '../../../../data/repositories/category_repository.dart';
 import '../../../../data/models/order_event.dart';
+import '../../../../data/repositories/availability_repository.dart';
 import '../../../../data/repositories/chat_repository.dart';
 import '../../../../data/repositories/order_repository.dart';
 import '../../../../data/repositories/user_repository.dart';
@@ -20,13 +29,15 @@ class CustomOfferController extends GetxController {
   final OrderRepository _orderRepo;
   final ChatRepository _chatRepo;
   final CategoryRepository _categoryRepo;
-  final UserRepository _userRepo; // ✅ নতুন: current user-এর address থেকে lat/lng নিতে
+  final UserRepository _userRepo;
+  final AvailabilityRepository _availabilityRepo;
 
   CustomOfferController(
       this._orderRepo,
       this._chatRepo,
       this._categoryRepo,
-      this._userRepo, // ✅ নতুন
+      this._userRepo,
+      this._availabilityRepo,
       );
 
   // Arguments
@@ -46,13 +57,25 @@ class CustomOfferController extends GetxController {
   final RxString selectedSubCategory = ''.obs;
   final Rx<DateTime?> selectedDate = Rx<DateTime?>(null);
   final Rx<TimeOfDay?> selectedTime = Rx<TimeOfDay?>(null);
+
+  // ✅ NEW: availability slots for the selected date (only AVAILABLE shown).
+  final RxList<DateSlot> availableSlots = <DateSlot>[].obs;
+  final Rx<DateSlot?> selectedSlot = Rx<DateSlot?>(null);
+  final RxBool isLoadingSlots = false.obs;
   final RxDouble budget = 50.0.obs;
   final RxInt workingHour = 1.obs;
   final RxList<String> photos = <String>[].obs;
 
-  // ✅ নতুন: selected location coordinates (default 0.0, current-user থেকে fill হবে)
+  // selected location coordinates
   final RxDouble selectedLat = 0.0.obs;
   final RxDouble selectedLng = 0.0.obs;
+
+  // ✅ NEW: attachments (images and/or PDFs) sent with the order as multipart.
+  final RxList<File> attachments = <File>[].obs;
+  final ImagePicker _picker = ImagePicker();
+  static const int _maxFiles = 5;
+  static const int _maxFileMb = 25;
+  final RxBool isSending = false.obs;
 
   // Category picker
   final RxList<CategoryModel> categories = <CategoryModel>[].obs;
@@ -84,7 +107,7 @@ class CustomOfferController extends GetxController {
     });
 
     _loadCategories();
-    _loadUserLocation(); // ✅ নতুন: app খুললেই customer-এর saved location নিয়ে রাখি
+    _loadUserLocation();
   }
 
   Future<void> _loadCategories() async {
@@ -105,8 +128,6 @@ class CustomOfferController extends GetxController {
     } catch (_) {}
   }
 
-  /// ✅ নতুন: current user-এর default address থেকে lat/lng নাও।
-  /// log অনুযায়ী /current-user/ response-এ address.lat ও address.lng থাকে।
   Future<void> _loadUserLocation() async {
     try {
       final user = await _userRepo.getCurrentUser(profileType: 'customer');
@@ -122,8 +143,6 @@ class CustomOfferController extends GetxController {
     }
   }
 
-  /// LocationPickerDialog থেকে আসল lat/lng পেলে এটা call করো।
-  /// (এখন dialog শুধু text বসায়; পরে Google Map বসালে এখানে আসল মান পাঠাবে।)
   void setSelectedLocation(double lat, double lng, {String? addressText}) {
     selectedLat.value = lat;
     selectedLng.value = lng;
@@ -137,36 +156,158 @@ class CustomOfferController extends GetxController {
     budgetController.text = value.toInt().toString();
   }
 
+  // ─── Availability (date → available time slots) ─────────────
+
+  /// Call when the client picks a date. Resets any chosen time and fetches
+  /// the provider's slots for that date.
+  Future<void> onDateSelected(DateTime date) async {
+    selectedDate.value = date;
+    selectedTime.value = null;
+    selectedSlot.value = null;
+    availableSlots.clear();
+    await _loadAvailability(date);
+  }
+
+  Future<void> _loadAvailability(DateTime date) async {
+    final pid = int.tryParse(workerID) ?? 0;
+    if (pid == 0) return;
+    isLoadingSlots.value = true;
+    try {
+      // Existing repo + new method: a SPECIFIC helper's slots for this date.
+      // It formats DD-MM-YYYY internally and returns the day's slots; we keep
+      // only the available ones.
+      final all = await _availabilityRepo.getHelperDateSlots(
+        pid,
+        date,
+        profileType: 'customer',
+      );
+      availableSlots.value = all.where((s) => s.isAvailable).toList();
+      if (availableSlots.isEmpty) {
+        Get.snackbar(
+          'No slots',
+          'This helper has no available time on the selected date.',
+        );
+      }
+    } catch (e) {
+      debugPrint('[CustomOffer] availability load failed: $e');
+      Get.snackbar('Error', 'Could not load available times. Try again.');
+    } finally {
+      isLoadingSlots.value = false;
+    }
+  }
+
+  /// Client picked one of the available slots.
+  void selectSlot(DateSlot slot) {
+    selectedSlot.value = slot;
+    // DateSlot has no startTime field — derive it from the slot label,
+    // e.g. "09:00 AM - 10:00 AM" → "09:00 AM".
+    final start = slot.slot.split('-').first.trim();
+    selectedTime.value = _parseTime12(start);
+  }
+
+  /// Parse "09:00 AM" → TimeOfDay so the payload's working_start_time
+  /// (HH:mm) stays correct.
+  TimeOfDay? _parseTime12(String s) {
+    try {
+      final dt = DateFormat('hh:mm a').parse(s.trim());
+      return TimeOfDay(hour: dt.hour, minute: dt.minute);
+    } catch (_) {
+      return null;
+    }
+  }
+
   void selectSubCategory(String subCategory) {
     selectedSubCategory.value = subCategory;
     Get.back();
   }
 
-  Future<void> onSendOffer() async {
-    if (taskTitleController.text.isEmpty) {
-      Get.snackbar("Error", "Please fill out the task title",
-          colorText: Colors.red);
+  // ─── Attachments ────────────────────────────────────────────
+
+  Future<void> pickImageFromGallery() async {
+    try {
+      final XFile? image = await _picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 70,
+      );
+      if (image != null) _addFile(File(image.path));
+    } catch (e) {
+      debugPrint('[CustomOffer] gallery pick failed: $e');
+    }
+  }
+
+  Future<void> pickImageFromCamera() async {
+    try {
+      final XFile? image = await _picker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 70,
+      );
+      if (image != null) _addFile(File(image.path));
+    } catch (e) {
+      debugPrint('[CustomOffer] camera pick failed: $e');
+    }
+  }
+
+  Future<void> pickPdf() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf'],
+      );
+      final path = result?.files.single.path;
+      if (path != null) _addFile(File(path));
+    } catch (e) {
+      debugPrint('[CustomOffer] pdf pick failed: $e');
+    }
+  }
+
+  void _addFile(File f) {
+    if (attachments.length >= _maxFiles) {
+      Get.snackbar('Limit reached', 'You can attach up to $_maxFiles files.');
       return;
     }
+    int bytes = 0;
+    try {
+      bytes = f.lengthSync();
+    } catch (_) {}
+    if (bytes > _maxFileMb * 1024 * 1024) {
+      Get.snackbar('File too large', 'Each file must be under $_maxFileMb MB.');
+      return;
+    }
+    attachments.add(f);
+  }
 
+  void removeAttachment(File f) => attachments.remove(f);
+
+  bool isPdf(File f) => f.path.toLowerCase().endsWith('.pdf');
+
+  String fileName(File f) => f.path.split('/').last;
+
+  // ─── Send ───────────────────────────────────────────────────
+
+  Future<void> onSendOffer() async {
+    if (isSending.value) return;
+
+    if (taskTitleController.text.isEmpty) {
+      Get.snackbar("Error", "Please fill out the task title", colorText: Colors.red);
+      return;
+    }
     if (workerID.isEmpty) {
       Get.snackbar("Error", "Worker not selected", colorText: Colors.red);
       return;
     }
-
     final category = selectedCategoryModel.value;
     if (category == null) {
       Get.snackbar("Error", "Please select a category", colorText: Colors.red);
       return;
     }
 
-    // ✅ যদি কোনো কারণে location এখনো load না হয়, শেষবার চেষ্টা করি
     if (selectedLat.value == 0.0 && selectedLng.value == 0.0) {
       await _loadUserLocation();
     }
 
+    isSending.value = true;
     try {
-      // ─── 1. Build the payload ────────────────────────────────────
+      // ─── 1. Build the payload ────────────────────────────────
       final payload = <String, dynamic>{
         'title': taskTitleController.text.trim(),
         'description': detailsController.text.trim(),
@@ -174,8 +315,8 @@ class CustomOfferController extends GetxController {
         'amount': budget.value.toStringAsFixed(2),
         'working_hour': workingHour.value,
         'area': addressController.text.trim(),
-        'lat': selectedLat.value, // ✅ আসল lat (আগে hardcode 0.0 ছিল)
-        'lng': selectedLng.value, // ✅ আসল lng (আগে hardcode 0.0 ছিল)
+        'lat': selectedLat.value,
+        'lng': selectedLng.value,
         'provider_id': int.tryParse(workerID) ?? 0,
       };
 
@@ -189,20 +330,21 @@ class CustomOfferController extends GetxController {
         '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
       }
 
-      // ─── 2. Create the chat room FIRST ────────────────────────
+      // ─── 2. Create the chat room FIRST ───────────────────────
       final room = await _chatRepo.startChat(int.tryParse(workerID) ?? 0);
 
-      // Ensure MessageController exists
       if (!Get.isRegistered<MessageController>()) {
         Get.put(MessageController(_chatRepo, _orderRepo));
       }
       final msgCtrl = Get.find<MessageController>();
       await msgCtrl.loadRooms();
 
-      // ─── 3. Create the order ────────────────────────────────────
-      final created = await _orderRepo.createOrder(payload);
+      // ─── 3. Create the order (with attachments if any) ───────
+      final created = await _orderRepo.createOrder(
+        payload,
+        attachments: attachments.isEmpty ? null : attachments.toList(),
+      );
 
-      // Broadcast to OrderEventBus
       if (Get.isRegistered<OrderEventBus>()) {
         Get.find<OrderEventBus>().emit(OrderEvent(
           id: 0,
@@ -221,7 +363,7 @@ class CustomOfferController extends GetxController {
         ));
       }
 
-      // ─── 4. Find or create the chat in MessageController ────────
+      // ─── 4. Find or create the chat ──────────────────────────
       ChatModel chat;
       try {
         chat = msgCtrl.chats.firstWhere((c) => c.roomUuid == room.uuid);
@@ -237,7 +379,7 @@ class CustomOfferController extends GetxController {
         msgCtrl.chats.add(chat);
       }
 
-      // ─── 5. Add the offer message locally WITH the order ID ────
+      // ─── 5. Add the offer card locally with the order id ─────
       final tempId = -DateTime.now().millisecondsSinceEpoch;
       final offerMsg = MessageModel(
         id: tempId,
@@ -260,11 +402,10 @@ class CustomOfferController extends GetxController {
       );
 
       chat.messages.add(offerMsg);
-      // ✅ Use the public method to sort messages
       msgCtrl.sortChatMessages(chat);
       chat.messages.refresh();
 
-      // ─── 6. Close bottom sheet and navigate ─────────────────────
+      // ─── 6. Close sheet + navigate ───────────────────────────
       if (Get.isBottomSheetOpen == true) {
         Get.back();
       }
@@ -275,6 +416,8 @@ class CustomOfferController extends GetxController {
     } catch (e) {
       debugPrint('CustomOfferController.onSendOffer error: $e');
       Get.snackbar("Error", "Failed to send offer. Please try again.");
+    } finally {
+      isSending.value = false;
     }
   }
 

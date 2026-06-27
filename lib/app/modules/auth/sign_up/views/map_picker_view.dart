@@ -14,7 +14,6 @@ class MapPickerView extends StatefulWidget {
 }
 
 class _MapPickerViewState extends State<MapPickerView> {
-  // 🔑 .env থেকে key নেওয়া হচ্ছে (Places API enable থাকতে হবে)
   final String _googleApiKey = dotenv.env['GOOGLE_MAP_API_KEY'] ?? '';
 
   GoogleMapController? _mapController;

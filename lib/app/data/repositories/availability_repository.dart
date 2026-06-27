@@ -60,6 +60,24 @@ class AvailabilityRepository {
     return list.map((e) => DateSlot.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// Customer-side: a SPECIFIC helper's hourly slots for a date.
+  /// GET /get-helper-availablity/{providerId}/{date}/   (date = DD-MM-YYYY)
+  Future<List<DateSlot>> getHelperDateSlots(
+      int providerId,
+      Object date, {
+        String? profileType,
+      }) async {
+    _client.profileType = profileType ?? 'customer';
+    final formatted = formatDateForAvailability(date);
+    final response = await _client.get(
+      url: _fullUrl('/get-helper-availablity/$providerId/$formatted/'),
+    );
+    final data = parseApiResponse(response);
+    final map = data as Map<String, dynamic>;
+    final list = map['slots'] as List<dynamic>;
+    return list.map((e) => DateSlot.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
   Future<void> setSlotException(Object date, Map<String, dynamic> body, {String? profileType}) async {
     _client.profileType = profileType ?? 'provider';
     final formatted = formatDateForAvailability(date);
