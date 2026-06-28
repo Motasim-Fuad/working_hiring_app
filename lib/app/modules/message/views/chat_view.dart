@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../data/models/order_event.dart';
 import '../controllers/message_controller.dart';
 import '../../main/controllers/main_controller.dart';
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
 
 // ─────────────────────────────────────────────────────────────
 // Counter-offer bottom sheet
@@ -205,6 +207,11 @@ class _ChatViewState extends State<ChatView> {
   final TextEditingController _inputCtrl = TextEditingController();
   final ScrollController _scrollController = ScrollController(); // ✅ New
 
+  final ImagePicker _picker = ImagePicker();
+  final Rx<File?> _staged = Rx<File?>(null);
+  final RxBool _stagedIsPdf = false.obs;
+  final RxBool _sending = false.obs;
+
   void _scrollToBottomIfNeeded() {
     if (_scrollController.hasClients && _chat.messages.isNotEmpty) {
       _scrollController.animateTo(
@@ -241,12 +248,111 @@ class _ChatViewState extends State<ChatView> {
     super.dispose();
   }
 
-  void _sendMessage() {
+  // void _sendMessage() {
+  //   final text = _inputCtrl.text.trim();
+  //   if (text.isEmpty) return;
+  //   _ctrl.sendMessage(_chat, text);
+  //   _inputCtrl.clear();
+  // }
+
+  Future<void> _sendMessage() async {
     final text = _inputCtrl.text.trim();
+    final file = _staged.value;
+
+    // staged image/pdf → send as attachment with the text as caption
+    if (file != null) {
+      if (_sending.value) return;
+      _sending.value = true;
+      final ok = await _ctrl.sendAttachment(
+        _chat,
+        file,
+        _stagedIsPdf.value ? 'file' : 'image',
+        caption: text.isNotEmpty ? text : null,
+      );
+      _sending.value = false;
+      if (ok) {
+        _staged.value = null;
+        _inputCtrl.clear();
+        _scrollToBottomIfNeeded();
+      }
+      return;
+    }
+
     if (text.isEmpty) return;
     _ctrl.sendMessage(_chat, text);
     _inputCtrl.clear();
   }
+
+
+
+  void _showAttachSheet() {
+    _showAttachSheet;
+    if (_ctrl.isDeclined.value) return;
+    Get.bottomSheet(
+      Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+        ),
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(height: 12.h),
+              Container(width: 40.w, height: 4.h, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2.r))),
+              SizedBox(height: 8.h),
+              ListTile(
+                leading: const Icon(Icons.camera_alt_outlined, color: Color(0xFF6CA34D)),
+                title: const Text("Take a photo"),
+                onTap: () { Get.back(); _pickImage(ImageSource.camera); },
+              ),
+              ListTile(
+                leading: const Icon(Icons.image_outlined, color: Color(0xFF6CA34D)),
+                title: const Text("Choose from gallery"),
+                onTap: () { Get.back(); _pickImage(ImageSource.gallery); },
+              ),
+              ListTile(
+                leading: Icon(Icons.picture_as_pdf, color: Colors.red.shade400),
+                title: const Text("Attach a PDF"),
+                onTap: () { Get.back(); _pickPdf(); },
+              ),
+              SizedBox(height: 12.h),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final x = await _picker.pickImage(source: source, imageQuality: 70);
+      if (x != null) {
+        _staged.value = File(x.path);
+        _stagedIsPdf.value = false;
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Could not pick image.');
+    }
+  }
+
+  Future<void> _pickPdf() async {
+    try {
+      final r = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf'],
+      );
+      final path = r?.files.single.path;
+      if (path != null) {
+        _staged.value = File(path);
+        _stagedIsPdf.value = true;
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Could not pick file.');
+    }
+  }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -640,44 +746,83 @@ class _ChatViewState extends State<ChatView> {
           color: Colors.white,
           border: Border(top: BorderSide(color: AppColors.border)),
         ),
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Expanded(
-              child: Container(
+            Obx(() {
+              final f = _staged.value;
+              if (f == null) return const SizedBox.shrink();
+              return Container(
+                margin: EdgeInsets.only(bottom: 8.h),
+                padding: EdgeInsets.all(8.w),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF9F9F9),
-                  borderRadius: BorderRadius.circular(24.r),
+                  color: const Color(0xFFF2FBF0),
+                  borderRadius: BorderRadius.circular(12.r),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: Obx(() {
-                  final isDeclinedState = _ctrl.isDeclined.value;
-                  return TextField(
-                    controller: _inputCtrl,
-                    enabled: !isDeclinedState,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _sendMessage(),
-                    decoration: InputDecoration(
-                      hintText: isDeclinedState
-                          ? "Chat deactivated"
-                          : "Type a message...",
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                        vertical: 10.h,
-                      ),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8.r),
+                      child: _stagedIsPdf.value
+                          ? Container(width: 48.w, height: 48.h, color: Colors.grey.shade100, alignment: Alignment.center, child: Icon(Icons.picture_as_pdf, color: Colors.red.shade400, size: 26.sp))
+                          : Image.file(f, width: 48.w, height: 48.h, fit: BoxFit.cover),
                     ),
-                  );
-                }),
-              ),
-            ),
-            SizedBox(width: 8.w),
-            CircleAvatar(
-              backgroundColor: const Color(0xFF6A9B5D),
-              radius: 22.r,
-              child: IconButton(
-                icon: Icon(Icons.send, color: Colors.white, size: 18.sp),
-                onPressed: _sendMessage,
-              ),
+                    SizedBox(width: 10.w),
+                    Expanded(child: Text(f.path.split('/').last, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.sp, color: AppColors.textSecondary))),
+                    IconButton(
+                      icon: Icon(Icons.close, size: 18.sp, color: Colors.grey),
+                      onPressed: () => _staged.value = null,
+                    ),
+                  ],
+                ),
+              );
+            }),
+            Row(
+              children: [
+                IconButton(
+                  icon: Icon(Icons.attach_file, color: AppColors.textSecondary, size: 22.sp),
+                  onPressed: _showAttachSheet,
+                ),
+
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF9F9F9),
+                      borderRadius: BorderRadius.circular(24.r),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Obx(() {
+                      final isDeclinedState = _ctrl.isDeclined.value;
+                      return TextField(
+                        controller: _inputCtrl,
+                        enabled: !isDeclinedState,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => _sendMessage(),
+                        decoration: InputDecoration(
+                          hintText: isDeclinedState
+                              ? "Chat deactivated"
+                              : "Type a message...",
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 16.w,
+                            vertical: 10.h,
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                CircleAvatar(
+                  backgroundColor: const Color(0xFF6A9B5D),
+                  radius: 22.r,
+                  child: IconButton(
+                    icon: Icon(Icons.send, color: Colors.white, size: 18.sp),
+                    onPressed: _sendMessage,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

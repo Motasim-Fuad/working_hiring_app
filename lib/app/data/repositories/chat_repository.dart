@@ -3,6 +3,18 @@ import 'package:flutter/foundation.dart';
 import '../../service/api_service.dart';
 import '../../service/api_url.dart';
 
+/// Backend sends `attachments` as a LIST (e.g. [{file_url, name, mime, size}]).
+/// Some older frames send a single Map. Normalize to the first attachment map.
+Map<String, dynamic>? _firstAttachment(dynamic attachments) {
+  if (attachments is List && attachments.isNotEmpty) {
+    final first = attachments.first;
+    return first is Map<String, dynamic> ? first : null;
+  }
+  if (attachments is Map<String, dynamic> && attachments.isNotEmpty) {
+    return attachments;
+  }
+  return null;
+}
 class ChatRoomModel {
   /// Integer primary key — used for GET /room/{id}/message/.
   /// Nullable because some backend responses (e.g. /room/start-chat/) only
@@ -144,9 +156,7 @@ class ChatMessageModel {
       eventType: eventMap?['event_type'] as String?,
       eventData: eventData,
       referenceData: referenceData,
-      attachmentData: attachments is Map<String, dynamic> && attachments.isNotEmpty
-          ? attachments
-          : null,
+      attachmentData: _firstAttachment(attachments),
     );
   }
 }

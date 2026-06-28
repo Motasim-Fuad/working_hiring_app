@@ -15,6 +15,7 @@ import '../../../service/order_event_bus.dart';
 import '../../../service/reviewed_orders.dart';
 import '../../../service/websocket_service.dart';
 import '../../main/controllers/main_controller.dart';
+import '../../../service/api_url.dart';
 
 // ─────────────────────────────────────────────────────────────
 // Enums and Models
@@ -497,7 +498,7 @@ class MessageController extends GetxController {
             senderRole: senderRole,
             time: m.createdAt ?? '',
             type: _mapMediaMessageType(mtype),
-            attachmentUrl: att?['url'] as String?,
+            attachmentUrl: _absoluteUrl(att?['file_url'] as String?),
             attachmentName: att?['name'] as String?,
             attachmentSize: (att?['size'] as num?)?.toInt(),
             attachmentMime: att?['mime'] as String?,
@@ -683,6 +684,7 @@ class MessageController extends GetxController {
   // ─── WebSocket Message Handler (Incoming) ─────────────────
 
   void _onWsChatMessage(Map<String, dynamic> data) {
+    debugPrint('[WS-IN] $data');
     final outerType = data['type'] as String?;
     if (outerType != null && outerType != 'chat_message') {
       debugPrint('[WS] Ignoring unknown frame type: $outerType');
@@ -749,10 +751,13 @@ class MessageController extends GetxController {
 
     MessageModel newMsg;
     if (_isMediaMessageType(messageType)) {
-      final rawAttachments = data['attachments'];
-      final attachments = rawAttachments is Map<String, dynamic> && rawAttachments.isNotEmpty
-          ? rawAttachments
-          : null;
+      final raw = data['attachments'];
+      Map<String, dynamic>? att;
+      if (raw is List && raw.isNotEmpty && raw.first is Map<String, dynamic>) {
+        att = raw.first as Map<String, dynamic>;
+      } else if (raw is Map<String, dynamic> && raw.isNotEmpty) {
+        att = raw;
+      }
       newMsg = MessageModel(
         id: wsId,
         text: wsText,
@@ -760,10 +765,10 @@ class MessageController extends GetxController {
         senderRole: senderRole,
         time: wsTime,
         type: _mapMediaMessageType(messageType),
-        attachmentUrl: attachments?['url'] as String?,
-        attachmentName: attachments?['name'] as String?,
-        attachmentSize: (attachments?['size'] as num?)?.toInt(),
-        attachmentMime: attachments?['mime'] as String?,
+        attachmentUrl: _absoluteUrl((att?['file_url'] ?? att?['url']) as String?),
+        attachmentName: att?['name'] as String?,
+        attachmentSize: (att?['size'] as num?)?.toInt(),
+        attachmentMime: att?['mime'] as String?,
       );
     } else {
       newMsg = MessageModel(
@@ -1049,6 +1054,17 @@ class MessageController extends GetxController {
     } catch (e) {
       debugPrint('Failed to deep-link to order #$orderId: $e');
     }
+  }
+
+
+  /// Turns a relative media path (e.g. "/media/chat/x.jpg") into a full URL.
+  /// Already-absolute URLs (order attachments) pass through unchanged.
+  String _absoluteUrl(String? raw) {
+    if (raw == null || raw.isEmpty) return '';
+    if (raw.startsWith('http')) return raw;
+    final u = Uri.parse(ApiUrl.baseUrl);
+    final host = '${u.scheme}://${u.host}${u.hasPort ? ':${u.port}' : ''}';
+    return raw.startsWith('/') ? '$host$raw' : '$host/$raw';
   }
 
   // ─── Utility Methods ───────────────────────────────────────
