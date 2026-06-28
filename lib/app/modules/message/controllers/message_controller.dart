@@ -1506,22 +1506,25 @@ class MessageController extends GetxController {
       return;
     }
     try {
+      final apiStatus =
+      action.toUpperCase() == 'ACCEPT' ? 'accept' : 'decline';
       if (_isProvider) {
         await _orderRepo.providerProposeNewTime(
           orderId,
           action: 'update',
           requestId: requestId,
-          status: action,
+          status: apiStatus,
         );
       } else {
         await _orderRepo.customerProposeNewTime(
           orderId,
           action: 'update',
           requestId: requestId,
-          status: action,
+          status: apiStatus,
         );
       }
-      msg.offerStatus = action == 'ACCEPT' ? 'accepted' : 'declined';
+      msg.offerStatus =
+      action.toUpperCase() == 'ACCEPT' ? 'accepted' : 'declined';
       chat.messages.refresh();
       Get.snackbar(
         'Submitted',

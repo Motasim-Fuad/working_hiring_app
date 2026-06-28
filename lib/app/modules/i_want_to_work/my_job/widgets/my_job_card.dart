@@ -235,6 +235,21 @@ class MyJobCard extends StatelessWidget {
                       ],
                     ],
                   ),
+                  if (onProposeTime != null) ...[
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: onProposeTime,
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          side: const BorderSide(color: Color(0xFF6CA34D)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                        child: const Text("Propose new time", style: TextStyle(color: Color(0xFF6CA34D), fontSize: 16, fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                  ],
                 ],
                 if (status == 'IN_PROGRESS' && onCompleteWork != null) ...[
                   const SizedBox(height: 16),

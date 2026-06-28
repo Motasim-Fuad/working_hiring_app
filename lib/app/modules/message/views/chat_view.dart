@@ -2308,7 +2308,8 @@ class SystemEventCardWidget extends StatelessWidget {
   }
 
   Widget _timeChangeBody() {
-    final isPending = msg.offerStatus == 'pending';
+    final responded =
+        msg.offerStatus == 'accepted' || msg.offerStatus == 'declined';
     final date = msg.proposedDateStr;
     final time = msg.proposedTime;
     return Column(
@@ -2319,14 +2320,19 @@ class SystemEventCardWidget extends StatelessWidget {
         if (time != null) _sub('Time: $time'),
         if ((msg.proposedMessage ?? '').isNotEmpty)
           _sub(msg.proposedMessage!),
-        if (isPending && !msg.isMe) ...[
+        if (responded)
+          _sub(msg.offerStatus == 'accepted'
+              ? '✓ You accepted this time.'
+              : '✗ You declined this time.')
+        else if (!msg.isMe) ...[
           const SizedBox(height: 12),
           _AcceptDeclineRow(
             onAccept: () => controller.respondToTimeChange(msg, chat, 'ACCEPT'),
             onDecline: () =>
                 controller.respondToTimeChange(msg, chat, 'DECLINED'),
           ),
-        ],
+        ] else
+          _sub('Waiting for a response…'),
       ],
     );
   }

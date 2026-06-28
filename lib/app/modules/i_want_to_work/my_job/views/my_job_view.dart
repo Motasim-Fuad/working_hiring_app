@@ -81,8 +81,9 @@ class MyJobView extends GetView<MyJobController> {
             onCancel: (index == 0 || job.status == 'ACCEPT' || job.status == 'CONFIRM')
                 ? () => _showCancelJobDialog(context, job)
                 : null,
-            onProposeTime: index == 0
-                ? () => _showProposeNewTimeSheet(context)
+
+            onProposeTime: (job.status == 'ACCEPT' || job.status == 'CONFIRM')
+                ? () => _showProposeNewTimeSheet(context, job)
                 : null,
           );
         },
@@ -90,7 +91,7 @@ class MyJobView extends GetView<MyJobController> {
     });
   }
 
-  void _showProposeNewTimeSheet(BuildContext context) {
+  void _showProposeNewTimeSheet(BuildContext context ,OrderModel job) {
     TimeOfDay? selectedTime;
     DateTime? selectedDate;
     final TextEditingController descriptionController = TextEditingController();
@@ -203,8 +204,12 @@ class MyJobView extends GetView<MyJobController> {
                             if (selectedDate == null) { Get.snackbar("Error", "Please select a date", backgroundColor: Colors.redAccent, colorText: Colors.white); return; }
                             if (selectedTime == null) { Get.snackbar("Error", "Please select a time", backgroundColor: Colors.redAccent, colorText: Colors.white); return; }
                             if (descriptionController.text.trim().isEmpty) { Get.snackbar("Error", "Please provide a description", backgroundColor: Colors.redAccent, colorText: Colors.white); return; }
+                            final dateStr = "${selectedDate!.year}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}";
+                            final t = selectedTime!;
+                            final h12 = t.hourOfPeriod == 0 ? 12 : t.hourOfPeriod;
+                            final timeStr = "${h12.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')} ${t.period == DayPeriod.am ? 'AM' : 'PM'}";
                             Navigator.pop(context);
-                            Get.snackbar("Success", "New time proposed successfully!", backgroundColor: const Color(0xFF6CA34D), colorText: Colors.white);
+                            controller.proposeNewTime(job.id, dateStr, timeStr, descriptionController.text.trim());
                           },
                           style: ElevatedButton.styleFrom(
                             padding: EdgeInsets.symmetric(vertical: 14.h),
