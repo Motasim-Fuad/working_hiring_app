@@ -66,6 +66,9 @@ class CustomOfferController extends GetxController {
   final RxList<DateSlot> availableSlots = <DateSlot>[].obs;
   final Rx<DateSlot?> selectedSlot = Rx<DateSlot?>(null);
   final RxBool isLoadingSlots = false.obs;
+  // ✅ Hours-wise availability check result for the chosen start + hours.
+  final Rx<HourSlotCheck?> slotCheck = Rx<HourSlotCheck?>(null);
+  final RxBool isCheckingSlot = false.obs;
   final RxDouble budget = 50.0.obs;
   final RxInt workingHour = 1.obs;
   final RxList<String> photos = <String>[].obs;
@@ -191,6 +194,7 @@ class CustomOfferController extends GetxController {
     if (hourlyRate > 0) {
       updateBudget(hourlyRate * workingHour.value);
     }
+    _verifyHourSlot();
   }
 
   // ─── Availability (date → available time slots) ─────────────
@@ -201,6 +205,7 @@ class CustomOfferController extends GetxController {
     selectedDate.value = date;
     selectedTime.value = null;
     selectedSlot.value = null;
+    slotCheck.value = null;
     availableSlots.clear();
     await _loadAvailability(date);
   }
@@ -240,7 +245,38 @@ class CustomOfferController extends GetxController {
     // e.g. "09:00 AM - 10:00 AM" → "09:00 AM".
     final start = slot.slot.split('-').first.trim();
     selectedTime.value = _parseTime12(start);
+    _verifyHourSlot();
   }
+
+  /// When BOTH a start slot and hours are chosen, ask the backend whether
+  /// that block is free: GET .../?working_hour=H&start_time=09:00 AM
+  Future<void> _verifyHourSlot() async {
+    final slot = selectedSlot.value;
+    final date = selectedDate.value;
+    final pid = int.tryParse(workerID) ?? 0;
+    if (slot == null || date == null || pid == 0) {
+      slotCheck.value = null;
+      return;
+    }
+    final start = slot.slot.split('-').first.trim(); // "12:00 PM"
+    isCheckingSlot.value = true;
+    slotCheck.value = null;
+    try {
+      slotCheck.value = await _availabilityRepo.checkHelperSlot(
+        pid,
+        date,
+        workingHour: workingHour.value,
+        startTime: start,
+        profileType: 'customer',
+      );
+    } catch (e) {
+      debugPrint('[CustomOffer] slot check failed: $e');
+      slotCheck.value = null;
+    } finally {
+      isCheckingSlot.value = false;
+    }
+  }
+
 
   /// Parse "09:00 AM" → TimeOfDay so the payload's working_start_time
   /// (HH:mm) stays correct.
@@ -336,6 +372,16 @@ class CustomOfferController extends GetxController {
     if (category == null) {
       Get.snackbar("Error", "Please select a category", colorText: Colors.red);
       return;
+    }
+
+    // ✅ If a time slot is chosen, it must pass the hours-wise availability check.
+    if (selectedSlot.value != null) {
+      final check = slotCheck.value;
+      if (check == null || !check.isAvailable) {
+        Get.snackbar("Slot unavailable",
+            "Please choose a start time and hours the helper is available for.");
+        return;
+      }
     }
 
     if (selectedLat.value == 0.0 && selectedLng.value == 0.0) {

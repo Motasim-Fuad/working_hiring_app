@@ -53,6 +53,35 @@ class DateSlot {
   }
 }
 
+class HourSlotCheck {
+  final bool isAvailable;
+  final String message;
+  final String? slot; // e.g. "12:00 PM - 03:00 PM" when available
+  final List<DateSlot> alternatives;
+
+  const HourSlotCheck({
+    required this.isAvailable,
+    this.message = '',
+    this.slot,
+    this.alternatives = const [],
+  });
+
+  factory HourSlotCheck.fromJson(Map<String, dynamic> json) {
+    // backend has typos: is_availasble / is_available, available_slot(s)
+    final avail = (json['is_available'] ?? json['is_availasble']) == true;
+    final rawAlt = (json['available_slots'] ?? json['available_slot']) as List<dynamic>?;
+    return HourSlotCheck(
+      isAvailable: avail,
+      message: json['message']?.toString() ?? '',
+      slot: json['slot']?.toString(),
+      alternatives: rawAlt
+          ?.map((e) => DateSlot.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+          const [],
+    );
+  }
+}
+
 class SlotException {
   final String date;
   final String? startTime;

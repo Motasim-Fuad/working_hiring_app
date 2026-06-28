@@ -78,6 +78,29 @@ class AvailabilityRepository {
     return list.map((e) => DateSlot.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+
+  /// Hours-wise check: is [startTime] free for [workingHour] hours on [date]?
+  /// GET /get-helper-availablity/{id}/{date}/?working_hour=H&start_time=09:00 AM
+  Future<HourSlotCheck> checkHelperSlot(
+      int providerId,
+      Object date, {
+        required int workingHour,
+        required String startTime, // "12:00 PM"
+        String? profileType,
+      }) async {
+    _client.profileType = profileType ?? 'customer';
+    final formatted = formatDateForAvailability(date);
+    final qp = Uri(queryParameters: {
+      'working_hour': workingHour.toString(),
+      'start_time': startTime,
+    }).query;
+    final response = await _client.get(
+      url: _fullUrl('/get-helper-availablity/$providerId/$formatted/?$qp'),
+    );
+    final body = response.body;
+    final map = body is Map<String, dynamic> ? body : <String, dynamic>{};
+    return HourSlotCheck.fromJson(map);
+  }
   Future<void> setSlotException(Object date, Map<String, dynamic> body, {String? profileType}) async {
     _client.profileType = profileType ?? 'provider';
     final formatted = formatDateForAvailability(date);

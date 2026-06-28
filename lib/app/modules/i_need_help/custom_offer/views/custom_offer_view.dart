@@ -140,6 +140,8 @@ class CreateCustomOfferView extends StatelessWidget {
             _buildLabel("How many hours?"),
             SizedBox(height: 8.h),
             _buildHoursField(controller),
+            SizedBox(height: 8.h),
+            _buildSlotCheckStatus(controller),
             SizedBox(height: 16.h),
 
             _buildLabel("Location"),
@@ -535,6 +537,70 @@ class CreateCustomOfferView extends StatelessWidget {
             style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600),
           ),
         ],
+      );
+    });
+  }
+
+  Widget _buildSlotCheckStatus(CustomOfferController controller) {
+    return Obx(() {
+      if (controller.isCheckingSlot.value) {
+        return Padding(
+          padding: EdgeInsets.only(top: 8.h),
+          child: Row(children: [
+            SizedBox(width: 14.sp, height: 14.sp, child: const CircularProgressIndicator(strokeWidth: 2)),
+            SizedBox(width: 8.w),
+            Text("Checking availability…", style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600)),
+          ]),
+        );
+      }
+      final check = controller.slotCheck.value;
+      if (check == null) return const SizedBox.shrink();
+
+      if (check.isAvailable) {
+        return Container(
+          margin: EdgeInsets.only(top: 8.h),
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+          decoration: BoxDecoration(color: const Color(0xFFE8F5E9), borderRadius: BorderRadius.circular(10.r)),
+          child: Row(children: [
+            Icon(Icons.check_circle, color: const Color(0xFF2E7D32), size: 18.sp),
+            SizedBox(width: 8.w),
+            Expanded(child: Text(
+                check.slot != null && check.slot!.isNotEmpty
+                    ? "Available: ${check.slot}"
+                    : (check.message.isNotEmpty ? check.message : "Slot available"),
+                style: TextStyle(fontSize: 13.sp, color: const Color(0xFF2E7D32), fontWeight: FontWeight.w600))),
+          ]),
+        );
+      }
+
+      // unavailable → message + alternative start times
+      return Container(
+        margin: EdgeInsets.only(top: 8.h),
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+        decoration: BoxDecoration(color: Colors.red.shade50, borderRadius: BorderRadius.circular(10.r)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(Icons.error_outline, color: Colors.red.shade600, size: 18.sp),
+            SizedBox(width: 8.w),
+            Expanded(child: Text(
+                check.message.isNotEmpty ? check.message : "Not available for these hours",
+                style: TextStyle(fontSize: 13.sp, color: Colors.red.shade700, fontWeight: FontWeight.w600))),
+          ]),
+          if (check.alternatives.isNotEmpty) ...[
+            SizedBox(height: 8.h),
+            Text("Available start times:", style: TextStyle(fontSize: 11.sp, color: Colors.grey.shade700)),
+            SizedBox(height: 6.h),
+            Wrap(spacing: 8.w, runSpacing: 8.h, children: check.alternatives.map((s) =>
+                GestureDetector(
+                  onTap: () => controller.selectSlot(s),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8.r), border: Border.all(color: const Color(0xFF6CA34D))),
+                    child: Text(s.slot, style: TextStyle(fontSize: 11.sp, color: const Color(0xFF6CA34D))),
+                  ),
+                )).toList()),
+          ],
+        ]),
       );
     });
   }
