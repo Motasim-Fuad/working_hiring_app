@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-
+import 'dart:convert';
 import '../../service/api_service.dart';
 import '../../service/api_url.dart';
 
@@ -301,12 +301,13 @@ class HelperRepository {
       return data as Map<String, dynamic>;
     }
 
-    final fields = _toMultipartFields(body);
-    final response = await _client.multipartRequest(
+    final (single, repeated) = _splitFields(body);
+    final response = await _client.multipartRepeated(
       url: _fullUrl(ApiUrl.createHelperProfile),
       reqType: 'POST',
-      body: fields,
-      multipartBody: [MultipartBody('logo', logoFile)],
+      singleFields: single,
+      repeatedFields: repeated,
+      files: [MultipartBody('logo', logoFile)],
     );
     final data = parseApiResponse(response);
     return data as Map<String, dynamic>;
@@ -321,12 +322,34 @@ class HelperRepository {
     data.forEach((key, value) {
       if (value == null) return;
       if (value is List) {
-        out[key] = value.map((e) => e.toString()).join(',');
+        // Send lists as a JSON array string (e.g. "[1,2,3]") so DRF parses it
+        // the same way it did when the body was JSON. A comma-joined string
+        // ("1,2,3") is rejected as "a valid integer is required".
+        out[key] = jsonEncode(value);
       } else {
         out[key] = value.toString();
       }
     });
     return out;
+  }
+
+
+  /// Splits a body map into single-value fields and repeated fields. List
+  /// values (e.g. service_category: [1,2,3]) become repeated form fields so
+  /// Django's getlist() receives each id as a separate integer.
+  (Map<String, String>, Map<String, List<String>>) _splitFields(
+      Map<String, dynamic> data) {
+    final single = <String, String>{};
+    final repeated = <String, List<String>>{};
+    data.forEach((key, value) {
+      if (value == null) return;
+      if (value is List) {
+        repeated[key] = value.map((e) => e.toString()).toList();
+      } else {
+        single[key] = value.toString();
+      }
+    });
+    return (single, repeated);
   }
 
   Future<Map<String, dynamic>> createAddress(
@@ -363,12 +386,13 @@ class HelperRepository {
       return data as Map<String, dynamic>;
     }
 
-    final fields = _toMultipartFields(body);
-    final response = await _client.multipartRequest(
+    final (single, repeated) = _splitFields(body);
+    final response = await _client.multipartRepeated(
       url: _fullUrl(ApiUrl.helperProfile),
       reqType: 'PATCH',
-      body: fields,
-      multipartBody: [MultipartBody('logo', logoFile)],
+      singleFields: single,
+      repeatedFields: repeated,
+      files: [MultipartBody('logo', logoFile)],
     );
     final data = parseApiResponse(response);
     return data as Map<String, dynamic>;

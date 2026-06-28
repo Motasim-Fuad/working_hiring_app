@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
-import '../../../../routes/app_pages.dart';
+import '../../../../data/models/availability_model.dart';
+import '../../../../data/repositories/availability_repository.dart';
+import '../../../../service/api_service.dart';
 import '../../custom_offer/views/custom_offer_view.dart';
 import '../controllers/helper_profile_controller.dart';
 
@@ -12,33 +15,45 @@ class HelperProfileView extends GetView<HelperDetailController> {
 
   @override
   Widget build(BuildContext context) {
+    // Make sure the availability repo exists (controller resolves it lazily).
+    if (!Get.isRegistered<AvailabilityRepository>()) {
+      Get.put(AvailabilityRepository(Get.find<ApiClient>()));
+    }
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: CustomAppBar(
         title: "Helper Profile",
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildProfileHeader(),
-            SizedBox(height: 32.h),
-            _buildBioSection(),
-            SizedBox(height: 32.h),
-            _buildPricingSection(),
-            SizedBox(height: 32.h),
-            _buildAvailabilitySection(),
-            SizedBox(height: 32.h),
-            _buildSkillsSection(),
-            SizedBox(height: 32.h),
-           // _buildPortfolioSection(),
-            SizedBox(height: 32.h),
-            _buildReviewsSection(),
-            SizedBox(height: 40.h),
-          ],
-        ),
-      ),
+      body: Obx(() {
+        if (controller.isLoading.value && controller.helper == null) {
+          return const Center(child: CircularProgressIndicator(color: Color(0xFF6CA34D)));
+        }
+        if (controller.helper == null) {
+          return Center(
+            child: Text("Could not load helper.", style: TextStyle(fontSize: 14.sp, color: Colors.grey)),
+          );
+        }
+        return SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildProfileHeader(),
+              SizedBox(height: 32.h),
+              _buildBioSection(),
+              SizedBox(height: 32.h),
+              _buildPricingSection(),
+              SizedBox(height: 32.h),
+              _buildAvailabilitySection(),
+              SizedBox(height: 32.h),
+              _buildSkillsSection(),
+              SizedBox(height: 32.h),
+              _buildReviewsSection(),
+              SizedBox(height: 40.h),
+            ],
+          ),
+        );
+      }),
       bottomNavigationBar: _buildBottomButton(),
     );
   }
@@ -58,9 +73,13 @@ class HelperProfileView extends GetView<HelperDetailController> {
             ),
             child: CircleAvatar(
               radius: 44.r,
+              backgroundColor: Colors.grey.shade200,
               backgroundImage: photoUrl != null && photoUrl.isNotEmpty
                   ? NetworkImage(photoUrl)
-                  : const AssetImage('assets/images/profile_placeholder.png') as ImageProvider,
+                  : null,
+              child: (photoUrl == null || photoUrl.isEmpty)
+                  ? Icon(Icons.person, size: 44.sp, color: Colors.grey)
+                  : null,
             ),
           ),
           SizedBox(height: 16.h),
@@ -97,8 +116,9 @@ class HelperProfileView extends GetView<HelperDetailController> {
               ),
             ),
           ],
-          SizedBox(height: 4.h),
+          SizedBox(height: 8.h),
           Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.location_on, color: Colors.redAccent, size: 16.sp),
               SizedBox(width: 4.w),
@@ -123,6 +143,8 @@ class HelperProfileView extends GetView<HelperDetailController> {
   Widget _buildBioSection() {
     final helper = controller.helper;
     if (helper == null) return const SizedBox.shrink();
+    final bio = helper.bio;
+    if (bio == null || bio.trim().isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -132,7 +154,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
         ),
         SizedBox(height: 12.h),
         Text(
-          helper.bio ?? 'No bio available.',
+          bio,
           style: TextStyle(
             fontSize: 14.sp,
             color: Colors.grey.shade700,
@@ -144,6 +166,13 @@ class HelperProfileView extends GetView<HelperDetailController> {
   }
 
   Widget _buildPricingSection() {
+    final helper = controller.helper;
+    final rate = helper?.hourlyRate;
+    final minHours = helper?.minBookingHours;
+    final rateText = (rate != null && rate > 0) ? "\$${rate.toStringAsFixed(0)}/hr" : "—";
+    final minText = (minHours != null && minHours > 0)
+        ? "${minHours.toStringAsFixed(minHours.truncateToDouble() == minHours ? 0 : 1)} Hour${minHours == 1 ? '' : 's'}"
+        : "—";
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -162,10 +191,9 @@ class HelperProfileView extends GetView<HelperDetailController> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              // FIXED: Escaped the dollar sign using \$
-              _buildPriceItem("Hourly Rate", "\$30/hr", Icons.payments_outlined),
+              _buildPriceItem("Hourly Rate", rateText, Icons.payments_outlined),
               Container(width: 1.w, height: 40.h, color: Colors.grey.shade300),
-              _buildPriceItem("Min. Booking", "2 Hours", Icons.timer_outlined),
+              _buildPriceItem("Min. Booking", minText, Icons.timer_outlined),
             ],
           ),
         )
@@ -185,8 +213,8 @@ class HelperProfileView extends GetView<HelperDetailController> {
     );
   }
 
+  // ── Availability: real slots from the API for the chosen day ──
   Widget _buildAvailabilitySection() {
-    final days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -194,50 +222,89 @@ class HelperProfileView extends GetView<HelperDetailController> {
           "Availability",
           style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
         ),
-        SizedBox(height: 16.h),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: days.map((day) {
-            Color bgColor;
-            Color textColor;
+        SizedBox(height: 14.h),
 
-            if (day == "Sat" || day == "Sun") {
-              bgColor = Colors.grey.shade100;
-              textColor = Colors.grey.shade500;
-            } else if (day == "Tue") {
-              bgColor = Colors.red.shade50;
-              textColor = Colors.red.shade400;
-            } else {
-              bgColor = const Color(0xFFE8F5E9);
-              textColor = const Color(0xFF6CA34D);
-            }
-
-            return Container(
-              width: 42.w,
-              padding: EdgeInsets.symmetric(vertical: 12.h),
-              decoration: BoxDecoration(
-                color: bgColor,
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: textColor.withOpacity(0.3)),
-              ),
-              child: Center(
-                child: Text(
-                  day,
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.bold,
-                    color: textColor,
+        // Day selector — chips for today + next 6 days (no dropdown).
+        SizedBox(
+          height: 64.h,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: controller.availabilityDays.length,
+            separatorBuilder: (_, __) => SizedBox(width: 10.w),
+            itemBuilder: (_, i) {
+              final day = controller.availabilityDays[i];
+              return Obx(() {
+                final selected = controller.isSameDay(controller.selectedDay.value, day);
+                final isToday = controller.isSameDay(DateTime.now(), day);
+                return GestureDetector(
+                  onTap: () => controller.loadAvailability(day),
+                  child: Container(
+                    width: 52.w,
+                    decoration: BoxDecoration(
+                      color: selected ? const Color(0xFF6CA34D) : const Color(0xFFF5F5F5),
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(
+                        color: selected ? const Color(0xFF6CA34D) : Colors.grey.shade300,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          isToday ? "Today" : DateFormat('EEE').format(day),
+                          style: TextStyle(
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.w600,
+                            color: selected ? Colors.white : Colors.grey.shade600,
+                          ),
+                        ),
+                        SizedBox(height: 2.h),
+                        Text(
+                          DateFormat('d').format(day),
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.bold,
+                            color: selected ? Colors.white : Colors.black87,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ),
-            );
-          }).toList(),
+                );
+              });
+            },
+          ),
         ),
         SizedBox(height: 16.h),
 
-        // Legend indicator
+        // Slots for the selected day.
+        Obx(() {
+          if (controller.isLoadingSlots.value) {
+            return Padding(
+              padding: EdgeInsets.symmetric(vertical: 12.h),
+              child: const Center(child: CircularProgressIndicator(color: Color(0xFF6CA34D), strokeWidth: 2)),
+            );
+          }
+          final slots = controller.daySlots;
+          if (slots.isEmpty) {
+            return Padding(
+              padding: EdgeInsets.symmetric(vertical: 8.h),
+              child: Text(
+                "No slots for this day.",
+                style: TextStyle(fontSize: 13.sp, color: Colors.grey.shade600),
+              ),
+            );
+          }
+          return Wrap(
+            spacing: 8.w,
+            runSpacing: 8.h,
+            children: slots.map(_buildSlotChip).toList(),
+          );
+        }),
+        SizedBox(height: 16.h),
+
+        // Legend.
         Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             _buildLegendItem(const Color(0xFF6CA34D), "Available"),
             SizedBox(width: 16.w),
@@ -245,8 +312,36 @@ class HelperProfileView extends GetView<HelperDetailController> {
             SizedBox(width: 16.w),
             _buildLegendItem(Colors.grey.shade400, "Unavailable"),
           ],
-        )
+        ),
       ],
+    );
+  }
+
+  Widget _buildSlotChip(DateSlot slot) {
+    final status = slot.status.toUpperCase();
+    Color bg;
+    Color fg;
+    if (status == 'AVAILABLE') {
+      bg = const Color(0xFFE8F5E9);
+      fg = const Color(0xFF2E7D32);
+    } else if (status == 'BOOKED') {
+      bg = Colors.red.shade50;
+      fg = Colors.red.shade400;
+    } else {
+      bg = Colors.grey.shade100;
+      fg = Colors.grey.shade500;
+    }
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(10.r),
+        border: Border.all(color: fg.withOpacity(0.3)),
+      ),
+      child: Text(
+        slot.slot,
+        style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600, color: fg),
+      ),
     );
   }
 
@@ -299,144 +394,122 @@ class HelperProfileView extends GetView<HelperDetailController> {
     );
   }
 
-  Widget _buildPortfolioSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              "Portfolio",
-              style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
-            ),
-            TextButton(
-              onPressed: () {},
-              child: const Text(
-                "View all",
-                style: TextStyle(
-                  color: Color(0xFF6CA34D),
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: 8.h),
-        SizedBox(
-          height: 100.h,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: 5,
-            itemBuilder: (context, index) {
-              return Container(
-                width: 100.w,
-                margin: EdgeInsets.only(right: 12.w),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(color: Colors.grey.shade300),
-                ),
-                child: Center(
-                  child: Icon(
-                    Icons.image_outlined,
-                    color: Colors.grey.shade400,
-                    size: 32.sp,
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildReviewsSection() {
+    final helper = controller.helper;
+    final reviews = helper?.reviews ?? const [];
+
+    if (reviews.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text("Reviews", style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
+          SizedBox(height: 12.h),
+          Row(
+            children: [
+              Icon(Icons.star_border, color: Colors.amber, size: 18.sp),
+              SizedBox(width: 6.w),
+              Text(
+                "No reviews yet",
+                style: TextStyle(fontSize: 14.sp, color: Colors.grey.shade600),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    double avg = controller.rating;
+    if (avg <= 0) {
+      final rated = reviews.map((r) => _reviewRating(r)).whereType<double>().toList();
+      if (rated.isNotEmpty) {
+        avg = rated.reduce((a, b) => a + b) / rated.length;
+      }
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          "Reviews",
-          style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
-        ),
+        Text("Reviews", style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
         SizedBox(height: 16.h),
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Left Side: Rating Summary
             Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
-                  "4.8",
-                  style: TextStyle(
-                    fontSize: 32.sp,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
-                  ),
+                  avg > 0 ? avg.toStringAsFixed(1) : "—",
+                  style: TextStyle(fontSize: 32.sp, fontWeight: FontWeight.bold, color: Colors.black),
                 ),
                 Row(
-                  children: List.generate(
-                    5,
-                        (index) => Icon(
-                      Icons.star,
+                  children: List.generate(5, (i) {
+                    final filled = i < avg.round();
+                    return Icon(
+                      filled ? Icons.star : Icons.star_border,
                       color: Colors.amber,
                       size: 14.sp,
-                    ),
-                  ),
+                    );
+                  }),
                 ),
                 SizedBox(height: 4.h),
                 Text(
-                  "35 Reviews",
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    color: Colors.grey.shade500,
-                  ),
+                  "${reviews.length} Review${reviews.length == 1 ? '' : 's'}",
+                  style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade500),
                 ),
               ],
             ),
             SizedBox(width: 20.w),
-            // Right Side: Scrollable Snippets
             Expanded(
               child: SizedBox(
                 height: 85.h,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
-                  itemCount: 3,
+                  itemCount: reviews.length,
                   itemBuilder: (context, index) {
+                    final r = reviews[index];
+                    final text = _reviewText(r);
+                    final stars = (_reviewRating(r) ?? 0).round();
                     return Container(
                       width: 220.w,
                       margin: EdgeInsets.only(right: 12.w),
                       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
                       decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12.r),
-                          border: Border.all(color: Colors.grey.shade200),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.02),
-                              blurRadius: 5,
-                              offset: const Offset(0, 2),
-                            )
-                          ]
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12.r),
+                        border: Border.all(color: Colors.grey.shade200),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.02),
+                            blurRadius: 5,
+                            offset: const Offset(0, 2),
+                          )
+                        ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
-                            children: List.generate(5, (index) => Icon(Icons.star, color: Colors.amber, size: 12.sp)),
+                            children: List.generate(
+                              5,
+                                  (i) => Icon(
+                                i < stars ? Icons.star : Icons.star_border,
+                                color: Colors.amber,
+                                size: 12.sp,
+                              ),
+                            ),
                           ),
                           SizedBox(height: 6.h),
-                          Text(
-                            "\"Great service, very professional and efficient. Highly recommend!\"",
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              color: Colors.grey.shade700,
-                              fontStyle: FontStyle.italic,
-                              height: 1.4,
+                          Expanded(
+                            child: Text(
+                              text.isNotEmpty ? "\"$text\"" : "No comment",
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: Colors.grey.shade700,
+                                fontStyle: FontStyle.italic,
+                                height: 1.4,
+                              ),
                             ),
                           ),
                         ],
@@ -450,6 +523,23 @@ class HelperProfileView extends GetView<HelperDetailController> {
         ),
       ],
     );
+  }
+
+  double? _reviewRating(dynamic r) {
+    if (r is Map) {
+      final v = r['rating'] ?? r['stars'] ?? r['score'];
+      if (v is num) return v.toDouble();
+      if (v is String) return double.tryParse(v);
+    }
+    return null;
+  }
+
+  String _reviewText(dynamic r) {
+    if (r is Map) {
+      final v = r['review'] ?? r['comment'] ?? r['text'] ?? r['message'] ?? '';
+      return v.toString();
+    }
+    return '';
   }
 
   Widget _buildBottomButton() {
@@ -471,7 +561,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
             final h = controller.helper;
             if (h == null) return;
             Get.to(
-              () => const CreateCustomOfferView(),
+                  () => const CreateCustomOfferView(),
               arguments: {
                 'workerID': h.id.toString(),
                 'workerName': h.companyName ?? 'Helper',

@@ -51,6 +51,49 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                   ),
                   const SizedBox(height: 32),
 
+                  // ---------- LOGO PICKER ----------
+                  Center(
+                    child: GestureDetector(
+                      onTap: controller.pickLogo,
+                      child: Obx(() {
+                        final file = controller.logoFile.value;
+                        return Stack(
+                          children: [
+                            CircleAvatar(
+                              radius: 48,
+                              backgroundColor: Colors.grey.shade200,
+                              backgroundImage: file != null ? FileImage(file) : null,
+                              child: file == null
+                                  ? Icon(Icons.person, size: 48, color: Colors.grey.shade500)
+                                  : null,
+                            ),
+                            Positioned(
+                              right: 0,
+                              bottom: 0,
+                              child: Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFF4CAF50),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(Icons.camera_alt, size: 16, color: Colors.white),
+                              ),
+                            ),
+                          ],
+                        );
+                      }),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Center(
+                    child: Text(
+                      'Tap to add a logo / photo',
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  // ---------------------------------
+
                   _buildTextField(
                     controller: controller.companyNameController,
                     label: 'Company / Individual Name',

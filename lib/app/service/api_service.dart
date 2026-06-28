@@ -866,6 +866,115 @@ class ApiClient {
     }
   }
 
+
+
+  /// Multipart request that supports REPEATED form fields (same key multiple
+  /// times) — needed when Django reads values with `request.POST.getlist(...)`,
+  /// e.g. `service_category=1&service_category=2`. The standard
+  /// [multipartRequest] stores fields in a Map, so it cannot express repeats;
+  /// this builds the multipart body manually instead.
+  ///
+  /// [singleFields]   : normal one-value fields (company_name, hourly_rate…)
+  /// [repeatedFields] : key → list of values, each emitted as its own part
+  /// [files]          : file parts (logo, etc.)
+  Future<Response> multipartRepeated({
+    required String url,
+    required String reqType,
+    Map<String, String>? singleFields,
+    Map<String, List<String>>? repeatedFields,
+    List<MultipartBody> files = const [],
+    bool showResult = true,
+  }) async {
+    try {
+      if (showResult) {
+        log.i('|📍📍📍|----------[[ MULTIPART(repeated) $reqType ]] start ----------|📍📍📍|');
+        log.i('===> URL => $url');
+        log.i('====> single => $singleFields');
+        log.i('====> repeated => $repeatedFields');
+      }
+
+      final uri = Uri.parse(url);
+      final headers =
+      await bearerHeaderInfo(profileType: profileType);
+      headers.remove(HttpHeaders.contentTypeHeader);
+
+      final boundary =
+          '----dartFormBoundary${DateTime.now().millisecondsSinceEpoch}';
+      headers[HttpHeaders.contentTypeHeader] =
+      'multipart/form-data; boundary=$boundary';
+
+      final body = <int>[];
+      void writeLine(String s) => body.addAll(utf8.encode('$s\r\n'));
+
+      // Single-value fields
+      singleFields?.forEach((key, value) {
+        writeLine('--$boundary');
+        writeLine('Content-Disposition: form-data; name="$key"');
+        writeLine('');
+        writeLine(value);
+      });
+
+      // Repeated fields — one part per value, same name reused
+      repeatedFields?.forEach((key, values) {
+        for (final v in values) {
+          writeLine('--$boundary');
+          writeLine('Content-Disposition: form-data; name="$key"');
+          writeLine('');
+          writeLine(v);
+        }
+      });
+
+      // Files
+      for (final f in files) {
+        if (f.file.path.isEmpty) continue;
+        final mimeType = lookupMimeType(f.file.path) ?? 'application/octet-stream';
+        final filename = f.file.path.split('/').last;
+        final bytes = await f.file.readAsBytes();
+        writeLine('--$boundary');
+        writeLine(
+            'Content-Disposition: form-data; name="${f.key}"; filename="$filename"');
+        writeLine('Content-Type: $mimeType');
+        writeLine('');
+        body.addAll(bytes);
+        body.addAll(utf8.encode('\r\n'));
+      }
+
+      writeLine('--$boundary--');
+
+      // Use a StreamedRequest so the raw (binary) body — which contains image
+      // bytes — is sent as-is. http.Request treats bodyBytes via an encoding
+      // and throws "Invalid UTF-8 byte" on binary file data.
+      final streamedReq = http.StreamedRequest(reqType, uri)
+        ..headers.addAll(headers)
+        ..contentLength = body.length;
+      streamedReq.sink.add(body);
+      unawaited(streamedReq.sink.close());
+
+      final streamed = await _client.send(streamedReq);
+      // Decode the response bytes ourselves as UTF-8. http.Response.body uses
+      // latin1 by default unless the server sends a charset, which throws
+      // "Invalid UTF-8 byte" on UTF-8 payloads.
+      final respBytes = await streamed.stream.toBytes();
+      final respBody = utf8.decode(respBytes, allowMalformed: true);
+
+      if (showResult) {
+        log.i('===> Response Body => $respBody');
+        log.i('===> Status Code => ${streamed.statusCode}');
+        log.i('|📒📒📒|----------[[ MULTIPART(repeated) $reqType ]] end ----------|📒📒📒|');
+      }
+
+      final decodeBody = safeJsonDecode(respBody, url);
+      return Response(body: decodeBody, statusCode: streamed.statusCode);
+    } catch (e) {
+      log.e('🐞🐞🐞 multipartRepeated error: $e');
+      return const Response(
+        body: {},
+        statusCode: 400,
+        statusText: 'multipartRepeated error',
+      );
+    }
+  }
+
   Future<Map<String, dynamic>?> put({
     String? url,
     bool? isBasic,

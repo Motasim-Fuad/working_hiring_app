@@ -502,12 +502,18 @@ class _HelperListViewState extends State<HelperListView> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+
                 CircleAvatar(
                   radius: 26.r,
+                  backgroundColor: Colors.grey.shade200,
                   backgroundImage: helper.avatarUrl.isNotEmpty
                       ? NetworkImage(helper.avatarUrl)
-                      : const AssetImage('assets/images/default_avatar.png') as ImageProvider,
+                      : null,
+                  child: helper.avatarUrl.isEmpty
+                      ? Icon(Icons.person, color: Colors.grey, size: 26.sp)
+                      : null,
                 ),
+
                 SizedBox(width: 16.w),
                 Expanded(
                   child: Column(

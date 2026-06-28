@@ -11,6 +11,8 @@ import '../../../routes/app_pages.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 
 class HelperProfileController extends GetxController {
   final HelperRepository _helperRepo;
@@ -23,6 +25,8 @@ class HelperProfileController extends GetxController {
   RxBool isLoading = false.obs;
   RxBool isAvailable = false.obs;
   RxBool isLocating = false.obs;
+
+  final Rx<File?> logoFile = Rx<File?>(null);
 
   // Available categories from backend
   final RxList<CategoryModel> availableCategories = <CategoryModel>[].obs;
@@ -70,6 +74,22 @@ class HelperProfileController extends GetxController {
       selectedCategoryIds.remove(id);
     } else {
       selectedCategoryIds.add(id);
+    }
+  }
+
+  Future<void> pickLogo() async {
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+        maxWidth: 1024,
+      );
+      if (picked != null) {
+        logoFile.value = File(picked.path);
+      }
+    } catch (_) {
+      Get.snackbar('Error', 'Could not pick image.');
     }
   }
 
@@ -266,7 +286,7 @@ class HelperProfileController extends GetxController {
         'min_booking_hours': minBookingHoursController.text.trim(),
         'details': detailsController.text.trim(),
         'service_category': categoryIds,
-      });
+      }, logoFile: logoFile.value);
       profileData.value = HelperProfileModel.fromJson(data);
 
       try {
@@ -319,7 +339,7 @@ class HelperProfileController extends GetxController {
         'min_booking_hours': minBookingHoursController.text.trim(),
         'details': detailsController.text.trim(),
         'service_category': categoryIds,
-      });
+      }, logoFile: logoFile.value);
       profileData.value = HelperProfileModel.fromJson(data);
 
       try {
