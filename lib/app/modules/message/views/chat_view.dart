@@ -479,6 +479,13 @@ class _ChatViewState extends State<ChatView> {
       );
     }
 
+    if (msg.type == MessageType.image ||
+        msg.type == MessageType.file ||
+        msg.type == MessageType.video ||
+        msg.type == MessageType.audio) {
+      return _buildAttachmentBubble(msg);
+    }
+
     return Align(
       alignment: msg.isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -501,6 +508,125 @@ class _ChatViewState extends State<ChatView> {
             fontSize: 15.sp,
             height: 1.4,
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAttachmentBubble(MessageModel msg) {
+    final url = msg.attachmentUrl;
+    final hasUrl = url != null && url.isNotEmpty;
+    final isImage = msg.type == MessageType.image;
+
+    Widget media;
+    if (isImage && hasUrl) {
+      media = ClipRRect(
+        borderRadius: BorderRadius.circular(12.r),
+        child: GestureDetector(
+          onTap: () => _openImageFullScreen(url),
+          child: Image.network(
+            url,
+            width: 220.w,
+            fit: BoxFit.cover,
+            loadingBuilder: (c, child, progress) => progress == null
+                ? child
+                : Container(
+              width: 220.w,
+              height: 160.h,
+              alignment: Alignment.center,
+              color: Colors.grey.shade100,
+              child: const CircularProgressIndicator(strokeWidth: 2),
+            ),
+            errorBuilder: (c, e, s) => Container(
+              width: 220.w,
+              height: 120.h,
+              color: Colors.grey.shade200,
+              alignment: Alignment.center,
+              child: Icon(Icons.broken_image, color: Colors.grey.shade400, size: 32.sp),
+            ),
+          ),
+        ),
+      );
+    } else {
+      // file / pdf / video / audio → named tile
+      final name = msg.attachmentName ?? 'Attachment';
+      final isPdf = name.toLowerCase().endsWith('.pdf') ||
+          (msg.attachmentMime ?? '').contains('pdf');
+      media = Container(
+        width: 220.w,
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              isPdf ? Icons.picture_as_pdf : Icons.insert_drive_file,
+              color: isPdf ? Colors.red.shade400 : const Color(0xFF6CA34D),
+              size: 28.sp,
+            ),
+            SizedBox(width: 10.w),
+            Expanded(
+              child: Text(
+                name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 13.sp, color: AppColors.textPrimary),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Align(
+      alignment: msg.isMe ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        margin: EdgeInsets.only(bottom: 16.h),
+        constraints: BoxConstraints(maxWidth: Get.width * 0.75),
+        child: Column(
+          crossAxisAlignment:
+          msg.isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          children: [
+            media,
+            if (msg.text.trim().isNotEmpty) ...[
+              SizedBox(height: 6.h),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+                decoration: BoxDecoration(
+                  color: msg.isMe ? const Color(0xFFF2FBF0) : const Color(0xFFF5F5F5),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: Text(msg.text, style: TextStyle(fontSize: 14.sp, color: AppColors.textPrimary)),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _openImageFullScreen(String url) {
+    Get.dialog(
+      Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: EdgeInsets.all(16.w),
+        child: Stack(
+          alignment: Alignment.topRight,
+          children: [
+            InteractiveViewer(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12.r),
+                child: Image.network(url, fit: BoxFit.contain),
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.close, color: Colors.white),
+              onPressed: () => Get.back(),
+            ),
+          ],
         ),
       ),
     );
@@ -581,6 +707,32 @@ class NegotiationCardWidget extends StatefulWidget {
 
 class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
   bool _isExpanded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.msg.orderId != null && widget.msg.orderAttachments.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        widget.controller.loadOrderAttachments(widget.msg);
+      });
+    }
+  }
+
+  void _openImage(String url) {
+    Get.dialog(Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: EdgeInsets.all(16.w),
+      child: Stack(alignment: Alignment.topRight, children: [
+        InteractiveViewer(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12.r),
+            child: Image.network(url, fit: BoxFit.contain),
+          ),
+        ),
+        IconButton(icon: const Icon(Icons.close, color: Colors.white), onPressed: () => Get.back()),
+      ]),
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -812,6 +964,42 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                     ),
                   ),
                   SizedBox(height: 16.h),
+
+                  if (widget.msg.orderAttachments.isNotEmpty) ...[
+                    SizedBox(
+                      height: 64.h,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: widget.msg.orderAttachments.length,
+                        separatorBuilder: (_, __) => SizedBox(width: 8.w),
+                        itemBuilder: (_, i) {
+                          final url = widget.msg.orderAttachments[i];
+                          final isPdf = url.toLowerCase().endsWith('.pdf');
+                          return GestureDetector(
+                            onTap: isPdf ? null : () => _openImage(url),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(8.r),
+                              child: isPdf
+                                  ? Container(
+                                width: 64.w, height: 64.h,
+                                color: Colors.grey.shade100,
+                                alignment: Alignment.center,
+                                child: Icon(Icons.picture_as_pdf, color: Colors.red.shade400, size: 26.sp),
+                              )
+                                  : Image.network(
+                                url, width: 64.w, height: 64.h, fit: BoxFit.cover,
+                                errorBuilder: (c, e, s) => Container(
+                                  width: 64.w, height: 64.h, color: Colors.grey.shade200,
+                                  child: Icon(Icons.broken_image, color: Colors.grey.shade400, size: 22.sp),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+                  ],
 
                   if ((hasCounterMsg) &&
                       widget.msg.counterMessage != null)

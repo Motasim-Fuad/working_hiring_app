@@ -88,6 +88,7 @@ class MessageModel {
   String? attachmentName;
   int? attachmentSize;
   String? attachmentMime;
+  List<String> orderAttachments;
   final int? orderId;
   String? eventType;
   int? changesRequestId;
@@ -151,6 +152,7 @@ class MessageModel {
     String? attachmentName,
     int? attachmentSize,
     String? attachmentMime,
+    List<String>? orderAttachments,
     int? orderId,
     String? eventType,
     int? changesRequestId,
@@ -197,6 +199,7 @@ class MessageModel {
       attachmentName: attachmentName ?? this.attachmentName,
       attachmentSize: attachmentSize ?? this.attachmentSize,
       attachmentMime: attachmentMime ?? this.attachmentMime,
+      orderAttachments: orderAttachments ?? this.orderAttachments,
       orderId: orderId ?? this.orderId,
       eventType: eventType ?? this.eventType,
       changesRequestId: changesRequestId ?? this.changesRequestId,
@@ -245,6 +248,7 @@ class MessageModel {
     this.attachmentName,
     this.attachmentSize,
     this.attachmentMime,
+    this.orderAttachments = const [],
     this.eventType,
     this.changesRequestId,
     this.changesType,
@@ -1195,6 +1199,33 @@ class MessageController extends GetxController {
       debugPrint('Failed to fetch OTP for order #$orderId: $e');
     }
   }
+
+  /// Loads the ORDER's attachment URLs (images/files) from order detail and
+  /// shows them on the offer card. The ORDER_CREATED chat event doesn't carry
+  /// attachments, so we fetch them once per card here.
+  Future<void> loadOrderAttachments(MessageModel msg) async {
+    final orderId = msg.orderId;
+    if (orderId == null || msg.orderAttachments.isNotEmpty) return;
+    try {
+      final detail = _isProvider
+          ? await _orderRepo.getProviderOrderDetail(orderId)
+          : await _orderRepo.getCustomerOrderDetail(orderId);
+      final urls = (detail.attachments ?? [])
+          .where((u) => u.trim().isNotEmpty)
+          .toList();
+      if (urls.isEmpty) return;
+      msg.orderAttachments = urls;
+      for (final c in chats) {
+        if (c.messages.contains(msg)) {
+          c.messages.refresh();
+          break;
+        }
+      }
+    } catch (e) {
+      debugPrint('loadOrderAttachments failed for #$orderId: $e');
+    }
+  }
+
 
   OrderEventBus? _findBus() {
     if (Get.isRegistered<OrderEventBus>()) {
