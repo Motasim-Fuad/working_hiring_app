@@ -107,17 +107,24 @@ class _JobOtpVerificationViewState extends State<JobOtpVerificationView> {
             const Spacer(),
             CustomButton(
               text: 'Verify & Complete Job',
-              onPressed: () {
+              onPressed: () async {  // ✅ async করুন
                 if (_otp.length < 6) {
-                  Get.snackbar('Error', 'Please enter a valid 6-digit OTP', backgroundColor: Colors.redAccent, colorText: Colors.white);
+                  Get.snackbar('Error', 'Please enter a valid 6-digit OTP',
+                      backgroundColor: Colors.redAccent, colorText: Colors.white);
                   return;
                 }
-                controller.completeWork(widget.job.id, _otp);
-                Get.back();
+
+                // ✅ await করুন, তারপর error check করুন
+                final success = await controller.completeWork(widget.job.id, _otp);
+
+                if (success) {
+                  Get.back(); // ✅ শুধু success হলেই back যাবে
+                }
               },
               height: 50.h,
               backgroundColor: const Color(0xFF589C3E),
             ),
+
             SizedBox(height: 20.h),
           ],
         ),

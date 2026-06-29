@@ -161,15 +161,20 @@ class MyJobController extends GetxController {
           'Error', 'Could not start work. Check location services.');
     }
   }
-
   // ── Complete work (OTP) ────────────────────────────────────────────────
-  Future<void> completeWork(int id, String otp) async {
+  Future<bool> completeWork(int id, String otp) async {
     try {
       await _orderRepo.completeWork(id, otp);
       await loadJobs();
-      Get.snackbar('Success', 'Work completed!');
+      Get.snackbar('Success', 'Work completed!',
+          backgroundColor: Colors.green.shade100,
+          colorText: Colors.green.shade900);
+      return true;
     } on ApiException catch (e) {
-      Get.snackbar('Error', e.message);
+      Get.snackbar('Error', e.message,
+          backgroundColor: Colors.redAccent,
+          colorText: Colors.white);
+      return false;
     }
   }
 
