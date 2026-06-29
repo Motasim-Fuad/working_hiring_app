@@ -24,21 +24,27 @@ class HomeView extends GetView<HomeController> {
           children: [
             const HomeHeader(), // Added Header
             Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    HomeBanner(),
-                    const HomeSearchBar(),
-                    const HomeMyActivitySection(),
-                    _buildServiceGrid(),
-                   // const MoreCategoriesSection(),
-                    const RecommendedHelpersSection(),
-                    const RecentActivitySection(),
-                    SizedBox(
-                      height: 120.h,
-                    ), // Space for the floating button
-                  ],
+              child: RefreshIndicator(
+                color: const Color(0xFF6CA34D),
+                onRefresh: () => controller.loadInitialData(),
+                child: SingleChildScrollView(
+                  // ✅ এই physics না দিলে content কম হলে pull কাজ করবে না
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      HomeBanner(),
+                      const HomeSearchBar(),
+                      const HomeMyActivitySection(),
+                      _buildServiceGrid(),
+                      // const MoreCategoriesSection(),
+                      const RecommendedHelpersSection(),
+                      const RecentActivitySection(),
+                      SizedBox(
+                        height: 120.h,
+                      ), // Space for the floating button
+                    ],
+                  ),
                 ),
               ),
             ),

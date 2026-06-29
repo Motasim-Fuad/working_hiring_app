@@ -18,44 +18,46 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
           children: [
             const HomeHeader(),
             Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: 10.h),
-                    Obx(() {
-                      bool showBanner = controller.isVerifyBannerVisible.value && !controller.isVerified.value;
-                      if (!showBanner) return const SizedBox.shrink();
-                      return Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 20.w),
-                        child: Stack(
-                          children: [
-                            _buildVerificationBanner(),
-                            Positioned(
-                              top: 4.h,
-                              right: 4.w,
-                              child: IconButton(
-                                icon: Icon(Icons.close, color: Colors.black54, size: 20.sp),
-                                onPressed: () => controller.isVerifyBannerVisible.value = false,
+              child: RefreshIndicator(
+                color: const Color(0xFF6CA34D),
+                onRefresh: () => controller.loadInitialData(),
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(height: 10.h),
+                      Obx(() {
+                        bool showBanner = controller.isVerifyBannerVisible.value && !controller.isVerified.value;
+                        if (!showBanner) return const SizedBox.shrink();
+                        return Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20.w),
+                          child: Stack(
+                            children: [
+                              _buildVerificationBanner(),
+                              Positioned(
+                                top: 4.h,
+                                right: 4.w,
+                                child: IconButton(
+                                  icon: Icon(Icons.close, color: Colors.black54, size: 20.sp),
+                                  onPressed: () => controller.isVerifyBannerVisible.value = false,
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }),
-                    SizedBox(height: 20.h),
-                    _buildDailyAvailableTime(),
-                    SizedBox(height: 20.h),
-                    _buildTopFilters(),
-                    SizedBox(height: 20.h),
-                    _buildCalendarSection(context),
-                    SizedBox(height: 20.h), // Space for bottom padding
-
-
-
-                    const NextJobsSection(),
-                    SizedBox(height: 20.h),
-                  ],
+                            ],
+                          ),
+                        );
+                      }),
+                      SizedBox(height: 20.h),
+                      _buildDailyAvailableTime(),
+                      SizedBox(height: 20.h),
+                      _buildTopFilters(),
+                      SizedBox(height: 20.h),
+                      _buildCalendarSection(context),
+                      SizedBox(height: 20.h),
+                      const NextJobsSection(),
+                      SizedBox(height: 20.h),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -64,27 +66,6 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
       ),
     );
   }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   Widget _buildTopFilters() {
     return Padding(
@@ -188,7 +169,7 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
             ),
             SizedBox(height: 8.h),
             Text(
-              "Tap on dates to toggle your availability.",
+              "Tap a date to open it. Use it to override a single day.",
               style: TextStyle(
                 fontSize: 14.sp,
                 color: AppColors.textSecondary,
@@ -280,29 +261,30 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
                       final currentDate = DateTime(year, month, dayNumber);
 
                       return Obx(() {
-                        final states = controller.slotStates[currentDate] ?? {};
-                        final hasAvailable = states.values.any((s) => s == SlotState.available);
-                        final isFullyBooked = states.isNotEmpty && states.values.every((s) => s == SlotState.booked);
-
+                        final dayColor = controller.colorForDate(currentDate);
                         final isSelected = controller.selectedDate.value == currentDate;
 
                         Color bgColor = const Color(0xFFF5F5F5);
                         Color borderColor = Colors.transparent;
                         Color textColor = Colors.black87;
 
-                        if (hasAvailable) {
+                        if (dayColor == DayColor.available) {
                           bgColor = const Color(0xFFE8F5E9);
                           borderColor = const Color(0xFF6CA34D).withValues(alpha: 0.5);
                           textColor = const Color(0xFF2E7D32);
-                        } else if (isFullyBooked) {
+                        } else if (dayColor == DayColor.booked) {
                           bgColor = const Color(0xFFFFEBEE);
                           borderColor = const Color(0xFFEF5350).withValues(alpha: 0.5);
                           textColor = const Color(0xFFEF5350);
                         }
 
                         if (isSelected) {
-                          borderColor = hasAvailable ? const Color(0xFF2E7D32) : (isFullyBooked ? const Color(0xFFC62828) : Colors.black87);
+                          borderColor = dayColor == DayColor.available
+                              ? const Color(0xFF2E7D32)
+                              : (dayColor == DayColor.booked ? const Color(0xFFC62828) : Colors.black87);
                         }
+
+                        final isHighlighted = dayColor != DayColor.none || isSelected;
 
                         return GestureDetector(
                           onTap: () => controller.selectDate(currentDate),
@@ -321,7 +303,7 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
                                 dayNumber.toString(),
                                 style: TextStyle(
                                   color: textColor,
-                                  fontWeight: (hasAvailable || isSelected || isFullyBooked) ? FontWeight.bold : FontWeight.w500,
+                                  fontWeight: isHighlighted ? FontWeight.bold : FontWeight.w500,
                                 ),
                               ),
                             ),
@@ -352,7 +334,7 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
               final daysCount = controller.totalAvailableDays;
               final slotsCount = controller.totalAvailableSlots;
               final dayString = daysCount == 1 ? "day" : "days";
-              
+
               return Container(
                 width: double.infinity,
                 padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
@@ -446,7 +428,7 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
             "Your account isn't verified yet.\nTo send work requests and get hired, please\ncomplete your verification.",
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.textPrimary, // Or slightly lighter? Matches screenshot mostly black
+              color: AppColors.textPrimary,
               fontSize: 13.sp,
               height: 1.4,
             ),
@@ -458,7 +440,7 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
             child: ElevatedButton(
               onPressed: () => controller.showVerificationUi(),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1E1E1E), // Black button
+                backgroundColor: const Color(0xFF1E1E1E),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12.r),
                 ),
@@ -518,14 +500,14 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
             ],
           ),
           SizedBox(height: 12.h),
-          // Special date toggle
+          // Special date override
           _buildSpecialDateToggle(date),
           SizedBox(height: 16.h),
-          Wrap(
+          Obx(() => Wrap(
             spacing: 12,
             runSpacing: 12,
             children: controller.allTimeSlots.map((slot) {
-              final slotState = controller.slotStates[date]?[slot] ?? SlotState.unset;
+              final slotState = controller.effectiveSlotState(date, slot);
               final bool isAvailable = slotState == SlotState.available;
               final bool isBooked = slotState == SlotState.booked;
               final bool matchesFilter = controller.selectedHour.value == slot;
@@ -533,7 +515,7 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
               Color bgColor = const Color(0xFFF5F5F5);
               Color textColor = AppColors.textPrimary;
               Color borderColor = Colors.transparent;
-              TextDecoration textDecoration = TextDecoration.none;
+              const TextDecoration textDecoration = TextDecoration.none;
 
               if (isAvailable) {
                 bgColor = const Color(0xFF6CA34D);
@@ -543,7 +525,6 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
                 bgColor = const Color(0xFFEF5350);
                 textColor = Colors.white;
                 borderColor = const Color(0xFFEF5350);
-                textDecoration = TextDecoration.none;
               }
 
               if (matchesFilter) {
@@ -562,13 +543,15 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
                       color: matchesFilter ? Colors.blueAccent : borderColor,
                       width: matchesFilter ? 2.0 : 1.0,
                     ),
-                    boxShadow: matchesFilter ? [
+                    boxShadow: matchesFilter
+                        ? [
                       BoxShadow(
                         color: Colors.blueAccent.withValues(alpha: 0.3),
                         blurRadius: 8,
                         spreadRadius: 2,
                       )
-                    ] : [],
+                    ]
+                        : [],
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -595,7 +578,7 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
                 ),
               );
             }).toList(),
-          ),
+          )),
         ],
       ),
     );
@@ -622,6 +605,11 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
               ),
             ],
           ),
+          SizedBox(height: 4.h),
+          Text(
+            "Override just this date. Available fills your daily time range; Unavailable clears it.",
+            style: TextStyle(fontSize: 11.sp, color: AppColors.textSecondary, height: 1.3),
+          ),
           SizedBox(height: 8.h),
           Wrap(
             spacing: 8,
@@ -631,7 +619,9 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
                 label: "Available",
                 icon: Icons.check_circle_outline,
                 color: const Color(0xFF6CA34D),
-                onTap: () => controller.setSpecialDate(date, isAvailable: true,
+                onTap: () => controller.setSpecialDate(
+                  date,
+                  isAvailable: true,
                   startTime: controller.startTime.value,
                   endTime: controller.endTime.value,
                 ),
@@ -710,6 +700,11 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
                 color: AppColors.textPrimary,
               ),
             ),
+            SizedBox(height: 4.h),
+            Obx(() => Text(
+              "Applies to every selected day in ${controller.monthLabel}.",
+              style: TextStyle(fontSize: 12.sp, color: AppColors.textSecondary),
+            )),
             SizedBox(height: 16.h),
             Text(
               "Select Days",
@@ -717,67 +712,55 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
             ),
             SizedBox(height: 8.h),
             Obx(() => Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: WorkerHomeController.weekDays.map((day) {
-                    final isSelected = controller.selectedDaysOfWeek.contains(day);
-                    return GestureDetector(
-                      onTap: () => controller.toggleDayOfWeek(day),
-                      onLongPress: isSelected
-                          ? () => controller.updateDayAvailability(day)
-                          : null,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                        decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF6CA34D) : Colors.grey.shade200,
-                          borderRadius: BorderRadius.circular(20.r),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              day,
-                              style: TextStyle(
-                                color: isSelected ? Colors.white : AppColors.textPrimary,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 13.sp,
-                              ),
-                            ),
-                            if (isSelected) ...[
-                              SizedBox(width: 4.w),
-                              Icon(Icons.edit, size: 12.sp, color: Colors.white.withValues(alpha: 0.8)),
-                            ],
-                          ],
-                        ),
+              spacing: 6,
+              runSpacing: 6,
+              children: WorkerHomeController.weekDays.map((day) {
+                final isSelected = controller.selectedDaysOfWeek.contains(day);
+                return GestureDetector(
+                  onTap: () => controller.toggleDayOfWeek(day),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+                    decoration: BoxDecoration(
+                      color: isSelected ? const Color(0xFF6CA34D) : Colors.grey.shade200,
+                      borderRadius: BorderRadius.circular(20.r),
+                    ),
+                    child: Text(
+                      day,
+                      style: TextStyle(
+                        color: isSelected ? Colors.white : AppColors.textPrimary,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 13.sp,
                       ),
-                    );
-                  }).toList(),
-                )),
+                    ),
+                  ),
+                );
+              }).toList(),
+            )),
             SizedBox(height: 12.h),
             Row(
               children: [
                 Expanded(
                   child: Obx(() => DropdownButtonFormField<String>(
-                        value: controller.startTime.value,
-                        decoration: InputDecoration(
-                          labelText: 'Start Time',
-                          labelStyle: TextStyle(fontSize: 12.sp),
-                          contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                          filled: true,
-                          fillColor: Colors.grey.shade100,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          isDense: true,
-                        ),
-                        items: hoursList
-                            .map((h) => DropdownMenuItem(
-                                value: h,
-                                child: Text(h, style: TextStyle(fontSize: 14.sp))))
-                            .toList(),
-                        onChanged: (val) {
-                          if (val != null) controller.startTime.value = val;
-                        },
-                      )),
+                    value: controller.startTime.value,
+                    decoration: InputDecoration(
+                      labelText: 'Start Time',
+                      labelStyle: TextStyle(fontSize: 12.sp),
+                      contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                      filled: true,
+                      fillColor: Colors.grey.shade100,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      isDense: true,
+                    ),
+                    items: hoursList
+                        .map((h) => DropdownMenuItem(
+                        value: h,
+                        child: Text(h, style: TextStyle(fontSize: 14.sp))))
+                        .toList(),
+                    onChanged: (val) {
+                      if (val != null) controller.startTime.value = val;
+                    },
+                  )),
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8.0.w),
@@ -786,55 +769,71 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
                 ),
                 Expanded(
                   child: Obx(() => DropdownButtonFormField<String>(
-                        value: controller.endTime.value,
-                        decoration: InputDecoration(
-                          labelText: 'Ending Time',
-                          labelStyle: TextStyle(fontSize: 12.sp),
-                          contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                          filled: true,
-                          fillColor: Colors.grey.shade100,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          isDense: true,
-                        ),
-                        items: hoursList
-                            .map((h) => DropdownMenuItem(
-                                value: h,
-                                child: Text(h, style: TextStyle(fontSize: 14.sp))))
-                            .toList(),
-                        onChanged: (val) {
-                          if (val != null) controller.endTime.value = val;
-                        },
-                      )),
+                    value: controller.endTime.value,
+                    decoration: InputDecoration(
+                      labelText: 'Ending Time',
+                      labelStyle: TextStyle(fontSize: 12.sp),
+                      contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                      filled: true,
+                      fillColor: Colors.grey.shade100,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      isDense: true,
+                    ),
+                    items: hoursList
+                        .map((h) => DropdownMenuItem(
+                        value: h,
+                        child: Text(h, style: TextStyle(fontSize: 14.sp))))
+                        .toList(),
+                    onChanged: (val) {
+                      if (val != null) controller.endTime.value = val;
+                    },
+                  )),
                 ),
               ],
             ),
             SizedBox(height: 16.h),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: controller.setDailyAvailableTime,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6CA34D),
-                  elevation: 0,
-                  minimumSize: Size(double.infinity, 48.h),
-                  padding: EdgeInsets.symmetric(vertical: 12.h),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+            Obx(() {
+              final isSet = controller.isMonthSet;
+              final isSaving = controller.isSavingTime.value;
+              return SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: (isSet || isSaving) ? null : controller.setDailyAvailableTime,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF6CA34D),
+                    disabledBackgroundColor: const Color(0xFFE8F5E9),
+                    elevation: 0,
+                    minimumSize: Size(double.infinity, 48.h),
+                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                  ),
+                  child: isSaving
+                      ? SizedBox(
+                    height: 20.h,
+                    width: 20.h,
+                    child: const CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                      : Text(
+                    isSet ? "${controller.monthLabel} set ✓" : "Set Daily Available Time",
+                    style: TextStyle(
+                      color: isSet ? const Color(0xFF2E7D32) : Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14.sp,
+                    ),
+                  ),
                 ),
-                child: Text(
-                  "Set Daily Available Time",
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.sp),
-                ),
-              ),
-            ),
+              );
+            }),
           ],
         ),
       ),
     );
   }
 }
-
-
 
 class NextJobsSection extends GetView<WorkerHomeController> {
   const NextJobsSection({super.key});
@@ -896,4 +895,3 @@ class NextJobsSection extends GetView<WorkerHomeController> {
     );
   }
 }
-
