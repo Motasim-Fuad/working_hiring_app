@@ -6,10 +6,11 @@ import 'package:get/get.dart';
 import '../../../../core/constants/app_images.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
-
 import '../../../../core/widgets/contextual_warning_banner.dart';
-import '../../../message/controllers/message_controller.dart';
 import '../../../../data/models/order_model.dart';
+import '../../../../data/repositories/order_repository.dart';
+import '../../../../service/api_service.dart';
+import '../../../i_need_help/order/controllers/order_controller.dart';
 import 'payment_success_view.dart';
 
 class PaymentView extends StatelessWidget {
@@ -17,22 +18,28 @@ class PaymentView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Check if an order was passed
     final dynamic args = Get.arguments;
-    String amount = r"$90"; // Default fallback
+
+    // ── Parse arguments ───────────────────────────────────────────────────
+    String amount = r'$0';
+    int? orderId;
     bool cameFromChat = false;
 
     if (args != null) {
       if (args is OrderModel) {
+        orderId = args.id;
         amount = '\$${(args.amount ?? 0).toStringAsFixed(0)}';
-        if (args.title == "Negotiated Task") cameFromChat = true;
       } else if (args is Map && args.containsKey('message')) {
+        // Called from chat view — it handles payment itself
         cameFromChat = true;
-        final msg = args['message'] as MessageModel;
-        final total = msg.proposedBudget ?? msg.budget ?? 0.0;
-        amount = "\$${total.toStringAsFixed(2)}";
+        final msg = args['message'];
+        final total = (msg?.proposedBudget ?? msg?.budget ?? 0.0) as double;
+        amount = '\$${total.toStringAsFixed(2)}';
+        orderId = msg?.orderId as int?;
       }
     }
+
+    final isLoading = false.obs;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -41,17 +48,53 @@ class PaymentView extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
           width: double.infinity,
-          child: ElevatedButton(
-            onPressed: () async {
-              if (cameFromChat) {
-                final result = await Get.to(
-                  () => const PaymentSuccessView(cameFromChat: true),
-                );
-                if (result == true) {
+          child: Obx(() => ElevatedButton(
+            onPressed: isLoading.value
+                ? null
+                : () async {
+              if (orderId == null) {
+                Get.snackbar('Error', 'Order information missing.');
+                return;
+              }
+
+              isLoading.value = true;
+              try {
+                // ✅ Actually call the payAndConfirm API
+                final repo = Get.find<OrderRepository>();
+                await repo.payAndConfirm(orderId!);
+
+                // ✅ Refresh order list so status updates immediately
+                if (Get.isRegistered<OrderController>()) {
+                  Get.find<OrderController>().loadOrders();
+                }
+
+                isLoading.value = false;
+
+                if (cameFromChat) {
+                  final result = await Get.to(
+                        () => const PaymentSuccessView(
+                        cameFromChat: true),
+                  );
+                  if (result == true) {
+                    Get.back(result: true);
+                  }
+                } else {
+                  // Go to success screen, then pop back to orders
+                  await Get.to(() => const PaymentSuccessView());
+                  // Pop PaymentView itself so user lands on Order list
                   Get.back(result: true);
                 }
-              } else {
-                Get.to(() => const PaymentSuccessView());
+              } on ApiException catch (e) {
+                isLoading.value = false;
+                Get.snackbar('Payment Error', e.message,
+                    backgroundColor: Colors.red.shade100,
+                    colorText: Colors.red.shade900);
+              } catch (_) {
+                isLoading.value = false;
+                Get.snackbar(
+                    'Error', 'Payment failed. Please try again.',
+                    backgroundColor: Colors.red.shade100,
+                    colorText: Colors.red.shade900);
               }
             },
             style: ElevatedButton.styleFrom(
@@ -62,15 +105,24 @@ class PaymentView extends StatelessWidget {
               ),
               elevation: 0,
             ),
-            child: Text(
-              "${AppStrings.pay.tr} $amount",
+            child: isLoading.value
+                ? SizedBox(
+              height: 20.h,
+              width: 20.h,
+              child: const CircularProgressIndicator(
+                color: Colors.white,
+                strokeWidth: 2,
+              ),
+            )
+                : Text(
+              '${AppStrings.pay.tr} $amount',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 16.sp,
                 fontWeight: FontWeight.bold,
               ),
             ),
-          ),
+          )),
         ),
       ),
       body: SingleChildScrollView(
@@ -82,7 +134,6 @@ class PaymentView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // Enter Amount
                   Text(
                     AppStrings.enterAmount.tr,
                     style: TextStyle(
@@ -92,8 +143,6 @@ class PaymentView extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 8.h),
-
-                  // Amount Value
                   Text(
                     amount,
                     style: TextStyle(
@@ -102,10 +151,7 @@ class PaymentView extends StatelessWidget {
                       color: Colors.black,
                     ),
                   ),
-
                   SizedBox(height: 60.h),
-
-                  // Payment Method
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
@@ -118,8 +164,6 @@ class PaymentView extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 16.h),
-
-                  // Visa Card Item
                   Container(
                     padding: EdgeInsets.symmetric(
                       horizontal: 16.w,
@@ -131,14 +175,11 @@ class PaymentView extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        SvgPicture.asset(
-                          AppImages.visa,
-                          height: 20.h, // adjust width/height for visa aspect ratio
-                        ),
+                        SvgPicture.asset(AppImages.visa, height: 20.h),
                         SizedBox(width: 12.w),
                         Expanded(
                           child: Text(
-                            "Visa ending in 9380",
+                            'Visa ending in 9380',
                             style: TextStyle(
                               fontSize: 16.sp,
                               color: Colors.black87,
@@ -149,11 +190,11 @@ class PaymentView extends StatelessWidget {
                         Text(
                           AppStrings.change.tr,
                           style: TextStyle(
-                            color: Color(0xFF6CA34D),
+                            color: const Color(0xFF6CA34D),
                             fontSize: 16.sp,
                             fontWeight: FontWeight.w600,
                             decoration: TextDecoration.underline,
-                            decorationColor: Color(0xFF6CA34D),
+                            decorationColor: const Color(0xFF6CA34D),
                           ),
                         ),
                       ],

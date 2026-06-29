@@ -38,12 +38,19 @@ class WorkerHomeController extends GetxController {
   // Daily available time form (the recurring weekly pattern)
   final RxString startTime = '09:00 AM'.obs;
   final RxString endTime = '05:00 PM'.obs;
-  final RxList<String> selectedDaysOfWeek = <String>['Mon'].obs;
+  final RxList<String> selectedDaysOfWeek = <String>[].obs;
 
   static const List<String> weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   // Per-date slots from backend. key = normalized date, value = (slotLabel -> state)
+  // NOTE: only the BOOKED entries here are trusted for the UI. Availability is
+  // decided by the weekly pattern + the override sets below, never by a backend
+  // "available" flag (the backend returns this inconsistently per day).
   final RxMap<DateTime, Map<String, SlotState>> slotStates =
+      <DateTime, Map<String, SlotState>>{}.obs;
+
+  // Manual per-slot edits the user made on a specific date (fine control).
+  final RxMap<DateTime, Map<String, SlotState>> _customSlots =
       <DateTime, Map<String, SlotState>>{}.obs;
 
   // (Kept for backward compat — no longer drives the UI. Colours/summary are
@@ -117,18 +124,21 @@ class WorkerHomeController extends GetxController {
   }
 
   /// How many available slots a date has. Exceptions (slotStates) win;
-  /// otherwise fall back to the weekly pattern.
-  /// The single source of truth for what a slot's state is on a given date.
-  /// Priority: booked (backend) > forced override (user) > backend value >
-  /// weekly pattern.
+  /// The single source of truth for a slot's state on a date.
+  /// Priority: booking (backend) > manual per-slot edit > day-level override
+  /// (Available/Unavailable) > weekly pattern. A day NOT in the weekly pattern
+  /// is OFF — backend "available" flags are ignored on purpose.
   SlotState effectiveSlotState(DateTime date, String slot) {
     final norm = DateTime(date.year, date.month, date.day);
-    final backend = slotStates[norm]?[slot];
 
-    // A real booking can never be overridden.
-    if (backend == SlotState.booked) return SlotState.booked;
+    // 1. A real booking can never be overridden.
+    if (slotStates[norm]?[slot] == SlotState.booked) return SlotState.booked;
 
-    // User overrides win over everything else.
+    // 2. Manual single-slot edit wins next.
+    final custom = _customSlots[norm]?[slot];
+    if (custom != null) return custom;
+
+    // 3. Day-level override (Special Date buttons).
     if (_forcedUnavailable.contains(norm)) return SlotState.unavailable;
     if (_forcedAvailable.contains(norm)) {
       return _slotsInRange(startTime.value, endTime.value).contains(slot)
@@ -136,10 +146,7 @@ class WorkerHomeController extends GetxController {
           : SlotState.unavailable;
     }
 
-    // Explicit backend value (e.g. a single slot the user toggled).
-    if (backend != null) return backend;
-
-    // Default: follow the weekly pattern.
+    // 4. Default = weekly pattern. Unselected day => OFF.
     final dayName = weekDays[norm.weekday - 1];
     if (selectedDaysOfWeek.contains(dayName) &&
         _slotsInRange(startTime.value, endTime.value).contains(slot)) {
@@ -325,15 +332,12 @@ class WorkerHomeController extends GetxController {
       final dateStr = DateFormat('dd-MM-yyyy').format(normalized);
       final slots = await _availabilityRepo.getDateSlotList(dateStr);
 
+      // The backend returns every slot as UNAVAILABLE regardless of the weekly
+      // pattern, so we only trust it for real BOOKINGS. Availability is decided
+      // by the pattern + local overrides in effectiveSlotState().
       final map = <String, SlotState>{};
       for (final s in slots) {
-        if (s.isBooked) {
-          map[s.slot] = SlotState.booked;
-        } else if (s.isAvailable) {
-          map[s.slot] = SlotState.available;
-        } else {
-          map[s.slot] = SlotState.unavailable;
-        }
+        if (s.isBooked) map[s.slot] = SlotState.booked;
       }
       slotStates[normalized] = map;
       slotStates.refresh();
@@ -359,26 +363,20 @@ class WorkerHomeController extends GetxController {
   Future<void> toggleTimeSlot(String slot) async {
     final date = selectedDate.value;
     if (date == null) return;
+    final norm = DateTime(date.year, date.month, date.day);
 
-    final current = effectiveSlotState(date, slot);
-    if (current == SlotState.booked) return;
+    final current = effectiveSlotState(norm, slot);
+    if (current == SlotState.booked) return; // can't touch a booking
 
     final makeAvailable = current != SlotState.available;
 
-    // Materialise the whole day's current effective state, then drop the
-    // day-level force flags so this becomes a custom per-slot setup.
-    final map = <String, SlotState>{};
-    for (final s in allTimeSlots) {
-      map[s] = effectiveSlotState(date, s);
-    }
+    final map = Map<String, SlotState>.from(_customSlots[norm] ?? {});
     map[slot] = makeAvailable ? SlotState.available : SlotState.unavailable;
-    _forcedAvailable.remove(date);
-    _forcedUnavailable.remove(date);
-    slotStates[date] = map;
-    slotStates.refresh();
+    _customSlots[norm] = map;
+    _customSlots.refresh();
 
     try {
-      final dateStr = DateFormat('dd-MM-yyyy').format(date);
+      final dateStr = DateFormat('dd-MM-yyyy').format(norm);
       final parts = slot.split(' - ');
       await _availabilityRepo.setSlotException(dateStr, {
         'start_time': parts[0].trim(),
@@ -387,10 +385,7 @@ class WorkerHomeController extends GetxController {
       });
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
-      await loadSlotsForDate(date);
-    } catch (_) {
-      await loadSlotsForDate(date);
-    }
+    } catch (_) {}
   }
 
   /// Per-date EXCEPTION:
@@ -409,15 +404,22 @@ class WorkerHomeController extends GetxController {
       _forcedUnavailable.add(norm);
       _forcedAvailable.remove(norm);
     }
+    _customSlots.remove(norm); // a day-level decision resets per-slot edits
     _forcedAvailable.refresh();
     _forcedUnavailable.refresh();
+    _customSlots.refresh();
 
     try {
       final dateStr = DateFormat('dd-MM-yyyy').format(norm);
+      // Backend requires start_time AND end_time even for UNAVAILABLE
+      // ("Date, start time and end time are required."). Default to the
+      // daily working range when the caller doesn't pass explicit times.
+      final st = startTime ?? this.startTime.value;
+      final et = endTime ?? this.endTime.value;
       await _availabilityRepo.setSpecialDate(dateStr, {
         'date_status': isAvailable ? 'AVAILABLE' : 'UNAVAILABLE',
-        if (isAvailable && startTime != null) 'start_time': startTime,
-        if (isAvailable && endTime != null) 'end_time': endTime,
+        'start_time': st,
+        'end_time': et,
       });
       Get.snackbar(
         "Updated",

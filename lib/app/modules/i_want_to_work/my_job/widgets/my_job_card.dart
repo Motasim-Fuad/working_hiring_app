@@ -4,13 +4,15 @@ import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../data/models/order_model.dart';
-import '../../../../service/reviewed_orders.dart';
 import '../../../i_need_help/order/views/review_view.dart';
 import '../controllers/my_job_controller.dart';
 
 class MyJobCard extends StatelessWidget {
   final OrderModel job;
   final VoidCallback onTap;
+  final VoidCallback? onAccept;
+  final VoidCallback? onCounter;
+  final VoidCallback? onDecline;
   final VoidCallback? onStartWork;
   final VoidCallback? onCompleteWork;
   final VoidCallback? onCancel;
@@ -21,6 +23,9 @@ class MyJobCard extends StatelessWidget {
     super.key,
     required this.job,
     required this.onTap,
+    this.onAccept,
+    this.onCounter,
+    this.onDecline,
     this.onStartWork,
     this.onCompleteWork,
     this.onCancel,
@@ -30,6 +35,8 @@ class MyJobCard extends StatelessWidget {
 
   Color _getStatusColor() {
     switch (status) {
+      case 'PENDING':
+        return const Color(0xFFE5F0FF);
       case 'ACCEPT':
       case 'CONFIRM':
         return const Color(0xFFF3E5F5);
@@ -44,6 +51,8 @@ class MyJobCard extends StatelessWidget {
 
   Color _getStatusTextColor() {
     switch (status) {
+      case 'PENDING':
+        return const Color(0xFF007AFF);
       case 'ACCEPT':
       case 'CONFIRM':
         return const Color(0xFF8E24AA);
@@ -58,11 +67,13 @@ class MyJobCard extends StatelessWidget {
 
   String _getStatusText() {
     switch (status) {
+      case 'PENDING':
+        return 'New Request';
       case 'ACCEPT':
       case 'CONFIRM':
         return AppStrings.confirmed.tr;
       case 'IN_PROGRESS':
-        return "In Progress";
+        return 'In Progress';
       case 'COMPLETED':
         return AppStrings.completed.tr;
       default:
@@ -82,6 +93,7 @@ class MyJobCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // ── Header: title + status badge ──────────────────────────
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -89,49 +101,68 @@ class MyJobCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         job.title ?? '',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                      decoration: BoxDecoration(color: _getStatusColor(), borderRadius: BorderRadius.circular(20)),
-                      child: Text(_getStatusText(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _getStatusTextColor())),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: _getStatusColor(),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        _getStatusText(),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: _getStatusTextColor(),
+                        ),
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
+
+                // ── Category ──────────────────────────────────────────────
                 Row(
                   children: [
-                    const Icon(Icons.people_outline, size: 18, color: AppColors.textSecondary),
+                    const Icon(Icons.people_outline,
+                        size: 18, color: AppColors.textSecondary),
                     const SizedBox(width: 8),
-                    Text(job.categoryName ?? '', style: const TextStyle(fontSize: 14, color: AppColors.textPrimary)),
+                    Text(job.categoryName ?? '',
+                        style: const TextStyle(
+                            fontSize: 14, color: AppColors.textPrimary)),
                   ],
                 ),
                 const SizedBox(height: 10),
+
+                // ── Posted by (customer name from API) ────────────────────
                 Row(
                   children: [
-                    Text(AppStrings.postedBy.tr, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                    Text(AppStrings.postedBy.tr,
+                        style: const TextStyle(
+                            fontSize: 14, color: AppColors.textSecondary)),
                     const SizedBox(width: 4),
-                    // ✅ Show the real customer name when the backend provides it.
-                    // The provider orders API currently returns only the customer
-                    // id (e.g. "customer": 47) and no name, so we fall back to a
-                    // neutral label instead of a hard-coded fake name ("Nicolas").
                     Text(
                       _customerLabel(),
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                     const SizedBox(width: 4),
                     const Icon(Icons.verified, color: Colors.blue, size: 16),
                   ],
                 ),
                 const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Text("${AppStrings.distance.tr} ", style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
-                    Text('1.8 km', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
-                  ],
-                ),
-                const SizedBox(height: 12),
+
+                // ── Address + date/time + amount ──────────────────────────
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -141,21 +172,33 @@ class MyJobCard extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.location_on, size: 18, color: Colors.pinkAccent),
+                            const Icon(Icons.location_on,
+                                size: 18, color: Colors.pinkAccent),
                             const SizedBox(width: 8),
-                            Text(job.address ?? '', style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
+                            Text(job.address ?? '',
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    color: AppColors.textPrimary)),
                           ],
                         ),
                         const SizedBox(height: 10),
                         Row(
                           children: [
-                            const Icon(Icons.calendar_today_outlined, size: 16, color: Color(0xFF6CA34D)),
+                            const Icon(Icons.calendar_today_outlined,
+                                size: 16, color: Color(0xFF6CA34D)),
                             const SizedBox(width: 8),
-                            Text(job.workingDate ?? '', style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
+                            Text(job.workingDate ?? '',
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    color: AppColors.textPrimary)),
                             const SizedBox(width: 12),
-                            const Icon(Icons.access_time, size: 16, color: Color(0xFF6CA34D)),
+                            const Icon(Icons.access_time,
+                                size: 16, color: Color(0xFF6CA34D)),
                             const SizedBox(width: 6),
-                            Text(job.workingStartTime ?? '', style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
+                            Text(job.workingStartTime ?? '',
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    color: AppColors.textPrimary)),
                           ],
                         ),
                       ],
@@ -164,45 +207,173 @@ class MyJobCard extends StatelessWidget {
                       padding: const EdgeInsets.only(right: 8.0),
                       child: Text(
                         '\$${(job.amount ?? 0).toStringAsFixed(0)}',
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
                   ],
                 ),
-                if (status == 'PENDING' && onCancel != null) ...[
+
+                // ── Action buttons by status ───────────────────────────────
+
+                // PENDING → Accept + Counter + Decline
+                // Counter is hidden once provider has already countered once.
+                if (status == 'PENDING') ...[
                   const SizedBox(height: 16),
+                  // If provider already countered, show a waiting notice
+                  if (onCounter == null && onAccept != null) ...[
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 10),
+                      margin: const EdgeInsets.only(bottom: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.orange.shade50,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.orange.shade200),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.hourglass_top,
+                              size: 16, color: Colors.orange.shade700),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Counter sent — waiting for client response.',
+                              style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.orange.shade800,
+                                  fontWeight: FontWeight.w500),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  // Accept (full width, green)
+                  if (onAccept != null)
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: onAccept,
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          backgroundColor: const Color(0xFF6CA34D),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                          elevation: 0,
+                        ),
+                        child: const Text('Accept',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  // Decline + Counter (side by side)
+                  // Counter is null when provider already used it once
                   Row(
                     children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: onCancel ?? () {},
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            side: const BorderSide(color: Colors.redAccent),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                          child: const Text("Cancel", style: TextStyle(color: Colors.redAccent, fontSize: 16, fontWeight: FontWeight.bold)),
-                        ),
-                      ),
-                      if (onProposeTime != null) ...[
-                        const SizedBox(width: 12),
+                      if (onDecline != null)
                         Expanded(
-                          child: ElevatedButton(
-                            onPressed: onProposeTime,
-                            style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              backgroundColor: const Color(0xFF6CA34D),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                              elevation: 0,
+                          child: OutlinedButton(
+                            onPressed: onDecline,
+                            style: OutlinedButton.styleFrom(
+                              padding:
+                              const EdgeInsets.symmetric(vertical: 12),
+                              side: const BorderSide(color: Colors.redAccent),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12)),
                             ),
-                            child: const Text("Propose new time", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                            child: const Text('Decline',
+                                style: TextStyle(
+                                    color: Colors.redAccent,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold)),
+                          ),
+                        ),
+                      if (onCounter != null) ...[
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: onCounter,
+                            style: OutlinedButton.styleFrom(
+                              padding:
+                              const EdgeInsets.symmetric(vertical: 12),
+                              side: const BorderSide(
+                                  color: Color(0xFF6CA34D)),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12)),
+                            ),
+                            child: const Text('Counter',
+                                style: TextStyle(
+                                    color: Color(0xFF6CA34D),
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold)),
                           ),
                         ),
                       ],
                     ],
                   ),
                 ],
-                if (status == 'ACCEPT' || status == 'CONFIRM') ...[
+
+                // ACCEPT → provider accepted, client hasn't paid yet
+                // Show "Waiting for payment" — no Start Work yet
+                if (status == 'ACCEPT') ...[
+                  const SizedBox(height: 16),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.shade50,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.amber.shade200),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.hourglass_top,
+                            color: Colors.amber.shade800, size: 18),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Waiting for client payment',
+                          style: TextStyle(
+                              color: Colors.amber.shade900,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  // Cancel still allowed while waiting for payment
+                  if (onCancel != null)
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: onCancel,
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          side: const BorderSide(color: Colors.redAccent),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                        ),
+                        child: const Text('Cancel',
+                            style: TextStyle(
+                                color: Colors.redAccent,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                ],
+
+                // CONFIRM → client paid → Cancel + Start Work + Propose Time
+                if (status == 'CONFIRM') ...[
                   const SizedBox(height: 16),
                   Row(
                     children: [
@@ -211,11 +382,18 @@ class MyJobCard extends StatelessWidget {
                           child: OutlinedButton(
                             onPressed: onCancel,
                             style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              side: const BorderSide(color: Colors.redAccent),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              padding:
+                              const EdgeInsets.symmetric(vertical: 12),
+                              side:
+                              const BorderSide(color: Colors.redAccent),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12)),
                             ),
-                            child: const Text("Cancel", style: TextStyle(color: Colors.redAccent, fontSize: 16, fontWeight: FontWeight.bold)),
+                            child: const Text('Cancel',
+                                style: TextStyle(
+                                    color: Colors.redAccent,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold)),
                           ),
                         ),
                       if (onStartWork != null) ...[
@@ -224,12 +402,18 @@ class MyJobCard extends StatelessWidget {
                           child: ElevatedButton(
                             onPressed: onStartWork,
                             style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              padding:
+                              const EdgeInsets.symmetric(vertical: 12),
                               backgroundColor: const Color(0xFF6CA34D),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12)),
                               elevation: 0,
                             ),
-                            child: const Text("Start Work", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                            child: const Text('Start Work',
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold)),
                           ),
                         ),
                       ],
@@ -243,14 +427,22 @@ class MyJobCard extends StatelessWidget {
                         onPressed: onProposeTime,
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 12),
-                          side: const BorderSide(color: Color(0xFF6CA34D)),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          side:
+                          const BorderSide(color: Color(0xFF6CA34D)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
                         ),
-                        child: const Text("Propose new time", style: TextStyle(color: Color(0xFF6CA34D), fontSize: 16, fontWeight: FontWeight.bold)),
+                        child: const Text('Propose new time',
+                            style: TextStyle(
+                                color: Color(0xFF6CA34D),
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold)),
                       ),
                     ),
                   ],
                 ],
+
+                // IN_PROGRESS → Complete Work only
                 if (status == 'IN_PROGRESS' && onCompleteWork != null) ...[
                   const SizedBox(height: 16),
                   SizedBox(
@@ -260,13 +452,20 @@ class MyJobCard extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         backgroundColor: const Color(0xFF6CA34D),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                         elevation: 0,
                       ),
-                      child: const Text("Complete Work", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                      child: const Text('Complete Work',
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],
+
+                // COMPLETED → Feedback (API-driven)
                 if (status == 'COMPLETED') ...[
                   const SizedBox(height: 16),
                   _buildFeedbackButton(),
@@ -285,13 +484,9 @@ class MyJobCard extends StatelessWidget {
     return 'Customer';
   }
 
-  // ✅ One-shot feedback: once this order has been reviewed (tracked in
-  // ReviewedOrders, persisted to storage + confirmed by the backend's
-  // "already submitted" reply), show a disabled confirmation instead of the
-  // button. After returning from the review screen we reload the job list so
-  // the state updates immediately.
+  /// ✅ Feedback driven by API field `is_provider_review`.
   Widget _buildFeedbackButton() {
-    if (ReviewedOrders.has(job.id)) {
+    if (job.isProviderReview) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -305,19 +500,22 @@ class MyJobCard extends StatelessWidget {
             Icon(Icons.check_circle, color: Color(0xFF6CA34D), size: 18),
             SizedBox(width: 8),
             Text(
-              "Feedback submitted",
-              style: TextStyle(color: Color(0xFF6CA34D), fontSize: 15, fontWeight: FontWeight.w600),
+              'Feedback submitted',
+              style: TextStyle(
+                  color: Color(0xFF6CA34D),
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600),
             ),
           ],
         ),
       );
     }
+
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
         onPressed: () async {
           await Get.to(() => ReviewView(orderId: job.id));
-          // Refresh so the button flips to "submitted" right away.
           if (Get.isRegistered<MyJobController>()) {
             Get.find<MyJobController>().loadJobs();
           }
@@ -325,10 +523,15 @@ class MyJobCard extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           padding: const EdgeInsets.symmetric(vertical: 12),
           backgroundColor: const Color(0xFF6CA34D),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           elevation: 0,
         ),
-        child: Text(AppStrings.giveAFeedback.tr, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+        child: Text(
+          AppStrings.giveAFeedback.tr,
+          style: const TextStyle(
+              color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+        ),
       ),
     );
   }
