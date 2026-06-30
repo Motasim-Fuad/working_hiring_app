@@ -1,5 +1,5 @@
 // ================================================================
-// FILE: message_controller.dart (Complete)
+// FILE: message_controller.dart (Complete - Propose Time URL Bug Fixed)
 // ================================================================
 
 import 'dart:io';
@@ -10,10 +10,13 @@ import 'package:get/get.dart';
 import '../../../data/models/order_event.dart';
 import '../../../data/repositories/chat_repository.dart';
 import '../../../data/repositories/order_repository.dart';
+import '../../../data/repositories/availability_repository.dart';
+import '../../../data/models/availability_model.dart';
 import '../../../service/api_service.dart';
 import '../../../service/order_event_bus.dart';
 import '../../../service/reviewed_orders.dart';
 import '../../../service/websocket_service.dart';
+import '../../../service/notification_dispatcher.dart';
 import '../../main/controllers/main_controller.dart';
 import '../../../service/api_url.dart';
 
@@ -100,27 +103,14 @@ class MessageModel {
   String? proposedMessage;
   String? confirmationOtp;
 
-  /// ✅ NEW: how many ORDER_COUNTER rounds have happened on this order.
-  /// 0 = original request, 1 = provider countered once, 2 = client
-  /// countered back. The ChatView negotiation card reads this to decide
-  /// who may Accept / Counter / Decline (see chat_view.dart rules).
   int counterCount;
 
-  /// ✅ NEW: one-shot action guards. Once an action has been performed for
-  /// this order it must not be offered again. These are set optimistically
-  /// when the action succeeds, and re-derived from event history on reload
-  /// (hours/completion have their own events; feedback is session-tracked).
-  ///   hoursSet       → provider already set work hours → hide "Set Hours"
-  ///   workCompleted  → work finished via OTP → hide OTP entry, show "done"
-  ///   feedbackGiven  → client already rated → hide "Rate & Review"
   bool hoursSet;
   bool workCompleted;
   bool feedbackGiven;
 
-  /// True if this message is a temporary optimistic placeholder (id < 0)
   bool get isTemporary => id != null && id! < 0;
 
-  /// Creates a copy of this message with updated fields.
   MessageModel copyWith({
     int? id,
     String? text,
@@ -284,8 +274,12 @@ class MessageModel {
 class MessageController extends GetxController {
   final ChatRepository _chatRepo;
   final OrderRepository _orderRepo;
+  // ✅ NEW: replaces the old hand-rolled URL building in
+  // fetchAvailableSlots with the same proven repository MyJobController
+  // already uses successfully for "Propose New Time".
+  final AvailabilityRepository _availabilityRepo;
 
-  MessageController(this._chatRepo, this._orderRepo);
+  MessageController(this._chatRepo, this._orderRepo, this._availabilityRepo);
 
   // ─── State ──────────────────────────────────────────────────
 
@@ -320,6 +314,7 @@ class MessageController extends GetxController {
   @override
   void onClose() {
     disconnectFromChatRoom();
+    _notifyUnsub?.call();
     super.onClose();
   }
 
@@ -425,8 +420,6 @@ class MessageController extends GetxController {
     isLoadingRooms.value = false;
   }
 
-  /// ✅ NEW: count how many ORDER_COUNTER events exist for an order in the
-  /// raw API list, so the card can enforce the one-counter-each rule.
   int _countCountersForOrder(List<ChatMessageModel> msgs, int? orderId) {
     if (orderId == null) return 0;
     var count = 0;
@@ -484,7 +477,6 @@ class MessageController extends GetxController {
             chatMessageId: m.id,
             timestamp: m.createdAt ?? '',
           );
-          // attach how many counters this order has seen so far
           if (newMsg != null && newMsg.orderId != null) {
             newMsg.counterCount =
                 _countCountersForOrder(msgs, newMsg.orderId);
@@ -516,7 +508,12 @@ class MessageController extends GetxController {
 
         if (newMsg != null) {
           if (newMsg.orderId != null && newMsg.eventType != null) {
-            final key = '${newMsg.orderId}_${newMsg.eventType}';
+            final isMultiEvent =
+                newMsg.eventType == 'ORDER_CHANGE_REQUEST' ||
+                    newMsg.eventType == 'ORDER_HOUR_SET';
+            final key = isMultiEvent
+                ? '${newMsg.orderId}_${newMsg.eventType}_${newMsg.id ?? newMsg.time}'
+                : '${newMsg.orderId}_${newMsg.eventType}';
             if (existingKeys.contains(key)) {
               debugPrint('[MSG] Skipping duplicate event: orderId=${newMsg.orderId}, eventType=${newMsg.eventType}');
               continue;
@@ -542,8 +539,6 @@ class MessageController extends GetxController {
       }
     }
 
-    // ✅ Make sure EVERY card for an order carries the final counter count,
-    // even cards that were added in earlier loads.
     final counterByOrder = <int, int>{};
     for (final m in [...chat.messages, ...newMsgs]) {
       if (m.orderId != null) {
@@ -562,9 +557,6 @@ class MessageController extends GetxController {
       }
     }
 
-    // ✅ Re-derive one-shot guards from event history so a restart doesn't
-    // bring back the Set Hours / Complete buttons for work already done.
-    // (Feedback has no chat event, so it stays session-tracked.)
     final ordersWithHourSet = <int>{};
     final ordersCompleted = <int>{};
     for (final m in msgs) {
@@ -807,18 +799,9 @@ class MessageController extends GetxController {
     final orderId = event.order?.id;
     final eventType = event.eventType;
 
-    // ✅ COUNTER handling (turn-based, no double count).
-    // The person who sent the most recent counter is the one waiting; the
-    // OTHER person acts. We update the single offer card for this order in
-    // place: set the new price/message, flip senderRole to whoever sent this
-    // counter, and bump the count. We SKIP our own echoed counter because
-    // sendCounterOffer() already applied it optimistically — counting it
-    // again here is what made the sender wrongly see "Accept" on their own
-    // counter.
+    // Counter handling
     if (eventType == OrderEventType.orderCounter && orderId != null) {
       if (isMe) {
-        // My own counter coming back from the server — already applied
-        // optimistically. Just make sure the UI is fresh.
         chat.messages.refresh();
         return;
       }
@@ -829,7 +812,7 @@ class MessageController extends GetxController {
       );
       if (card != null) {
         card.counterCount += 1;
-        card.senderRole = senderRole; // the other party proposed
+        card.senderRole = senderRole;
         card.offerStatus = 'pending';
         if (event.reference?.proposedBudget != null) {
           card.proposedBudget = event.reference!.proposedBudget;
@@ -844,12 +827,12 @@ class MessageController extends GetxController {
             '(count=${card.counterCount}, sender=$senderRole)');
         return;
       }
-      // No existing card yet — fall through to build a fresh one below.
     }
 
-    if (orderId != null && eventType != null) {
-      // NOTE: counters are handled above; for everything else, one card per
-      // (order, eventType) is correct.
+    final isTimeOrHourEvent = eventType == OrderEventType.orderChangeRequest ||
+        eventType == OrderEventType.orderHourSet;
+
+    if (!isTimeOrHourEvent && orderId != null && eventType != null) {
       final exists = chat.messages.any((m) =>
       m.orderId == orderId && m.eventType == eventType);
       if (exists) {
@@ -857,7 +840,7 @@ class MessageController extends GetxController {
         chat.messages.refresh();
         return;
       }
-    } else {
+    } else if (!isTimeOrHourEvent) {
       final exists = chat.messages.any((m) {
         if (chatMessageId != null && m.id == chatMessageId) return true;
         if (m.time == timestamp) return true;
@@ -869,7 +852,7 @@ class MessageController extends GetxController {
       }
     }
 
-    if (event.isStatusTransition) {
+    if (!isTimeOrHourEvent && event.isStatusTransition) {
       if (orderId != null) {
         final existing = chat.messages.firstWhereOrNull(
               (m) => m.orderId == orderId &&
@@ -895,7 +878,6 @@ class MessageController extends GetxController {
       chatMessageId: chatMessageId,
       timestamp: timestamp,
     );
-    // carry the current counter count onto the freshly built card
     if (orderId != null) {
       final cnt = chat.messages
           .where((m) => m.orderId == orderId)
@@ -903,7 +885,7 @@ class MessageController extends GetxController {
       msg.counterCount = cnt;
     }
 
-    if (orderId != null) {
+    if (orderId != null && !isTimeOrHourEvent) {
       final tempMsg = chat.messages.firstWhereOrNull(
             (m) => m.isTemporary && m.orderId == orderId,
       );
@@ -944,11 +926,8 @@ class MessageController extends GetxController {
     final ws = _findWsService();
     if (ws == null) return;
 
-    // ✅ FIX: if we're already on this room AND the socket is live, do nothing.
-    // This stops the connect/disconnect storm caused by ChatView rebuilds.
     if (_activeRoomUuid == roomUuid && ws.isChatConnected.value) {
       debugPrint('[WS] Already connected to room $roomUuid — keeping socket');
-      // make sure the active chat reference is current
       _activeChatModel =
           chats.firstWhereOrNull((c) => c.roomUuid == roomUuid) ??
               _activeChatModel;
@@ -981,10 +960,24 @@ class MessageController extends GetxController {
 
   // ─── Notification Setup ────────────────────────────────────
 
+  VoidCallback? _notifyUnsub;
+
+  // ✅ FIX: previously this assigned directly to ws.onNotification,
+  // which is a SINGLE callback field on WebSocketService. Any other
+  // controller doing the same (e.g. OrderController, added later to
+  // surface provider "Propose New Time" requests on the order card)
+  // would silently overwrite this handler — or this one would
+  // overwrite that one, depending on init order. Either way, only one
+  // controller ever actually received notifications, with no error
+  // anywhere to explain why the other one looked "broken".
+  //
+  // Fix: route through NotificationDispatcher, which is the only thing
+  // that ever touches ws.onNotification directly, and fans the single
+  // incoming callback out to as many listeners as needed.
   void _setupWebSocketNotifications() {
     final ws = _findWsService();
     if (ws == null) return;
-    ws.onNotification = (data) {
+    _notifyUnsub = NotificationDispatcher.instance.addListener((data) {
       final notifyText = data['notify_text'] as String?;
       final entityType = (data['entity_type'] as String?)?.toLowerCase();
       final entityId = data['entity'];
@@ -1014,7 +1007,7 @@ class MessageController extends GetxController {
       if (entityType == null || entityType == 'message' || entityType == 'chat') {
         loadRooms();
       }
-    };
+    });
   }
 
   Future<void> _enrichAndEmitOrderEvent(int orderId) async {
@@ -1056,9 +1049,6 @@ class MessageController extends GetxController {
     }
   }
 
-
-  /// Turns a relative media path (e.g. "/media/chat/x.jpg") into a full URL.
-  /// Already-absolute URLs (order attachments) pass through unchanged.
   String _absoluteUrl(String? raw) {
     if (raw == null || raw.isEmpty) return '';
     if (raw.startsWith('http')) return raw;
@@ -1216,9 +1206,6 @@ class MessageController extends GetxController {
     }
   }
 
-  /// Loads the ORDER's attachment URLs (images/files) from order detail and
-  /// shows them on the offer card. The ORDER_CREATED chat event doesn't carry
-  /// attachments, so we fetch them once per card here.
   Future<void> loadOrderAttachments(MessageModel msg) async {
     final orderId = msg.orderId;
     if (orderId == null || msg.orderAttachments.isNotEmpty) return;
@@ -1241,7 +1228,6 @@ class MessageController extends GetxController {
       debugPrint('loadOrderAttachments failed for #$orderId: $e');
     }
   }
-
 
   OrderEventBus? _findBus() {
     if (Get.isRegistered<OrderEventBus>()) {
@@ -1285,7 +1271,7 @@ class MessageController extends GetxController {
     chat.messages.refresh();
   }
 
-  // ─── Order Actions (Accept, Counter, etc.) ────────────────
+  // ─── Order Actions ────────────────────────────────────────
 
   Future<void> onAcceptQuote(MessageModel quote, ChatModel chat) async {
     final orderId = quote.orderId;
@@ -1333,12 +1319,6 @@ class MessageController extends GetxController {
       } else {
         await _orderRepo.sendCounterOffer(orderId, newPrice, message);
       }
-      // ✅ optimistic: flip the turn to the OTHER party immediately.
-      // We set senderRole = me (I just proposed), bump the count once, and
-      // update the price/message. Because turn is derived from "who proposed
-      // last", my own buttons disappear right away and I see "Waiting".
-      // The server echo of MY counter is ignored in _handleEventFrame so the
-      // count is never doubled.
       for (final m in chat.messages) {
         if (m.orderId == orderId) {
           m.counterCount += 1;
@@ -1418,7 +1398,6 @@ class MessageController extends GetxController {
   Future<void> setWorkHour(int orderId, int hours, {String? message}) async {
     try {
       await _orderRepo.setWorkHour(orderId, hours, message: message);
-      // ✅ one-shot: hide the Set Hours button for this order from now on.
       _setOrderFlag(orderId, hoursSet: true);
       Get.snackbar(
         "Updated",
@@ -1433,8 +1412,6 @@ class MessageController extends GetxController {
     }
   }
 
-  /// Sets a one-shot action flag on every card of [orderId] across all chats,
-  /// so the corresponding button disappears everywhere it might be shown.
   void _setOrderFlag(
       int orderId, {
         bool? hoursSet,
@@ -1494,6 +1471,7 @@ class MessageController extends GetxController {
     }
   }
 
+  // ✅ respondToTimeChange - robust null checks, correct API routing
   Future<void> respondToTimeChange(
       MessageModel msg,
       ChatModel chat,
@@ -1501,13 +1479,19 @@ class MessageController extends GetxController {
       ) async {
     final orderId = msg.orderId;
     final requestId = msg.changesRequestId;
-    if (orderId == null || requestId == null) {
-      Get.snackbar('Error', 'Proposal reference missing.');
+
+    if (orderId == null) {
+      Get.snackbar('Error', 'Order reference missing.');
       return;
     }
+    if (requestId == null) {
+      Get.snackbar('Error', 'Request ID missing. Please refresh the chat.');
+      return;
+    }
+
     try {
-      final apiStatus =
-      action.toUpperCase() == 'ACCEPT' ? 'accept' : 'decline';
+      final apiStatus = action.toUpperCase() == 'ACCEPT' ? 'accept' : 'decline';
+
       if (_isProvider) {
         await _orderRepo.providerProposeNewTime(
           orderId,
@@ -1523,12 +1507,18 @@ class MessageController extends GetxController {
           status: apiStatus,
         );
       }
-      msg.offerStatus =
-      action.toUpperCase() == 'ACCEPT' ? 'accepted' : 'declined';
+
+      msg.offerStatus = action.toUpperCase() == 'ACCEPT' ? 'accepted' : 'declined';
       chat.messages.refresh();
+
       Get.snackbar(
-        'Submitted',
-        action == 'ACCEPT' ? 'Time change accepted.' : 'Time change declined.',
+        'Done',
+        action.toUpperCase() == 'ACCEPT'
+            ? 'Time change accepted.'
+            : 'Time change declined.',
+        backgroundColor: action.toUpperCase() == 'ACCEPT'
+            ? Colors.green.shade100
+            : Colors.orange.shade100,
       );
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
@@ -1537,18 +1527,127 @@ class MessageController extends GetxController {
     }
   }
 
+  // ✅ confirmHourChange - client confirms/declines provider's hour change
   Future<void> confirmHourChange(
       MessageModel msg,
       ChatModel chat,
       String action,
-      ) {
-    return respondToTimeChange(msg, chat, action);
+      ) async {
+    final orderId = msg.orderId;
+    final requestId = msg.changesRequestId;
+
+    if (orderId == null) {
+      Get.snackbar('Error', 'Order reference missing.');
+      return;
+    }
+    if (requestId == null) {
+      Get.snackbar('Error', 'Request ID missing. Please refresh the chat.');
+      return;
+    }
+
+    try {
+      final apiStatus = action.toUpperCase() == 'ACCEPT' ? 'accept' : 'decline';
+
+      await _orderRepo.customerProposeNewTime(
+        orderId,
+        action: 'update',
+        requestId: requestId,
+        status: apiStatus,
+      );
+
+      msg.offerStatus = action.toUpperCase() == 'ACCEPT' ? 'accepted' : 'declined';
+      chat.messages.refresh();
+
+      Get.snackbar(
+        'Done',
+        action.toUpperCase() == 'ACCEPT'
+            ? 'Hours confirmed.'
+            : 'Hours declined.',
+      );
+    } on ApiException catch (e) {
+      Get.snackbar('Error', e.message);
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to respond. Please try again.');
+    }
   }
 
-  Future<void> completeWorkWithOtp(int orderId, String otp) async {
+  // ✅ FIXED: now uses AvailabilityRepository.getDateSlotList() — the
+  // SAME proven method MyJobController already uses successfully for
+  // "Propose New Time". Previously this hand-built the URL manually
+  // (and had a double '/api/v1' bug at one point); routing through the
+  // shared repository means both ChatView and MyJobView's propose-time
+  // flows now hit the exact same, already-working code path.
+  Future<List<DateSlot>> fetchAvailableSlots(DateTime date) async {
+    try {
+      final all = await _availabilityRepo.getDateSlotList(
+        date,
+        profileType: 'provider',
+      );
+      return all.where((s) => s.isAvailable).toList();
+    } catch (e) {
+      debugPrint('[ProposeTime] fetchAvailableSlots error: $e');
+      return [];
+    }
+  }
+
+  // ✅ Provider proposes new time for a specific order — called from
+  // both MyJobView (CONFIRM card) and ChatView (Payment Completed
+  // card). Both callers pass the exact orderId bound to the card the
+  // button lives on. No ChatModel needed here anymore.
+  Future<void> proposeNewTimeFromOrder(
+      int orderId,
+      String date,
+      String time,
+      String message,
+      ) async {
+    if (!_isProvider) {
+      Get.snackbar('Error', 'Only providers can propose a new time.');
+      return;
+    }
+    try {
+      await _orderRepo.providerProposeNewTime(
+        orderId,
+        action: 'create',
+        date: date,
+        time: time,
+        message: message,
+      );
+      Get.snackbar(
+        'Sent',
+        'New time proposed to client.',
+        backgroundColor: Colors.green.shade100,
+        colorText: Colors.green.shade900,
+      );
+      // WebSocket will push ORDER_CHANGE_REQUEST event to chat automatically.
+    } on ApiException catch (e) {
+      final msg = e.message;
+      final isAvailabilityError = msg.toLowerCase().contains('unavailable') ||
+          msg.toLowerCase().contains('unavailasble');
+      Get.snackbar(
+        'Cannot Propose Time',
+        isAvailabilityError
+            ? 'Your availability is currently set to OFF.\nGo to Profile → turn ON your availability, then try again.'
+            : msg,
+        snackPosition: SnackPosition.TOP,
+        duration: const Duration(seconds: 7),
+        backgroundColor: Colors.orange.shade100,
+      );
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to propose new time. Please try again.');
+    }
+  }
+
+  // ✅ FIX: previously returned void, so the caller (_OtpEntry in
+  // chat_view.dart) had no way to know whether completion actually
+  // succeeded on the backend. The catch blocks below DID show an error
+  // snackbar on wrong OTP — but the OTP input field still cleared/closed
+  // itself regardless, because nothing in the UI was gated on success.
+  // Returning a bool lets the widget keep the input open, re-enable the
+  // button, and refuse to treat the job as complete unless the backend
+  // actually confirmed it.
+  Future<bool> completeWorkWithOtp(int orderId, String otp) async {
     try {
       await _orderRepo.completeWork(orderId, otp);
-      // ✅ one-shot: hide the OTP entry / Complete Work button now.
       _setOrderFlag(orderId, workCompleted: true);
       Get.snackbar(
         'Completed',
@@ -1556,27 +1655,36 @@ class MessageController extends GetxController {
         backgroundColor: Colors.green.shade100,
         colorText: Colors.green.shade900,
       );
+      return true;
     } on ApiException catch (e) {
-      Get.snackbar('Error', e.message);
+      // Backend returns 400 + status:false for a wrong OTP — this is
+      // exactly that case. Surface the real backend message (e.g.
+      // "Invalid OTP") rather than a generic one, and DO NOT mark the
+      // job complete.
+      Get.snackbar(
+        'Invalid Code',
+        e.message,
+        backgroundColor: Colors.red.shade100,
+        colorText: Colors.red.shade900,
+        duration: const Duration(seconds: 5),
+      );
+      return false;
     } catch (e) {
-      Get.snackbar('Error', 'Failed to complete. Please try again.');
+      Get.snackbar('Error', 'Failed to complete. Please try again.',
+          backgroundColor: Colors.red.shade100,
+          colorText: Colors.red.shade900);
+      return false;
     }
   }
 
   Future<void> submitFeedback(int orderId, int rating, String review) async {
     try {
-      // ✅ FIX: use the endpoint matching the current mode. The 404
-      // "No Order matches" in the log was the customer endpoint being
-      // called while in provider mode.
       if (_isProvider) {
         await _orderRepo.giveProviderFeedback(orderId, rating, review);
       } else {
         await _orderRepo.giveFeedback(orderId, rating, review);
       }
-      // ✅ one-shot: hide the Rate & Review button now.
       _setOrderFlag(orderId, feedbackGiven: true);
-      // ✅ sync with the Order / MyJob sections so their feedback button
-      // hides too.
       ReviewedOrders.mark(orderId);
       Get.snackbar('Thanks!', 'Your feedback has been submitted.');
     } on ApiException catch (e) {

@@ -17,6 +17,11 @@ class MyJobCard extends StatelessWidget {
   final VoidCallback? onCompleteWork;
   final VoidCallback? onCancel;
   final VoidCallback? onProposeTime;
+  // ✅ NEW: distinguishes "propose time hidden because already sent"
+  // from "propose time hidden for some other reason" (e.g. wrong
+  // status), so the card can show the right waiting-notice instead of
+  // just silently omitting the button.
+  final bool proposeTimeAlreadySent;
   final String status;
 
   const MyJobCard({
@@ -30,6 +35,7 @@ class MyJobCard extends StatelessWidget {
     this.onCompleteWork,
     this.onCancel,
     this.onProposeTime,
+    this.proposeTimeAlreadySent = false,
     required this.status,
   });
 
@@ -437,6 +443,37 @@ class MyJobCard extends StatelessWidget {
                                 color: Color(0xFF6CA34D),
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                  ] else if (proposeTimeAlreadySent) ...[
+                    // ✅ NEW: button hidden because a time-change request
+                    // is already pending for this order — show why,
+                    // instead of just silently removing the button.
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.purple.shade50,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.purple.shade200),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.schedule_outlined,
+                              size: 16, color: Colors.purple.shade700),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Time change proposed — waiting for client response.',
+                              style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.purple.shade800,
+                                  fontWeight: FontWeight.w500),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],

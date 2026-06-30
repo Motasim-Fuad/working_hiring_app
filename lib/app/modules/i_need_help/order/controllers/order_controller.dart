@@ -8,6 +8,7 @@ import '../../../../../app/data/models/order_event.dart';
 import '../../../../../app/service/api_service.dart';
 import '../../../../../app/service/order_event_bus.dart';
 import '../../../../../app/service/reviewed_orders.dart';
+import '../../../../../app/service/notification_dispatcher.dart';
 
 class OrderController extends GetxController {
   final OrderRepository _orderRepo;
@@ -17,6 +18,7 @@ class OrderController extends GetxController {
   final RxList<OrderModel> allOrders = <OrderModel>[].obs;
   final RxBool isLoading = false.obs;
   StreamSubscription<OrderEvent>? _busSub;
+  VoidCallback? _notifyUnsub;
 
   final Set<int> _orderIds = {};
 
@@ -27,6 +29,24 @@ class OrderController extends GetxController {
 
   /// ✅ Session-based client counter tracking.
   final Set<int> _clientCounterSentIds = {};
+
+  /// ✅ NEW: Tracks pending time-change requests pushed via WebSocket
+  /// (ORDER_CHANGE_REQUEST event), keyed by orderId. This is the
+  /// reliable source since the order list API doesn't always include
+  /// changes_requests. Cleared once the client responds (Accept/Decline).
+  final RxMap<int, ChangesRequestModel> _liveTimeChangeRequests =
+      <int, ChangesRequestModel>{}.obs;
+
+  /// Returns the active pending time-change request for an order, if any.
+  /// Checks the live WebSocket-driven map first, then falls back to the
+  /// API's changes_requests (when present).
+  ChangesRequestModel? pendingTimeChangeFor(int orderId) {
+    if (_liveTimeChangeRequests.containsKey(orderId)) {
+      return _liveTimeChangeRequests[orderId];
+    }
+    final order = allOrders.where((o) => o.id == orderId).firstOrNull;
+    return order?.pendingTimeChangeRequest;
+  }
 
   /// True if provider has countered this order.
   /// Checks: (1) real-time event bus Set, (2) API changes_requests
@@ -71,11 +91,28 @@ class OrderController extends GetxController {
     super.onInit();
     loadOrders();
     _subscribeToBus();
+
+    // ✅ Safe, non-clobbering notification listener.
+    // See notification_dispatcher.dart for why this exists: directly
+    // assigning ws.onNotification here would silently overwrite
+    // MessageController's chat-badge listener (or vice versa), since
+    // WebSocketService only supports ONE onNotification callback.
+    _notifyUnsub = NotificationDispatcher.instance.addListener((data) {
+      final entityType = (data['entity_type'] as String?)?.toLowerCase();
+      final entityId = data['entity'];
+      if (entityType == 'order' && entityId is int) {
+        // Pull fresh data for ALL orders. Cheap, and it's the only way
+        // to pick up a provider's new time-change request without
+        // already being inside the relevant chat room.
+        _reloadOrdersWithDedup();
+      }
+    });
   }
 
   @override
   void onClose() {
     _busSub?.cancel();
+    _notifyUnsub?.call();
     super.onClose();
   }
 
@@ -92,6 +129,34 @@ class OrderController extends GetxController {
         // In client mode, any incoming counter is from provider
         _providerCounteredIds.add(orderId);
         allOrders.refresh(); // trigger Obx rebuild right away
+      }
+
+      // ✅ NEW: Provider proposed a new time — surface Accept/Decline
+      // directly on the order card, keyed by the SAME orderId the event
+      // carries (this is what keeps the order id correct end-to-end).
+      // event.reference is an OrderChangesRequest (from order_event.dart),
+      // a different class than OrderModel's ChangesRequestModel — so we
+      // map the fields across rather than assuming they're the same type.
+      if (event.eventType == OrderEventType.orderChangeRequest) {
+        final ref = event.reference;
+        if (ref != null) {
+          final mapped = ChangesRequestModel(
+            id: ref.id ?? 0,
+            changesType: ref.changesType,
+            requestType: ref.changesType,
+            status: 'PENDING',
+            message: ref.message,
+            proposedDate: ref.proposedDate,
+            proposedTime: ref.proposedTime,
+            proposedBudget: ref.proposedBudget,
+            proposedHour: ref.proposedHour,
+            sender: event.sender,
+          );
+          if (mapped.isTimeChange) {
+            _liveTimeChangeRequests[orderId] = mapped;
+            allOrders.refresh();
+          }
+        }
       }
 
       _reloadOrdersWithDedup();
@@ -245,6 +310,42 @@ class OrderController extends GetxController {
       await _reloadOrdersWithDedup();
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
+    }
+  }
+
+  /// ✅ NEW: Client responds (Accept/Decline) to a provider's proposed
+  /// new time, directly from the order card. Uses the SAME orderId that
+  /// was attached to the order this card represents — no separate
+  /// screen, no risk of mismatched order ids.
+  Future<void> respondToTimeChange(int orderId, String action) async {
+    final req = pendingTimeChangeFor(orderId);
+    if (req == null || req.id == 0) {
+      Get.snackbar('Error', 'Request reference missing. Pull to refresh and try again.');
+      return;
+    }
+    try {
+      final apiStatus = action.toUpperCase() == 'ACCEPT' ? 'accept' : 'decline';
+      await _orderRepo.customerProposeNewTime(
+        orderId,
+        action: 'update',
+        requestId: req.id,
+        status: apiStatus,
+      );
+      _liveTimeChangeRequests.remove(orderId);
+      await _reloadOrdersWithDedup();
+      Get.snackbar(
+        'Done',
+        action.toUpperCase() == 'ACCEPT'
+            ? 'New time accepted.'
+            : 'New time declined.',
+        backgroundColor: action.toUpperCase() == 'ACCEPT'
+            ? Colors.green.shade100
+            : Colors.orange.shade100,
+      );
+    } on ApiException catch (e) {
+      Get.snackbar('Error', e.message);
+    } catch (_) {
+      Get.snackbar('Error', 'Failed to respond. Please try again.');
     }
   }
 }

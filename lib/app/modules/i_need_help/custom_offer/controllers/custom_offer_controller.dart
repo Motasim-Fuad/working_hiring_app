@@ -416,8 +416,15 @@ class CustomOfferController extends GetxController {
       // ─── 2. Create the chat room FIRST ───────────────────────
       final room = await _chatRepo.startChat(int.tryParse(workerID) ?? 0);
 
+      // ✅ FIX: MessageController now requires AvailabilityRepository as
+      // a third constructor argument (powers "Propose New Time" in
+      // ChatView, using the same repository pattern MyJobController
+      // already uses successfully). This controller already has
+      // _availabilityRepo injected, so we pass it straight through —
+      // no new dependency, just wiring the existing one to the right
+      // place.
       if (!Get.isRegistered<MessageController>()) {
-        Get.put(MessageController(_chatRepo, _orderRepo));
+        Get.put(MessageController(_chatRepo, _orderRepo, _availabilityRepo));
       }
       final msgCtrl = Get.find<MessageController>();
       await msgCtrl.loadRooms();

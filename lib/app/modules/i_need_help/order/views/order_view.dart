@@ -570,6 +570,101 @@ class OrderView extends GetView<OrderController> {
   }
 
   // ── Shared schedule + provider row ────────────────────────────────────────
+  // ── Time-change request banner (provider proposed a new time) ─────────────
+  // ✅ NEW: Shown directly on the order card (no separate screen). Reads
+  // the pending request via controller.pendingTimeChangeFor(order.id) so
+  // the orderId is always the one bound to THIS card — eliminates the
+  // wrong-order-id bug that happened when this lived in chat view.
+  Widget _buildTimeChangeBanner(OrderModel order) {
+    return Obx(() {
+      final req = controller.pendingTimeChangeFor(order.id);
+      if (req == null) return const SizedBox.shrink();
+
+      return Container(
+        margin: EdgeInsets.only(top: 12.h),
+        padding: EdgeInsets.all(14.w),
+        decoration: BoxDecoration(
+          color: Colors.purple.shade50,
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: Colors.purple.shade200),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.schedule_outlined,
+                    size: 18.sp, color: Colors.purple.shade700),
+                SizedBox(width: 8.w),
+                Text('Provider proposed a new time',
+                    style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.purple.shade900)),
+              ],
+            ),
+            SizedBox(height: 8.h),
+            if ((req.proposedDate ?? '').isNotEmpty)
+              Text('Date: ${req.proposedDate}',
+                  style: TextStyle(
+                      fontSize: 13.sp, color: Colors.purple.shade800)),
+            if ((req.proposedTime ?? '').isNotEmpty)
+              Text('Time: ${req.proposedTime}',
+                  style: TextStyle(
+                      fontSize: 13.sp, color: Colors.purple.shade800)),
+            if ((req.message ?? '').isNotEmpty) ...[
+              SizedBox(height: 4.h),
+              Text('Reason: ${req.message}',
+                  style: TextStyle(
+                      fontSize: 12.sp,
+                      color: Colors.purple.shade700,
+                      fontStyle: FontStyle.italic)),
+            ],
+            SizedBox(height: 12.h),
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () =>
+                        controller.respondToTimeChange(order.id, 'ACCEPT'),
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF6CA34D),
+                        padding: EdgeInsets.symmetric(vertical: 10.h),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10.r)),
+                        elevation: 0),
+                    child: Text('Accept',
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.bold)),
+                  ),
+                ),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () =>
+                        controller.respondToTimeChange(order.id, 'DECLINED'),
+                    style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(vertical: 10.h),
+                        side: const BorderSide(color: Colors.redAccent),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10.r))),
+                    child: Text('Decline',
+                        style: TextStyle(
+                            color: Colors.redAccent,
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.bold)),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    });
+  }
+
   Widget _buildScheduleRow(BuildContext context, OrderModel order) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -766,9 +861,9 @@ class OrderView extends GetView<OrderController> {
             ),
           ]
 
-          // CONFIRM → Cancel only
-          // (Propose new time is a PROVIDER action — not shown here)
+          // CONFIRM → Cancel + provider's time-change request if any
           else if (status == 'CONFIRM') ...[
+              _buildTimeChangeBanner(order),
               SizedBox(height: 16.h),
               SizedBox(
                 width: double.infinity,
@@ -839,8 +934,10 @@ class OrderView extends GetView<OrderController> {
                         fontWeight: FontWeight.bold)),
               ),
             )
-          // CONFIRM → Cancel only (no propose time for client)
-          else if (status == 'CONFIRM')
+          // CONFIRM → Cancel + provider's time-change request if any
+          else if (status == 'CONFIRM') ...[
+            _buildTimeChangeBanner(order),
+            SizedBox(height: 16.h),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton(
@@ -857,7 +954,8 @@ class OrderView extends GetView<OrderController> {
                         fontSize: 16.sp,
                         fontWeight: FontWeight.bold)),
               ),
-            )
+            ),
+          ]
           else
             const SizedBox.shrink(),
         ],

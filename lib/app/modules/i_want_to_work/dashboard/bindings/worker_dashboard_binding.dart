@@ -29,9 +29,17 @@ class WorkerDashboardBinding extends Bindings {
 
     Get.lazyPut<WorkerDashboardController>(() => WorkerDashboardController(), fenix: true);
     Get.lazyPut<WorkerHomeController>(() => WorkerHomeController(Get.find(), Get.find(), Get.find()), fenix: true);
-    Get.lazyPut<MyJobController>(() => MyJobController(Get.find()), fenix: true);
+    // ✅ FIX: MyJobController now takes (OrderRepository, AvailabilityRepository)
+    // — the second one powers "Propose New Time"'s real available-slot picker.
+    // AvailabilityRepository is already registered above, so Get.find() here
+    // resolves it the same way it does for WorkerHomeController.
+    Get.lazyPut<MyJobController>(() => MyJobController(Get.find(), Get.find()), fenix: true);
     Get.lazyPut<ChatRepository>(() => ChatRepository(Get.find()), fenix: true);
-    Get.lazyPut<MessageController>(() => MessageController(Get.find<ChatRepository>(), Get.find<OrderRepository>()), fenix: true);
+    // ✅ MessageController now also needs AvailabilityRepository, for
+    // "Propose New Time"'s real available-slot picker in ChatView
+    // (same repository MyJobController uses for its own slot picker).
+    // AvailabilityRepository is already registered above.
+    Get.lazyPut<MessageController>(() => MessageController(Get.find<ChatRepository>(), Get.find<OrderRepository>(), Get.find<AvailabilityRepository>()), fenix: true);
     Get.lazyPut<ProfileController>(() => ProfileController(Get.find()), fenix: true);
     Get.lazyPut<WorkerProfileController>(() => WorkerProfileController(Get.find()), fenix: true);
 

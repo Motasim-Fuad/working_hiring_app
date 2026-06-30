@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../data/repositories/chat_repository.dart';
 import '../../../data/repositories/order_repository.dart';
+import '../../../data/repositories/availability_repository.dart';
 import '../controllers/message_controller.dart';
 import 'chat_view.dart';
 
@@ -13,9 +14,17 @@ class MessageListView extends GetView<MessageController> {
   @override
   Widget build(BuildContext context) {
     if (!Get.isRegistered<MessageController>()) {
+      // ✅ FIX: MessageController now requires AvailabilityRepository as
+      // a third constructor argument, for "Propose New Time"'s real
+      // available-slot picker in ChatView (same repository
+      // MyJobController already uses successfully).
+      if (!Get.isRegistered<AvailabilityRepository>()) {
+        Get.put(AvailabilityRepository(Get.find()));
+      }
       Get.put(MessageController(
         Get.find<ChatRepository>(),
         Get.find<OrderRepository>(),
+        Get.find<AvailabilityRepository>(),
       ));
     }
 

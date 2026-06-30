@@ -5,6 +5,7 @@ import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../data/models/order_model.dart';
+import '../../../../data/models/availability_model.dart';
 import '../controllers/my_job_controller.dart';
 import '../widgets/my_job_card.dart';
 import 'job_otp_verification_view.dart';
@@ -133,10 +134,19 @@ class MyJobView extends GetView<MyJobController> {
                   ? () => _showCancelJobDialog(context, job)
                   : null,
 
-              // Propose Time: CONFIRM only
-              onProposeTime: status == 'CONFIRM'
+              // Propose Time: CONFIRM only, and only ONCE per order
+              // until the client responds (accept/decline) or the order
+              // leaves CONFIRM status. See MyJobController.hasProposedTime.
+              onProposeTime: (status == 'CONFIRM' &&
+                  !controller.hasProposedTime(job.id))
                   ? () => _showProposeNewTimeSheet(context, job)
                   : null,
+
+              // ✅ Tells the card WHY the button is hidden, so it can show
+              // the "waiting for client response" notice instead of just
+              // omitting the button silently.
+              proposeTimeAlreadySent:
+              status == 'CONFIRM' && controller.hasProposedTime(job.id),
             );
           },
         ),
@@ -383,10 +393,41 @@ class MyJobView extends GetView<MyJobController> {
   }
 
   // ── Propose new time sheet ──────────────────────────────────────────────
+  // ✅ REWRITTEN: previously this used a raw showTimePicker() that let the
+  // provider pick ANY time of day, with no relation to their actual
+  // availability — so submitting almost always hit the backend's
+  // "Provider unavailable" rejection. Now it mirrors the proven working
+  // flow from CustomOfferController: load the provider's real slots for
+  // the chosen date (via MyJobController.fetchAvailableSlots, which uses
+  // the same AvailabilityRepository.getDateSlotList() that already works
+  // correctly elsewhere in the app) and only let them pick from slots
+  // that are actually AVAILABLE.
   void _showProposeNewTimeSheet(BuildContext context, OrderModel job) {
-    TimeOfDay? selectedTime;
     DateTime? selectedDate;
+    DateSlot? selectedSlot;
     final descCtrl = TextEditingController();
+    final slots = <DateSlot>[].obs;
+    final isLoadingSlots = false.obs;
+    final slotsError = ''.obs;
+
+    Future<void> loadSlots(DateTime date) async {
+      isLoadingSlots.value = true;
+      slotsError.value = '';
+      slots.clear();
+      selectedSlot = null;
+      try {
+        final available = await controller.fetchAvailableSlots(date);
+        slots.assignAll(available);
+        if (slots.isEmpty) {
+          slotsError.value =
+          'No available slots on this date.\nPlease choose another date or update your availability in Profile.';
+        }
+      } catch (_) {
+        slotsError.value = 'Could not load slots. Please try again.';
+      } finally {
+        isLoadingSlots.value = false;
+      }
+    }
 
     showModalBottomSheet(
       context: context,
@@ -396,6 +437,8 @@ class MyJobView extends GetView<MyJobController> {
         return StatefulBuilder(
           builder: (BuildContext ctx2, StateSetter setState) {
             return Container(
+              constraints:
+              BoxConstraints(maxHeight: MediaQuery.of(ctx2).size.height * 0.85),
               padding: EdgeInsets.only(
                 bottom: MediaQuery.of(ctx2).viewInsets.bottom,
                 left: 20.w,
@@ -407,206 +450,274 @@ class MyJobView extends GetView<MyJobController> {
                 borderRadius:
                 BorderRadius.vertical(top: Radius.circular(20.r)),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Propose New Time',
-                      style: TextStyle(
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black)),
-                  SizedBox(height: 8.h),
-                  Text(
-                      'Suggest a new time for this order and provide a brief reason.',
-                      style: TextStyle(fontSize: 14.sp, color: Colors.grey)),
-                  SizedBox(height: 24.h),
-                  // Date picker
-                  Text('Select Date',
-                      style: TextStyle(
-                          fontSize: 14.sp, fontWeight: FontWeight.w600)),
-                  SizedBox(height: 8.h),
-                  InkWell(
-                    onTap: () async {
-                      final picked = await showDatePicker(
-                        context: ctx2,
-                        initialDate: selectedDate ?? DateTime.now(),
-                        firstDate: DateTime.now(),
-                        lastDate:
-                        DateTime.now().add(const Duration(days: 365)),
-                        builder: (c, child) => Theme(
-                          data: Theme.of(c).copyWith(
-                            colorScheme: const ColorScheme.light(
-                                primary: Color(0xFF6CA34D),
-                                onPrimary: Colors.white,
-                                onSurface: Colors.black),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Propose New Time',
+                        style: TextStyle(
+                            fontSize: 20.sp,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black)),
+                    SizedBox(height: 8.h),
+                    Text(
+                        'Select one of your available slots. The client will Accept or Decline.',
+                        style:
+                        TextStyle(fontSize: 14.sp, color: Colors.grey)),
+                    SizedBox(height: 24.h),
+
+                    // Date picker
+                    Text('Select Date',
+                        style: TextStyle(
+                            fontSize: 14.sp, fontWeight: FontWeight.w600)),
+                    SizedBox(height: 8.h),
+                    InkWell(
+                      onTap: () async {
+                        final picked = await showDatePicker(
+                          context: ctx2,
+                          initialDate: selectedDate ?? DateTime.now(),
+                          firstDate: DateTime.now(),
+                          lastDate:
+                          DateTime.now().add(const Duration(days: 365)),
+                          builder: (c, child) => Theme(
+                            data: Theme.of(c).copyWith(
+                              colorScheme: const ColorScheme.light(
+                                  primary: Color(0xFF6CA34D),
+                                  onPrimary: Colors.white,
+                                  onSurface: Colors.black),
+                            ),
+                            child: child!,
                           ),
-                          child: child!,
-                        ),
-                      );
-                      if (picked != null) {
-                        setState(() => selectedDate = picked);
-                      }
-                    },
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 16.w, vertical: 14.h),
-                      decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(12.r)),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            selectedDate != null
-                                ? '${selectedDate!.year}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}'
-                                : 'Tap to select date',
-                            style: TextStyle(
-                                fontSize: 16.sp,
-                                color: selectedDate != null
-                                    ? Colors.black
-                                    : Colors.grey),
-                          ),
-                          Icon(Icons.calendar_today,
-                              size: 18.sp,
-                              color: const Color(0xFF6CA34D)),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 20.h),
-                  // Time picker
-                  Text('Select Time',
-                      style: TextStyle(
-                          fontSize: 14.sp, fontWeight: FontWeight.w600)),
-                  SizedBox(height: 8.h),
-                  InkWell(
-                    onTap: () async {
-                      final t = await showTimePicker(
-                          context: ctx2, initialTime: TimeOfDay.now());
-                      if (t != null) setState(() => selectedTime = t);
-                    },
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 16.w, vertical: 14.h),
-                      decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(12.r)),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            selectedTime != null
-                                ? selectedTime!.format(ctx2)
-                                : 'Tap to select time',
-                            style: TextStyle(
-                                fontSize: 16.sp,
-                                color: selectedTime != null
-                                    ? Colors.black
-                                    : Colors.grey),
-                          ),
-                          const Icon(Icons.access_time,
-                              color: Color(0xFF6CA34D)),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 20.h),
-                  Text('Description / Reason',
-                      style: TextStyle(
-                          fontSize: 14.sp, fontWeight: FontWeight.w600)),
-                  SizedBox(height: 8.h),
-                  TextField(
-                    controller: descCtrl,
-                    maxLines: 4,
-                    decoration: InputDecoration(
-                      hintText: 'Enter your reason here...',
-                      hintStyle: const TextStyle(color: Colors.grey),
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                          borderSide:
-                          BorderSide(color: Colors.grey.shade300)),
-                      enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                          borderSide:
-                          BorderSide(color: Colors.grey.shade300)),
-                      focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                          borderSide: const BorderSide(
-                              color: Color(0xFF6CA34D), width: 1.5)),
-                    ),
-                  ),
-                  SizedBox(height: 32.h),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.pop(ctx2),
-                          style: OutlinedButton.styleFrom(
-                            padding: EdgeInsets.symmetric(vertical: 14.h),
-                            side: BorderSide(color: Colors.grey.shade300),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.r)),
-                          ),
-                          child: Text('Cancel',
+                        );
+                        if (picked != null) {
+                          setState(() => selectedDate = picked);
+                          await loadSlots(picked);
+                          setState(() {});
+                        }
+                      },
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 16.w, vertical: 14.h),
+                        decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey.shade300),
+                            borderRadius: BorderRadius.circular(12.r)),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              selectedDate != null
+                                  ? '${selectedDate!.year}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}'
+                                  : 'Tap to select a date',
                               style: TextStyle(
-                                  color: Colors.black87,
                                   fontSize: 16.sp,
-                                  fontWeight: FontWeight.bold)),
+                                  color: selectedDate != null
+                                      ? Colors.black
+                                      : Colors.grey),
+                            ),
+                            Icon(Icons.calendar_today,
+                                size: 18.sp,
+                                color: const Color(0xFF6CA34D)),
+                          ],
                         ),
                       ),
-                      SizedBox(width: 12.w),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () {
-                            if (selectedDate == null) {
-                              Get.snackbar('Error', 'Please select a date',
-                                  backgroundColor: Colors.redAccent,
-                                  colorText: Colors.white);
-                              return;
-                            }
-                            if (selectedTime == null) {
-                              Get.snackbar('Error', 'Please select a time',
-                                  backgroundColor: Colors.redAccent,
-                                  colorText: Colors.white);
-                              return;
-                            }
-                            if (descCtrl.text.trim().isEmpty) {
-                              Get.snackbar(
-                                  'Error', 'Please provide a description',
-                                  backgroundColor: Colors.redAccent,
-                                  colorText: Colors.white);
-                              return;
-                            }
-                            final dateStr =
-                                '${selectedDate!.year}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}';
-                            final t = selectedTime!;
-                            final h12 =
-                            t.hourOfPeriod == 0 ? 12 : t.hourOfPeriod;
-                            final timeStr =
-                                '${h12.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')} ${t.period == DayPeriod.am ? 'AM' : 'PM'}';
-                            Navigator.pop(ctx2);
-                            controller.proposeNewTime(
-                                job.id, dateStr, timeStr, descCtrl.text.trim());
-                          },
-                          style: ElevatedButton.styleFrom(
-                            padding: EdgeInsets.symmetric(vertical: 14.h),
-                            backgroundColor: const Color(0xFF6CA34D),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.r)),
-                            elevation: 0,
-                          ),
-                          child: Text('Submit',
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.bold)),
-                        ),
-                      ),
+                    ),
+                    SizedBox(height: 20.h),
+
+                    // Available time slots
+                    if (selectedDate != null) ...[
+                      Text('Available Time Slots',
+                          style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w600)),
+                      SizedBox(height: 8.h),
+                      Obx(() {
+                        if (isLoadingSlots.value) {
+                          return Center(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(vertical: 20.h),
+                              child: const CircularProgressIndicator(
+                                  color: Color(0xFF6CA34D)),
+                            ),
+                          );
+                        }
+                        if (slotsError.value.isNotEmpty) {
+                          return Container(
+                            padding: EdgeInsets.all(12.w),
+                            decoration: BoxDecoration(
+                              color: Colors.orange.shade50,
+                              borderRadius: BorderRadius.circular(10.r),
+                              border:
+                              Border.all(color: Colors.orange.shade200),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(Icons.info_outline,
+                                    color: Colors.orange.shade700,
+                                    size: 18.sp),
+                                SizedBox(width: 8.w),
+                                Expanded(
+                                  child: Text(slotsError.value,
+                                      style: TextStyle(
+                                          fontSize: 13.sp,
+                                          color: Colors.orange.shade800)),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                        if (slots.isEmpty) return const SizedBox.shrink();
+
+                        return Wrap(
+                          spacing: 8.w,
+                          runSpacing: 8.h,
+                          children: slots.map((s) {
+                            final isSelected =
+                                selectedSlot?.slot == s.slot;
+                            return GestureDetector(
+                              onTap: () {
+                                setState(() => selectedSlot = s);
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 14.w, vertical: 10.h),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? const Color(0xFF6CA34D)
+                                      : Colors.grey.shade100,
+                                  borderRadius: BorderRadius.circular(10.r),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? const Color(0xFF6CA34D)
+                                        : Colors.grey.shade300,
+                                    width: isSelected ? 1.5 : 1,
+                                  ),
+                                ),
+                                child: Text(
+                                  s.slot,
+                                  style: TextStyle(
+                                    fontSize: 13.sp,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w600
+                                        : FontWeight.normal,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : Colors.black87,
+                                  ),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        );
+                      }),
+                      SizedBox(height: 16.h),
                     ],
-                  ),
-                  SizedBox(height: 24.h),
-                ],
+
+                    Text('Description / Reason',
+                        style: TextStyle(
+                            fontSize: 14.sp, fontWeight: FontWeight.w600)),
+                    SizedBox(height: 8.h),
+                    TextField(
+                      controller: descCtrl,
+                      maxLines: 3,
+                      decoration: InputDecoration(
+                        hintText: 'Enter your reason here...',
+                        hintStyle: const TextStyle(color: Colors.grey),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12.r),
+                            borderSide:
+                            BorderSide(color: Colors.grey.shade300)),
+                        enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12.r),
+                            borderSide:
+                            BorderSide(color: Colors.grey.shade300)),
+                        focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12.r),
+                            borderSide: const BorderSide(
+                                color: Color(0xFF6CA34D), width: 1.5)),
+                      ),
+                    ),
+                    SizedBox(height: 32.h),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.pop(ctx2),
+                            style: OutlinedButton.styleFrom(
+                              padding:
+                              EdgeInsets.symmetric(vertical: 14.h),
+                              side:
+                              BorderSide(color: Colors.grey.shade300),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius:
+                                  BorderRadius.circular(12.r)),
+                            ),
+                            child: Text('Cancel',
+                                style: TextStyle(
+                                    color: Colors.black87,
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.bold)),
+                          ),
+                        ),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              if (selectedDate == null) {
+                                Get.snackbar(
+                                    'Missing', 'Please select a date',
+                                    backgroundColor: Colors.redAccent,
+                                    colorText: Colors.white);
+                                return;
+                              }
+                              if (selectedSlot == null) {
+                                Get.snackbar('Missing',
+                                    'Please select an available time slot',
+                                    backgroundColor: Colors.redAccent,
+                                    colorText: Colors.white);
+                                return;
+                              }
+                              if (descCtrl.text.trim().isEmpty) {
+                                Get.snackbar('Missing',
+                                    'Please provide a description',
+                                    backgroundColor: Colors.redAccent,
+                                    colorText: Colors.white);
+                                return;
+                              }
+                              final dateStr =
+                                  '${selectedDate!.year}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}';
+                              // ✅ This is now a REAL available slot's
+                              // start time, taken from the slot object
+                              // the provider actually tapped — not a
+                              // freely-typed clock value.
+                              final startTime =
+                              selectedSlot!.slot.split('-').first.trim();
+                              Navigator.pop(ctx2);
+                              controller.proposeNewTime(job.id, dateStr,
+                                  startTime, descCtrl.text.trim());
+                            },
+                            style: ElevatedButton.styleFrom(
+                              padding:
+                              EdgeInsets.symmetric(vertical: 14.h),
+                              backgroundColor: const Color(0xFF6CA34D),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius:
+                                  BorderRadius.circular(12.r)),
+                              elevation: 0,
+                            ),
+                            child: Text('Submit',
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.bold)),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 24.h),
+                  ],
+                ),
               ),
             );
           },

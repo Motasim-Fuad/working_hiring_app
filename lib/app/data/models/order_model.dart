@@ -46,6 +46,22 @@ class ChangesRequestModel {
     final t = (changesType ?? requestType ?? '').toUpperCase();
     return t == 'COUNTER';
   }
+
+  /// ✅ True if this change request is a time/date proposal from provider.
+  /// Matches TIME, DATE, TIME_AND_DATE, or generic TIME_CHANGE type values.
+  bool get isTimeChange {
+    final t = (changesType ?? requestType ?? '').toUpperCase();
+    return t == 'TIME' ||
+        t == 'DATE' ||
+        t == 'TIME_AND_DATE' ||
+        t == 'TIME_CHANGE';
+  }
+
+  /// True if this change request is still awaiting a response.
+  bool get isPending {
+    final s = (status ?? '').toUpperCase();
+    return s.isEmpty || s == 'PENDING';
+  }
 }
 
 class OrderModel {
@@ -135,6 +151,21 @@ class OrderModel {
     // Fallback: any counter exists → provider already countered
     // (safe assumption since in MyJobView we only care about provider side)
     return counters.isNotEmpty;
+  }
+
+  /// ✅ NEW: the most recent PENDING time-change request on this order,
+  /// if any. Used by the client's order card to show Accept/Decline for
+  /// a provider's "Propose New Time" request, right on the order card
+  /// itself (no separate screen).
+  ChangesRequestModel? get pendingTimeChangeRequest {
+    if (changesRequests == null) return null;
+    final pending = changesRequests!
+        .where((r) => r.isTimeChange && r.isPending)
+        .toList();
+    if (pending.isEmpty) return null;
+    // Most recently created one (highest id) wins if multiple exist.
+    pending.sort((a, b) => b.id.compareTo(a.id));
+    return pending.first;
   }
 
   factory OrderModel.fromJson(Map<String, dynamic> json) {

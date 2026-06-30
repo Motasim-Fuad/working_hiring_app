@@ -9,6 +9,7 @@ import '../controllers/helper_list_controller.dart';
 import '../../../message/views/chat_view.dart';
 import '../../../message/controllers/message_controller.dart';
 import '../../custom_offer/views/custom_offer_view.dart';
+import '../../../../data/repositories/availability_repository.dart';
 
 class HelperListView extends StatefulWidget {
   const HelperListView({super.key});
@@ -45,12 +46,56 @@ class _HelperListViewState extends State<HelperListView> {
   /// existing chat if there is one (no duplicates), then open ChatView. The
   /// roomUuid is what makes ChatView connect to the WebSocket and actually
   /// send messages.
+  // Future<void> _openChat(helper) async {
+  //   try {
+  //     if (!Get.isRegistered<MessageController>()) {
+  //       Get.put(MessageController(
+  //         Get.find<ChatRepository>(),
+  //         Get.find<OrderRepository>(),
+  //       ));
+  //     }
+  //     final msgCtrl = Get.find<MessageController>();
+  //
+  //     // 1) Create (or fetch existing) room on the backend.
+  //     final room = await Get.find<ChatRepository>().startChat(helper.id);
+  //
+  //     // 2) Load existing rooms, then reuse the chat if it already exists.
+  //     await msgCtrl.loadRooms();
+  //     ChatModel chat;
+  //     try {
+  //       chat = msgCtrl.chats.firstWhere((c) => c.roomUuid == room.uuid);
+  //     } catch (_) {
+  //       chat = ChatModel(
+  //         name: helper.name,
+  //         avatar: helper.avatarUrl,
+  //         lastMessage: '',
+  //         timeAgo: 'Just now',
+  //         roomUuid: room.uuid,
+  //         roomId: room.id,
+  //       );
+  //       msgCtrl.chats.add(chat);
+  //     }
+  //
+  //     // 3) Open the chat — roomUuid present → WebSocket connects → messages send.
+  //     Get.to(() => ChatView(chat: chat));
+  //   } catch (e) {
+  //     Get.snackbar('Error', 'Could not start chat. Please try again.');
+  //   }
+  // }
   Future<void> _openChat(helper) async {
     try {
       if (!Get.isRegistered<MessageController>()) {
+        // ✅ FIX: MessageController now requires AvailabilityRepository
+        // as a third constructor argument, for "Propose New Time"'s
+        // real available-slot picker in ChatView (same repository
+        // MyJobController already uses successfully).
+        if (!Get.isRegistered<AvailabilityRepository>()) {
+          Get.put(AvailabilityRepository(Get.find()));
+        }
         Get.put(MessageController(
           Get.find<ChatRepository>(),
           Get.find<OrderRepository>(),
+          Get.find<AvailabilityRepository>(),
         ));
       }
       final msgCtrl = Get.find<MessageController>();
@@ -81,6 +126,8 @@ class _HelperListViewState extends State<HelperListView> {
       Get.snackbar('Error', 'Could not start chat. Please try again.');
     }
   }
+
+
 
   @override
   Widget build(BuildContext context) {
