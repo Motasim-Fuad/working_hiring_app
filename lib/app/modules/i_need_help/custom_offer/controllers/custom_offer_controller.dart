@@ -1,6 +1,6 @@
 // ================================================================
 // FILE: custom_offer_controller.dart
-//   - sends real lat/lng
+//   - enforces minimum budget = hourlyRate × workingHour
 //   - supports image + PDF attachments (multipart)
 // ================================================================
 
@@ -46,7 +46,7 @@ class CustomOfferController extends GetxController {
   String workerAvatar = '';
   String categoryID = '';
 
-  // ✅ NEW: from helper detail — used to enforce minimum hours + auto price.
+  // From helper detail – used to enforce minimum hours + auto price.
   int minBookingHours = 1;
   double hourlyRate = 0.0;
 
@@ -54,7 +54,7 @@ class CustomOfferController extends GetxController {
   final taskTitleController = TextEditingController();
   final addressController = TextEditingController();
   final detailsController = TextEditingController();
-  final budgetController = TextEditingController(text: "50");
+  final budgetController = TextEditingController();
 
   // Observable Options
   final RxString selectedCategory = ''.obs;
@@ -62,42 +62,45 @@ class CustomOfferController extends GetxController {
   final Rx<DateTime?> selectedDate = Rx<DateTime?>(null);
   final Rx<TimeOfDay?> selectedTime = Rx<TimeOfDay?>(null);
 
-  // ✅ NEW: availability slots for the selected date (only AVAILABLE shown).
+  // Availability slots for the selected date (only AVAILABLE shown)
   final RxList<DateSlot> availableSlots = <DateSlot>[].obs;
   final Rx<DateSlot?> selectedSlot = Rx<DateSlot?>(null);
   final RxBool isLoadingSlots = false.obs;
-  // ✅ Hours-wise availability check result for the chosen start + hours.
   final Rx<HourSlotCheck?> slotCheck = Rx<HourSlotCheck?>(null);
   final RxBool isCheckingSlot = false.obs;
-  final RxDouble budget = 50.0.obs;
-  final RxInt workingHour = 1.obs;
-  final RxList<String> photos = <String>[].obs;
 
-  // selected location coordinates
+  // Budget and hours
+  final RxDouble budget = 0.0.obs;
+  final RxInt workingHour = 1.obs;
+
+  // Location
   final RxDouble selectedLat = 0.0.obs;
   final RxDouble selectedLng = 0.0.obs;
 
-  // ✅ NEW: attachments (images and/or PDFs) sent with the order as multipart.
+  // Attachments
   final RxList<File> attachments = <File>[].obs;
   final ImagePicker _picker = ImagePicker();
   static const int _maxFiles = 5;
   static const int _maxFileMb = 25;
   final RxBool isSending = false.obs;
 
-  // Category picker
+  // Categories
   final RxList<CategoryModel> categories = <CategoryModel>[].obs;
   final Rx<CategoryModel?> selectedCategoryModel = Rx<CategoryModel?>(null);
 
-  final RxList<String> subCategories = [
-    'Furniture Assembly',
-    'TV Mounting',
-    'Wall Hanging',
-    'General Repairs'
-  ].obs;
+  // ─── Minimum budget ──────────────────────────────────────────
+
+  /// Minimum allowed budget = hourlyRate × workingHour (0 if no rate).
+  /// Explicitly returns a double (converts from num if needed).
+  double get minBudget => (hourlyRate * workingHour.value).clamp(0, double.infinity).toDouble();
+
+  // ─── Lifecycle ──────────────────────────────────────────────
 
   @override
   void onInit() {
     super.onInit();
+
+    // Read arguments
     if (Get.arguments != null) {
       workerID = Get.arguments['workerID'] ?? '';
       workerName = Get.arguments['workerName'] ?? 'Unknown Worker';
@@ -105,31 +108,42 @@ class CustomOfferController extends GetxController {
       categoryID = Get.arguments['categoryID'] ?? '';
       selectedCategory.value = categoryID;
 
-      // ✅ minimum booking hours + hourly rate from helper detail
       minBookingHours = (Get.arguments['minBookingHours'] as num?)?.toInt() ?? 1;
       if (minBookingHours < 1) minBookingHours = 1;
       hourlyRate = (Get.arguments['hourlyRate'] as num?)?.toDouble() ?? 0.0;
 
-      // Start at the minimum allowed hours and pre-fill the budget with the
-      // computed total (rate × hours) so the proposal starts sensibly.
+      // Start at minimum hours and set budget to the mandatory minimum
       workingHour.value = minBookingHours;
       if (hourlyRate > 0) {
-        final initial = hourlyRate * minBookingHours;
+        final initial = minBudget;   // already a double
         budget.value = initial;
         budgetController.text = initial.toInt().toString();
+      } else {
+        budgetController.text = '0';
       }
     }
 
+    // Budget text field listener: clamp to minBudget
     budgetController.addListener(() {
       final val = double.tryParse(budgetController.text);
       if (val != null && val != budget.value) {
-        budget.value = val.clamp(0, 500);
+        final min = minBudget;
+        final clamped = val.clamp(min, 500).toDouble();   // convert to double
+        if (clamped != val) {
+          budgetController.text = clamped.toInt().toString();
+          budgetController.selection = TextSelection.fromPosition(
+            TextPosition(offset: budgetController.text.length),
+          );
+        }
+        budget.value = clamped;
       }
     });
 
     _loadCategories();
     _loadUserLocation();
   }
+
+  // ─── Data loading ────────────────────────────────────────────
 
   Future<void> _loadCategories() async {
     try {
@@ -172,35 +186,30 @@ class CustomOfferController extends GetxController {
     }
   }
 
+  // ─── Budget and Hours ────────────────────────────────────────
+
   void updateBudget(double value) {
-    budget.value = value;
-    budgetController.text = value.toInt().toString();
+    final min = minBudget;
+    final clamped = value.clamp(min, 500).toDouble();   // convert to double
+    budget.value = clamped;
+    budgetController.text = clamped.toInt().toString();
   }
 
-  // ─── Working hours (respects the provider's minimum) ────────
-
-  /// Selectable hours: from the minimum up to minimum + 9 (10 choices).
   List<int> get hoursOptions =>
       List<int>.generate(10, (i) => minBookingHours + i);
 
-  /// Estimated total for the current hours at the provider's hourly rate.
   double get estimatedTotal => hourlyRate * workingHour.value;
 
-  /// Client picked a number of hours (never below the minimum). The
-  /// "Optional Budget" is refreshed to rate × hours; the client can still
-  /// adjust it afterwards since it's their proposal.
   void selectHours(int hours) {
     workingHour.value = hours < minBookingHours ? minBookingHours : hours;
     if (hourlyRate > 0) {
-      updateBudget(hourlyRate * workingHour.value);
+      updateBudget(minBudget); // reset to the new minimum
     }
     _verifyHourSlot();
   }
 
-  // ─── Availability (date → available time slots) ─────────────
+  // ─── Availability ────────────────────────────────────────────
 
-  /// Call when the client picks a date. Resets any chosen time and fetches
-  /// the provider's slots for that date.
   Future<void> onDateSelected(DateTime date) async {
     selectedDate.value = date;
     selectedTime.value = null;
@@ -215,9 +224,6 @@ class CustomOfferController extends GetxController {
     if (pid == 0) return;
     isLoadingSlots.value = true;
     try {
-      // Existing repo + new method: a SPECIFIC helper's slots for this date.
-      // It formats DD-MM-YYYY internally and returns the day's slots; we keep
-      // only the available ones.
       final all = await _availabilityRepo.getHelperDateSlots(
         pid,
         date,
@@ -238,18 +244,13 @@ class CustomOfferController extends GetxController {
     }
   }
 
-  /// Client picked one of the available slots.
   void selectSlot(DateSlot slot) {
     selectedSlot.value = slot;
-    // DateSlot has no startTime field — derive it from the slot label,
-    // e.g. "09:00 AM - 10:00 AM" → "09:00 AM".
     final start = slot.slot.split('-').first.trim();
     selectedTime.value = _parseTime12(start);
     _verifyHourSlot();
   }
 
-  /// When BOTH a start slot and hours are chosen, ask the backend whether
-  /// that block is free: GET .../?working_hour=H&start_time=09:00 AM
   Future<void> _verifyHourSlot() async {
     final slot = selectedSlot.value;
     final date = selectedDate.value;
@@ -258,7 +259,7 @@ class CustomOfferController extends GetxController {
       slotCheck.value = null;
       return;
     }
-    final start = slot.slot.split('-').first.trim(); // "12:00 PM"
+    final start = slot.slot.split('-').first.trim();
     isCheckingSlot.value = true;
     slotCheck.value = null;
     try {
@@ -277,9 +278,6 @@ class CustomOfferController extends GetxController {
     }
   }
 
-
-  /// Parse "09:00 AM" → TimeOfDay so the payload's working_start_time
-  /// (HH:mm) stays correct.
   TimeOfDay? _parseTime12(String s) {
     try {
       final dt = DateFormat('hh:mm a').parse(s.trim());
@@ -294,7 +292,7 @@ class CustomOfferController extends GetxController {
     Get.back();
   }
 
-  // ─── Attachments ────────────────────────────────────────────
+  // ─── Attachments ─────────────────────────────────────────────
 
   Future<void> pickImageFromGallery() async {
     try {
@@ -355,11 +353,12 @@ class CustomOfferController extends GetxController {
 
   String fileName(File f) => f.path.split('/').last;
 
-  // ─── Send ───────────────────────────────────────────────────
+  // ─── Send Offer ──────────────────────────────────────────────
 
   Future<void> onSendOffer() async {
     if (isSending.value) return;
 
+    // Validations
     if (taskTitleController.text.isEmpty) {
       Get.snackbar("Error", "Please fill out the task title", colorText: Colors.red);
       return;
@@ -374,7 +373,17 @@ class CustomOfferController extends GetxController {
       return;
     }
 
-    // ✅ If a time slot is chosen, it must pass the hours-wise availability check.
+    // Enforce minimum budget
+    if (budget.value < minBudget) {
+      Get.snackbar(
+        "Budget too low",
+        "Minimum budget for ${workingHour.value} hour(s) is \$${minBudget.toStringAsFixed(0)}",
+        colorText: Colors.red,
+      );
+      return;
+    }
+
+    // Slot availability check
     if (selectedSlot.value != null) {
       final check = slotCheck.value;
       if (check == null || !check.isAvailable) {
@@ -390,7 +399,7 @@ class CustomOfferController extends GetxController {
 
     isSending.value = true;
     try {
-      // ─── 1. Build the payload ────────────────────────────────
+      // Build payload
       final payload = <String, dynamic>{
         'title': taskTitleController.text.trim(),
         'description': detailsController.text.trim(),
@@ -413,23 +422,16 @@ class CustomOfferController extends GetxController {
         '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
       }
 
-      // ─── 2. Create the chat room FIRST ───────────────────────
+      // Create chat room
       final room = await _chatRepo.startChat(int.tryParse(workerID) ?? 0);
 
-      // ✅ FIX: MessageController now requires AvailabilityRepository as
-      // a third constructor argument (powers "Propose New Time" in
-      // ChatView, using the same repository pattern MyJobController
-      // already uses successfully). This controller already has
-      // _availabilityRepo injected, so we pass it straight through —
-      // no new dependency, just wiring the existing one to the right
-      // place.
       if (!Get.isRegistered<MessageController>()) {
         Get.put(MessageController(_chatRepo, _orderRepo, _availabilityRepo));
       }
       final msgCtrl = Get.find<MessageController>();
       await msgCtrl.loadRooms();
 
-      // ─── 3. Create the order (with attachments if any) ───────
+      // Create order with attachments
       final created = await _orderRepo.createOrder(
         payload,
         attachments: attachments.isEmpty ? null : attachments.toList(),
@@ -453,7 +455,7 @@ class CustomOfferController extends GetxController {
         ));
       }
 
-      // ─── 4. Find or create the chat ──────────────────────────
+      // Find or create chat
       ChatModel chat;
       try {
         chat = msgCtrl.chats.firstWhere((c) => c.roomUuid == room.uuid);
@@ -469,7 +471,7 @@ class CustomOfferController extends GetxController {
         msgCtrl.chats.add(chat);
       }
 
-      // ─── 5. Add the offer card locally with the order id ─────
+      // Add offer card
       final tempId = -DateTime.now().millisecondsSinceEpoch;
       final offerMsg = MessageModel(
         id: tempId,
@@ -495,7 +497,7 @@ class CustomOfferController extends GetxController {
       msgCtrl.sortChatMessages(chat);
       chat.messages.refresh();
 
-      // ─── 6. Close sheet + navigate ───────────────────────────
+      // Close and navigate
       if (Get.isBottomSheetOpen == true) {
         Get.back();
       }

@@ -22,6 +22,7 @@ class CreateCustomOfferView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Register dependencies if not already
     if (!Get.isRegistered<CategoryRepository>()) {
       Get.put(CategoryRepository(Get.find<ApiClient>()));
     }
@@ -37,6 +38,7 @@ class CreateCustomOfferView extends StatelessWidget {
         Get.find<AvailabilityRepository>(),
       ),
     );
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -60,7 +62,7 @@ class CreateCustomOfferView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Worker Profile Section
+            // Worker Profile
             Container(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
               margin: EdgeInsets.only(bottom: 24.h),
@@ -110,7 +112,7 @@ class CreateCustomOfferView extends StatelessWidget {
             _buildCategoryField(controller),
             SizedBox(height: 16.h),
 
-            // ✅ Attachments (image + PDF)
+            // Attachments
             _buildLabel("Add Photos / Files (Optional)"),
             SizedBox(height: 12.h),
             Obx(() => SizedBox(
@@ -124,7 +126,6 @@ class CreateCustomOfferView extends StatelessWidget {
                 ],
               ),
             )),
-
             SizedBox(height: 16.h),
 
             _buildLabel("Date"),
@@ -136,7 +137,7 @@ class CreateCustomOfferView extends StatelessWidget {
             _buildTimeField(context, controller),
             SizedBox(height: 16.h),
 
-            // ✅ Working hours (respects provider's minimum booking hours)
+            // Hours
             _buildLabel("How many hours?"),
             SizedBox(height: 8.h),
             _buildHoursField(controller),
@@ -164,6 +165,7 @@ class CreateCustomOfferView extends StatelessWidget {
             ),
             SizedBox(height: 24.h),
 
+            // Budget with enforced minimum
             _buildLabel("Optional Budget"),
             SizedBox(height: 8.h),
             Container(
@@ -179,6 +181,11 @@ class CreateCustomOfferView extends StatelessWidget {
                     children: [
                       Text("Your Budget", style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold)),
                       const Spacer(),
+                      Obx(() => Text(
+                        "Min: \$${controller.minBudget.toStringAsFixed(0)}",
+                        style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600),
+                      )),
+                      SizedBox(width: 8.w),
                       Container(
                         width: 85.w,
                         height: 40.h,
@@ -218,8 +225,8 @@ class CreateCustomOfferView extends StatelessWidget {
                       trackHeight: 4,
                     ),
                     child: Slider(
-                      value: controller.budget.value,
-                      min: 0,
+                      value: controller.budget.value.clamp(controller.minBudget, 500),
+                      min: controller.minBudget,
                       max: 500,
                       onChanged: (val) => controller.updateBudget(val),
                     ),
@@ -573,7 +580,6 @@ class CreateCustomOfferView extends StatelessWidget {
         );
       }
 
-      // unavailable → message + alternative start times
       return Container(
         margin: EdgeInsets.only(top: 8.h),
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
