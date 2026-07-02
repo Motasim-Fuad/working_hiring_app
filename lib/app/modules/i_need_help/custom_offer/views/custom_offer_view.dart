@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:working_hiring/app/data/repositories/helper_repository.dart';
 import '../../../../data/repositories/user_repository.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_images.dart';
@@ -29,6 +30,10 @@ class CreateCustomOfferView extends StatelessWidget {
     if (!Get.isRegistered<AvailabilityRepository>()) {
       Get.put(AvailabilityRepository(Get.find<ApiClient>()));
     }
+    if (!Get.isRegistered<HelperRepository>()) {
+      Get.put(HelperRepository(Get.find<ApiClient>()));
+    }
+
     final controller = Get.put(
       CustomOfferController(
         Get.find<OrderRepository>(),
@@ -36,6 +41,7 @@ class CreateCustomOfferView extends StatelessWidget {
         Get.find<CategoryRepository>(),
         Get.find<UserRepository>(),
         Get.find<AvailabilityRepository>(),
+        Get.find<HelperRepository>(),
       ),
     );
 

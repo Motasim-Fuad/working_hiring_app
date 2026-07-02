@@ -1,7 +1,8 @@
 // ================================================================
 // FILE: custom_offer_controller.dart
 //   - enforces minimum budget = hourlyRate × workingHour
-//   - supports image + PDF attachments (multipart)
+//   - supports image + PDF attachments
+//   - fetches helper details from API if arguments are incomplete
 // ================================================================
 
 import 'dart:io';
@@ -20,6 +21,7 @@ import '../../../../data/repositories/availability_repository.dart';
 import '../../../../data/repositories/chat_repository.dart';
 import '../../../../data/repositories/order_repository.dart';
 import '../../../../data/repositories/user_repository.dart';
+import '../../../../data/repositories/helper_repository.dart'; // ✅ নতুন
 import '../../../../service/api_service.dart';
 import '../../../../service/order_event_bus.dart';
 import '../../../message/controllers/message_controller.dart';
@@ -31,6 +33,7 @@ class CustomOfferController extends GetxController {
   final CategoryRepository _categoryRepo;
   final UserRepository _userRepo;
   final AvailabilityRepository _availabilityRepo;
+  final HelperRepository _helperRepo; // ✅ নতুন
 
   CustomOfferController(
       this._orderRepo,
@@ -38,6 +41,7 @@ class CustomOfferController extends GetxController {
       this._categoryRepo,
       this._userRepo,
       this._availabilityRepo,
+      this._helperRepo, // ✅ নতুন প্যারামিটার
       );
 
   // Arguments
@@ -62,7 +66,7 @@ class CustomOfferController extends GetxController {
   final Rx<DateTime?> selectedDate = Rx<DateTime?>(null);
   final Rx<TimeOfDay?> selectedTime = Rx<TimeOfDay?>(null);
 
-  // Availability slots for the selected date (only AVAILABLE shown)
+  // Availability slots
   final RxList<DateSlot> availableSlots = <DateSlot>[].obs;
   final Rx<DateSlot?> selectedSlot = Rx<DateSlot?>(null);
   final RxBool isLoadingSlots = false.obs;
@@ -90,8 +94,6 @@ class CustomOfferController extends GetxController {
 
   // ─── Minimum budget ──────────────────────────────────────────
 
-  /// Minimum allowed budget = hourlyRate × workingHour (0 if no rate).
-  /// Explicitly returns a double (converts from num if needed).
   double get minBudget => (hourlyRate * workingHour.value).clamp(0, double.infinity).toDouble();
 
   // ─── Lifecycle ──────────────────────────────────────────────
@@ -100,35 +102,30 @@ class CustomOfferController extends GetxController {
   void onInit() {
     super.onInit();
 
-    // Read arguments
+    // 1. Read arguments
     if (Get.arguments != null) {
       workerID = Get.arguments['workerID'] ?? '';
-      workerName = Get.arguments['workerName'] ?? 'Unknown Worker';
+      workerName = Get.arguments['workerName'] ?? '';
       workerAvatar = Get.arguments['workerAvatar'] ?? '';
       categoryID = Get.arguments['categoryID'] ?? '';
-      selectedCategory.value = categoryID;
-
       minBookingHours = (Get.arguments['minBookingHours'] as num?)?.toInt() ?? 1;
-      if (minBookingHours < 1) minBookingHours = 1;
       hourlyRate = (Get.arguments['hourlyRate'] as num?)?.toDouble() ?? 0.0;
-
-      // Start at minimum hours and set budget to the mandatory minimum
-      workingHour.value = minBookingHours;
-      if (hourlyRate > 0) {
-        final initial = minBudget;   // already a double
-        budget.value = initial;
-        budgetController.text = initial.toInt().toString();
-      } else {
-        budgetController.text = '0';
-      }
     }
 
-    // Budget text field listener: clamp to minBudget
+    // 2. If we have a workerID but missing essential data, fetch from API
+    if (workerID.isNotEmpty && (workerName.isEmpty || hourlyRate == 0.0 || minBookingHours < 1)) {
+      _fetchHelperDetails(int.parse(workerID));
+    } else {
+      // Already have everything – just init UI
+      _initializeForm();
+    }
+
+    // Budget listener
     budgetController.addListener(() {
       final val = double.tryParse(budgetController.text);
       if (val != null && val != budget.value) {
         final min = minBudget;
-        final clamped = val.clamp(min, 500).toDouble();   // convert to double
+        final clamped = val.clamp(min, 500).toDouble();
         if (clamped != val) {
           budgetController.text = clamped.toInt().toString();
           budgetController.selection = TextSelection.fromPosition(
@@ -143,6 +140,43 @@ class CustomOfferController extends GetxController {
     _loadUserLocation();
   }
 
+  // ─── Helper fetch ────────────────────────────────────────────
+
+  Future<void> _fetchHelperDetails(int id) async {
+    try {
+      final helper = await _helperRepo.getHelperDetail(id, profileType: 'customer');
+      // Populate fields
+      workerName = helper.companyName ?? 'Helper';
+      workerAvatar = helper.photo ?? '';
+      hourlyRate = helper.hourlyRate ?? 0.0;
+      minBookingHours = (helper.minBookingHours ?? 1).toInt();
+      if (minBookingHours < 1) minBookingHours = 1;
+
+      // If categories exist, auto-select first one
+      if (helper.categories != null && helper.categories!.isNotEmpty) {
+        categoryID = helper.categories!.first;
+        selectedCategory.value = categoryID;
+      }
+
+      _initializeForm();
+    } catch (e) {
+      debugPrint('Failed to fetch helper details: $e');
+      Get.snackbar('Error', 'Could not load helper information. Please try again.');
+    }
+  }
+
+  void _initializeForm() {
+    // Set initial working hour to minimum
+    workingHour.value = minBookingHours;
+    if (hourlyRate > 0) {
+      final initial = minBudget;
+      budget.value = initial;
+      budgetController.text = initial.toInt().toString();
+    } else {
+      budgetController.text = '0';
+    }
+  }
+
   // ─── Data loading ────────────────────────────────────────────
 
   Future<void> _loadCategories() async {
@@ -152,8 +186,7 @@ class CustomOfferController extends GetxController {
       if (categoryID.isNotEmpty) {
         final intId = int.tryParse(categoryID);
         if (intId != null) {
-          selectedCategoryModel.value =
-              list.firstWhereOrNull((c) => c.id == intId);
+          selectedCategoryModel.value = list.firstWhereOrNull((c) => c.id == intId);
         } else {
           selectedCategoryModel.value = list.firstWhereOrNull(
                 (c) => c.title?.toLowerCase() == categoryID.toLowerCase(),
@@ -172,7 +205,6 @@ class CustomOfferController extends GetxController {
         selectedLat.value = lat is num ? lat.toDouble() : (double.tryParse(lat.toString()) ?? 0.0);
         selectedLng.value = lng is num ? lng.toDouble() : (double.tryParse(lng.toString()) ?? 0.0);
       }
-      debugPrint('[CustomOffer] loaded location lat=${selectedLat.value}, lng=${selectedLng.value}');
     } catch (e) {
       debugPrint('[CustomOffer] _loadUserLocation failed: $e');
     }
@@ -190,20 +222,19 @@ class CustomOfferController extends GetxController {
 
   void updateBudget(double value) {
     final min = minBudget;
-    final clamped = value.clamp(min, 500).toDouble();   // convert to double
+    final clamped = value.clamp(min, 500).toDouble();
     budget.value = clamped;
     budgetController.text = clamped.toInt().toString();
   }
 
-  List<int> get hoursOptions =>
-      List<int>.generate(10, (i) => minBookingHours + i);
+  List<int> get hoursOptions => List<int>.generate(10, (i) => minBookingHours + i);
 
   double get estimatedTotal => hourlyRate * workingHour.value;
 
   void selectHours(int hours) {
     workingHour.value = hours < minBookingHours ? minBookingHours : hours;
     if (hourlyRate > 0) {
-      updateBudget(minBudget); // reset to the new minimum
+      updateBudget(minBudget);
     }
     _verifyHourSlot();
   }
@@ -231,10 +262,7 @@ class CustomOfferController extends GetxController {
       );
       availableSlots.value = all.where((s) => s.isAvailable).toList();
       if (availableSlots.isEmpty) {
-        Get.snackbar(
-          'No slots',
-          'This helper has no available time on the selected date.',
-        );
+        Get.snackbar('No slots', 'This helper has no available time on the selected date.');
       }
     } catch (e) {
       debugPrint('[CustomOffer] availability load failed: $e');
@@ -358,7 +386,6 @@ class CustomOfferController extends GetxController {
   Future<void> onSendOffer() async {
     if (isSending.value) return;
 
-    // Validations
     if (taskTitleController.text.isEmpty) {
       Get.snackbar("Error", "Please fill out the task title", colorText: Colors.red);
       return;
@@ -373,7 +400,6 @@ class CustomOfferController extends GetxController {
       return;
     }
 
-    // Enforce minimum budget
     if (budget.value < minBudget) {
       Get.snackbar(
         "Budget too low",
@@ -383,7 +409,6 @@ class CustomOfferController extends GetxController {
       return;
     }
 
-    // Slot availability check
     if (selectedSlot.value != null) {
       final check = slotCheck.value;
       if (check == null || !check.isAvailable) {
@@ -399,7 +424,6 @@ class CustomOfferController extends GetxController {
 
     isSending.value = true;
     try {
-      // Build payload
       final payload = <String, dynamic>{
         'title': taskTitleController.text.trim(),
         'description': detailsController.text.trim(),
@@ -422,7 +446,6 @@ class CustomOfferController extends GetxController {
         '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
       }
 
-      // Create chat room
       final room = await _chatRepo.startChat(int.tryParse(workerID) ?? 0);
 
       if (!Get.isRegistered<MessageController>()) {
@@ -431,7 +454,6 @@ class CustomOfferController extends GetxController {
       final msgCtrl = Get.find<MessageController>();
       await msgCtrl.loadRooms();
 
-      // Create order with attachments
       final created = await _orderRepo.createOrder(
         payload,
         attachments: attachments.isEmpty ? null : attachments.toList(),
@@ -455,7 +477,6 @@ class CustomOfferController extends GetxController {
         ));
       }
 
-      // Find or create chat
       ChatModel chat;
       try {
         chat = msgCtrl.chats.firstWhere((c) => c.roomUuid == room.uuid);
@@ -471,7 +492,6 @@ class CustomOfferController extends GetxController {
         msgCtrl.chats.add(chat);
       }
 
-      // Add offer card
       final tempId = -DateTime.now().millisecondsSinceEpoch;
       final offerMsg = MessageModel(
         id: tempId,
@@ -497,7 +517,6 @@ class CustomOfferController extends GetxController {
       msgCtrl.sortChatMessages(chat);
       chat.messages.refresh();
 
-      // Close and navigate
       if (Get.isBottomSheetOpen == true) {
         Get.back();
       }
