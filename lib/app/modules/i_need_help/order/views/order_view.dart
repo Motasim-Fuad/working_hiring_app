@@ -14,7 +14,7 @@ import '../../payment/views/payment_view.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 // RULE SUMMARY for All Order tab (client side):
 //
-//  PENDING      → Cancel
+//  PENDING      → depending on who countered
 //  ACCEPT       → Pay  (provider accepted, awaiting payment)
 //  CONFIRM      → Cancel  (paid & confirmed — client can still cancel)
 //  IN_PROGRESS  → (no button — work is ongoing)
@@ -571,10 +571,6 @@ class OrderView extends GetView<OrderController> {
 
   // ── Shared schedule + provider row ────────────────────────────────────────
   // ── Time-change request banner (provider proposed a new time) ─────────────
-  // ✅ NEW: Shown directly on the order card (no separate screen). Reads
-  // the pending request via controller.pendingTimeChangeFor(order.id) so
-  // the orderId is always the one bound to THIS card — eliminates the
-  // wrong-order-id bug that happened when this lived in chat view.
   Widget _buildTimeChangeBanner(OrderModel order) {
     return Obx(() {
       final req = controller.pendingTimeChangeFor(order.id);
@@ -704,7 +700,6 @@ class OrderView extends GetView<OrderController> {
                 onTap: () => _navigateToProfile(order),
                 child: Row(
                   children: [
-                    // ✅ Show real provider name from API
                     Icon(Icons.person_outline,
                         size: 20.sp, color: Colors.grey.shade400),
                     SizedBox(width: 8.w),
@@ -753,91 +748,11 @@ class OrderView extends GetView<OrderController> {
           _buildScheduleRow(context, order),
 
           // ── Action buttons (client side) ──────────────────────────────
-          // PENDING + provider NOT countered → client waiting → Cancel only
-          // PENDING + provider countered     → client: Accept / Counter / Cancel
+          // PENDING → negotiation logic (using a helper method)
           if (status == 'PENDING') ...[
             SizedBox(height: 16.h),
-            if (controller.hasProviderCountered(order.id)) ...[
-              // Provider sent a counter → client responds
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => controller.acceptOrder(order.id),
-                  style: ElevatedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(vertical: 12.h),
-                      backgroundColor: const Color(0xFF6CA34D),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.r)),
-                      elevation: 0),
-                  child: Text('Accept',
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.bold)),
-                ),
-              ),
-              SizedBox(height: 8.h),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () =>
-                          _showCancelOrderDialog(context, order),
-                      style: OutlinedButton.styleFrom(
-                          padding: EdgeInsets.symmetric(vertical: 12.h),
-                          side: const BorderSide(color: Colors.redAccent),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.r))),
-                      child: Text('Cancel',
-                          style: TextStyle(
-                              color: Colors.redAccent,
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.bold)),
-                    ),
-                  ),
-                  if (!controller.hasClientCountered(order.id)) ...[
-                    SizedBox(width: 10.w),
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () =>
-                            _showClientCounterSheet(context, order),
-                        style: OutlinedButton.styleFrom(
-                            padding: EdgeInsets.symmetric(vertical: 12.h),
-                            side: const BorderSide(
-                                color: Color(0xFF6CA34D)),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.r))),
-                        child: Text('Counter',
-                            style: TextStyle(
-                                color: const Color(0xFF6CA34D),
-                                fontSize: 15.sp,
-                                fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ] else ...[
-              // Provider hasn't countered yet → client just waiting
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () => _showCancelOrderDialog(context, order),
-                  style: OutlinedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(vertical: 12.h),
-                      side: const BorderSide(color: Colors.redAccent),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.r))),
-                  child: Text('Cancel',
-                      style: TextStyle(
-                          color: Colors.redAccent,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.bold)),
-                ),
-              ),
-            ],
+            _buildPendingActions(context, order),
           ]
-
           // ACCEPT → Pay (awaiting payment)
           else if (status == 'ACCEPT') ...[
             SizedBox(height: 16.h),
@@ -860,7 +775,6 @@ class OrderView extends GetView<OrderController> {
               ),
             ),
           ]
-
           // CONFIRM → Cancel + provider's time-change request if any
           else if (status == 'CONFIRM') ...[
               _buildTimeChangeBanner(order),
@@ -883,7 +797,6 @@ class OrderView extends GetView<OrderController> {
                 ),
               ),
             ]
-
             // COMPLETED → Feedback (API-driven)
             else if (status == 'COMPLETED') ...[
                 SizedBox(height: 16.h),
@@ -893,6 +806,109 @@ class OrderView extends GetView<OrderController> {
         ],
       ),
     );
+  }
+
+  // ── Helper method for PENDING actions ────────────────────────────────────
+  Widget _buildPendingActions(BuildContext context, OrderModel order) {
+    final bool providerCountered = controller.hasProviderCountered(order.id);
+    final bool clientCountered = controller.hasClientCountered(order.id);
+
+    if (!providerCountered) {
+      // ── ক্লায়েন্ট অফার পাঠিয়েছে, প্রোভাইডার এখনো কাউন্টার দেয়নি → শুধু Cancel
+      return SizedBox(
+        width: double.infinity,
+        child: OutlinedButton(
+          onPressed: () => _showCancelOrderDialog(context, order),
+          style: OutlinedButton.styleFrom(
+              padding: EdgeInsets.symmetric(vertical: 12.h),
+              side: const BorderSide(color: Colors.redAccent),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.r))),
+          child: Text('Cancel',
+              style: TextStyle(
+                  color: Colors.redAccent,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.bold)),
+        ),
+      );
+    } else if (providerCountered && !clientCountered) {
+      // ── প্রোভাইডার কাউন্টার দিয়েছে, ক্লায়েন্ট এখনো কাউন্টার দেয়নি → Accept, Counter, Cancel
+      return Column(
+        children: [
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => controller.acceptOrder(order.id),
+              style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: 12.h),
+                  backgroundColor: const Color(0xFF6CA34D),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r)),
+                  elevation: 0),
+              child: Text('Accept',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.bold)),
+            ),
+          ),
+          SizedBox(height: 8.h),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () =>
+                      _showCancelOrderDialog(context, order),
+                  style: OutlinedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(vertical: 12.h),
+                      side: const BorderSide(color: Colors.redAccent),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.r))),
+                  child: Text('Cancel',
+                      style: TextStyle(
+                          color: Colors.redAccent,
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.bold)),
+                ),
+              ),
+              if (!clientCountered) ...[
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () =>
+                        _showClientCounterSheet(context, order),
+                    style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(vertical: 12.h),
+                        side: const BorderSide(
+                            color: Color(0xFF6CA34D)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.r))),
+                    child: Text('Counter',
+                        style: TextStyle(
+                            color: const Color(0xFF6CA34D),
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.bold)),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      );
+    } else {
+      // clientCountered == true
+      // ── ক্লায়েন্ট কাউন্টার দিয়েছে → Waiting message
+      return Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+        decoration: BoxDecoration(
+          color: Colors.orange.shade50,
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: Colors.orange.shade200),
+        ),
+        child: Text("Counter sent- waiting foe provider response "),
+      );
+    }
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -986,9 +1002,6 @@ class OrderView extends GetView<OrderController> {
   }
 
   // ── Feedback button — API-driven ─────────────────────────────────────────
-  /// ✅ Use `order.isCustomerReview` (from API) as the source of truth.
-  /// When the backend returns `is_customer_review: true`, this client already
-  /// submitted feedback → show "Feedback submitted" without any local cache.
   Widget _feedbackButton(OrderModel order) {
     if (order.isCustomerReview) {
       return Container(
@@ -1021,7 +1034,6 @@ class OrderView extends GetView<OrderController> {
       child: ElevatedButton(
         onPressed: () async {
           await Get.to(() => ReviewView(orderId: order.id));
-          // Reload so the API flag is refreshed and the button flips
           controller.loadOrders();
         },
         style: ElevatedButton.styleFrom(

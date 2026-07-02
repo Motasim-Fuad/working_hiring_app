@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:core';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:working_hiring/app/service/websocket_service.dart';
 import '../../../../../app/data/repositories/order_repository.dart';
 import '../../../../../app/data/repositories/availability_repository.dart';
 import '../../../../../app/data/models/order_model.dart';
@@ -12,6 +14,7 @@ import '../../../../../app/data/models/order_event.dart';
 import '../../../../../app/service/api_service.dart';
 import '../../../../../app/service/order_event_bus.dart';
 import '../../../../../app/service/reviewed_orders.dart';
+import '../../../../../app/service/notification_dispatcher.dart';
 
 class MyJobController extends GetxController {
   final OrderRepository _orderRepo;
@@ -24,41 +27,44 @@ class MyJobController extends GetxController {
   final RxList<OrderModel> completedJobs = <OrderModel>[].obs;
   final RxBool isLoading = false.obs;
   StreamSubscription<OrderEvent>? _busSub;
+  VoidCallback? _notifyUnsub;
 
-  /// Session-based counter tracking.
-  final Set<int> _counterSentIds = {};
+  /// Session-based counter tracking for provider.
+  final Map<int, DateTime> _counterSentTimes = {};
+
+  /// ✅ Track client counters via notification.
+  final Set<int> _clientCounteredIds = {};
 
   bool hasCountered(int orderId) {
-    if (_counterSentIds.contains(orderId)) return true;
+    if (_counterSentTimes.containsKey(orderId)) return true;
     final allJobs = [...pendingJobs, ...acceptedJobs, ...completedJobs];
     final job = allJobs.where((j) => j.id == orderId).firstOrNull;
     return job?.providerAlreadyCountered ?? false;
   }
 
-  /// ✅ NEW: Session-based "Propose New Time" tracking, mirroring the
-  /// existing counter-offer pattern above. Once the provider sends a
-  /// time-change request for an order, they cannot send another one for
-  /// the SAME order until the client responds (accept/decline) — at
-  /// which point loadJobs() refreshes the order and, if the backend
-  /// reports the previous request as resolved, the provider would be
-  /// proposing against a fresh state again.
-  ///
-  /// We key this purely on orderId, in-memory for this session — same
-  /// approach as _counterSentIds — because the order list API doesn't
-  /// reliably return changes_requests, so we can't derive "already
-  /// proposed" from fetched data alone.
+  /// ✅ Check if client has countered this order.
+  bool hasClientCountered(int orderId) {
+    debugPrint('[MyJob] hasClientCountered($orderId): _clientCounteredIds=$_clientCounteredIds');
+    if (_clientCounteredIds.contains(orderId)) {
+      debugPrint('[MyJob] ✅ Client counter found in session set for order $orderId');
+      return true;
+    }
+    // Fallback to API data if changes_requests exists (though it usually doesn't)
+    final allJobs = [...pendingJobs, ...acceptedJobs, ...completedJobs];
+    final job = allJobs.where((j) => j.id == orderId).firstOrNull;
+    if (job?.changesRequests == null) return false;
+    final result = job!.changesRequests!.any((r) =>
+    r.isCounter && (r.sender ?? '').toUpperCase() == 'CUSTOMER');
+    debugPrint('[MyJob] hasClientCountered($orderId) from API: $result');
+    return result;
+  }
+
+  /// Session-based "Propose New Time" tracking.
   final Set<int> _proposeTimeSentIds = {};
 
   bool hasProposedTime(int orderId) => _proposeTimeSentIds.contains(orderId);
 
-  /// Call this when a fresh load shows the order moved to a status where
-  /// a new proposal cycle could reasonably start again (e.g. provider
-  /// proposed, client declined, order is still CONFIRM — provider should
-  /// be able to try again). We clear the flag whenever job status data
-  /// changes meaningfully on reload, see loadJobs().
   void _resetProposeTimeFlagIfStale(List<OrderModel> orders) {
-    // If an order no longer exists in any active list (cancelled,
-    // completed, etc.) there's no reason to keep blocking it.
     final activeIds = orders
         .where((o) => o.status == 'CONFIRM')
         .map((o) => o.id)
@@ -71,11 +77,13 @@ class MyJobController extends GetxController {
     super.onInit();
     loadJobs();
     _subscribeToBus();
+    _subscribeToNotifications();
   }
 
   @override
   void onClose() {
     _busSub?.cancel();
+    _notifyUnsub?.call();
     super.onClose();
   }
 
@@ -83,19 +91,74 @@ class MyJobController extends GetxController {
     if (!Get.isRegistered<OrderEventBus>()) return;
     final bus = Get.find<OrderEventBus>();
     _busSub = bus.events.listen((event) {
-      if (event.order?.id == null) return;
+      final orderId = event.order?.id;
+      if (orderId == null) return;
+
+      if (event.eventType == OrderEventType.orderCounter) {
+        final sender = (event.sender ?? '').toUpperCase().trim();
+        debugPrint('[MyJob] ORDER_COUNTER via bus: sender=$sender, orderId=$orderId');
+        if (sender == 'CUSTOMER') {
+          _clientCounteredIds.add(orderId);
+          debugPrint('[MyJob] ✅ Client counter added (bus) for order $orderId');
+          pendingJobs.refresh();
+          acceptedJobs.refresh();
+          completedJobs.refresh();
+        }
+      }
       loadJobs();
     });
+  }
+
+  /// ✅ Listen to notifications and detect client counters using timestamp trick.
+  void _subscribeToNotifications() {
+    final ws = Get.find<WebSocketService>();
+    _notifyUnsub = NotificationDispatcher.instance.addListener((data) {
+      final entityType = (data['entity_type'] as String?)?.toLowerCase();
+      final entityId = data['entity'];
+      final notifyText = data['notify_text'] as String?;
+
+      debugPrint('[MyJob] Notification received: type=$entityType, id=$entityId, text=$notifyText');
+
+      if (entityType == 'order' && entityId is int && notifyText != null) {
+        // Detect counter notifications
+        if (notifyText.contains('COUNTER OFFER SEND')) {
+          // Check if this is our own counter echo
+          final bool isOurOwn = _isOwnCounterEcho(entityId);
+          if (!isOurOwn) {
+            // It must be the client's counter
+            _clientCounteredIds.add(entityId);
+            debugPrint('[MyJob] ✅ Client counter detected via notification for order $entityId');
+            // Force UI refresh
+            pendingJobs.refresh();
+            acceptedJobs.refresh();
+            completedJobs.refresh();
+          } else {
+            debugPrint('[MyJob] Skipping own counter echo for order $entityId');
+          }
+        }
+        // Always reload orders to keep data fresh
+        loadJobs();
+      }
+    });
+  }
+
+  /// Returns true if this notification is the echo of our own counter.
+  bool _isOwnCounterEcho(int orderId) {
+    final sendTime = _counterSentTimes[orderId];
+    if (sendTime == null) return false; // we didn't send a counter for this order
+    // If the notification arrived within 2 seconds of our send, it's our own echo.
+    final diff = DateTime.now().difference(sendTime);
+    final isEcho = diff.inSeconds < 2;
+    debugPrint('[MyJob] _isOwnCounterEcho: order=$orderId, diff=${diff.inSeconds}s, isEcho=$isEcho');
+    return isEcho;
   }
 
   Future<void> loadJobs() async {
     isLoading.value = true;
     try {
       final orders = await _orderRepo.getProviderOrders();
-      // PENDING = new requests awaiting provider response
       pendingJobs.value =
           orders.where((o) => o.status == 'PENDING').toList();
-      // Accepted tab: ACCEPT, CONFIRM, IN_PROGRESS
       acceptedJobs.value = orders
           .where((o) =>
       o.status == 'ACCEPT' ||
@@ -104,6 +167,10 @@ class MyJobController extends GetxController {
           .toList();
       completedJobs.value =
           orders.where((o) => o.status == 'COMPLETED').toList();
+
+      // Clean up stale client‑counter flags for non‑PENDING orders.
+      final pendingIds = pendingJobs.map((o) => o.id).toSet();
+      _clientCounteredIds.removeWhere((id) => !pendingIds.contains(id));
 
       _resetProposeTimeFlagIfStale(orders);
     } on ApiException catch (e) {
@@ -133,7 +200,8 @@ class MyJobController extends GetxController {
       int id, double budget, String message) async {
     try {
       await _orderRepo.sendProviderCounterOffer(id, budget, message);
-      _counterSentIds.add(id);
+      // Store the time we sent the counter to later filter out our own echo.
+      _counterSentTimes[id] = DateTime.now();
       await loadJobs();
       Get.snackbar('Sent', 'Counter offer sent to client.',
           backgroundColor: Colors.green.shade100,
@@ -243,9 +311,6 @@ class MyJobController extends GetxController {
   }
 
   // ── Propose new time: submit ────────────────────────────────────────────
-  // ✅ Backend rejects propose-new-time with "Provider unavailable" when
-  // the provider's GLOBAL availability_status toggle is OFF (in their
-  // profile), regardless of whether the specific date/slot is free.
   Future<void> proposeNewTime(
       int id, String date, String time, String message) async {
     try {
@@ -256,8 +321,6 @@ class MyJobController extends GetxController {
         time: time,
         message: message,
       );
-      // ✅ Mark immediately so the button hides/disables right away,
-      // before the next loadJobs() round-trip even completes.
       _proposeTimeSentIds.add(id);
       await loadJobs();
       Get.snackbar('Sent', 'New time proposed to client.',

@@ -1,3 +1,7 @@
+// ================================================================
+// FILE: my_job_view.dart (Complete - passes clientCountered correctly)
+// ================================================================
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -100,12 +104,16 @@ class MyJobView extends GetView<MyJobController> {
             final job = jobs[index];
             final status = job.status ?? '';
 
+            // ✅ clientCountered: true if client has countered this order
+            final bool clientCountered = controller.hasClientCountered(job.id);
+
             return MyJobCard(
               job: job,
               status: status,
+              clientCountered: clientCountered,
               onTap: () {},
 
-              // PENDING → Accept / Counter / Decline
+              // PENDING → Accept / Counter / Decline logic controlled inside card
               onAccept: status == 'PENDING'
                   ? () => controller.acceptJob(job.id)
                   : null,
@@ -119,7 +127,6 @@ class MyJobView extends GetView<MyJobController> {
                   : null,
 
               // CONFIRM only → Start Work (client paid)
-              // ACCEPT = waiting for payment → no Start Work
               onStartWork: status == 'CONFIRM'
                   ? () => controller.startWork(job.id)
                   : null,
@@ -134,17 +141,12 @@ class MyJobView extends GetView<MyJobController> {
                   ? () => _showCancelJobDialog(context, job)
                   : null,
 
-              // Propose Time: CONFIRM only, and only ONCE per order
-              // until the client responds (accept/decline) or the order
-              // leaves CONFIRM status. See MyJobController.hasProposedTime.
+              // Propose Time: CONFIRM only, once per order
               onProposeTime: (status == 'CONFIRM' &&
                   !controller.hasProposedTime(job.id))
                   ? () => _showProposeNewTimeSheet(context, job)
                   : null,
 
-              // ✅ Tells the card WHY the button is hidden, so it can show
-              // the "waiting for client response" notice instead of just
-              // omitting the button silently.
               proposeTimeAlreadySent:
               status == 'CONFIRM' && controller.hasProposedTime(job.id),
             );
@@ -393,15 +395,6 @@ class MyJobView extends GetView<MyJobController> {
   }
 
   // ── Propose new time sheet ──────────────────────────────────────────────
-  // ✅ REWRITTEN: previously this used a raw showTimePicker() that let the
-  // provider pick ANY time of day, with no relation to their actual
-  // availability — so submitting almost always hit the backend's
-  // "Provider unavailable" rejection. Now it mirrors the proven working
-  // flow from CustomOfferController: load the provider's real slots for
-  // the chosen date (via MyJobController.fetchAvailableSlots, which uses
-  // the same AvailabilityRepository.getDateSlotList() that already works
-  // correctly elsewhere in the app) and only let them pick from slots
-  // that are actually AVAILABLE.
   void _showProposeNewTimeSheet(BuildContext context, OrderModel job) {
     DateTime? selectedDate;
     DateSlot? selectedSlot;
@@ -687,10 +680,6 @@ class MyJobView extends GetView<MyJobController> {
                               }
                               final dateStr =
                                   '${selectedDate!.year}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}';
-                              // ✅ This is now a REAL available slot's
-                              // start time, taken from the slot object
-                              // the provider actually tapped — not a
-                              // freely-typed clock value.
                               final startTime =
                               selectedSlot!.slot.split('-').first.trim();
                               Navigator.pop(ctx2);

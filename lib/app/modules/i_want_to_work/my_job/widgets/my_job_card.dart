@@ -17,12 +17,10 @@ class MyJobCard extends StatelessWidget {
   final VoidCallback? onCompleteWork;
   final VoidCallback? onCancel;
   final VoidCallback? onProposeTime;
-  // ✅ NEW: distinguishes "propose time hidden because already sent"
-  // from "propose time hidden for some other reason" (e.g. wrong
-  // status), so the card can show the right waiting-notice instead of
-  // just silently omitting the button.
   final bool proposeTimeAlreadySent;
   final String status;
+  // ✅ clientCountered – true মানে ক্লায়েন্ট কাউন্টার দিয়েছে
+  final bool clientCountered;
 
   const MyJobCard({
     super.key,
@@ -37,6 +35,7 @@ class MyJobCard extends StatelessWidget {
     this.onProposeTime,
     this.proposeTimeAlreadySent = false,
     required this.status,
+    this.clientCountered = false,
   });
 
   Color _getStatusColor() {
@@ -147,7 +146,7 @@ class MyJobCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
 
-                // ── Posted by (customer name from API) ────────────────────
+                // ── Posted by ─────────────────────────────────────────────
                 Row(
                   children: [
                     Text(AppStrings.postedBy.tr,
@@ -223,44 +222,93 @@ class MyJobCard extends StatelessWidget {
                   ],
                 ),
 
-                // ── Action buttons by status ───────────────────────────────
+                // ── Action buttons by status ──────────────────────────────
 
-                // PENDING → Accept + Counter + Decline
-                // Counter is hidden once provider has already countered once.
+                // PENDING → negotiation logic
                 if (status == 'PENDING') ...[
                   const SizedBox(height: 16),
-                  // If provider already countered, show a waiting notice
-                  if (onCounter == null && onAccept != null) ...[
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
-                      margin: const EdgeInsets.only(bottom: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.orange.shade50,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.orange.shade200),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.hourglass_top,
-                              size: 16, color: Colors.orange.shade700),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Counter sent — waiting for client response.',
-                              style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.orange.shade800,
-                                  fontWeight: FontWeight.w500),
-                            ),
+
+                  // Provider has already countered → no counter button
+                  // We detect this by checking if onCounter is null.
+                  // Also check clientCountered to decide whether to show Accept/Decline or waiting message.
+
+                  if (onCounter == null) ...[
+                    // Provider already sent a counter
+                    if (clientCountered) ...[
+                      // Client also countered → provider now sees Accept + Decline (no Counter)
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: onAccept,
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            backgroundColor: const Color(0xFF6CA34D),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12)),
+                            elevation: 0,
                           ),
+                          child: const Text('Accept',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold)),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          if (onDecline != null)
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: onDecline,
+                                style: OutlinedButton.styleFrom(
+                                  padding:
+                                  const EdgeInsets.symmetric(vertical: 12),
+                                  side: const BorderSide(color: Colors.redAccent),
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12)),
+                                ),
+                                child: const Text('Decline',
+                                    style: TextStyle(
+                                        color: Colors.redAccent,
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.bold)),
+                              ),
+                            ),
                         ],
                       ),
-                    ),
-                  ],
-                  // Accept (full width, green)
-                  if (onAccept != null)
+                    ] else ...[
+                      // Client hasn't countered yet → show waiting message
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.shade50,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.orange.shade200),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.hourglass_top,
+                                size: 16, color: Colors.orange.shade700),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Counter sent — waiting for client response.',
+                                style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.orange.shade800,
+                                    fontWeight: FontWeight.w500),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ] else ...[
+                    // Provider has NOT countered yet
+                    // Show Accept, Counter, Decline (full set)
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
@@ -279,39 +327,34 @@ class MyJobCard extends StatelessWidget {
                                 fontWeight: FontWeight.bold)),
                       ),
                     ),
-                  const SizedBox(height: 8),
-                  // Decline + Counter (side by side)
-                  // Counter is null when provider already used it once
-                  Row(
-                    children: [
-                      if (onDecline != null)
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: onDecline,
-                            style: OutlinedButton.styleFrom(
-                              padding:
-                              const EdgeInsets.symmetric(vertical: 12),
-                              side: const BorderSide(color: Colors.redAccent),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12)),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        if (onDecline != null)
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: onDecline,
+                              style: OutlinedButton.styleFrom(
+                                padding:
+                                const EdgeInsets.symmetric(vertical: 12),
+                                side: const BorderSide(color: Colors.redAccent),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12)),
+                              ),
+                              child: const Text('Decline',
+                                  style: TextStyle(
+                                      color: Colors.redAccent,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold)),
                             ),
-                            child: const Text('Decline',
-                                style: TextStyle(
-                                    color: Colors.redAccent,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold)),
                           ),
-                        ),
-                      if (onCounter != null) ...[
                         const SizedBox(width: 10),
                         Expanded(
                           child: OutlinedButton(
                             onPressed: onCounter,
                             style: OutlinedButton.styleFrom(
-                              padding:
-                              const EdgeInsets.symmetric(vertical: 12),
-                              side: const BorderSide(
-                                  color: Color(0xFF6CA34D)),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              side: const BorderSide(color: Color(0xFF6CA34D)),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12)),
                             ),
@@ -323,12 +366,11 @@ class MyJobCard extends StatelessWidget {
                           ),
                         ),
                       ],
-                    ],
-                  ),
+                    ),
+                  ],
                 ],
 
                 // ACCEPT → provider accepted, client hasn't paid yet
-                // Show "Waiting for payment" — no Start Work yet
                 if (status == 'ACCEPT') ...[
                   const SizedBox(height: 16),
                   Container(
@@ -356,9 +398,8 @@ class MyJobCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  // Cancel still allowed while waiting for payment
-                  if (onCancel != null)
+                  if (onCancel != null) ...[
+                    const SizedBox(height: 8),
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton(
@@ -376,6 +417,7 @@ class MyJobCard extends StatelessWidget {
                                 fontWeight: FontWeight.bold)),
                       ),
                     ),
+                  ],
                 ],
 
                 // CONFIRM → client paid → Cancel + Start Work + Propose Time
@@ -388,10 +430,8 @@ class MyJobCard extends StatelessWidget {
                           child: OutlinedButton(
                             onPressed: onCancel,
                             style: OutlinedButton.styleFrom(
-                              padding:
-                              const EdgeInsets.symmetric(vertical: 12),
-                              side:
-                              const BorderSide(color: Colors.redAccent),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              side: const BorderSide(color: Colors.redAccent),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12)),
                             ),
@@ -408,8 +448,7 @@ class MyJobCard extends StatelessWidget {
                           child: ElevatedButton(
                             onPressed: onStartWork,
                             style: ElevatedButton.styleFrom(
-                              padding:
-                              const EdgeInsets.symmetric(vertical: 12),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
                               backgroundColor: const Color(0xFF6CA34D),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12)),
@@ -433,8 +472,7 @@ class MyJobCard extends StatelessWidget {
                         onPressed: onProposeTime,
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 12),
-                          side:
-                          const BorderSide(color: Color(0xFF6CA34D)),
+                          side: const BorderSide(color: Color(0xFF6CA34D)),
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12)),
                         ),
@@ -446,9 +484,6 @@ class MyJobCard extends StatelessWidget {
                       ),
                     ),
                   ] else if (proposeTimeAlreadySent) ...[
-                    // ✅ NEW: button hidden because a time-change request
-                    // is already pending for this order — show why,
-                    // instead of just silently removing the button.
                     const SizedBox(height: 12),
                     Container(
                       width: double.infinity,
@@ -521,7 +556,6 @@ class MyJobCard extends StatelessWidget {
     return 'Customer';
   }
 
-  /// ✅ Feedback driven by API field `is_provider_review`.
   Widget _buildFeedbackButton() {
     if (job.isProviderReview) {
       return Container(
