@@ -1,15 +1,16 @@
+// lib/modules/i_want_to_work/profile/views/worker_profile_view.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:working_hiring/app/modules/i_want_to_work/profile/helper_profile_model.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../routes/app_pages.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../controllers/worker_profile_controller.dart';
 import '../helper_profile_controller.dart';
-import '../create_helper_profile_view.dart';
 import '../edit_helper_profile_view.dart';
-import '../helper_profile_model.dart';
+import '../create_helper_profile_view.dart';
 
 class WorkerProfileView extends GetView<WorkerProfileController> {
   const WorkerProfileView({super.key});
@@ -100,8 +101,6 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                 SizedBox(height: 32.h),
                 _buildSkillsSection(helperController),
                 SizedBox(height: 32.h),
-                //_buildPortfolioSection(helperController),
-                SizedBox(height: 32.h),
                 _buildReviewsSection(helperController),
                 SizedBox(height: 100.h),
               ],
@@ -114,74 +113,105 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
 
   // ─── Profile Header ───────────────────────────────────────────────────────
   Widget _buildProfileHeader(HelperProfileController helperController) {
+    final profile = helperController.profileData.value;
+    final logoUrl = profile?.logo;
+    final companyName = profile?.companyName ?? 'No Name Set';
+    final location = _buildLocationString(profile);
+    final totalJobs = profile?.totalJobs ?? 0;
+    final rating = profile?.rating ?? 0.0;
+
     return Center(
       child: Column(
         children: [
+          // Company Logo (or fallback to user photo / placeholder)
           Container(
             padding: EdgeInsets.all(4.w),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(color: const Color(0xFF6CA34D), width: 1),
             ),
-            child: Obx(
-                  () => CircleAvatar(
-                radius: 50.r,
-                backgroundImage: controller.displayPhoto,
-              ),
+            child: CircleAvatar(
+              radius: 50.r,
+              backgroundColor: Colors.grey.shade200,
+              backgroundImage: _getAvatarImage(logoUrl),
+              child: logoUrl == null || logoUrl.isEmpty
+                  ? Icon(Icons.business, size: 40.sp, color: Colors.grey.shade600)
+                  : null,
             ),
           ),
           SizedBox(height: 16.h),
           Text(
-            helperController.profileData.value?.companyName ?? 'No Name Set',
+            companyName,
             style: TextStyle(
                 fontSize: 24.sp,
                 fontWeight: FontWeight.bold,
                 color: Colors.black),
           ),
           SizedBox(height: 8.h),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.location_on, color: Colors.redAccent, size: 16.sp),
-                SizedBox(width: 4.w),
-                Flexible(
-                  child: Text(
-                    helperController.profileData.value?.officeLocation?.city?.isNotEmpty == true
-                        ? helperController.profileData.value!.officeLocation!.city!
-                        : helperController.profileData.value?.officeLocation?.addressLine
-                        ?? 'No location set',
-                    style: TextStyle(fontSize: 13.sp, color: Colors.grey),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
+          // Location
+          if (location.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.location_on, color: Colors.redAccent, size: 16.sp),
+                  SizedBox(width: 4.w),
+                  Flexible(
+                    child: Text(
+                      location,
+                      style: TextStyle(fontSize: 13.sp, color: Colors.grey),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
           SizedBox(height: 8.h),
-          // Total jobs & rating chips
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildStatChip(
-                Icons.work_outline,
-                '${helperController.profileData.value?.totalJobs ?? 0} Jobs',
-              ),
-              SizedBox(width: 12.w),
-              _buildStatChip(
-                Icons.star,
-                '${(helperController.profileData.value?.rating ?? 0.0).toStringAsFixed(1)}',
-                iconColor: Colors.amber,
-              ),
-            ],
-          ),
+          // Stats: Total Jobs & Rating
+          // Row(
+          //   mainAxisAlignment: MainAxisAlignment.center,
+          //   children: [
+          //     _buildStatChip(
+          //       Icons.work_outline,
+          //       '$totalJobs Jobs',
+          //     ),
+          //     SizedBox(width: 12.w),
+          //     _buildStatChip(
+          //       Icons.star,
+          //       rating.toStringAsFixed(1),
+          //       iconColor: Colors.amber,
+          //     ),
+          //   ],
+          // ),
         ],
       ),
     );
+  }
+
+  /// Build location string from officeLocation.
+  String _buildLocationString(HelperProfileModel? profile) {
+    if (profile == null) return '';
+    final loc = profile.officeLocation;
+    if (loc == null) return '';
+    final parts = [
+      loc.addressLine,
+      loc.city,
+    ].where((s) => s != null && s.isNotEmpty).toList();
+    return parts.isNotEmpty ? parts.join(', ') : '';
+  }
+
+  /// Returns ImageProvider for avatar: logo → user photo → placeholder.
+  ImageProvider? _getAvatarImage(String? logoUrl) {
+    if (logoUrl != null && logoUrl.isNotEmpty) {
+      return NetworkImage(logoUrl);
+    }
+    // Fallback to user's personal photo (from WorkerProfileController)
+    final workerCtrl = Get.find<WorkerProfileController>();
+    return workerCtrl.displayPhoto;
   }
 
   Widget _buildStatChip(IconData icon, String label,
@@ -256,7 +286,9 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                                 fontSize: 12.sp, color: Colors.grey)),
                         SizedBox(height: 4.h),
                         Text(
-                          '\$${profile?.hourlyRate ?? "0.00"}/hr',
+                          profile?.hourlyRate != null
+                              ? '\$${profile!.hourlyRate!}/hr'
+                              : '\$0.00/hr',
                           style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.bold),
@@ -292,7 +324,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                 ),
                 VerticalDivider(
                     color: Colors.grey.shade300, thickness: 1, width: 1),
-                // Completion Rate — real data from API
+                // Completion Rate
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 20.h),
@@ -330,7 +362,6 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
     final accountStatus = profile?.accountStatus ?? 'GOOD';
     final isVerified = profile?.isVerified ?? false;
 
-    // Badge color based on account status
     Color badgeColor;
     Color badgeBg;
     switch (accountStatus.toUpperCase()) {
@@ -359,7 +390,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
             TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
         SizedBox(height: 12.h),
 
-        // ── Verification banner (only when NOT verified) ──
+        // Verification banner (if not verified)
         if (!isVerified)
           Container(
             padding:
@@ -408,7 +439,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
             ),
           ),
 
-        // ── Strike & status card ──
+        // Strike & status card
         Container(
           padding:
           EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
@@ -537,7 +568,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: days.map((day) {
-              // Static display — connect to real schedule data when API supports it
+              // For now, assume availability pattern (Mon-Fri if available)
               final bool available =
                   isAvailable && day != 'Sat' && day != 'Sun';
               Color bgColor = available
@@ -637,90 +668,12 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
     );
   }
 
-  // ─── Portfolio ────────────────────────────────────────────────────────────
-  // Widget _buildPortfolioSection(HelperProfileController helperController) {
-  //   final portfolio =
-  //       helperController.profileData.value?.portfolio ?? [];
-  //   return Column(
-  //     crossAxisAlignment: CrossAxisAlignment.start,
-  //     children: [
-  //       Row(
-  //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //         children: [
-  //           Text('Portfolio',
-  //               style: TextStyle(
-  //                   fontSize: 18.sp, fontWeight: FontWeight.bold)),
-  //           if (portfolio.isNotEmpty)
-  //             TextButton(
-  //               onPressed: () {},
-  //               child: const Text('View all',
-  //                   style: TextStyle(
-  //                       color: Color(0xFF6CA34D),
-  //                       fontWeight: FontWeight.bold)),
-  //             ),
-  //         ],
-  //       ),
-  //       SizedBox(height: 8.h),
-  //       portfolio.isEmpty
-  //           ? Container(
-  //         padding: EdgeInsets.symmetric(vertical: 24.h),
-  //         width: double.infinity,
-  //         decoration: BoxDecoration(
-  //           color: Colors.grey.shade50,
-  //           borderRadius: BorderRadius.circular(12.r),
-  //           border: Border.all(color: Colors.grey.shade200),
-  //         ),
-  //         child: Column(
-  //           children: [
-  //             Icon(Icons.photo_library_outlined,
-  //                 size: 36.sp, color: Colors.grey),
-  //             SizedBox(height: 8.h),
-  //             Text('No portfolio items yet',
-  //                 style: TextStyle(
-  //                     color: Colors.grey, fontSize: 14.sp)),
-  //           ],
-  //         ),
-  //       )
-  //           : SizedBox(
-  //         height: 100.h,
-  //         child: ListView.builder(
-  //           scrollDirection: Axis.horizontal,
-  //           itemCount: portfolio.length,
-  //           itemBuilder: (context, index) {
-  //             final item = portfolio[index];
-  //             return Container(
-  //               width: 100.w,
-  //               margin: EdgeInsets.only(right: 12.w),
-  //               decoration: BoxDecoration(
-  //                 color: Colors.grey.shade100,
-  //                 borderRadius: BorderRadius.circular(12.r),
-  //                 image: item.picture != null
-  //                     ? DecorationImage(
-  //                   image: NetworkImage(item.picture!),
-  //                   fit: BoxFit.cover,
-  //                 )
-  //                     : null,
-  //               ),
-  //               child: item.picture == null
-  //                   ? const Center(
-  //                 child: Icon(Icons.image_outlined,
-  //                     color: Colors.grey),
-  //               )
-  //                   : null,
-  //             );
-  //           },
-  //         ),
-  //       ),
-  //     ],
-  //   );
-  // }
-
   // ─── Reviews ──────────────────────────────────────────────────────────────
   Widget _buildReviewsSection(HelperProfileController helperController) {
     final profile = helperController.profileData.value;
     final reviews = profile?.reviewsAndRatings ?? [];
 
-    // ── Correct average rating: calculate from review list ──
+    // Calculate average rating from reviews
     double avgRating = 0.0;
     if (reviews.isNotEmpty) {
       final total = reviews.fold<int>(0, (sum, r) => sum + (r.rating ?? 0));
@@ -729,8 +682,8 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
       avgRating = profile?.rating ?? 0.0;
     }
 
-    // ── Rating bar counts (5★ → 1★) ──
-    final ratingCounts = List.filled(5, 0); // index 0 = 5★, index 4 = 1★
+    // Rating bar counts (5★ → 1★)
+    final ratingCounts = List.filled(5, 0);
     for (final r in reviews) {
       final s = (r.rating ?? 1).clamp(1, 5);
       ratingCounts[5 - s]++;
@@ -739,12 +692,10 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // ── Header ──
         Text('Reviews',
             style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
         SizedBox(height: 16.h),
 
-        // ── Empty state ──
         if (reviews.isEmpty)
           Container(
             padding: EdgeInsets.symmetric(vertical: 32.h),
@@ -772,7 +723,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
             ),
           )
         else ...[
-          // ── Summary card (Play Store top section) ──
+          // Summary card
           Container(
             padding: EdgeInsets.all(16.w),
             decoration: BoxDecoration(
@@ -783,7 +734,6 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Big rating number
                 Column(
                   children: [
                     Text(
@@ -811,7 +761,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                   ],
                 ),
                 SizedBox(width: 20.w),
-                // Rating bars (5★ → 1★)
+                // Rating bars
                 Expanded(
                   child: Column(
                     children: List.generate(5, (i) {
@@ -863,7 +813,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
 
           SizedBox(height: 16.h),
 
-          // ── Review list — vertical (Play Store style) ──
+          // Review list
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -873,20 +823,19 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
               height: 24.h,
             ),
             itemBuilder: (context, index) {
-              final Review review = reviews[index];
-              final int stars = (review.rating ?? 5).clamp(1, 5);
-              final String reviewerName =
+              final review = reviews[index];
+              final stars = (review.rating ?? 5).clamp(1, 5);
+              final reviewerName =
               '${review.customer?.firstName ?? ''} ${review.customer?.lastName ?? ''}'
                   .trim();
-              final String? photoUrl = review.customer?.photo;
-              final String date = review.createdAt != null
+              final photoUrl = review.customer?.photo;
+              final date = review.createdAt != null
                   ? _formatDate(review.createdAt!)
                   : '';
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Reviewer info row
                   Row(
                     children: [
                       CircleAvatar(
@@ -929,7 +878,6 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                     ],
                   ),
                   SizedBox(height: 8.h),
-                  // Stars
                   Row(
                     children: List.generate(
                       5,
@@ -941,7 +889,6 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                     ),
                   ),
                   SizedBox(height: 6.h),
-                  // Review text
                   Text(
                     review.review?.isNotEmpty == true
                         ? review.review!
@@ -960,7 +907,6 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
     );
   }
 
-  /// createdAt string থেকে readable date বানায় (e.g. "Jun 20, 2025")
   String _formatDate(String isoDate) {
     try {
       final dt = DateTime.parse(isoDate);

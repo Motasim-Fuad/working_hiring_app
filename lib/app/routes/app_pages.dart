@@ -173,10 +173,6 @@ class AppPages {
       binding: AboutBinding(),
     ),
     GetPage(
-      name: _Paths.WORKER_CHANGE_EMAIL,
-      page: () => const WorkerChangeEmailView(),
-    ),
-    GetPage(
       name: _Paths.WORKER_CHANGE_PHOTO,
       page: () => const WorkerChangePhotoView(),
     ),

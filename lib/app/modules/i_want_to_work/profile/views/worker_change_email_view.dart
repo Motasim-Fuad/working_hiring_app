@@ -28,30 +28,6 @@ class WorkerChangeEmailView extends GetView<WorkerProfileController> {
                 color: AppColors.textPrimary,
               ),
             ),
-            SizedBox(height: 16.h),
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-              decoration: BoxDecoration(
-                border: Border.all(color: AppColors.border),
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-              child: TextField(
-                controller: controller.emailController,
-                decoration: InputDecoration.collapsed(
-                  hintText: AppStrings.email.tr,
-                  hintStyle: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 16.sp,
-                  ),
-                ),
-              ),
-            ),
-            const Spacer(),
-            CustomButton(
-              text: AppStrings.update.tr,
-              onPressed: controller.updateEmail,
-            ),
-            SizedBox(height: 20.h),
           ],
         ),
       ),

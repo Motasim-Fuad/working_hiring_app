@@ -7,7 +7,6 @@ import '../../../../core/constants/app_strings.dart';
 import '../controllers/worker_profile_controller.dart';
 import 'worker_change_name_view.dart';
 import 'worker_change_phone_view.dart';
-import 'worker_change_city_view.dart';
 import '../../../../routes/app_pages.dart';
 
 class WorkerAccountView extends GetView<WorkerProfileController> {
@@ -23,46 +22,41 @@ class WorkerAccountView extends GetView<WorkerProfileController> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              // Photo row (if needed, or just link to change photo)
-              // For now, mirroring the "Account" list structure
+              // ─── Photo (editable) ──────────────────────────
               GestureDetector(
                 onTap: () {
                   Get.toNamed(Routes.WORKER_CHANGE_PHOTO);
                 },
-                child: _buildDetailRow(AppStrings.photo.tr, isPhoto: true),
+                child: _buildPhotoRow(),
               ),
               SizedBox(height: 24.h),
+
+              // ─── Name (editable) ───────────────────────────
               GestureDetector(
                 onTap: () => Get.to(() => const WorkerChangeNameView()),
-                child: _buildDetailRow(
+                child: _buildEditableRow(
                   AppStrings.name.tr,
-                  value: controller.nameController.text,
+                  value: controller.displayName.value,
                 ),
               ),
               SizedBox(height: 24.h),
-              GestureDetector(
-                onTap: () => Get.toNamed(Routes.WORKER_CHANGE_EMAIL),
-                child: _buildDetailRow(
-                  AppStrings.email.tr,
-                  value: controller.emailController.text,
-                ),
-              ),
-              SizedBox(height: 24.h),
+
+              // ─── Phone (editable) ──────────────────────────
               GestureDetector(
                 onTap: () => Get.to(() => const WorkerChangePhoneView()),
-                child: _buildDetailRow(
+                child: _buildEditableRow(
                   AppStrings.phoneNumber.tr,
-                  value: controller.phoneController.text,
+                  value: controller.displayPhone.value,
                 ),
               ),
               SizedBox(height: 24.h),
-              GestureDetector(
-                onTap: () => Get.to(() => const WorkerChangeCityView()),
-                child: _buildDetailRow(
-                  "Location", // AppStrings.locationName.tr or similar
-                  value: controller.cityController.text,
-                ),
+
+              // ─── Email (read-only) ─────────────────────────
+              _buildReadOnlyRow(
+                AppStrings.email.tr,
+                value: controller.displayEmail.value,
               ),
+              // City is removed as requested.
             ],
           ),
         ),
@@ -70,7 +64,29 @@ class WorkerAccountView extends GetView<WorkerProfileController> {
     );
   }
 
-  Widget _buildDetailRow(String label, {String? value, bool isPhoto = false}) {
+  Widget _buildPhotoRow() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          AppStrings.photo.tr,
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16.sp,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        Obx(
+              () => CircleAvatar(
+            radius: 20.r,
+            backgroundImage: controller.displayPhoto,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEditableRow(String label, {required String value}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -82,25 +98,57 @@ class WorkerAccountView extends GetView<WorkerProfileController> {
             color: AppColors.textPrimary,
           ),
         ),
-        if (isPhoto)
-          Obx(
-            () => CircleAvatar(
-              radius: 20.r,
-              backgroundImage: controller.displayPhoto,
-            ),
-          )
-        else
-          Expanded(
-            child: Text(
-              value ?? "", // Should be observable if controller updates it
-              textAlign: TextAlign.end,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 14.sp,
+        Expanded(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Flexible(
+                child: Text(
+                  value.isEmpty ? '—' : value,
+                  textAlign: TextAlign.end,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 14.sp,
+                  ),
+                ),
               ),
+              SizedBox(width: 8.w),
+              Icon(
+                Icons.arrow_forward_ios,
+                size: 14.sp,
+                color: Colors.grey.shade400,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildReadOnlyRow(String label, {required String value}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16.sp,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        Flexible(
+          child: Text(
+            value.isEmpty ? '—' : value,
+            textAlign: TextAlign.end,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 14.sp,
             ),
           ),
+        ),
       ],
     );
   }

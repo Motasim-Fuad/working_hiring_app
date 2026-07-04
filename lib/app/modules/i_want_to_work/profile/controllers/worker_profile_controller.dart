@@ -1,3 +1,4 @@
+// lib/modules/i_want_to_work/profile/controllers/worker_profile_controller.dart
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -16,18 +17,24 @@ class WorkerProfileController extends GetxController {
 
   WorkerProfileController(this._userRepo);
 
-  final nameController = TextEditingController();
+  // Text controllers for editing
   final firstNameController = TextEditingController();
   final lastNameController = TextEditingController();
-  final emailController = TextEditingController();
   final phoneController = TextEditingController();
-  final cityController = TextEditingController();
 
-  var avatar = AppImages.profilePlaceholder.obs;
+  // Reactive display fields (for UI)
+  final RxString displayName = ''.obs;
+  final RxString displayPhone = ''.obs;
+  final RxString displayEmail = ''.obs;
+
+  // Photo
   final RxString networkPhotoUrl = ''.obs;
   final Rx<File?> pickedPhoto = Rx<File?>(null);
   final RxBool isUploadingPhoto = false.obs;
   final ImagePicker _picker = ImagePicker();
+  var avatar = AppImages.profilePlaceholder.obs;
+
+  // Other profile data
   var strikes = 1.obs;
   var completionRate = 98.obs;
   var isVerified = false.obs;
@@ -53,15 +60,17 @@ class WorkerProfileController extends GetxController {
     isLoading.value = true;
     try {
       _user = await _userRepo.getCurrentUser(profileType: 'provider');
-      isVerified.value =
-          _user!.providerVerificationStatus == 'APPROVED';
-      nameController.text =
-          '${_user!.firstName ?? ''} ${_user!.lastName ?? ''}'.trim();
-      firstNameController.text = _user!.firstName ?? '';
-      lastNameController.text = _user!.lastName ?? '';
-      emailController.text = _user!.email ?? '';
+      isVerified.value = _user!.providerVerificationStatus == 'APPROVED';
+
+      final firstName = _user!.firstName ?? '';
+      final lastName = _user!.lastName ?? '';
+      displayName.value = '$firstName $lastName'.trim();
+      displayPhone.value = _user!.phone ?? '';
+      displayEmail.value = _user!.email ?? '';
+
+      firstNameController.text = firstName;
+      lastNameController.text = lastName;
       phoneController.text = _user!.phone ?? '';
-      cityController.text = _user!.address?.city ?? '';
       networkPhotoUrl.value = _user!.photo ?? '';
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
@@ -78,7 +87,7 @@ class WorkerProfileController extends GetxController {
         'first_name': firstNameController.text.trim(),
         'last_name': lastNameController.text.trim(),
       }, profileType: 'provider');
-      nameController.text =
+      displayName.value =
           '${firstNameController.text} ${lastNameController.text}'.trim();
       Get.back();
       Get.snackbar("Success", "Name updated");
@@ -94,38 +103,9 @@ class WorkerProfileController extends GetxController {
       await _userRepo.updateCurrentUser({
         'phone': phoneController.text.trim(),
       }, profileType: 'provider');
+      displayPhone.value = phoneController.text.trim();
       Get.back();
       Get.snackbar("Success", "Phone updated");
-    } on ApiException catch (e) {
-      Get.snackbar("Error", e.message);
-    } catch (_) {
-      Get.snackbar("Error", "Something went wrong");
-    }
-  }
-
-  Future<void> updateCity() async {
-    try {
-      await _userRepo.updateCurrentUser({
-        'address': {
-          'city': cityController.text.trim(),
-        },
-      }, profileType: 'provider');
-      Get.back();
-      Get.snackbar("Success", "City updated");
-    } on ApiException catch (e) {
-      Get.snackbar("Error", e.message);
-    } catch (_) {
-      Get.snackbar("Error", "Something went wrong");
-    }
-  }
-
-  Future<void> updateEmail() async {
-    try {
-      await _userRepo.updateCurrentUser({
-        'email': emailController.text.trim(),
-      }, profileType: 'provider');
-      Get.back();
-      Get.snackbar("Success", "Email updated");
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
@@ -173,10 +153,6 @@ class WorkerProfileController extends GetxController {
   }
 
   Future<void> signOut() async {
-    // Tear down per-user runtime state so the next signed-in user does not
-    // inherit the previous user's cached chat rooms or WebSocket subscriptions.
-    // Without this, the WS keeps reconnecting to the old user's rooms with the
-    // new user's token and the server rejects the upgrade.
     if (Get.isRegistered<WebSocketService>()) {
       final ws = Get.find<WebSocketService>();
       await ws.disconnectChat();
@@ -191,12 +167,9 @@ class WorkerProfileController extends GetxController {
 
   @override
   void onClose() {
-    nameController.dispose();
     firstNameController.dispose();
     lastNameController.dispose();
-    emailController.dispose();
     phoneController.dispose();
-    cityController.dispose();
     super.onClose();
   }
 }
