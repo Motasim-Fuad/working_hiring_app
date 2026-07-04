@@ -76,31 +76,29 @@ class MessageListView extends GetView<MessageController> {
                   CircleAvatar(
                     radius: 28.r,
                     backgroundColor: Colors.grey.shade200,
-                    backgroundImage: chat.avatar.isNotEmpty
-                        ? NetworkImage(chat.avatar)
-                        : null,
-                    child: chat.avatar.isEmpty
-                        ? const Icon(Icons.person, color: Colors.grey)
-                        : null,
+                    backgroundImage: chat.avatar.isNotEmpty ? NetworkImage(chat.avatar) : null,
+                    child: chat.avatar.isEmpty ? const Icon(Icons.person, color: Colors.grey) : null,
                   ),
-                  Positioned(
-                    right: 0,
-                    bottom: 2.h,
-                    child: Container(
-                      width: 16.w,
-                      height: 16.h,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF007AFF),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
-                      ),
-                      child: Icon(
-                        Icons.check,
-                        size: 10.sp,
-                        color: Colors.white,
+
+                  if (chat.avatar.isNotEmpty)
+                    Positioned(
+                      right: 0,
+                      bottom: 2.h,
+                      child: Container(
+                        width: 16.w,
+                        height: 16.h,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF007AFF),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        child: Icon(
+                          Icons.check,
+                          size: 10.sp,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
               title: Row(

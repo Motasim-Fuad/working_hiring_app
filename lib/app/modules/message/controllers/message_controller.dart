@@ -349,6 +349,78 @@ class MessageController extends GetxController {
     }
   }
 
+  // Future<void> loadRooms() async {
+  //   if (isLoadingRooms.value) return;
+  //   isLoadingRooms.value = true;
+  //   try {
+  //     final rooms = _isProvider
+  //         ? await _chatRepo.getProviderRooms()
+  //         : await _chatRepo.getCustomerRooms();
+  //
+  //     final existingChats = <String, ChatModel>{};
+  //     for (final c in chats) {
+  //       if (c.roomUuid != null) {
+  //         existingChats[c.roomUuid!] = c;
+  //       } else if (c.roomId != null) {
+  //         existingChats['id_${c.roomId}'] = c;
+  //       }
+  //     }
+  //
+  //     final newChats = <ChatModel>[];
+  //     for (final r in rooms) {
+  //       ChatModel? existing;
+  //       if (r.uuid != null) {
+  //         existing = existingChats[r.uuid!];
+  //       } else if (r.id != null) {
+  //         existing = existingChats['id_${r.id}'];
+  //       }
+  //
+  //       if (existing != null) {
+  //         final updatedChat = ChatModel(
+  //           name: r.name ?? existing.name,
+  //           avatar: r.photo ?? existing.avatar,
+  //           lastMessage: r.lastMessage ?? existing.lastMessage,
+  //           timeAgo: _formatTimeAgo(r.lastMessageTime) ?? existing.timeAgo,
+  //           isOnline: r.isOnline ?? existing.isOnline,
+  //           hasUnread: (r.unreadCount ?? 0) > 0 || existing.hasUnread,
+  //           roomUuid: r.uuid,
+  //           roomId: r.id,
+  //           messages: existing.messages,
+  //         );
+  //         newChats.add(updatedChat);
+  //       } else {
+  //         newChats.add(ChatModel(
+  //           name: r.name ?? 'User',
+  //           avatar: r.photo ?? '',
+  //           lastMessage: r.lastMessage ?? '',
+  //           timeAgo: _formatTimeAgo(r.lastMessageTime),
+  //           isOnline: r.isOnline ?? false,
+  //           hasUnread: (r.unreadCount ?? 0) > 0,
+  //           roomUuid: r.uuid,
+  //           roomId: r.id,
+  //         ));
+  //       }
+  //     }
+  //
+  //     for (final c in existingChats.values) {
+  //       final stillExists = newChats.any((nc) =>
+  //       (c.roomUuid != null && nc.roomUuid == c.roomUuid) ||
+  //           (c.roomId != null && nc.roomId == c.roomId));
+  //       if (!stillExists) {
+  //         newChats.add(c);
+  //       }
+  //     }
+  //
+  //     chats.value = newChats;
+  //   } on ApiException catch (e) {
+  //     Get.snackbar("Error", e.message);
+  //   } catch (e) {
+  //     debugPrint('MessageController.loadRooms error: $e');
+  //   }
+  //   isLoadingRooms.value = false;
+  // }
+
+
   Future<void> loadRooms() async {
     if (isLoadingRooms.value) return;
     isLoadingRooms.value = true;
@@ -375,10 +447,13 @@ class MessageController extends GetxController {
           existing = existingChats['id_${r.id}'];
         }
 
+        // ✅ FIX: রিলেটিভ পাথকে ফুল URL-এ রূপান্তর
+        final String fullAvatarUrl = _absoluteUrl(r.photo);
+
         if (existing != null) {
           final updatedChat = ChatModel(
             name: r.name ?? existing.name,
-            avatar: r.photo ?? existing.avatar,
+            avatar: fullAvatarUrl.isNotEmpty ? fullAvatarUrl : existing.avatar,
             lastMessage: r.lastMessage ?? existing.lastMessage,
             timeAgo: _formatTimeAgo(r.lastMessageTime) ?? existing.timeAgo,
             isOnline: r.isOnline ?? existing.isOnline,
@@ -391,7 +466,7 @@ class MessageController extends GetxController {
         } else {
           newChats.add(ChatModel(
             name: r.name ?? 'User',
-            avatar: r.photo ?? '',
+            avatar: fullAvatarUrl,   // ✅ ফুল URL বসছে
             lastMessage: r.lastMessage ?? '',
             timeAgo: _formatTimeAgo(r.lastMessageTime),
             isOnline: r.isOnline ?? false,
@@ -402,6 +477,7 @@ class MessageController extends GetxController {
         }
       }
 
+      // পুরানো চ্যাটগুলোর মধ্যে যেগুলো আর নতুন লিস্টে নেই, সেগুলো রেখে দিচ্ছি
       for (final c in existingChats.values) {
         final stillExists = newChats.any((nc) =>
         (c.roomUuid != null && nc.roomUuid == c.roomUuid) ||

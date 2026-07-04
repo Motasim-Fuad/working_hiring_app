@@ -457,9 +457,11 @@ void showProposeTimeBottomSheet(
                         final dateStr =
                             '${selectedDate!.year}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}';
 
-                        Get.back();
+
                         controller.proposeNewTimeFromOrder(
                             orderId, dateStr, selectedSlot!, descCtrl.text.trim());
+
+                        Get.back();
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF6CA34D),
