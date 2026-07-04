@@ -1,13 +1,40 @@
+// lib/modules/client/profile/support_ticket/views/support_ticket_feedback_view.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:working_hiring/app/modules/i_need_help/profile/controllers/SupportTicketDetailController.dart';
+import 'package:working_hiring/app/service/api_service.dart';
 import '../../../../core/constants/app_images.dart';
+import '../../../../data/models/ticket_model.dart';
+import '../../../../data/repositories/ticket_repository.dart';
 
-class SupportTicketFeedbackView extends StatelessWidget {
-  const SupportTicketFeedbackView({super.key});
+
+class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
+  final int ticketId;
+  final String profileType; // 'CUSTOMER' or 'PROVIDER'
+  final String? orderTitle; // optional order title to display
+
+  const SupportTicketFeedbackView({
+    super.key,
+    required this.ticketId,
+    required this.profileType,
+    this.orderTitle,
+  });
 
   @override
   Widget build(BuildContext context) {
+    if (!Get.isRegistered<TicketRepository>()) {
+      Get.put(TicketRepository(Get.find<ApiClient>()));
+    }
+    Get.lazyPut(
+          () => SupportTicketDetailController(
+        Get.find<TicketRepository>(),
+        ticketId,
+        profileType,
+      ),
+    );
+    final controller = Get.find<SupportTicketDetailController>();
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -19,156 +46,183 @@ class SupportTicketFeedbackView extends StatelessWidget {
           onPressed: () => Get.back(),
         ),
         title: Text(
-          "Support Ticket Feedback",
+          'Support Ticket Feedback',
           style: TextStyle(
             color: Colors.black,
             fontSize: 20.sp,
             fontWeight: FontWeight.w600,
           ),
         ),
+        actions: [
+          Obx(() {
+            final ticket = controller.ticket.value;
+            if (ticket != null && ticket.status != 'closed') {
+              return TextButton(
+                onPressed: controller.closeTicket,
+                child: Text(
+                  'Close',
+                  style: TextStyle(color: Colors.red, fontSize: 16.sp),
+                ),
+              );
+            }
+            return const SizedBox.shrink();
+          }),
+        ],
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
-              children: [
-                // Initial Ticket Submission Summary
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF9FBF9), // Very light greenish/grey tint
-                    border: Border.all(color: const Color(0xFFE5E5E5)),
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // User Info Header
-                      Row(
-                        children: [
-                          ClipOval(
-                            child: Image.asset(
-                              AppImages.alexSmith, // Mock user avatar
-                              width: 36.w,
-                              height: 36.h,
-                              fit: BoxFit.cover,
+      body: Obx(() {
+        if (controller.isLoading.value) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final ticket = controller.ticket.value;
+        if (ticket == null) {
+          return const Center(child: Text('Ticket not found.'));
+        }
+        return Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+                children: [
+                  _buildTicketSummary(ticket),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24.h),
+                    child: Row(
+                      children: [
+                        Expanded(child: Divider(color: const Color(0xFFE5E5E5), thickness: 1)),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12.w),
+                          child: Text(
+                            'Support Responses',
+                            style: TextStyle(
+                              color: const Color(0xFF9E9E9E),
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "Alex Smith",
-                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp),
-                                ),
-                                Text(
-                                  "Today, 11:40 AM",
-                                  style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12.sp),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFFF4E5), // Light Orange
-                              borderRadius: BorderRadius.circular(20.r),
-                            ),
-                            child: Text(
-                              "Pending",
-                              style: TextStyle(color: Color(0xFFFF9500), fontSize: 12.sp, fontWeight: FontWeight.bold),
-                            ),
-                          )
-                        ],
-                      ),
-                      SizedBox(height: 16.h),
-                      
-                      // Subject & Order
-                      Text(
-                        "Subject: Payment failed during checkout",
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp, color: Colors.black87),
-                      ),
-                      SizedBox(height: 6.h),
-                      Text(
-                        "Order: Assemble an IKEA Desk",
-                        style: TextStyle(color: Color(0xFF6CA34D), fontSize: 13.sp, fontWeight: FontWeight.w600),
-                      ),
-                      SizedBox(height: 12.h),
-                      
-                      // Description/Message
-                      Text(
-                        "Hi, I tried to pay for the IKEA desk assembly order, but the app crashed and now I can't proceed. Could you please check this issue? I have attached the screenshot of the error.",
-                        style: TextStyle(fontSize: 14.sp, color: Colors.black87, height: 1.4),
-                      ),
-                      SizedBox(height: 16.h),
-                      
-                      // Attachment File
-                      Container(
-                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: const Color(0xFFE5E5E5)),
-                          borderRadius: BorderRadius.circular(8.r),
-                          color: Colors.white,
                         ),
-                        child: Row(
-                          children: [
-                            Icon(Icons.image_outlined, color: Colors.blue, size: 24.sp),
-                            SizedBox(width: 10.w),
-                            Expanded(
-                              child: Text(
-                                "error_screenshot.jpg",
-                                style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w500),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            Icon(Icons.remove_red_eye_outlined, color: Color(0xFF6CA34D), size: 20.sp),
-                          ],
-                        ),
-                      ),
-                    ],
+                        Expanded(child: Divider(color: const Color(0xFFE5E5E5), thickness: 1)),
+                      ],
+                    ),
                   ),
-                ),
-                
-                // Divider indicating response area
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24.h),
-                  child: Row(
-                    children: [
-                      Expanded(child: Divider(color: Color(0xFFE5E5E5), thickness: 1)),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 12.w),
-                        child: Text(
-                          "Support Responses",
-                          style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12.sp, fontWeight: FontWeight.w500),
-                        ),
-                      ),
-                      Expanded(child: Divider(color: Color(0xFFE5E5E5), thickness: 1)),
-                    ],
-                  ),
-                ),
-                _buildMessageRow(
-                  isAdmin: true,
-                  name: "Admin",
-                  time: "11:46",
-                  text: "That's awesome. I think our users will really appreciate the improvements.",
-                  hasAttachment: true,
-                ),
-                SizedBox(height: 24.h),
-                _buildMessageRow(
-                  isAdmin: false,
-                  name: "Justine",
-                  time: "11:46",
-                  text: "That's awesome. I think our users will really appreciate the improvements.",
-                  hasAttachment: true,
-                ),
-              ],
+                  ...ticket.replies.map((reply) {
+                    final isAdmin = reply.senderType == 'ADMIN';
+                    return _buildMessageRow(
+                      isAdmin: isAdmin,
+                      name: reply.replySenderName ?? (isAdmin ? 'Admin' : 'User'),
+                      time: _formatTime(reply.createdAt),
+                      text: reply.message,
+                      attachment: reply.attachment,
+                    );
+                  }),
+                  SizedBox(height: 24.h),
+                ],
+              ),
             ),
+            if (ticket.status != 'closed') _buildBottomInputArea(controller),
+          ],
+        );
+      }),
+    );
+  }
+
+  Widget _buildTicketSummary(TicketModel ticket) {
+    final isOpen = ticket.status == 'open';
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF9FBF9),
+        border: Border.all(color: const Color(0xFFE5E5E5)),
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              ClipOval(
+                child: Image.asset(
+                  AppImages.alexSmith,
+                  width: 36.w,
+                  height: 36.h,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      ticket.userName ?? 'User',
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp),
+                    ),
+                    Text(
+                      _formatDate(ticket.createdAt),
+                      style: TextStyle(color: const Color(0xFF9E9E9E), fontSize: 12.sp),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                decoration: BoxDecoration(
+                  color: isOpen ? const Color(0xFFFFF4E5) : const Color(0xFFE8F5E9),
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                child: Text(
+                  ticket.status,
+                  style: TextStyle(
+                    color: isOpen ? const Color(0xFFFF9500) : const Color(0xFF4CAF50),
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
           ),
-          _buildBottomInputArea(),
+          SizedBox(height: 16.h),
+          Text(
+            'Subject: ${ticket.subject}',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp, color: Colors.black87),
+          ),
+          SizedBox(height: 6.h),
+          // Display order title if provided, else fallback to ID
+          Text(
+            orderTitle ?? 'Order #${ticket.order ?? ''}',
+            style: TextStyle(color: const Color(0xFF6CA34D), fontSize: 13.sp, fontWeight: FontWeight.w600),
+          ),
+          SizedBox(height: 12.h),
+          Text(
+            ticket.summary,
+            style: TextStyle(fontSize: 14.sp, color: Colors.black87, height: 1.4),
+          ),
+          if (ticket.attachment != null) ...[
+            SizedBox(height: 16.h),
+            Container(
+              width: double.infinity, // prevents overflow
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+              decoration: BoxDecoration(
+                border: Border.all(color: const Color(0xFFE5E5E5)),
+                borderRadius: BorderRadius.circular(8.r),
+                color: Colors.white,
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.image_outlined, color: Colors.blue, size: 24.sp),
+                  SizedBox(width: 10.w),
+                  Expanded(
+                    child: Text(
+                      ticket.attachment!.split('/').last,
+                      style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w500),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Icon(Icons.remove_red_eye_outlined, color: const Color(0xFF6CA34D), size: 20.sp),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -179,25 +233,24 @@ class SupportTicketFeedbackView extends StatelessWidget {
     required String name,
     required String time,
     required String text,
-    bool hasAttachment = false,
+    String? attachment,
   }) {
     final bubble = Container(
       constraints: BoxConstraints(maxWidth: Get.width * 0.75),
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F7F7), // Light grey background
+        color: const Color(0xFFF7F7F7),
         borderRadius: BorderRadius.circular(16.r),
       ),
       child: Column(
         crossAxisAlignment: isAdmin ? CrossAxisAlignment.start : CrossAxisAlignment.end,
         children: [
-          // Header: Avatar, Name, Time
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               ClipOval(
                 child: Image.asset(
-                  AppImages.alexSmith, // Mock avatar
+                  AppImages.alexSmith,
                   width: 24.w,
                   height: 24.h,
                   fit: BoxFit.cover,
@@ -211,21 +264,20 @@ class SupportTicketFeedbackView extends StatelessWidget {
               SizedBox(width: 8.w),
               Text(
                 time,
-                style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12.sp),
+                style: TextStyle(color: const Color(0xFF9E9E9E), fontSize: 12.sp),
               ),
             ],
           ),
           SizedBox(height: 12.h),
-          // Message Text
           Text(
             text,
             style: TextStyle(color: Colors.black87, fontSize: 14.sp, height: 1.4),
             textAlign: isAdmin ? TextAlign.left : TextAlign.right,
           ),
-          // Attachment Box
-          if (hasAttachment) ...[
+          if (attachment != null) ...[
             SizedBox(height: 12.h),
             Container(
+              width: double.infinity, // prevents overflow
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
               decoration: BoxDecoration(
                 border: Border.all(color: const Color(0xFFE5E5E5)),
@@ -234,12 +286,12 @@ class SupportTicketFeedbackView extends StatelessWidget {
               child: Row(
                 children: [
                   Icon(Icons.picture_as_pdf, color: Colors.black54, size: 20.sp),
-                  Spacer(),
-                  Icon(Icons.download, color: Color(0xFF6CA34D), size: 20.sp), // Green download icon
+                  const Spacer(),
+                  Icon(Icons.download, color: const Color(0xFF6CA34D), size: 20.sp),
                 ],
               ),
             ),
-          ]
+          ],
         ],
       ),
     );
@@ -259,38 +311,102 @@ class SupportTicketFeedbackView extends StatelessWidget {
     );
   }
 
-  Widget _buildBottomInputArea() {
+  Widget _buildBottomInputArea(SupportTicketDetailController controller) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h).copyWith(bottom: 24.h), // SafeArea bottom spacing
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h).copyWith(bottom: 24.h),
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(top: BorderSide(color: Color(0xFFF0F0F0))),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.add, color: Color(0xFF6CA34D), size: 28.sp), // Green plus
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Container(
-              height: 48.h,
+          if (controller.replyAttachmentPath.value.isNotEmpty)
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+              margin: EdgeInsets.only(bottom: 8.h),
               decoration: BoxDecoration(
-                border: Border.all(color: const Color(0xFFE5E5E5)),
+                color: Colors.grey.shade100,
                 borderRadius: BorderRadius.circular(8.r),
               ),
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: "Write message",
-                  hintStyle: TextStyle(color: Color(0xFF9E9E9E), fontSize: 14.sp),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-                ),
+              child: Row(
+                children: [
+                  Icon(Icons.attach_file, size: 16.sp),
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: Text(
+                      controller.replyAttachmentName.value,
+                      style: TextStyle(fontSize: 13.sp),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.close, size: 16.sp),
+                    onPressed: controller.removeReplyAttachment,
+                  ),
+                ],
               ),
             ),
+          Row(
+            children: [
+              IconButton(
+                icon: Icon(Icons.add, color: const Color(0xFF6CA34D), size: 28.sp),
+                onPressed: controller.showReplyAttachmentOptions,
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Container(
+                  height: 48.h,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: const Color(0xFFE5E5E5)),
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  child: TextField(
+                    controller: controller.replyController,
+                    decoration: InputDecoration(
+                      hintText: 'Write message',
+                      hintStyle: TextStyle(color: const Color(0xFF9E9E9E), fontSize: 14.sp),
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Obx(() {
+                return IconButton(
+                  icon: controller.isReplying.value
+                      ? SizedBox(
+                    width: 20.sp,
+                    height: 20.sp,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                      : Icon(Icons.send_outlined, color: const Color(0xFF535763), size: 24.sp),
+                  onPressed: controller.isReplying.value ? null : controller.sendReply,
+                );
+              }),
+            ],
           ),
-          SizedBox(width: 12.w),
-          Icon(Icons.send_outlined, color: Color(0xFF535763), size: 24.sp),
         ],
       ),
     );
+  }
+
+  String _formatDate(String iso) {
+    try {
+      final dt = DateTime.parse(iso);
+      return '${dt.day}/${dt.month}/${dt.year} ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}';
+    } catch (_) {
+      return iso;
+    }
+  }
+
+  String _formatTime(String iso) {
+    try {
+      final dt = DateTime.parse(iso);
+      return '${dt.hour}:${dt.minute.toString().padLeft(2, '0')}';
+    } catch (_) {
+      return '';
+    }
   }
 }

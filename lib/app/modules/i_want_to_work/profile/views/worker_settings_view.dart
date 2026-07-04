@@ -29,7 +29,7 @@ class WorkerSettingsView extends GetView<WorkerProfileController> {
           _buildMenuItem(
             icon: AppImages.user,
             title: AppStrings.account.tr,
-            trailingText: 'alexsmith@gmail.com',
+            //trailingText: 'alexsmith@gmail.com',
             onTap: () => Get.to(() => const WorkerAccountView()),
           ),
           const Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),

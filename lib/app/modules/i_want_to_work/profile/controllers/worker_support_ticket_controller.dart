@@ -1,10 +1,15 @@
+// lib/modules/worker/profile/support_ticket/controllers/worker_support_ticket_controller.dart
+import 'dart:io';
+import 'package:collection/collection.dart'; // ✅ add this import
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:working_hiring/app/service/api_service.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../data/models/order_model.dart';
+import '../../../../data/models/ticket_model.dart';
 import '../../../../data/repositories/ticket_repository.dart';
-import '../../../../service/api_service.dart';
 
 class WorkerSupportTicketController extends GetxController {
   final TicketRepository _ticketRepo;
@@ -13,49 +18,61 @@ class WorkerSupportTicketController extends GetxController {
 
   final RxBool isTermsAccepted = false.obs;
   final RxBool isLoading = false.obs;
-
-  void toggleTermsAccepted() {
-    isTermsAccepted.value = !isTermsAccepted.value;
-  }
-
-  final RxList<Map<String, dynamic>> ticketHistory =
-      <Map<String, dynamic>>[].obs;
-
-  final RxString selectedJob = ''.obs;
-  final List<String> pastJobs = [];
-
-  void selectJob(String job) {
-    selectedJob.value = job;
-    Get.back();
-  }
-
+  final RxList<TicketModel> ticketHistory = <TicketModel>[].obs;
+  final RxList<OrderModel> orders = <OrderModel>[].obs;
+  final Rx<OrderModel?> selectedOrder = Rx<OrderModel?>(null);
   final RxString attachedFileName = ''.obs;
   final RxString attachedFilePath = ''.obs;
-  final ImagePicker _picker = ImagePicker();
 
   final TextEditingController subjectController = TextEditingController();
-  final TextEditingController descriptionController = TextEditingController();
+  final TextEditingController summaryController = TextEditingController();
+
+  final ImagePicker _picker = ImagePicker();
 
   @override
   void onInit() {
     super.onInit();
     loadTickets();
+    loadOrders();
   }
 
   @override
   void onClose() {
     subjectController.dispose();
-    descriptionController.dispose();
+    summaryController.dispose();
     super.onClose();
   }
 
+  // ----- Get order title by ID -----
+  String getOrderTitle(int? orderId) {
+    if (orderId == null) return '';
+    final order = orders.firstWhereOrNull((o) => o.id == orderId);
+    return order?.title ?? 'Order #$orderId';
+  }
+
+  // ----- Orders -----
+  Future<void> loadOrders() async {
+    try {
+      final orderList = await _ticketRepo.getProviderOrders(profileType: 'PROVIDER');
+      orders.assignAll(orderList);
+    } on ApiException catch (e) {
+      Get.snackbar('Error', e.message, snackPosition: SnackPosition.BOTTOM);
+    } catch (e) {
+      debugPrint('loadOrders error: $e');
+    }
+  }
+
+  void selectOrder(OrderModel order) {
+    selectedOrder.value = order;
+    Get.back();
+  }
+
+  // ----- Tickets -----
   Future<void> loadTickets() async {
     isLoading.value = true;
     try {
-      final tickets =
-          await _ticketRepo.getTickets(profileType: 'provider');
-      ticketHistory.value =
-          tickets.map((t) => t.toDisplayMap()).toList();
+      final tickets = await _ticketRepo.getTickets(profileType: 'PROVIDER');
+      ticketHistory.assignAll(tickets);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message, snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
@@ -65,6 +82,7 @@ class WorkerSupportTicketController extends GetxController {
     }
   }
 
+  // ----- Attachments -----
   Future<void> pickImage(ImageSource source) async {
     try {
       final XFile? image = await _picker.pickImage(source: source);
@@ -116,8 +134,7 @@ class WorkerSupportTicketController extends GetxController {
               onTap: () => pickImage(ImageSource.gallery),
             ),
             ListTile(
-              leading:
-                  const Icon(Icons.insert_drive_file, color: Colors.black87),
+              leading: const Icon(Icons.insert_drive_file, color: Colors.black87),
               title: Text(AppStrings.document.tr),
               onTap: () => pickDocument(),
             ),
@@ -130,6 +147,11 @@ class WorkerSupportTicketController extends GetxController {
     );
   }
 
+  void toggleTermsAccepted() {
+    isTermsAccepted.value = !isTermsAccepted.value;
+  }
+
+  // ----- Submit -----
   Future<void> submitTicket() async {
     if (!isTermsAccepted.value) {
       Get.snackbar(
@@ -139,11 +161,21 @@ class WorkerSupportTicketController extends GetxController {
       );
       return;
     }
+
     final subject = subjectController.text.trim();
-    final description = descriptionController.text.trim();
+    final summary = summaryController.text.trim();
+    final order = selectedOrder.value;
+
     if (subject.isEmpty) {
-      Get.snackbar('Error', 'Please enter a subject.',
-          snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Error', 'Please enter a subject.', snackPosition: SnackPosition.BOTTOM);
+      return;
+    }
+    if (summary.isEmpty) {
+      Get.snackbar('Error', 'Please describe your issue.', snackPosition: SnackPosition.BOTTOM);
+      return;
+    }
+    if (order == null) {
+      Get.snackbar('Error', 'Please select a job.', snackPosition: SnackPosition.BOTTOM);
       return;
     }
 
@@ -151,15 +183,16 @@ class WorkerSupportTicketController extends GetxController {
     try {
       await _ticketRepo.createTicket(
         subject: subject,
-        description: description,
-        attachmentPath:
-            attachedFilePath.value.isNotEmpty ? attachedFilePath.value : null,
-        profileType: 'provider',
+        summary: summary,
+        orderId: order.id,
+        attachmentPath: attachedFilePath.value.isNotEmpty ? attachedFilePath.value : null,
+        profileType: 'PROVIDER',
       );
       subjectController.clear();
-      descriptionController.clear();
+      summaryController.clear();
       attachedFileName.value = '';
       attachedFilePath.value = '';
+      selectedOrder.value = null;
       isTermsAccepted.value = false;
       Get.back();
       Get.snackbar(
@@ -172,8 +205,7 @@ class WorkerSupportTicketController extends GetxController {
       Get.snackbar('Error', e.message, snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
       debugPrint('submitTicket error: $e');
-      Get.snackbar('Error', 'Failed to submit ticket.',
-          snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Error', 'Failed to submit ticket.', snackPosition: SnackPosition.BOTTOM);
     } finally {
       isLoading.value = false;
     }
