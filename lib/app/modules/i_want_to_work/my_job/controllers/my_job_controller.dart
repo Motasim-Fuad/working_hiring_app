@@ -257,20 +257,31 @@ class MyJobController extends GetxController {
     }
   }
 
-  // ── Complete work (OTP) ────────────────────────────────────────────────
-  Future<bool> completeWork(int id, String otp) async {
+  Future<void> completeWork(int jobId, String otp) async {
     try {
-      await _orderRepo.completeWork(id, otp);
-      await loadJobs();
-      Get.snackbar('Success', 'Work completed!',
-          backgroundColor: Colors.green.shade100,
-          colorText: Colors.green.shade900);
-      return true;
+      await _orderRepo.completeWork(jobId, otp);
+
+      Get.back();
+
+      Get.snackbar(
+        "Success",
+        "Job completed successfully",
+      );
+      print("1");
+      Get.back(result: true);
+      print("2");
+
+      //await loadJobs();
     } on ApiException catch (e) {
-      Get.snackbar('Error', e.message,
-          backgroundColor: Colors.redAccent,
-          colorText: Colors.white);
-      return false;
+      Get.snackbar(
+        "Error",
+        e.message,
+      );
+    } catch (e) {
+      Get.snackbar(
+        "Error",
+        e.toString(),
+      );
     }
   }
 

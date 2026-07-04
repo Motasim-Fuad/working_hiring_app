@@ -464,54 +464,54 @@ class MyJobCard extends StatelessWidget {
                       ],
                     ],
                   ),
-                  if (onProposeTime != null) ...[
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        onPressed: onProposeTime,
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          side: const BorderSide(color: Color(0xFF6CA34D)),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
-                        ),
-                        child: const Text('Propose new time',
-                            style: TextStyle(
-                                color: Color(0xFF6CA34D),
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                  ] else if (proposeTimeAlreadySent) ...[
-                    const SizedBox(height: 12),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: Colors.purple.shade50,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.purple.shade200),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.schedule_outlined,
-                              size: 16, color: Colors.purple.shade700),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Time change proposed — waiting for client response.',
-                              style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.purple.shade800,
-                                  fontWeight: FontWeight.w500),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                  // if (onProposeTime != null) ...[
+                  //   const SizedBox(height: 12),
+                  //   SizedBox(
+                  //     width: double.infinity,
+                  //     child: OutlinedButton(
+                  //       onPressed: onProposeTime,
+                  //       style: OutlinedButton.styleFrom(
+                  //         padding: const EdgeInsets.symmetric(vertical: 12),
+                  //         side: const BorderSide(color: Color(0xFF6CA34D)),
+                  //         shape: RoundedRectangleBorder(
+                  //             borderRadius: BorderRadius.circular(12)),
+                  //       ),
+                  //       child: const Text('Propose new time',
+                  //           style: TextStyle(
+                  //               color: Color(0xFF6CA34D),
+                  //               fontSize: 16,
+                  //               fontWeight: FontWeight.bold)),
+                  //     ),
+                  //   ),
+                  // ] else if (proposeTimeAlreadySent) ...[
+                  //   const SizedBox(height: 12),
+                  //   Container(
+                  //     width: double.infinity,
+                  //     padding: const EdgeInsets.symmetric(
+                  //         horizontal: 14, vertical: 10),
+                  //     decoration: BoxDecoration(
+                  //       color: Colors.purple.shade50,
+                  //       borderRadius: BorderRadius.circular(10),
+                  //       border: Border.all(color: Colors.purple.shade200),
+                  //     ),
+                  //     child: Row(
+                  //       children: [
+                  //         Icon(Icons.schedule_outlined,
+                  //             size: 16, color: Colors.purple.shade700),
+                  //         const SizedBox(width: 8),
+                  //         Expanded(
+                  //           child: Text(
+                  //             'Time change proposed — waiting for client response.',
+                  //             style: TextStyle(
+                  //                 fontSize: 13,
+                  //                 color: Colors.purple.shade800,
+                  //                 fontWeight: FontWeight.w500),
+                  //           ),
+                  //         ),
+                  //       ],
+                  //     ),
+                  //   ),
+                  // ],
                 ],
 
                 // IN_PROGRESS → Complete Work only

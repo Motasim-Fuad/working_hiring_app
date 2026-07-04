@@ -2195,11 +2195,6 @@ class _PaymentCompletedCardWidgetState
                   ),
                 ),
                 SizedBox(height: 24.h),
-
-                // ✅ Provider-only: Set Hours + Propose New Time, side by
-                // side, both using widget.msg.orderId — the SAME orderId
-                // this whole card is built from. No scanning, no
-                // guessing — this is the exact order the card represents.
                 if (!isClientMode && widget.msg?.orderId != null)
                   Row(
                     children: [
@@ -2226,29 +2221,29 @@ class _PaymentCompletedCardWidgetState
                                     fontSize: 14.sp)),
                           ),
                         ),
-                      if (!(widget.msg?.hoursSet ?? false))
-                        SizedBox(width: 10.w),
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => showProposeTimeBottomSheet(
-                              context,
-                              widget.msg!.orderId!,
-                              widget.controller),
-                          style: OutlinedButton.styleFrom(
-                            padding: EdgeInsets.symmetric(vertical: 14.h),
-                            side: const BorderSide(
-                                color: Color(0xFF6CA34D)),
-                            shape: RoundedRectangleBorder(
-                                borderRadius:
-                                BorderRadius.circular(12.r)),
-                          ),
-                          child: Text("Propose New Time",
-                              style: TextStyle(
-                                  color: const Color(0xFF6CA34D),
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14.sp)),
-                        ),
-                      ),
+                      // if (!(widget.msg?.hoursSet ?? false))
+                      //   SizedBox(width: 10.w),
+                      // Expanded(
+                      //   child: OutlinedButton(
+                      //     onPressed: () => showProposeTimeBottomSheet(
+                      //         context,
+                      //         widget.msg!.orderId!,
+                      //         widget.controller),
+                      //     style: OutlinedButton.styleFrom(
+                      //       padding: EdgeInsets.symmetric(vertical: 14.h),
+                      //       side: const BorderSide(
+                      //           color: Color(0xFF6CA34D)),
+                      //       shape: RoundedRectangleBorder(
+                      //           borderRadius:
+                      //           BorderRadius.circular(12.r)),
+                      //     ),
+                      //     child: Text("Propose New Time",
+                      //         style: TextStyle(
+                      //             color: const Color(0xFF6CA34D),
+                      //             fontWeight: FontWeight.bold,
+                      //             fontSize: 14.sp)),
+                      //   ),
+                      // ),
                     ],
                   ),
               ],

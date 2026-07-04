@@ -239,10 +239,15 @@ class OrderRepository {
 
   Future<void> completeWork(int id, String otp) async {
     _client.profileType = 'provider';
-    await _client.post(
+
+    final response = await _client.post(
       url: _fullUrl(ApiUrl.providerOrderComplete(id)),
-      body: {'otp': otp},
+      body: {
+        'otp': otp,
+      },
     );
+
+    parseApiResponse(response);
   }
 
   Future<void> cancelProviderOrder(int id, String message) async {

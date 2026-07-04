@@ -142,13 +142,13 @@ class MyJobView extends GetView<MyJobController> {
                   : null,
 
               // Propose Time: CONFIRM only, once per order
-              onProposeTime: (status == 'CONFIRM' &&
-                  !controller.hasProposedTime(job.id))
-                  ? () => _showProposeNewTimeSheet(context, job)
-                  : null,
+              // onProposeTime: (status == 'CONFIRM' &&
+              //     !controller.hasProposedTime(job.id))
+              //     ? () => _showProposeNewTimeSheet(context, job)
+              //     : null,
 
-              proposeTimeAlreadySent:
-              status == 'CONFIRM' && controller.hasProposedTime(job.id),
+              // proposeTimeAlreadySent:
+              // status == 'CONFIRM' && controller.hasProposedTime(job.id),
             );
           },
         ),
