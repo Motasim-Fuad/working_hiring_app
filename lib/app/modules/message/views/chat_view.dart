@@ -437,11 +437,12 @@ void showProposeTimeBottomSheet(
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: () {
+                      onPressed: () async {   // ✅ async করুন
+                        // --- ভ্যালিডেশন চেক ---
                         if (selectedDate == null) {
                           Get.snackbar('Missing', 'Please select a date.',
                               backgroundColor: Colors.red.shade100);
-                          return;
+                          return;   // শীট খোলা থাকবে
                         }
                         if (selectedSlot == null) {
                           Get.snackbar('Missing', 'Please select an available time slot.',
@@ -454,14 +455,26 @@ void showProposeTimeBottomSheet(
                           return;
                         }
 
+                        // --- সব ঠিক থাকলে প্রথমে শীট বন্ধ করুন ---
+                        Navigator.pop(context);   // ✅ Get.back() এর বদলে এটি ব্যবহার করুন
+
+                        // --- তারপর অ্যাসিঙ্ক অপারেশন চালান ---
                         final dateStr =
                             '${selectedDate!.year}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}';
 
-
-                        controller.proposeNewTimeFromOrder(
-                            orderId, dateStr, selectedSlot!, descCtrl.text.trim());
-
-                        Get.back();
+                        try {
+                          await controller.proposeNewTimeFromOrder(
+                              orderId, dateStr, selectedSlot!, descCtrl.text.trim());
+                          // সফল হলে snackbar দেখাবে (কন্ট্রোলারের ভিতরে আছে)
+                        } catch (e) {
+                          // এরর হলে ইউজারকে জানান
+                          Get.snackbar(
+                            'Error',
+                            'Propose failed: ${e.toString()}',
+                            backgroundColor: Colors.red.shade100,
+                            colorText: Colors.red.shade900,
+                          );
+                        }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF6CA34D),
