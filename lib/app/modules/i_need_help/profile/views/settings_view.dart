@@ -29,7 +29,7 @@ class SettingsView extends GetView<ProfileController> {
             _buildMenuItem(
               icon: AppImages.user,
               title: AppStrings.account.tr,
-              subtitle: "justinleo@gmail.com",
+             // subtitle: "justinleo@gmail.com",
               onTap: () => Get.to(() => const EditProfileView()),
             ),
             Divider(height: 1.h, color: Color(0xFFF0F0F0)),
@@ -62,59 +62,7 @@ class SettingsView extends GetView<ProfileController> {
               title: AppStrings.ticketHistory.tr,
               onTap: () => Get.to(() => const SupportTicketHistoryView()),
             ),
-            Divider(height: 1.h, color: Color(0xFFF0F0F0)),
-            _buildMenuItem(
-              icon: Icons.person_add_outlined,
-              title: "Invite a friend",
-              onTap: () {
-                Get.dialog(
-                  AlertDialog(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16.r),
-                    ),
-                    title: const Text(
-                      "Invite a friend",
-                      textAlign: TextAlign.center,
-                    ),
-                    content: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          "Share this code with your friends:",
-                          textAlign: TextAlign.center,
-                        ),
-                        SizedBox(height: 16.h),
-                        Container(
-                          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF5F5F5),
-                            borderRadius: BorderRadius.circular(8.r),
-                            border: Border.all(color: const Color(0xFFE5E5E5)),
-                          ),
-                          child: Text(
-                            "WORKER-2026-XQZ",
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 2,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Get.back(),
-                        child: const Text(
-                          "Close",
-                          style: TextStyle(color: Color(0xFF6A9B5D)),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
+
             Divider(height: 1.h, color: Color(0xFFF0F0F0)),
             _buildMenuItem(
               icon: AppImages.info,

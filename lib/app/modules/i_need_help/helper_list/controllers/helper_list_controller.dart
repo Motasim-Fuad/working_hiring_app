@@ -1,11 +1,14 @@
+// lib/modules/i_need_help/helper_list/controllers/helper_list_controller.dart
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../../../app/data/repositories/helper_repository.dart';
-import '../../../../../app/data/repositories/category_repository.dart';
-import '../../../../../app/data/models/category_model.dart';
-import '../../../../../app/service/api_service.dart';
+import 'package:collection/collection.dart';
+import '../../../../data/repositories/helper_repository.dart';
+import '../../../../data/repositories/category_repository.dart';
+import '../../../../data/models/category_model.dart';
+import '../../../../data/models/helper_model.dart';
+import '../../../../data/models/saved_helper_model.dart';
+import '../../../../service/api_service.dart';
 import '../../../../routes/app_pages.dart';
 
 class HelperListController extends GetxController {
@@ -56,6 +59,11 @@ class HelperListController extends GetxController {
 
   Timer? _searchTimer;
 
+  // ---------- Saved Helpers ----------
+  final RxMap<int, int> savedHelperMap = <int, int>{}.obs; // helperId -> entryId
+  final RxList<SavedHelperEntry> savedHelpers = <SavedHelperEntry>[].obs;
+  final RxBool isLoadingSaved = false.obs;
+
   @override
   void onInit() {
     super.onInit();
@@ -85,7 +93,10 @@ class HelperListController extends GetxController {
       }
     }
 
-    _loadCategories().then((_) => loadHelpers());
+    _loadCategories().then((_) {
+      loadHelpers();
+      fetchSavedHelperMap();
+    });
   }
 
   @override
@@ -95,8 +106,6 @@ class HelperListController extends GetxController {
     super.onClose();
   }
 
-  /// Called from the search field's onChanged. Debounces 400ms, then triggers
-  /// [loadHelpers] so results update as the user types.
   void onSearchChanged(String value) {
     _searchTimer?.cancel();
     _searchTimer = Timer(const Duration(milliseconds: 400), () {
@@ -111,15 +120,14 @@ class HelperListController extends GetxController {
       final cats = await _categoryRepo.getCategories(profileType: 'customer');
       availableCategories.clear();
       availableCategories.addAll(cats);
-      // Map the argument category name to its ID
       final match = cats.where(
-        (c) => c.title?.toLowerCase() == selectedCategoryFilter.value.toLowerCase(),
+            (c) => c.title?.toLowerCase() == selectedCategoryFilter.value.toLowerCase(),
       );
       if (match.isNotEmpty) {
         selectedCategoryId.value = match.first.id;
       }
     } catch (_) {
-      // keep hardcoded fallback — UI still works without categories
+      // ignore
     } finally {
       isLoadingCategories.value = false;
     }
@@ -128,16 +136,13 @@ class HelperListController extends GetxController {
   Future<void> loadHelpers() async {
     isLoading.value = true;
     try {
-      // Resolve category name to ID
       int? categoryId = selectedCategoryId.value;
       if (categoryId == null && selectedCategoryFilter.value != 'All Categories') {
         final match = availableCategories.where(
-          (c) => c.title?.toLowerCase() == selectedCategoryFilter.value.toLowerCase(),
+              (c) => c.title?.toLowerCase() == selectedCategoryFilter.value.toLowerCase(),
         );
         if (match.isNotEmpty) categoryId = match.first.id;
       }
-
-      debugPrint('[HelperList] loadHelpers called — q="${searchQuery.value}", catId=$categoryId');
 
       final result = await _helperRepo.getHelpers(
         query: searchQuery.value.isNotEmpty ? searchQuery.value : null,
@@ -150,20 +155,14 @@ class HelperListController extends GetxController {
         profileType: 'customer',
       );
 
-      debugPrint('[HelperList] got ${result.helpers.length} helpers, nextUrl=${result.nextUrl != null}');
-
       _nextUrl = result.nextUrl;
       allHelpers.clear();
       allHelpers.addAll(result.helpers);
       displayedHelpers.clear();
       displayedHelpers.addAll(result.helpers);
-
-      debugPrint('[HelperList] displayedHelpers now has ${displayedHelpers.length} items');
     } on ApiException catch (e) {
-      debugPrint('[HelperList] ApiException: ${e.message}');
       Get.snackbar("Error", e.message);
     } catch (e) {
-      debugPrint('[HelperList] Unexpected error: $e');
       Get.snackbar("Error", "Something went wrong. Please try again.");
     } finally {
       isLoading.value = false;
@@ -174,17 +173,15 @@ class HelperListController extends GetxController {
     if (_nextUrl == null || isLoadingMore.value) return;
     isLoadingMore.value = true;
     try {
-      debugPrint('[HelperList] loadMoreHelpers — $_nextUrl');
       final result = await _helperRepo.getHelpersFromUrl(_nextUrl!,
           profileType: 'customer');
       _nextUrl = result.nextUrl;
       allHelpers.addAll(result.helpers);
       displayedHelpers.addAll(result.helpers);
-      debugPrint('[HelperList] loaded ${result.helpers.length} more, total=${displayedHelpers.length}');
     } on ApiException catch (e) {
-      debugPrint('[HelperList] loadMore ApiException: ${e.message}');
+      // ignore
     } catch (e) {
-      debugPrint('[HelperList] loadMore error: $e');
+      // ignore
     } finally {
       isLoadingMore.value = false;
     }
@@ -216,10 +213,9 @@ class HelperListController extends GetxController {
       showAvailableOnly.value = tempShowAvailableOnly.value;
     }
 
-    // Map category name to ID
     if (selectedCategoryFilter.value != 'All Categories') {
       final match = availableCategories.where(
-        (c) => c.title?.toLowerCase() == selectedCategoryFilter.value.toLowerCase(),
+            (c) => c.title?.toLowerCase() == selectedCategoryFilter.value.toLowerCase(),
       );
       selectedCategoryId.value = match.isNotEmpty ? match.first.id : null;
     } else {
@@ -234,7 +230,6 @@ class HelperListController extends GetxController {
   }
 
   void applySort() {
-    // Sorting is done server-side; this is a fallback for local re-sort
     if (selectedSort.value == 'Rating (High-Low)') {
       displayedHelpers.sort((a, b) => (b.rating ?? 0).compareTo(a.rating ?? 0));
     } else if (selectedSort.value == 'Price (Low-High)') {
@@ -273,5 +268,60 @@ class HelperListController extends GetxController {
 
   void navigateToProfile(HelperListModel helper) {
     Get.toNamed(Routes.HELPER_PROFILE, arguments: helper);
+  }
+
+  // ---------- Saved Helpers ----------
+
+  Future<void> fetchSavedHelperMap() async {
+    try {
+      final saved = await _helperRepo.getSavedHelpers(profileType: 'customer');
+      savedHelperMap.clear();
+      for (var entry in saved) {
+        savedHelperMap[entry.helper.id] = entry.entryId;
+      }
+    } catch (e) {
+      debugPrint('fetchSavedHelperMap error: $e');
+    }
+  }
+
+  Future<void> loadSavedHelpers() async {
+    isLoadingSaved.value = true;
+    try {
+      final saved = await _helperRepo.getSavedHelpers(profileType: 'customer');
+      savedHelpers.assignAll(saved);
+      // Also update map
+      savedHelperMap.clear();
+      for (var entry in saved) {
+        savedHelperMap[entry.helper.id] = entry.entryId;
+      }
+    } catch (e) {
+      debugPrint('loadSavedHelpers error: $e');
+      Get.snackbar('Error', 'Could not load saved helpers.', snackPosition: SnackPosition.BOTTOM);
+    } finally {
+      isLoadingSaved.value = false;
+    }
+  }
+
+  Future<void> toggleSaveHelper(HelperListModel helper) async {
+    final isSaved = savedHelperMap.containsKey(helper.id);
+    try {
+      if (isSaved) {
+        final entryId = savedHelperMap[helper.id]!;
+        await _helperRepo.removeSavedHelper(entryId, profileType: 'customer');
+        savedHelperMap.remove(helper.id);
+        // Also update savedHelpers list if it contains this entry
+        savedHelpers.removeWhere((e) => e.helper.id == helper.id);
+        Get.snackbar('Removed', '${helper.name} removed from saved.', snackPosition: SnackPosition.BOTTOM);
+      } else {
+        await _helperRepo.saveHelper(helper.id, profileType: 'customer');
+        // refresh map to get new entry id
+        await fetchSavedHelperMap();
+        // also refresh savedHelpers list if open
+        await loadSavedHelpers();
+        Get.snackbar('Saved', '${helper.name} saved successfully.', snackPosition: SnackPosition.BOTTOM);
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Could not save/unsave helper.', snackPosition: SnackPosition.BOTTOM);
+    }
   }
 }

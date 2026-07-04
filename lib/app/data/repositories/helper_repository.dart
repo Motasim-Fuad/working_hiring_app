@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:get/get_navigation/src/root/parse_route.dart';
+import 'package:working_hiring/app/data/models/saved_helper_model.dart';
 import 'dart:convert';
 import '../../service/api_service.dart';
 import '../../service/api_url.dart';
@@ -159,6 +161,11 @@ class HelperListResult {
   const HelperListResult({required this.helpers, this.nextUrl});
 }
 
+
+
+
+
+
 class HelperRepository {
   final ApiClient _client;
 
@@ -166,6 +173,7 @@ class HelperRepository {
 
   String _fullUrl(String path) => '${ApiUrl.baseUrl}$path';
 
+  // ---------- GET Helpers ----------
   Future<HelperListResult> getHelpers({
     String? query,
     int? categoryId,
@@ -187,14 +195,11 @@ class HelperRepository {
     if (sortBy != null) params['sort_by'] = sortBy;
 
     final url = '${_fullUrl(ApiUrl.helpers)}?${Uri(queryParameters: params).query}';
-    debugPrint('[HelperRepo] GET $url');
     final response = await _client.get(url: url);
     final decoded = response.body;
     final isPaginated = decoded is Map && decoded.containsKey('next');
     final data = parseApiResponse(response);
-    debugPrint('[HelperRepo] parseApiResponse returned type: ${data.runtimeType}');
     final list = data is List ? data : (data as Map)['results'] as List;
-    debugPrint('[HelperRepo] list has ${list.length} items');
     final helpers = list
         .map((e) => HelperListModel.fromJson(e as Map<String, dynamic>))
         .toList();
@@ -208,7 +213,6 @@ class HelperRepository {
   Future<HelperListResult> getHelpersFromUrl(String url,
       {String? profileType}) async {
     _client.profileType = profileType;
-    debugPrint('[HelperRepo] GET (page) $url');
     final response = await _client.get(url: url);
     final decoded = response.body;
     final isPaginated = decoded is Map && decoded.containsKey('next');
@@ -228,7 +232,7 @@ class HelperRepository {
       {String? profileType}) async {
     _client.profileType = profileType;
     final response =
-        await _client.get(url: '${_fullUrl(ApiUrl.helpers)}$id/');
+    await _client.get(url: '${_fullUrl(ApiUrl.helpers)}$id/');
     final data = parseApiResponse(response);
     return HelperDetailModel.fromJson(data as Map<String, dynamic>);
   }
@@ -248,20 +252,19 @@ class HelperRepository {
         .toList();
   }
 
-  Future<List<HelperListModel>> getSavedHelpers({String? profileType}) async {
+  // ---------- SAVED HELPERS ----------
+
+  /// Get the list of saved helpers.
+  /// Response format: {"status":true, "data":[{"id":3, "helper":{...}}]}
+  Future<List<SavedHelperEntry>> getSavedHelpers({String? profileType}) async {
     _client.profileType = profileType;
     final response = await _client.get(url: _fullUrl(ApiUrl.savedHelpers));
     final data = parseApiResponse(response);
     final list = data is List ? data : (data as Map)['results'] as List;
-    return list
-        .map((e) {
-          final item = e as Map<String, dynamic>;
-          final helper = item['helper'] as Map<String, dynamic>? ?? item;
-          return HelperListModel.fromJson(helper);
-        })
-        .toList();
+    return list.map((e) => SavedHelperEntry.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// Save a helper – POST to /add-helper/{helperId}/
   Future<void> saveHelper(int helperId, {String? profileType}) async {
     _client.profileType = profileType;
     await _client.post(
@@ -269,27 +272,55 @@ class HelperRepository {
     );
   }
 
-  Future<void> removeSavedHelper(int id, {String? profileType}) async {
+  /// Remove a saved helper by its entry ID.
+  /// The backend returns 200 OK with {"status": true, "message": "Helper removed from saved helpers."}
+  Future<void> removeSavedHelper(int entryId, {String? profileType}) async {
     _client.profileType = profileType;
-    await _client.delete(
-      url: '${_fullUrl(ApiUrl.savedHelpers)}$id/remove-helper/',
+    final url = '${_fullUrl(ApiUrl.savedHelpers)}$entryId/remove-helper/';
+
+    final response = await _client.deleteHelper(
+      url: url,
+      code: 200,   // ✅ backend returns 200 OK
+      showResult: true,
     );
+
+    if (response == null) {
+      throw ApiException('Failed to remove saved helper. Server returned an error.');
+    }
+
+    // Check for explicit failure in response
+    if (response is Map && response.containsKey('status') && response['status'] == false) {
+      final message = response['message']?.toString() ?? 'Failed to remove saved helper.';
+      throw ApiException(message);
+    }
+
+    // Success – no exception thrown.
   }
+
+  /// Convenience: remove by helper id (fetches entry id internally)
+  Future<void> removeSavedHelperByHelperId(int helperId, {String? profileType}) async {
+    final saved = await getSavedHelpers(profileType: profileType);
+    final entry = saved.firstWhereOrNull((e) => e.helper.id == helperId);
+    if (entry == null) {
+      throw ApiException('Helper not found in saved list.');
+    }
+    await removeSavedHelper(entry.entryId, profileType: profileType);
+  }
+
+  // ---------- HELPER PROFILE MANAGEMENT ----------
 
   Future<Map<String, dynamic>> getMyHelperProfile() async {
     _client.profileType = 'provider';
     final response =
-        await _client.get(url: _fullUrl(ApiUrl.helperProfile));
+    await _client.get(url: _fullUrl(ApiUrl.helperProfile));
     final data = parseApiResponse(response);
     return data as Map<String, dynamic>;
   }
 
-  /// Creates the provider's helper profile. Pass [logoFile] to upload a logo;
-  /// when provided, the request is sent as multipart/form-data per spec §6.4.
   Future<Map<String, dynamic>> createHelperProfile(
-    Map<String, dynamic> body, {
-    File? logoFile,
-  }) async {
+      Map<String, dynamic> body, {
+        File? logoFile,
+      }) async {
     _client.profileType = 'provider';
 
     if (logoFile == null) {
@@ -313,45 +344,6 @@ class HelperRepository {
     return data as Map<String, dynamic>;
   }
 
-  /// Flatten a nested map into multipart form fields. Repeated values
-  /// (e.g. `service_category: [3, 5]`) are joined with commas because
-  /// `http.MultipartRequest.fields` is a plain map without repeated-key
-  /// support; the Django form view accepts that for ArrayField/ManyToMany.
-  Map<String, String> _toMultipartFields(Map<String, dynamic> data) {
-    final out = <String, String>{};
-    data.forEach((key, value) {
-      if (value == null) return;
-      if (value is List) {
-        // Send lists as a JSON array string (e.g. "[1,2,3]") so DRF parses it
-        // the same way it did when the body was JSON. A comma-joined string
-        // ("1,2,3") is rejected as "a valid integer is required".
-        out[key] = jsonEncode(value);
-      } else {
-        out[key] = value.toString();
-      }
-    });
-    return out;
-  }
-
-
-  /// Splits a body map into single-value fields and repeated fields. List
-  /// values (e.g. service_category: [1,2,3]) become repeated form fields so
-  /// Django's getlist() receives each id as a separate integer.
-  (Map<String, String>, Map<String, List<String>>) _splitFields(
-      Map<String, dynamic> data) {
-    final single = <String, String>{};
-    final repeated = <String, List<String>>{};
-    data.forEach((key, value) {
-      if (value == null) return;
-      if (value is List) {
-        repeated[key] = value.map((e) => e.toString()).toList();
-      } else {
-        single[key] = value.toString();
-      }
-    });
-    return (single, repeated);
-  }
-
   Future<Map<String, dynamic>> createAddress(
       Map<String, dynamic> body) async {
     _client.profileType = 'provider';
@@ -372,9 +364,9 @@ class HelperRepository {
   }
 
   Future<Map<String, dynamic>> updateHelperProfile(
-    Map<String, dynamic> body, {
-    File? logoFile,
-  }) async {
+      Map<String, dynamic> body, {
+        File? logoFile,
+      }) async {
     _client.profileType = 'provider';
 
     if (logoFile == null) {
@@ -400,6 +392,22 @@ class HelperRepository {
 
   Future<void> deleteHelperProfile() async {
     _client.profileType = 'provider';
-    await _client.delete(url: _fullUrl(ApiUrl.helperProfile));
+    await _client.deleteHelper(url: _fullUrl(ApiUrl.helperProfile));
+  }
+
+  // ---------- Helper methods ----------
+  (Map<String, String>, Map<String, List<String>>) _splitFields(
+      Map<String, dynamic> data) {
+    final single = <String, String>{};
+    final repeated = <String, List<String>>{};
+    data.forEach((key, value) {
+      if (value == null) return;
+      if (value is List) {
+        repeated[key] = value.map((e) => e.toString()).toList();
+      } else {
+        single[key] = value.toString();
+      }
+    });
+    return (single, repeated);
   }
 }

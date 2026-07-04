@@ -1,3 +1,4 @@
+// lib/modules/i_need_help/profile/views/edit_profile_view.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -6,9 +7,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../controllers/profile_controller.dart';
 import 'change_photo_view.dart';
 import 'change_name_view.dart';
-import 'change_email_view.dart';
 import 'change_phone_view.dart';
-import 'change_city_view.dart';
 
 class EditProfileView extends GetView<ProfileController> {
   const EditProfileView({super.key});
@@ -34,13 +33,6 @@ class EditProfileView extends GetView<ProfileController> {
           ),
         ),
         actions: [
-          // Edit avatar icon? Design shows Avatar with Name under it then list of fields.
-          // Wait, design titled "Profile" (Screen 2) shows list of details: Name, Email, Phone, City.
-          // And "Photo" row at top? No, top has Photo.
-          // Design 2 is View Details? Or Edit?
-          // It looks like "View Profile" because no inputs borders.
-          // But usually "Account" implies edit or view details.
-          // Let's implement as Display List as per design.
           GestureDetector(
             onTap: () => Get.to(() => const ChangePhotoView()),
             child: Padding(
@@ -51,35 +43,24 @@ class EditProfileView extends GetView<ProfileController> {
                 child: const Icon(
                   Icons.person,
                   color: Colors.grey,
-                ), // Placeholder or use user avatar
+                ),
               ),
             ),
           ),
-          // GestureDetector(
-          //   onTap: () => Get.to(() => const ChangePhotoView()),
-          //   child: Padding(
-          //     padding: EdgeInsets.only(right: 20.w),
-          //     child: CircleAvatar(
-          //       radius: 16.r,
-          //       backgroundColor: Colors.grey[200],
-          //       child: const Icon(
-          //         Icons.person,
-          //         color: Colors.grey,
-          //       ), // Placeholder or use user avatar
-          //     ),
-          //   ),
-          // ),
         ],
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
         child: Column(
           children: [
+            // Photo row
             GestureDetector(
               onTap: () => Get.to(() => const ChangePhotoView()),
               child: _buildDetailRow(AppStrings.photo.tr, isPhoto: true),
             ),
             SizedBox(height: 24.h),
+
+            // Name (editable)
             GestureDetector(
               onTap: () => Get.to(() => const ChangeNameView()),
               child: _buildDetailRow(
@@ -88,14 +69,8 @@ class EditProfileView extends GetView<ProfileController> {
               ),
             ),
             SizedBox(height: 24.h),
-            GestureDetector(
-              onTap: () => Get.to(() => const ChangeEmailView()),
-              child: _buildDetailRow(
-                AppStrings.email.tr,
-                value: controller.emailController.text,
-              ),
-            ),
-            SizedBox(height: 24.h),
+
+            // Phone (editable)
             GestureDetector(
               onTap: () => Get.to(() => const ChangePhoneView()),
               child: _buildDetailRow(
@@ -103,14 +78,7 @@ class EditProfileView extends GetView<ProfileController> {
                 value: controller.phoneController.text,
               ),
             ),
-            SizedBox(height: 24.h),
-            GestureDetector(
-              onTap: () => Get.to(() => const ChangeCityView()),
-              child: _buildDetailRow(
-                AppStrings.city.tr,
-                value: controller.cityController.text,
-              ),
-            ),
+            // Email and City are intentionally omitted per requirement.
           ],
         ),
       ),
@@ -131,7 +99,7 @@ class EditProfileView extends GetView<ProfileController> {
         ),
         if (isPhoto)
           Obx(
-            () => CircleAvatar(
+                () => CircleAvatar(
               radius: 20.r,
               backgroundImage: controller.displayPhoto,
             ),

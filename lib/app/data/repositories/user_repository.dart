@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
+
 import '../../service/api_service.dart';
 import '../../service/api_url.dart';
 import '../models/user_model.dart';
@@ -161,15 +163,24 @@ class UserRepository {
 
   // ----- Referrals -----
 
+  // lib/data/repositories/user_repository.dart
+
   Future<String?> getReferralCode() async {
-    final response = await _client.get(url: _fullUrl(ApiUrl.myReferralCode));
     try {
-      final data = parseApiResponse(response);
-      if (data is Map) return data['referral_code'] as String?;
-    } on ApiException {
+      // No profile type needed for this endpoint
+      final response = await _client.get(
+        url: _fullUrl(ApiUrl.myReferralCode),
+      );
+      // Response body is: {"status": true, "referral_code": "75K26R9U"}
+      final body = response.body;
+      if (body is Map && body['status'] == true && body.containsKey('referral_code')) {
+        return body['referral_code'] as String;
+      }
+      return null;
+    } catch (e) {
+      debugPrint('getReferralCode error: $e');
       return null;
     }
-    return null;
   }
 
   Future<List<Map<String, dynamic>>> getMyReferrals() async {

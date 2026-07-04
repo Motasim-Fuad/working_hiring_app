@@ -92,7 +92,7 @@ class ProfileView extends GetView<ProfileController> {
             _buildMenuItem(
               icon: Icons.bookmark_border,
               title: 'Saved Helper',
-              onTap: () => Get.to(() => const SavedTasksView()),
+              onTap: () => Get.to(() => const SavedHelpersView()),
             ),
             Divider(height: 1.h, color: Color(0xFFF0F0F0)),
 
@@ -117,36 +117,39 @@ class ProfileView extends GetView<ProfileController> {
             ),
             Divider(height: 1.h, color: Color(0xFFF0F0F0)),
 
+            // In profile_view.dart, replace the Invite a friend onTap with:
+
             _buildMenuItem(
               icon: Icons.person_add_outlined,
               title: "Invite a friend",
               onTap: () {
+                // If code not loaded yet, fetch it
+                if (controller.referralCode.value.isEmpty && !controller.isLoadingReferral.value) {
+                  controller.loadReferralData();
+                }
                 Get.dialog(
                   AlertDialog(
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16.r),
                     ),
-                    title: const Text(
-                      "Invite a friend",
-                      textAlign: TextAlign.center,
-                    ),
+                    title: const Text("Invite a friend", textAlign: TextAlign.center),
                     content: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
-                          "Share this code with your friends:",
-                          textAlign: TextAlign.center,
-                        ),
+                        const Text("Share this code with your friends:", textAlign: TextAlign.center),
                         SizedBox(height: 16.h),
-                        Container(
-                          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF5F5F5),
-                            borderRadius: BorderRadius.circular(8.r),
-                            border: Border.all(color: const Color(0xFFE5E5E5)),
-                          ),
-                          child: Obx(
-                            () => Text(
+                        Obx(() {
+                          if (controller.isLoadingReferral.value) {
+                            return const CircularProgressIndicator();
+                          }
+                          return Container(
+                            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF5F5F5),
+                              borderRadius: BorderRadius.circular(8.r),
+                              border: Border.all(color: const Color(0xFFE5E5E5)),
+                            ),
+                            child: Text(
                               controller.referralCode.value.isNotEmpty
                                   ? controller.referralCode.value
                                   : '—',
@@ -156,23 +159,22 @@ class ProfileView extends GetView<ProfileController> {
                                 letterSpacing: 2,
                               ),
                             ),
-                          ),
-                        ),
+                          );
+                        }),
                       ],
                     ),
                     actions: [
                       TextButton(
                         onPressed: () => Get.back(),
-                        child: const Text(
-                          "Close",
-                          style: TextStyle(color: Color(0xFF6A9B5D)),
-                        ),
+                        child: const Text("Close", style: TextStyle(color: Color(0xFF6A9B5D))),
                       ),
                     ],
                   ),
                 );
               },
             ),
+
+
             Divider(height: 1.h, color: Color(0xFFF0F0F0)),
 
             _buildMenuItem(

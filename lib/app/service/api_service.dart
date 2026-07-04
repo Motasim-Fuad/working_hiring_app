@@ -779,6 +779,80 @@ class ApiClient {
   }
 
   // Delete method
+
+  // In ApiClient class
+
+  Future<Map<String, dynamic>?> deleteHelper({
+    String? url,
+    bool? isBasic,
+    int code = 202,
+    bool isLogout = false,
+    int duration = 15,
+    bool showResult = false,
+  }) async {
+    // ✅ Prevent null url
+    if (url == null) return null;
+
+    log.i('|📍📍📍|-----------------[[ DELETE ]] method details start-----------------|📍📍📍|');
+    log.i(url);
+    log.i('|📍📍📍|-----------------[[ DELETE ]] method details end ------------------|📍📍📍|');
+
+    try {
+      // ✅ Fix: use isBasic ?? false
+      var headers = (isBasic ?? false)
+          ? basicHeaderInfo()
+          : await bearerHeaderInfo(profileType: profileType);
+
+      if (isLogout) {
+        // headers.addAll({"fcm_token": await FirebaseMessaging.instance.getToken()});
+      }
+
+      log.i(headers);
+
+      final response = await _client
+          .delete(Uri.parse(url), headers: headers)
+          .timeout(Duration(seconds: duration));
+
+      log.i('|📒📒📒|----------------- [[ DELETE ]] method response start-----------------|📒📒📒|');
+
+      if (showResult) {
+        log.i(response.body.toString());
+      }
+
+      log.i(response.statusCode);
+
+      log.i('|📒📒📒|----------------- [[ DELETE ]] method response end-----------------|📒📒📒|');
+
+      if (response.statusCode == code) {
+        if (response.body.isEmpty) return {};
+        try {
+          return jsonDecode(response.body);
+        } catch (_) {
+          return {};
+        }
+      } else {
+        log.e('🐞🐞🐞 Error Alert 🐞🐞🐞');
+        log.e('unknown error hitted in status code ${response.statusCode}');
+        return null;
+      }
+    } on TimeoutException {
+      log.e('🐞🐞🐞 Error Alert 🐞🐞🐞');
+      log.e('Time out exception$url');
+      return null;
+    } on http.ClientException catch (err, stackrace) {
+      log.e('🐞🐞🐞 Error Alert 🐞🐞🐞');
+      log.e('client exception hitted');
+      log.e(err.toString());
+      log.e(stackrace.toString());
+      return null;
+    } catch (e) {
+      log.e('🐞🐞🐞 Error Alert 🐞🐞🐞');
+      log.e('❌❌❌ unlisted error received for URL: $url');
+      log.e("❌❌❌ $e");
+      return null;
+    }
+  }
+
   Future<Map<String, dynamic>?> delete({
     String? url,
     bool? isBasic,

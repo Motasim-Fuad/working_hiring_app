@@ -1,3 +1,4 @@
+// lib/modules/i_need_help/profile/controllers/profile_controller.dart
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -17,9 +18,7 @@ class ProfileController extends GetxController {
   ProfileController(this._userRepo);
 
   final nameController = TextEditingController();
-  final emailController = TextEditingController();
   final phoneController = TextEditingController();
-  final cityController = TextEditingController();
 
   final RxString userName = ''.obs;
   final RxString userEmail = ''.obs;
@@ -32,6 +31,9 @@ class ProfileController extends GetxController {
   final RxBool isLoading = false.obs;
   UserModel? _user;
 
+
+  final RxString referralCode = ''.obs;
+  final RxBool isLoadingReferral = false.obs;
   /// Avatar to show in the UI: picked file → server photo → asset fallback.
   ImageProvider get displayPhoto {
     if (pickedPhoto.value != null) return FileImage(pickedPhoto.value!);
@@ -41,7 +43,6 @@ class ProfileController extends GetxController {
     return AssetImage(avatar.value);
   }
 
-  final RxString referralCode = ''.obs;
   final RxList<Map<String, dynamic>> myReferrals = <Map<String, dynamic>>[].obs;
   final RxList<Map<String, dynamic>> myReviews = <Map<String, dynamic>>[].obs;
 
@@ -58,18 +59,16 @@ class ProfileController extends GetxController {
     try {
       _user = await _userRepo.getCurrentUser(profileType: 'customer');
       final fullName =
-          '${_user!.firstName ?? ''} ${_user!.lastName ?? ''}'.trim();
+      '${_user!.firstName ?? ''} ${_user!.lastName ?? ''}'.trim();
       nameController.text = fullName;
-      emailController.text = _user!.email ?? '';
       phoneController.text = _user!.phone ?? '';
-      cityController.text = _user!.address?.city ?? '';
       networkPhotoUrl.value = _user!.photo ?? '';
       userName.value = fullName;
       userEmail.value = _user!.email ?? '';
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
-      // Silently fail — use defaults
+      // Silently fail – use defaults
     } finally {
       isLoading.value = false;
     }
@@ -125,6 +124,7 @@ class ProfileController extends GetxController {
         'last_name': lastName,
         'phone': phoneController.text.trim(),
       }, profileType: 'customer');
+
       userName.value = '$firstName $lastName'.trim();
       Get.back();
       Get.snackbar("Success", "Profile updated");
@@ -135,11 +135,28 @@ class ProfileController extends GetxController {
     }
   }
 
+  // ---------- Referral ----------
+  Future<void> loadReferralData() async {
+    isLoadingReferral.value = true;
+    try {
+      final code = await _userRepo.getReferralCode();
+      referralCode.value = code ?? '';
+    } catch (e) {
+      referralCode.value = '';
+    } finally {
+      isLoadingReferral.value = false;
+    }
+  }
+
+  // ---------- Reviews ----------
+  Future<void> loadMyReviews() async {
+    try {
+      myReviews.value = await _userRepo.getCustomerReviews();
+    } catch (_) {}
+  }
+
+  // ---------- Sign Out ----------
   Future<void> signOut() async {
-    // Tear down per-user runtime state so the next signed-in user does not
-    // inherit the previous user's cached chat rooms or WebSocket subscriptions.
-    // Without this, the WS keeps reconnecting to the old user's rooms with the
-    // new user's token and the server rejects the upgrade.
     if (Get.isRegistered<WebSocketService>()) {
       final ws = Get.find<WebSocketService>();
       await ws.disconnectChat();
@@ -152,19 +169,6 @@ class ProfileController extends GetxController {
     Get.offAllNamed(Routes.SIGN_IN);
   }
 
-  Future<void> loadReferralData() async {
-    try {
-      referralCode.value = await _userRepo.getReferralCode() ?? '';
-      myReferrals.value = await _userRepo.getMyReferrals();
-    } catch (_) {}
-  }
-
-  Future<void> loadMyReviews() async {
-    try {
-      myReviews.value = await _userRepo.getCustomerReviews();
-    } catch (_) {}
-  }
-
   void updateLanguage(String langCode) {
     try {
       _userRepo.setLanguage(langCode);
@@ -174,9 +178,7 @@ class ProfileController extends GetxController {
   @override
   void onClose() {
     nameController.dispose();
-    emailController.dispose();
     phoneController.dispose();
-    cityController.dispose();
     super.onClose();
   }
 }
