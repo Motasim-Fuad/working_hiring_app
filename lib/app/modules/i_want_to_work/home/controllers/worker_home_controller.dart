@@ -12,11 +12,7 @@ import '../widgets/task_detail_sheet.dart';
 import '../widgets/filter_modal.dart';
 import '../widgets/proposal_modal.dart';
 
-/// A slot can be in one of three states.
 enum SlotState { available, booked, unavailable }
-
-/// Calendar day colour, derived from the weekly pattern + any per-date
-/// exceptions that have been set/loaded.
 enum DayColor { available, booked, none }
 
 class WorkerHomeController extends GetxController {
@@ -29,55 +25,30 @@ class WorkerHomeController extends GetxController {
   final isVerified = false.obs;
   final isVerifyBannerVisible = true.obs;
 
-  // Calendar / month
   final RxInt selectedYear = DateTime.now().year.obs;
   final RxInt selectedMonth = DateTime.now().month.obs;
   final RxString selectedHour = ''.obs;
   final Rxn<DateTime> selectedDate = Rxn<DateTime>();
 
-  // Daily available time form (the recurring weekly pattern)
   final RxString startTime = '09:00 AM'.obs;
   final RxString endTime = '05:00 PM'.obs;
   final RxList<String> selectedDaysOfWeek = <String>[].obs;
 
   static const List<String> weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-  // Per-date slots from backend. key = normalized date, value = (slotLabel -> state)
-  // NOTE: only the BOOKED entries here are trusted for the UI. Availability is
-  // decided by the weekly pattern + the override sets below, never by a backend
-  // "available" flag (the backend returns this inconsistently per day).
-  final RxMap<DateTime, Map<String, SlotState>> slotStates =
-      <DateTime, Map<String, SlotState>>{}.obs;
-
-  // Manual per-slot edits the user made on a specific date (fine control).
-  final RxMap<DateTime, Map<String, SlotState>> _customSlots =
-      <DateTime, Map<String, SlotState>>{}.obs;
-
-  // (Kept for backward compat — no longer drives the UI. Colours/summary are
-  // derived live from the weekly pattern + slotStates via colorForDate().)
+  final RxMap<DateTime, Map<String, SlotState>> slotStates = <DateTime, Map<String, SlotState>>{}.obs;
   final RxSet<DateTime> availableDays = <DateTime>{}.obs;
-
-  // Per-date user overrides (exceptions). These win over the weekly pattern
-  // AND survive a backend reload, so "Unavailable" sticks even when the
-  // backend returns no per-date data for that day. (Session-local: they reset
-  // on app restart, after which the backend's own data is shown.)
-  final RxSet<DateTime> _forcedUnavailable = <DateTime>{}.obs;
-  final RxSet<DateTime> _forcedAvailable = <DateTime>{}.obs;
 
   final RxBool isLoadingAvailability = false.obs;
   final RxBool isSavingTime = false.obs;
 
-  // Months that have already been bulk-set with the weekly pattern.
-  // key = "year-month" (e.g. "2026-6"). When the current month is in here the
-  // "Set Daily Available Time" button is inactive.
-  final RxSet<String> _setMonths = <String>{}.obs;
+  final RxList<OrderModel> jobs = <OrderModel>[].obs;
+  final RxBool isLoadingJobs = false.obs;
+  final RxList<OrderModel> nextJobs = <OrderModel>[].obs;
 
-  String get _monthKey => '${selectedYear.value}-${selectedMonth.value}';
-  bool get isMonthSet => _setMonths.contains(_monthKey);
-  String get monthLabel =>
-      DateFormat('MMMM yyyy').format(DateTime(selectedYear.value, selectedMonth.value));
+  // Backend weekly availability snapshot for sync check
+  List<WeeklyDayAvailability>? _lastBackendAvailability;
 
-  // 24 hourly slots (matches what the API returns)
   final List<String> allTimeSlots = const [
     '12:00 AM - 01:00 AM', '01:00 AM - 02:00 AM', '02:00 AM - 03:00 AM',
     '03:00 AM - 04:00 AM', '04:00 AM - 05:00 AM', '05:00 AM - 06:00 AM',
@@ -89,19 +60,25 @@ class WorkerHomeController extends GetxController {
     '09:00 PM - 10:00 PM', '10:00 PM - 11:00 PM', '11:00 PM - 12:00 AM',
   ];
 
-  // Hour dropdown options for the form
   final List<String> hoursList = const [
     '06:00 AM', '07:00 AM', '08:00 AM', '09:00 AM', '10:00 AM', '11:00 AM',
     '12:00 PM', '01:00 PM', '02:00 PM', '03:00 PM', '04:00 PM', '05:00 PM',
     '06:00 PM', '07:00 PM', '08:00 PM', '09:00 PM', '10:00 PM',
   ];
 
-  // Provider jobs
-  final RxList<OrderModel> jobs = <OrderModel>[].obs;
-  final RxBool isLoadingJobs = false.obs;
-  final RxList<OrderModel> nextJobs = <OrderModel>[].obs;
-
-  // ---------- Summary (derived live) ----------
+  bool get isPatternSynced {
+    final b = _lastBackendAvailability;
+    if (b == null || selectedDaysOfWeek.isEmpty) return false;
+    final backendDays = b.where((d) => d.isAvailable).map((d) => d.day).toSet();
+    if (backendDays.length != selectedDaysOfWeek.length || !backendDays.containsAll(selectedDaysOfWeek))
+      return false;
+    if (b.isNotEmpty) {
+      final bStart = _to12h(b.first.startTime ?? '');
+      final bEnd = _to12h(b.first.endTime ?? '');
+      if (bStart != startTime.value || bEnd != endTime.value) return false;
+    }
+    return true;
+  }
 
   int get totalAvailableDays {
     final y = selectedYear.value, mo = selectedMonth.value;
@@ -123,30 +100,16 @@ class WorkerHomeController extends GetxController {
     return c;
   }
 
-  /// How many available slots a date has. Exceptions (slotStates) win;
-  /// The single source of truth for a slot's state on a date.
-  /// Priority: booking (backend) > manual per-slot edit > day-level override
-  /// (Available/Unavailable) > weekly pattern. A day NOT in the weekly pattern
-  /// is OFF — backend "available" flags are ignored on purpose.
   SlotState effectiveSlotState(DateTime date, String slot) {
     final norm = DateTime(date.year, date.month, date.day);
 
-    // 1. A real booking can never be overridden.
-    if (slotStates[norm]?[slot] == SlotState.booked) return SlotState.booked;
-
-    // 2. Manual single-slot edit wins next.
-    final custom = _customSlots[norm]?[slot];
-    if (custom != null) return custom;
-
-    // 3. Day-level override (Special Date buttons).
-    if (_forcedUnavailable.contains(norm)) return SlotState.unavailable;
-    if (_forcedAvailable.contains(norm)) {
-      return _slotsInRange(startTime.value, endTime.value).contains(slot)
-          ? SlotState.available
-          : SlotState.unavailable;
+    final backendState = slotStates[norm]?[slot];
+    // backend-এ booked বা explicit available থাকলে সেটাই প্রাধান্য পাবে
+    if (backendState == SlotState.booked || backendState == SlotState.available) {
+      return backendState!;   // এখানে ! যোগ করেছি
     }
 
-    // 4. Default = weekly pattern. Unselected day => OFF.
+    // Fallback to weekly pattern
     final dayName = weekDays[norm.weekday - 1];
     if (selectedDaysOfWeek.contains(dayName) &&
         _slotsInRange(startTime.value, endTime.value).contains(slot)) {
@@ -163,7 +126,6 @@ class WorkerHomeController extends GetxController {
     return c;
   }
 
-  /// The colour a calendar cell should show.
   DayColor colorForDate(DateTime date) {
     bool anyAvailable = false;
     bool anyBooked = false;
@@ -191,13 +153,6 @@ class WorkerHomeController extends GetxController {
     ever(selectedYear, (_) => loadMonthAvailability());
     ever(selectedMonth, (_) => loadMonthAvailability());
 
-    // Re-enable the "Set Daily Available Time" button for the current month
-    // whenever the pattern (days / start / end) changes, so the user can
-    // re-apply with the new values.
-    ever(selectedDaysOfWeek, (_) => _setMonths.remove(_monthKey));
-    ever(startTime, (_) => _setMonths.remove(_monthKey));
-    ever(endTime, (_) => _setMonths.remove(_monthKey));
-
     loadInitialData();
   }
 
@@ -222,8 +177,6 @@ class WorkerHomeController extends GetxController {
     }
   }
 
-  // ---------- Jobs ----------
-
   Future<void> loadJobs() async {
     isLoadingJobs.value = true;
     try {
@@ -247,24 +200,22 @@ class WorkerHomeController extends GetxController {
     } catch (_) {}
   }
 
-  // ---------- Weekly pattern (form) ----------
-
   Future<void> loadWeeklyDayList() async {
     try {
-      final days = await _availabilityRepo.getWeeklyDayList();
-      if (days.isNotEmpty) {
-        selectedDaysOfWeek.value =
-            days.map((d) => d.day).whereType<String>().toList();
-        final first = days.first;
+      final availabilities = await _availabilityRepo.getWeeklyAvailability();
+      _lastBackendAvailability = availabilities;
+      if (availabilities.isNotEmpty) {
+        selectedDaysOfWeek.value = availabilities
+            .where((d) => d.isAvailable)
+            .map((d) => d.day)
+            .toList();
+        final first = availabilities.first;
         if (first.startTime != null) startTime.value = _to12h(first.startTime!);
         if (first.endTime != null) endTime.value = _to12h(first.endTime!);
       }
     } catch (_) {}
   }
 
-  /// Applies the weekly pattern (selected days + start/end time) to the whole
-  /// CURRENT month. Backend wants 12h format (log: "Expected format like
-  /// '09:00 AM'"). After a successful save the button locks for this month.
   Future<void> setDailyAvailableTime() async {
     if (selectedDaysOfWeek.isEmpty) {
       Get.snackbar("Select days", "Please pick at least one day.");
@@ -284,18 +235,12 @@ class WorkerHomeController extends GetxController {
         await loadSlotsForDate(selectedDate.value!);
       }
 
-      // Lock this month. MUST be last: loadWeeklyDayList() reassigns the
-      // day/time observables which fires the reactivation listeners above.
-      _setMonths.add(_monthKey);
-
-      Get.snackbar(
-        "Saved", "$monthLabel availability is set.",
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: const Color(0xFF6CA34D),
-        colorText: Colors.white,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 12,
-      );
+      Get.snackbar("Saved", "Availability updated.",
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: const Color(0xFF6CA34D),
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+          borderRadius: 12);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
@@ -304,8 +249,6 @@ class WorkerHomeController extends GetxController {
       isSavingTime.value = false;
     }
   }
-
-  // ---------- Month calendar (pattern colours) ----------
 
   Future<void> loadMonthAvailability() async {
     final year = selectedYear.value;
@@ -323,8 +266,6 @@ class WorkerHomeController extends GetxController {
     availableDays.assignAll(newAvailable);
   }
 
-  // ---------- Per-date slots ----------
-
   Future<void> loadSlotsForDate(DateTime date) async {
     final normalized = DateTime(date.year, date.month, date.day);
     isLoadingAvailability.value = true;
@@ -332,21 +273,21 @@ class WorkerHomeController extends GetxController {
       final dateStr = DateFormat('dd-MM-yyyy').format(normalized);
       final slots = await _availabilityRepo.getDateSlotList(dateStr);
 
-      // The backend returns every slot as UNAVAILABLE regardless of the weekly
-      // pattern, so we only trust it for real BOOKINGS. Availability is decided
-      // by the pattern + local overrides in effectiveSlotState().
       final map = <String, SlotState>{};
       for (final s in slots) {
-        if (s.isBooked) map[s.slot] = SlotState.booked;
+        if (s.isBooked) {
+          map[s.slot] = SlotState.booked;
+        } else if (s.isAvailable) {
+          map[s.slot] = SlotState.available;
+        }
+        // UNAVAILABLE ignored -> fallback to weekly
       }
       slotStates[normalized] = map;
       slotStates.refresh();
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
-    } catch (_) {
-    } finally {
-      isLoadingAvailability.value = false;
-    }
+    } catch (_) {}
+    isLoadingAvailability.value = false;
   }
 
   void selectDate(DateTime date) {
@@ -359,21 +300,15 @@ class WorkerHomeController extends GetxController {
     }
   }
 
-  /// Toggle a single hour slot for the selected date (fine control).
   Future<void> toggleTimeSlot(String slot) async {
     final date = selectedDate.value;
     if (date == null) return;
     final norm = DateTime(date.year, date.month, date.day);
 
     final current = effectiveSlotState(norm, slot);
-    if (current == SlotState.booked) return; // can't touch a booking
+    if (current == SlotState.booked) return;
 
     final makeAvailable = current != SlotState.available;
-
-    final map = Map<String, SlotState>.from(_customSlots[norm] ?? {});
-    map[slot] = makeAvailable ? SlotState.available : SlotState.unavailable;
-    _customSlots[norm] = map;
-    _customSlots.refresh();
 
     try {
       final dateStr = DateFormat('dd-MM-yyyy').format(norm);
@@ -383,37 +318,17 @@ class WorkerHomeController extends GetxController {
         'end_time': parts.length > 1 ? parts[1].trim() : '',
         'is_available': makeAvailable,
       });
+      await loadSlotsForDate(norm);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {}
   }
 
-  /// Per-date EXCEPTION:
-  ///  - Available  -> fill the date with the daily start..end range.
-  ///  - Unavailable -> clear the date (booked slots are kept).
-  /// Stored as a local override so it wins over the weekly pattern and is not
-  /// undone by a backend reload that returns no per-date data.
   Future<void> setSpecialDate(DateTime date,
       {required bool isAvailable, String? startTime, String? endTime}) async {
     final norm = DateTime(date.year, date.month, date.day);
-
-    if (isAvailable) {
-      _forcedAvailable.add(norm);
-      _forcedUnavailable.remove(norm);
-    } else {
-      _forcedUnavailable.add(norm);
-      _forcedAvailable.remove(norm);
-    }
-    _customSlots.remove(norm); // a day-level decision resets per-slot edits
-    _forcedAvailable.refresh();
-    _forcedUnavailable.refresh();
-    _customSlots.refresh();
-
     try {
       final dateStr = DateFormat('dd-MM-yyyy').format(norm);
-      // Backend requires start_time AND end_time even for UNAVAILABLE
-      // ("Date, start time and end time are required."). Default to the
-      // daily working range when the caller doesn't pass explicit times.
       final st = startTime ?? this.startTime.value;
       final et = endTime ?? this.endTime.value;
       await _availabilityRepo.setSpecialDate(dateStr, {
@@ -421,15 +336,13 @@ class WorkerHomeController extends GetxController {
         'start_time': st,
         'end_time': et,
       });
-      Get.snackbar(
-        "Updated",
-        isAvailable ? "Date marked available." : "Date cleared.",
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: const Color(0xFF6CA34D),
-        colorText: Colors.white,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 12,
-      );
+      await loadSlotsForDate(norm);
+      Get.snackbar("Updated", isAvailable ? "Date marked available." : "Date cleared.",
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: const Color(0xFF6CA34D),
+          colorText: Colors.white,
+          margin: const EdgeInsets.all(16),
+          borderRadius: 12);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
@@ -437,23 +350,19 @@ class WorkerHomeController extends GetxController {
     }
   }
 
-  // ---------- Time helpers ----------
-
-  /// Returns the hourly slot labels that fall inside [start]..[end] (12h).
   List<String> _slotsInRange(String start, String end) {
     final startMin = _toMinutes(start);
     var endMin = _toMinutes(end);
-    if (endMin <= startMin) endMin = 1440; // guard for midnight wrap
+    if (endMin <= startMin) endMin = 1440;
     return allTimeSlots.where((slot) {
       final parts = slot.split(' - ');
       final sMin = _toMinutes(parts[0].trim());
       var eMin = parts.length > 1 ? _toMinutes(parts[1].trim()) : sMin + 60;
-      if (eMin == 0) eMin = 1440; // "12:00 AM" as an END means midnight
+      if (eMin == 0) eMin = 1440;
       return sMin >= startMin && eMin <= endMin;
     }).toList();
   }
 
-  /// "09:00 AM" -> minutes since midnight.
   int _toMinutes(String t) {
     try {
       final m = RegExp(r'(\d{1,2}):(\d{2})\s*(AM|PM)', caseSensitive: false)
@@ -470,8 +379,23 @@ class WorkerHomeController extends GetxController {
     }
   }
 
-  // ---------- Proposal / filter ----------
+  String _to12h(String t) {
+    try {
+      final parts = t.split(':');
+      final hour = int.parse(parts[0]);
+      final minute = parts.length > 1 ? parts[1].substring(0, 2) : '00';
+      final period = hour >= 12 ? 'PM' : 'AM';
+      final h12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
+      return '${h12.toString().padLeft(2, '0')}:$minute $period';
+    } catch (_) {
+      return t;
+    }
+  }
 
+  String get monthLabel =>
+      DateFormat('MMMM yyyy').format(DateTime(selectedYear.value, selectedMonth.value));
+
+  // ---------- Proposal / filter ----------
   final proposedBudget = ''.obs;
   final Rxn<OrderModel> activeJobForProposal = Rxn<OrderModel>();
   double get clientPays => double.tryParse(proposedBudget.value) ?? 0.0;
@@ -518,10 +442,7 @@ class WorkerHomeController extends GetxController {
                   const SizedBox(width: 16),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: () {
-                        Get.back();
-                        navigateToVerification();
-                      },
+                      onPressed: () { Get.back(); navigateToVerification(); },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF6DA54B),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -606,20 +527,6 @@ class WorkerHomeController extends GetxController {
           snackPosition: SnackPosition.TOP);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
-    }
-  }
-
-  /// 24h ("09:00:00" / "09:00") -> 12h ("09:00 AM") for display only.
-  String _to12h(String t) {
-    try {
-      final parts = t.split(':');
-      final hour = int.parse(parts[0]);
-      final minute = parts.length > 1 ? parts[1].substring(0, 2) : '00';
-      final period = hour >= 12 ? 'PM' : 'AM';
-      final h12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
-      return '${h12.toString().padLeft(2, '0')}:$minute $period';
-    } catch (_) {
-      return t;
     }
   }
 }

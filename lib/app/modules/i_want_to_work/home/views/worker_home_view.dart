@@ -794,12 +794,12 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
             ),
             SizedBox(height: 16.h),
             Obx(() {
-              final isSet = controller.isMonthSet;
-              final isSaving = controller.isSavingTime.value;
+              final synced = controller.isPatternSynced;
+              final saving = controller.isSavingTime.value;
               return SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: (isSet || isSaving) ? null : controller.setDailyAvailableTime,
+                  onPressed: (synced || saving) ? null : controller.setDailyAvailableTime,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF6CA34D),
                     disabledBackgroundColor: const Color(0xFFE8F5E9),
@@ -808,19 +808,16 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
                     padding: EdgeInsets.symmetric(vertical: 12.h),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                   ),
-                  child: isSaving
+                  child: saving
                       ? SizedBox(
                     height: 20.h,
                     width: 20.h,
-                    child: const CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
+                    child: const CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                   )
                       : Text(
-                    isSet ? "${controller.monthLabel} set ✓" : "Set Daily Available Time",
+                    synced ? "Already up to date ✓" : "Set Daily Available Time",
                     style: TextStyle(
-                      color: isSet ? const Color(0xFF2E7D32) : Colors.white,
+                      color: synced ? const Color(0xFF2E7D32) : Colors.white,
                       fontWeight: FontWeight.bold,
                       fontSize: 14.sp,
                     ),
