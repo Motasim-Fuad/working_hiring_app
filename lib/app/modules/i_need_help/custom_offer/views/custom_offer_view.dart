@@ -714,11 +714,16 @@ class CreateCustomOfferView extends StatelessWidget {
                 }
                 final slots = controller.availableSlots;
                 if (slots.isEmpty) {
-                  return Padding(
-                    padding: EdgeInsets.all(24.h),
-                    child: Text(
-                      "No available slots for this date.",
-                      style: TextStyle(fontSize: 14.sp, color: Colors.grey.shade600),
+                  return SizedBox(
+                    height: 700.h,
+                    width: double.infinity,
+                    child: Padding(
+
+                      padding: EdgeInsets.all(24.h),
+                      child: Text(
+                        "No available slots for this date.",
+                        style: TextStyle(fontSize: 14.sp, color: Colors.grey.shade600),
+                      ),
                     ),
                   );
                 }
