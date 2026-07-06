@@ -1,3 +1,4 @@
+// lib/modules/i_need_help/profile/views/change_name_view.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -11,6 +12,16 @@ class ChangeNameView extends GetView<ProfileController> {
 
   @override
   Widget build(BuildContext context) {
+    // Split existing full name into first and last (if any)
+    final fullName = controller.displayName.value;
+    final parts = fullName.split(' ');
+    final firstName = parts.isNotEmpty ? parts.first : '';
+    final lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
+
+    // Initialize controllers with current values
+    final firstNameController = TextEditingController(text: firstName);
+    final lastNameController = TextEditingController(text: lastName);
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -46,20 +57,22 @@ class ChangeNameView extends GetView<ProfileController> {
             SizedBox(height: 24.h),
             CustomTextField(
               hintText: AppStrings.firstName.tr,
-              controller: TextEditingController(text: "Justin"), // Mock split
+              controller: firstNameController,
             ),
             SizedBox(height: 16.h),
             CustomTextField(
               hintText: AppStrings.lastName.tr,
-              controller: TextEditingController(text: "Leo"),
+              controller: lastNameController,
             ),
             const Spacer(),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {
-                  Get.back();
-                  Get.snackbar("Success", "Name updated");
+                onPressed: () async {
+                  // Update name via controller
+                  controller.nameController.text =
+                      '${firstNameController.text.trim()} ${lastNameController.text.trim()}'.trim();
+                  await controller.onUpdateProfile();
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF6A9B5D),
@@ -74,7 +87,7 @@ class ChangeNameView extends GetView<ProfileController> {
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                   ),
-                ), // "Save" or "Update"? Design shows "Save".
+                ),
               ),
             ),
             SizedBox(height: 20.h),

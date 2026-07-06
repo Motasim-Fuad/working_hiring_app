@@ -34,9 +34,12 @@ class WorkerAccountView extends GetView<WorkerProfileController> {
               // ─── Name (editable) ───────────────────────────
               GestureDetector(
                 onTap: () => Get.to(() => const WorkerChangeNameView()),
-                child: _buildEditableRow(
-                  AppStrings.name.tr,
-                  value: controller.displayName.value,
+                child:
+                Obx(()=>
+                   _buildEditableRow(
+                    AppStrings.name.tr,
+                    value: controller.displayName.value,
+                  ),
                 ),
               ),
               SizedBox(height: 24.h),
@@ -44,9 +47,12 @@ class WorkerAccountView extends GetView<WorkerProfileController> {
               // ─── Phone (editable) ──────────────────────────
               GestureDetector(
                 onTap: () => Get.to(() => const WorkerChangePhoneView()),
-                child: _buildEditableRow(
-                  AppStrings.phoneNumber.tr,
-                  value: controller.displayPhone.value,
+                child:
+                Obx(()=>
+                   _buildEditableRow(
+                    AppStrings.phoneNumber.tr,
+                    value: controller.displayPhone.value,
+                  ),
                 ),
               ),
               SizedBox(height: 24.h),

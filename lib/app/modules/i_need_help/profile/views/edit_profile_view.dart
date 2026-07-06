@@ -32,60 +32,46 @@ class EditProfileView extends GetView<ProfileController> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        actions: [
-          GestureDetector(
-            onTap: () => Get.to(() => const ChangePhotoView()),
-            child: Padding(
-              padding: EdgeInsets.only(right: 20.w),
-              child: CircleAvatar(
-                radius: 16.r,
-                backgroundColor: Colors.grey[200],
-                child: const Icon(
-                  Icons.person,
-                  color: Colors.grey,
+      ),
+      body: SingleChildScrollView(  // ← Overflow সমাধান
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
+          child: Column(
+            children: [
+              // Photo row
+              GestureDetector(
+                onTap: () => Get.to(() => const ChangePhotoView()),
+                child: _buildDetailRow(AppStrings.photo.tr, isPhoto: true),
+              ),
+              SizedBox(height: 24.h),
+
+              // Name (editable)
+              GestureDetector(
+                onTap: () => Get.to(() => const ChangeNameView()),
+                child: _buildDetailRow(
+                  AppStrings.name.tr,
+                  obsValue: controller.displayName, // ← Observable পাঠানো হচ্ছে
                 ),
               ),
-            ),
+              SizedBox(height: 24.h),
+
+              // Phone (editable)
+              GestureDetector(
+                onTap: () => Get.to(() => const ChangePhoneView()),
+                child: _buildDetailRow(
+                  AppStrings.phoneNumber.tr,
+                  obsValue: controller.displayPhone, // ← Observable
+                ),
+              ),
+              // Email and City omitted
+            ],
           ),
-        ],
-      ),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
-        child: Column(
-          children: [
-            // Photo row
-            GestureDetector(
-              onTap: () => Get.to(() => const ChangePhotoView()),
-              child: _buildDetailRow(AppStrings.photo.tr, isPhoto: true),
-            ),
-            SizedBox(height: 24.h),
-
-            // Name (editable)
-            GestureDetector(
-              onTap: () => Get.to(() => const ChangeNameView()),
-              child: _buildDetailRow(
-                AppStrings.name.tr,
-                value: controller.nameController.text,
-              ),
-            ),
-            SizedBox(height: 24.h),
-
-            // Phone (editable)
-            GestureDetector(
-              onTap: () => Get.to(() => const ChangePhoneView()),
-              child: _buildDetailRow(
-                AppStrings.phoneNumber.tr,
-                value: controller.phoneController.text,
-              ),
-            ),
-            // Email and City are intentionally omitted per requirement.
-          ],
         ),
       ),
     );
   }
 
-  Widget _buildDetailRow(String label, {String? value, bool isPhoto = false}) {
+  Widget _buildDetailRow(String label, {RxString? obsValue, bool isPhoto = false}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -104,12 +90,14 @@ class EditProfileView extends GetView<ProfileController> {
               backgroundImage: controller.displayPhoto,
             ),
           )
-        else
-          Text(
-            value ?? "",
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 14.sp,
+        else if (obsValue != null)
+          Obx(
+                () => Text(
+              obsValue.value.isEmpty ? '—' : obsValue.value,
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 14.sp,
+              ),
             ),
           ),
       ],

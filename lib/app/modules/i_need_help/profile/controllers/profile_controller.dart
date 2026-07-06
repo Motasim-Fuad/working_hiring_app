@@ -17,12 +17,16 @@ class ProfileController extends GetxController {
 
   ProfileController(this._userRepo);
 
+  // -- TextEditingControllers (for editing) --
   final nameController = TextEditingController();
   final phoneController = TextEditingController();
 
-  final RxString userName = ''.obs;
+  // -- Observables for UI (auto‑update) --
+  final RxString displayName = ''.obs;      // ← নতুন
+  final RxString displayPhone = ''.obs;     // ← নতুন
   final RxString userEmail = ''.obs;
 
+  // -- Photo --
   var avatar = AppImages.alexSmith.obs;
   final RxString networkPhotoUrl = ''.obs;
   final Rx<File?> pickedPhoto = Rx<File?>(null);
@@ -31,10 +35,14 @@ class ProfileController extends GetxController {
   final RxBool isLoading = false.obs;
   UserModel? _user;
 
-
+  // -- Referral --
   final RxString referralCode = ''.obs;
   final RxBool isLoadingReferral = false.obs;
-  /// Avatar to show in the UI: picked file → server photo → asset fallback.
+
+  // -- Reviews --
+  final RxList<Map<String, dynamic>> myReviews = <Map<String, dynamic>>[].obs;
+
+  // -- Computed photo provider --
   ImageProvider get displayPhoto {
     if (pickedPhoto.value != null) return FileImage(pickedPhoto.value!);
     if (networkPhotoUrl.value.isNotEmpty) {
@@ -42,9 +50,6 @@ class ProfileController extends GetxController {
     }
     return AssetImage(avatar.value);
   }
-
-  final RxList<Map<String, dynamic>> myReferrals = <Map<String, dynamic>>[].obs;
-  final RxList<Map<String, dynamic>> myReviews = <Map<String, dynamic>>[].obs;
 
   @override
   void onInit() {
@@ -54,26 +59,60 @@ class ProfileController extends GetxController {
     loadMyReviews();
   }
 
+  // ---------- Load Profile ----------
   Future<void> loadProfile() async {
     isLoading.value = true;
     try {
       _user = await _userRepo.getCurrentUser(profileType: 'customer');
       final fullName =
       '${_user!.firstName ?? ''} ${_user!.lastName ?? ''}'.trim();
+
+      // Update controllers
       nameController.text = fullName;
-      phoneController.text = _user!.phone ?? '';
-      networkPhotoUrl.value = _user!.photo ?? '';
-      userName.value = fullName;
-      userEmail.value = _user!.email ?? '';
+      phoneController.text = _user?.phone ?? '';
+
+      // Update observables
+      displayName.value = fullName;
+      displayPhone.value = _user?.phone ?? '';
+      userEmail.value = _user?.email ?? '';
+      networkPhotoUrl.value = _user?.photo ?? '';
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
-    } catch (e) {
-      // Silently fail – use defaults
+    } catch (_) {
+      // Silently ignore – keep existing values
     } finally {
       isLoading.value = false;
     }
   }
 
+  // ---------- Update Profile (Name + Phone) ----------
+  Future<void> onUpdateProfile() async {
+    try {
+      final parts = nameController.text.trim().split(' ');
+      final firstName = parts.isNotEmpty ? parts.first : '';
+      final lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
+
+      await _userRepo.updateCurrentUser({
+        'first_name': firstName,
+        'last_name': lastName,
+        'phone': phoneController.text.trim(),
+      }, profileType: 'customer');
+
+      // ← UI আপডেট
+      final newFullName = '$firstName $lastName'.trim();
+      displayName.value = newFullName;
+      displayPhone.value = phoneController.text.trim();
+
+      Get.back();
+      Get.snackbar("Success", "Profile updated");
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (_) {
+      Get.snackbar("Error", "Something went wrong");
+    }
+  }
+
+  // ---------- Update Photo ----------
   Future<void> pickImage(bool fromCamera) async {
     if (Get.isBottomSheetOpen ?? false) Get.back();
     try {
@@ -113,35 +152,13 @@ class ProfileController extends GetxController {
     }
   }
 
-  Future<void> onUpdateProfile() async {
-    try {
-      final parts = nameController.text.trim().split(' ');
-      final firstName = parts.isNotEmpty ? parts.first : '';
-      final lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
-
-      await _userRepo.updateCurrentUser({
-        'first_name': firstName,
-        'last_name': lastName,
-        'phone': phoneController.text.trim(),
-      }, profileType: 'customer');
-
-      userName.value = '$firstName $lastName'.trim();
-      Get.back();
-      Get.snackbar("Success", "Profile updated");
-    } on ApiException catch (e) {
-      Get.snackbar("Error", e.message);
-    } catch (e) {
-      Get.snackbar("Error", "Something went wrong");
-    }
-  }
-
   // ---------- Referral ----------
   Future<void> loadReferralData() async {
     isLoadingReferral.value = true;
     try {
       final code = await _userRepo.getReferralCode();
       referralCode.value = code ?? '';
-    } catch (e) {
+    } catch (_) {
       referralCode.value = '';
     } finally {
       isLoadingReferral.value = false;
