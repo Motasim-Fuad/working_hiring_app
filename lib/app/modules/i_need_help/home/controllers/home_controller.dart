@@ -36,7 +36,11 @@ class HomeController extends GetxController {
   late final PageController bannerPageController;
   Timer? _timer;
 
+  // Main address (short, e.g. street name)
   final RxString currentAddress = 'San Francisco'.obs;
+  // Full address (street, city) for the sub‑text
+  final RxString currentFullAddress = ''.obs;
+
   final RxList<AddressModel> userAddresses = <AddressModel>[].obs;
 
   final Rx<LatLng?> selectedMapLocation = Rx<LatLng?>(null);
@@ -70,6 +74,32 @@ class HomeController extends GetxController {
     _startAutoPlay();
   }
 
+  // --------------------------------------------------------------------------
+  // Helper to build a full address string from an AddressModel
+  // Uses only available fields: addressLine and city.
+  // --------------------------------------------------------------------------
+  String _buildFullAddress(AddressModel address) {
+    final parts = <String>[];
+    if (address.addressLine != null && address.addressLine!.isNotEmpty) {
+      parts.add(address.addressLine!);
+    }
+    if (address.city != null && address.city!.isNotEmpty) {
+      parts.add(address.city!);
+    }
+    return parts.join(', ');
+  }
+
+  // --------------------------------------------------------------------------
+  // Set both the short and full address from an AddressModel
+  // --------------------------------------------------------------------------
+  void _setCurrentAddress(AddressModel address) {
+    currentAddress.value = address.addressLine ?? address.city ?? 'Unknown';
+    currentFullAddress.value = _buildFullAddress(address);
+  }
+
+  // --------------------------------------------------------------------------
+  // Load initial data
+  // --------------------------------------------------------------------------
   Future<void> loadInitialData() async {
     // Trigger backend get_or_create for CustomerProfile before any customer API calls.
     try {
@@ -92,6 +122,30 @@ class HomeController extends GetxController {
     ]);
   }
 
+  // --------------------------------------------------------------------------
+  // Load addresses from API
+  // --------------------------------------------------------------------------
+  Future<void> loadAddresses() async {
+    try {
+      final addresses = await _userRepo.getAddresses(profileType: 'customer');
+      userAddresses.value = addresses;
+      if (addresses.isNotEmpty) {
+        _setCurrentAddress(addresses.first);
+      } else {
+        // No addresses: reset to static fallback
+        currentAddress.value = 'Select an address';
+        currentFullAddress.value = '';
+      }
+    } on ApiException catch (_) {
+      Get.snackbar('Error', 'Could not load your addresses');
+    } catch (_) {
+      Get.snackbar('Error', 'Connection failed. Check your network.');
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // Other data loaders (unchanged)
+  // --------------------------------------------------------------------------
   Future<void> loadCategories() async {
     isLoadingCategories.value = true;
     try {
@@ -103,20 +157,6 @@ class HomeController extends GetxController {
       Get.snackbar('Error', 'Connection failed. Check your network.');
     } finally {
       isLoadingCategories.value = false;
-    }
-  }
-
-  Future<void> loadAddresses() async {
-    try {
-      final addresses = await _userRepo.getAddresses(profileType: 'customer');
-      userAddresses.value = addresses;
-      if (addresses.isNotEmpty) {
-        currentAddress.value = addresses.first.addressLine ?? addresses.first.city ?? 'Unknown';
-      }
-    } on ApiException catch (_) {
-      Get.snackbar('Error', 'Could not load your addresses');
-    } catch (_) {
-      Get.snackbar('Error', 'Connection failed. Check your network.');
     }
   }
 
@@ -195,8 +235,11 @@ class HomeController extends GetxController {
     super.onClose();
   }
 
+  // --------------------------------------------------------------------------
+  // Address selection & management
+  // --------------------------------------------------------------------------
   void selectAddress(AddressModel address) {
-    currentAddress.value = address.addressLine ?? address.city ?? '';
+    _setCurrentAddress(address);
     Get.back();
   }
 
@@ -208,11 +251,13 @@ class HomeController extends GetxController {
           await _userRepo.deleteAddress(address.id!, profileType: 'customer');
         }
         userAddresses.removeAt(index);
+        // If we deleted the currently selected address, pick the first one (or reset)
         if (currentAddress.value == (address.addressLine ?? address.city)) {
           if (userAddresses.isNotEmpty) {
-            currentAddress.value = userAddresses.first.addressLine ?? userAddresses.first.city ?? '';
+            _setCurrentAddress(userAddresses.first);
           } else {
             currentAddress.value = 'Select an address';
+            currentFullAddress.value = '';
           }
         }
       } on ApiException catch (e) {
@@ -243,6 +288,9 @@ class HomeController extends GetxController {
     );
   }
 
+  // --------------------------------------------------------------------------
+  // Map methods
+  // --------------------------------------------------------------------------
   void onMapCreated(GoogleMapController controller) {
     if (!mapController.isCompleted) {
       mapController.complete(controller);
@@ -280,7 +328,7 @@ class HomeController extends GetxController {
     Get.snackbar('Loading', 'Fetching GPS location...', snackPosition: SnackPosition.TOP);
 
     Position position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high
+        desiredAccuracy: LocationAccuracy.high
     );
 
     LatLng currentLatLng = LatLng(position.latitude, position.longitude);
@@ -302,14 +350,15 @@ class HomeController extends GetxController {
       Get.dialog(const Center(child: CircularProgressIndicator()), barrierDismissible: false);
 
       List<Placemark> placemarks = await placemarkFromCoordinates(
-        selectedMapLocation.value!.latitude,
-        selectedMapLocation.value!.longitude
+          selectedMapLocation.value!.latitude,
+          selectedMapLocation.value!.longitude
       );
 
       Get.back();
 
       if (placemarks.isNotEmpty) {
         Placemark place = placemarks[0];
+        // Build a display address from available placemark fields
         String formattedAddress = "${place.street}, ${place.locality}, ${place.administrativeArea}";
 
         try {
@@ -320,12 +369,20 @@ class HomeController extends GetxController {
             'lng': selectedMapLocation.value!.longitude,
           }, profileType: 'customer');
           userAddresses.add(newAddr);
+          _setCurrentAddress(newAddr);
         } on ApiException catch (_) {
           // Fallback: add locally without persisting
+          final fallbackAddr = AddressModel(
+            addressLine: formattedAddress,
+            city: place.locality ?? '',
+            lat: selectedMapLocation.value!.latitude,
+            lng: selectedMapLocation.value!.longitude,
+          );
+          userAddresses.add(fallbackAddr);
+          _setCurrentAddress(fallbackAddr);
         }
 
-        currentAddress.value = formattedAddress;
-        Get.back();
+        Get.back(); // close the map bottom sheet
         Get.snackbar("Success", "New address saved!");
       } else {
         Get.snackbar("Error", "Could not fetch address for this location.");
@@ -334,18 +391,22 @@ class HomeController extends GetxController {
       Get.back();
 
       String fallbackAddress = "Custom Location (${selectedMapLocation.value!.latitude.toStringAsFixed(2)}, ${selectedMapLocation.value!.longitude.toStringAsFixed(2)})";
-      userAddresses.add(AddressModel(
+      final fallbackAddr = AddressModel(
         addressLine: fallbackAddress,
         lat: selectedMapLocation.value!.latitude,
         lng: selectedMapLocation.value!.longitude,
-      ));
-      currentAddress.value = fallbackAddress;
+      );
+      userAddresses.add(fallbackAddr);
+      _setCurrentAddress(fallbackAddr);
 
       Get.back();
       Get.snackbar("Notice", "Geocoding failed. Location saved as raw coordinate point.");
     }
   }
 
+  // --------------------------------------------------------------------------
+  // Banner auto‑play
+  // --------------------------------------------------------------------------
   void _startAutoPlay() {
     _timer = Timer.periodic(const Duration(seconds: 3), (Timer timer) {
       if (bannerImages.isEmpty) return;
@@ -368,6 +429,9 @@ class HomeController extends GetxController {
     currentBannerIndex.value = index;
   }
 
+  // --------------------------------------------------------------------------
+  // Role / language / navigation helpers (unchanged)
+  // --------------------------------------------------------------------------
   void setRole(String role) {
     selectedRole.value = role;
     final profile = role == AppStrings.iWantToWork ? 'PROVIDER' : 'CUSTOMER';

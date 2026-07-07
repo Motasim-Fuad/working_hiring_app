@@ -41,6 +41,7 @@ class WorkerHomeController extends GetxController {
 
   final RxBool isLoadingAvailability = false.obs;
   final RxBool isSavingTime = false.obs;
+  final RxBool isLoadingInitial = false.obs; // overall loading state
 
   final RxList<OrderModel> jobs = <OrderModel>[].obs;
   final RxBool isLoadingJobs = false.obs;
@@ -102,14 +103,10 @@ class WorkerHomeController extends GetxController {
 
   SlotState effectiveSlotState(DateTime date, String slot) {
     final norm = DateTime(date.year, date.month, date.day);
-
     final backendState = slotStates[norm]?[slot];
-    // backend-এ booked বা explicit available থাকলে সেটাই প্রাধান্য পাবে
     if (backendState == SlotState.booked || backendState == SlotState.available) {
-      return backendState!;   // এখানে ! যোগ করেছি
+      return backendState!;
     }
-
-    // Fallback to weekly pattern
     final dayName = weekDays[norm.weekday - 1];
     if (selectedDaysOfWeek.contains(dayName) &&
         _slotsInRange(startTime.value, endTime.value).contains(slot)) {
@@ -153,57 +150,61 @@ class WorkerHomeController extends GetxController {
     ever(selectedYear, (_) => loadMonthAvailability());
     ever(selectedMonth, (_) => loadMonthAvailability());
 
-    loadInitialData();
+    // Initial load with a small delay to let everything settle
+    Future.delayed(const Duration(milliseconds: 300), () {
+      loadInitialData();
+    });
   }
 
+  // ------------------------------------------------------------------------
+  // Main load method – now with error logging and loading state
+  // ------------------------------------------------------------------------
   Future<void> loadInitialData() async {
-    await loadWeeklyDayList();
-    await Future.wait([
-      loadJobs(),
-      loadNextJobs(),
-      loadVerificationStatus(),
-    ]);
-    await loadMonthAvailability();
-    if (selectedDate.value != null) {
-      await loadSlotsForDate(selectedDate.value!);
+    isLoadingInitial.value = true;
+    print('🔄 [WorkerHome] loadInitialData started');
+
+    try {
+      // 1. Load weekly availability (this sets selectedDaysOfWeek, start/end)
+      await loadWeeklyDayList();
+
+      // 2. Load jobs & next jobs
+      await Future.wait([
+        loadJobs(),
+        loadNextJobs(),
+        loadVerificationStatus(),
+      ]);
+
+      // 3. Build month availability from the weekly pattern
+      await loadMonthAvailability();
+
+      // 4. Load slots for the selected date (if any)
+      if (selectedDate.value != null) {
+        await loadSlotsForDate(selectedDate.value!);
+      }
+
+      print('✅ [WorkerHome] loadInitialData completed successfully');
+    } catch (e, stack) {
+      print('❌ [WorkerHome] loadInitialData error: $e');
+      print(stack);
+      Get.snackbar(
+        'Error',
+        'Could not load your data. Please try again.',
+        snackPosition: SnackPosition.TOP,
+      );
+    } finally {
+      isLoadingInitial.value = false;
     }
   }
 
-  void toggleDayOfWeek(String day) {
-    if (selectedDaysOfWeek.contains(day)) {
-      selectedDaysOfWeek.remove(day);
-    } else {
-      selectedDaysOfWeek.add(day);
-    }
-  }
-
-  Future<void> loadJobs() async {
-    isLoadingJobs.value = true;
-    try {
-      jobs.value = await _orderRepo.getProviderOrders();
-    } on ApiException catch (e) {
-      Get.snackbar("Error", e.message);
-    } catch (_) {}
-    isLoadingJobs.value = false;
-  }
-
-  Future<void> loadNextJobs() async {
-    try {
-      nextJobs.value = await _orderRepo.getNextJobOrders();
-    } catch (_) {}
-  }
-
-  Future<void> loadVerificationStatus() async {
-    try {
-      final status = await _userRepo.getVerificationStatus(profileType: 'provider');
-      if (status != null) isVerified.value = status['is_verified'] == true;
-    } catch (_) {}
-  }
-
+  // ------------------------------------------------------------------------
+  // Load weekly availability (provider’s recurring schedule)
+  // ------------------------------------------------------------------------
   Future<void> loadWeeklyDayList() async {
     try {
       final availabilities = await _availabilityRepo.getWeeklyAvailability();
       _lastBackendAvailability = availabilities;
+      print('📆 [WorkerHome] Weekly availability: ${availabilities.length} entries');
+
       if (availabilities.isNotEmpty) {
         selectedDaysOfWeek.value = availabilities
             .where((d) => d.isAvailable)
@@ -212,8 +213,121 @@ class WorkerHomeController extends GetxController {
         final first = availabilities.first;
         if (first.startTime != null) startTime.value = _to12h(first.startTime!);
         if (first.endTime != null) endTime.value = _to12h(first.endTime!);
+        print('   -> Days: ${selectedDaysOfWeek.join(', ')}');
+        print('   -> Time: ${startTime.value} - ${endTime.value}');
+      } else {
+        print('   -> No weekly availability found, using defaults');
       }
-    } catch (_) {}
+    } catch (e) {
+      print('⚠️ [WorkerHome] loadWeeklyDayList error: $e');
+      // do not rethrow, continue with defaults
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // Load jobs (for the provider)
+  // ------------------------------------------------------------------------
+  Future<void> loadJobs() async {
+    isLoadingJobs.value = true;
+    try {
+      final result = await _orderRepo.getProviderOrders();
+      jobs.value = result;
+      print('📋 [WorkerHome] Jobs loaded: ${result.length}');
+    } catch (e) {
+      print('⚠️ [WorkerHome] loadJobs error: $e');
+      jobs.clear();
+    } finally {
+      isLoadingJobs.value = false;
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // Load next jobs (upcoming)
+  // ------------------------------------------------------------------------
+  Future<void> loadNextJobs() async {
+    try {
+      final result = await _orderRepo.getNextJobOrders();
+      nextJobs.value = result;
+      print('📅 [WorkerHome] Next jobs loaded: ${result.length}');
+    } catch (e) {
+      print('⚠️ [WorkerHome] loadNextJobs error: $e');
+      nextJobs.clear();
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // Load verification status
+  // ------------------------------------------------------------------------
+  Future<void> loadVerificationStatus() async {
+    try {
+      final status = await _userRepo.getVerificationStatus(profileType: 'provider');
+      if (status != null) {
+        isVerified.value = status['is_verified'] == true;
+        print('🔐 [WorkerHome] Verification status: ${isVerified.value}');
+      }
+    } catch (e) {
+      print('⚠️ [WorkerHome] loadVerificationStatus error: $e');
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // Load monthly available days (based on weekly pattern)
+  // ------------------------------------------------------------------------
+  Future<void> loadMonthAvailability() async {
+    final year = selectedYear.value;
+    final month = selectedMonth.value;
+    final daysInMonth = DateTime(year, month + 1, 0).day;
+
+    final newAvailable = <DateTime>{};
+    for (int day = 1; day <= daysInMonth; day++) {
+      final date = DateTime(year, month, day);
+      final dayName = weekDays[date.weekday - 1];
+      if (selectedDaysOfWeek.contains(dayName)) {
+        newAvailable.add(date);
+      }
+    }
+    availableDays.assignAll(newAvailable);
+    print('📆 [WorkerHome] Month availability: ${availableDays.length} days');
+  }
+
+  // ------------------------------------------------------------------------
+  // Load slots for a specific date (exceptions)
+  // ------------------------------------------------------------------------
+  Future<void> loadSlotsForDate(DateTime date) async {
+    final normalized = DateTime(date.year, date.month, date.day);
+    isLoadingAvailability.value = true;
+    try {
+      final dateStr = DateFormat('dd-MM-yyyy').format(normalized);
+      final slots = await _availabilityRepo.getDateSlotList(dateStr);
+      print('🕒 [WorkerHome] Slots for $dateStr: ${slots.length}');
+
+      final map = <String, SlotState>{};
+      for (final s in slots) {
+        if (s.isBooked) {
+          map[s.slot] = SlotState.booked;
+        } else if (s.isAvailable) {
+          map[s.slot] = SlotState.available;
+        }
+      }
+      slotStates[normalized] = map;
+      slotStates.refresh();
+    } catch (e) {
+      print('⚠️ [WorkerHome] loadSlotsForDate error: $e');
+    } finally {
+      isLoadingAvailability.value = false;
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // Day selection & toggling
+  // ------------------------------------------------------------------------
+  void toggleDayOfWeek(String day) {
+    if (selectedDaysOfWeek.contains(day)) {
+      selectedDaysOfWeek.remove(day);
+    } else {
+      selectedDaysOfWeek.add(day);
+    }
+    loadMonthAvailability();
   }
 
   Future<void> setDailyAvailableTime() async {
@@ -228,6 +342,7 @@ class WorkerHomeController extends GetxController {
         'start_time': startTime.value,
         'end_time': endTime.value,
       });
+      print('✅ [WorkerHome] Weekly availability saved');
 
       await loadWeeklyDayList();
       await loadMonthAvailability();
@@ -243,51 +358,12 @@ class WorkerHomeController extends GetxController {
           borderRadius: 12);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
-    } catch (_) {
+    } catch (e) {
+      print('❌ [WorkerHome] setDailyAvailableTime error: $e');
       Get.snackbar("Error", "Could not save. Please try again.");
     } finally {
       isSavingTime.value = false;
     }
-  }
-
-  Future<void> loadMonthAvailability() async {
-    final year = selectedYear.value;
-    final month = selectedMonth.value;
-    final daysInMonth = DateTime(year, month + 1, 0).day;
-
-    final newAvailable = <DateTime>{};
-    for (int day = 1; day <= daysInMonth; day++) {
-      final date = DateTime(year, month, day);
-      final dayName = weekDays[date.weekday - 1];
-      if (selectedDaysOfWeek.contains(dayName)) {
-        newAvailable.add(date);
-      }
-    }
-    availableDays.assignAll(newAvailable);
-  }
-
-  Future<void> loadSlotsForDate(DateTime date) async {
-    final normalized = DateTime(date.year, date.month, date.day);
-    isLoadingAvailability.value = true;
-    try {
-      final dateStr = DateFormat('dd-MM-yyyy').format(normalized);
-      final slots = await _availabilityRepo.getDateSlotList(dateStr);
-
-      final map = <String, SlotState>{};
-      for (final s in slots) {
-        if (s.isBooked) {
-          map[s.slot] = SlotState.booked;
-        } else if (s.isAvailable) {
-          map[s.slot] = SlotState.available;
-        }
-        // UNAVAILABLE ignored -> fallback to weekly
-      }
-      slotStates[normalized] = map;
-      slotStates.refresh();
-    } on ApiException catch (e) {
-      Get.snackbar("Error", e.message);
-    } catch (_) {}
-    isLoadingAvailability.value = false;
   }
 
   void selectDate(DateTime date) {
@@ -321,7 +397,9 @@ class WorkerHomeController extends GetxController {
       await loadSlotsForDate(norm);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
-    } catch (_) {}
+    } catch (e) {
+      print('❌ [WorkerHome] toggleTimeSlot error: $e');
+    }
   }
 
   Future<void> setSpecialDate(DateTime date,
@@ -345,11 +423,15 @@ class WorkerHomeController extends GetxController {
           borderRadius: 12);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
-    } catch (_) {
+    } catch (e) {
+      print('❌ [WorkerHome] setSpecialDate error: $e');
       Get.snackbar("Error", "Could not update. Please try again.");
     }
   }
 
+  // ------------------------------------------------------------------------
+  // Helper methods
+  // ------------------------------------------------------------------------
   List<String> _slotsInRange(String start, String end) {
     final startMin = _toMinutes(start);
     var endMin = _toMinutes(end);
@@ -395,7 +477,9 @@ class WorkerHomeController extends GetxController {
   String get monthLabel =>
       DateFormat('MMMM yyyy').format(DateTime(selectedYear.value, selectedMonth.value));
 
-  // ---------- Proposal / filter ----------
+  // ------------------------------------------------------------------------
+  // Proposal / filter methods
+  // ------------------------------------------------------------------------
   final proposedBudget = ''.obs;
   final Rxn<OrderModel> activeJobForProposal = Rxn<OrderModel>();
   double get clientPays => double.tryParse(proposedBudget.value) ?? 0.0;

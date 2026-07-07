@@ -53,32 +53,44 @@ class HomeHeader extends GetView<MainController> {
                               Flexible(
                                 child: hasHomeController
                                     ? Obx(
-                                        () => Text(
-                                          Get.find<HomeController>().currentAddress.value,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 24.sp,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.black,
-                                          ),
-                                        ),
-                                      )
+                                      () => Text(
+                                    Get.find<HomeController>().currentAddress.value,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 24.sp,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                )
                                     : Text(
-                                        'Your Location',
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 24.sp,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.black,
-                                        ),
-                                      ),
+                                  'Your Location',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 24.sp,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black,
+                                  ),
+                                ),
                               ),
                               if (hasHomeController)
                                 Icon(Icons.keyboard_arrow_down, size: 20.sp),
                             ],
                           ),
-                          Text(
-                            AppStrings.addressDetail.tr,
+                          // 🔽 SUB‑TEXT – now dynamic from HomeController
+                          hasHomeController
+                              ? Obx(
+                                () => Text(
+                              Get.find<HomeController>().currentFullAddress.value,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          )
+                              : Text(
+                            AppStrings.addressDetail.tr, // fallback static
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 12.sp,
@@ -145,7 +157,7 @@ class HomeHeader extends GetView<MainController> {
         borderRadius: BorderRadius.circular(25.r),
       ),
       child: Obx(
-        () => Row(
+            () => Row(
           children: [
             Expanded(
               child: _buildRoleButton(

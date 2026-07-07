@@ -2,12 +2,69 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:working_hiring/app/modules/i_need_help/home/controllers/home_controller.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/home_header.dart';
 import '../controllers/worker_home_controller.dart';
+import '../../../../data/repositories/category_repository.dart';   // adjust path
+import '../../../../data/repositories/user_repository.dart';
+import '../../../../data/repositories/helper_repository.dart';
+import '../../../../data/repositories/order_repository.dart';
 
-class WorkerHomeView extends GetView<WorkerHomeController> {
+class WorkerHomeView extends StatefulWidget {
   const WorkerHomeView({super.key});
+
+  @override
+  State<WorkerHomeView> createState() => _WorkerHomeViewState();
+}
+
+class _WorkerHomeViewState extends State<WorkerHomeView> {
+  late final WorkerHomeController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.find<WorkerHomeController>();
+
+    // ✅ Ensure HomeController is registered and its address is loaded
+    _ensureHomeControllerReady();
+
+    // Delay the worker data load to allow the address to be ready
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(milliseconds: 300), () {
+        if (mounted) {
+          controller.loadInitialData();
+        }
+      });
+    });
+  }
+
+  // ----------------------------------------------------------------------
+  // Ensure HomeController is available and its address is loaded
+  // ----------------------------------------------------------------------
+  Future<void> _ensureHomeControllerReady() async {
+    // If HomeController is not already registered, put it.
+    if (!Get.isRegistered<HomeController>()) {
+      // You need to pass its dependencies – adapt to your actual injection.
+      // For example:
+      final homeController = Get.put(HomeController(
+        Get.find<CategoryRepository>(),
+        Get.find<UserRepository>(),
+        Get.find<HelperRepository>(),
+        Get.find<OrderRepository>(),
+      ));
+      // Load addresses if not already loaded.
+      if (homeController.userAddresses.isEmpty) {
+        await homeController.loadAddresses();
+      }
+    } else {
+      // Already registered – but if address is empty, load it.
+      final homeCtrl = Get.find<HomeController>();
+      if (homeCtrl.userAddresses.isEmpty) {
+        await homeCtrl.loadAddresses();
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +85,8 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
                     children: [
                       SizedBox(height: 10.h),
                       Obx(() {
-                        bool showBanner = controller.isVerifyBannerVisible.value && !controller.isVerified.value;
+                        bool showBanner =
+                            controller.isVerifyBannerVisible.value && !controller.isVerified.value;
                         if (!showBanner) return const SizedBox.shrink();
                         return Padding(
                           padding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -40,7 +98,8 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
                                 right: 4.w,
                                 child: IconButton(
                                   icon: Icon(Icons.close, color: Colors.black54, size: 20.sp),
-                                  onPressed: () => controller.isVerifyBannerVisible.value = false,
+                                  onPressed: () =>
+                                  controller.isVerifyBannerVisible.value = false,
                                 ),
                               ),
                             ],
@@ -67,6 +126,10 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
     );
   }
 
+  // ------------------------------------------------------------------------
+  //  All helper methods – unchanged
+  // ------------------------------------------------------------------------
+
   Widget _buildTopFilters() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -88,7 +151,10 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
                 ),
                 dropdownColor: Colors.white,
                 style: TextStyle(fontSize: 14.sp, color: AppColors.textPrimary),
-                items: [2024, 2025, 2026, 2027].map((y) => DropdownMenuItem(value: y, child: Text(y.toString(), overflow: TextOverflow.ellipsis))).toList(),
+                items: [2024, 2025, 2026, 2027]
+                    .map((y) => DropdownMenuItem(
+                    value: y, child: Text(y.toString(), overflow: TextOverflow.ellipsis)))
+                    .toList(),
                 onChanged: (val) => controller.selectedYear.value = val!,
               ),
             ),
@@ -109,7 +175,8 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
                   final m = index + 1;
                   return DropdownMenuItem(
                     value: m,
-                    child: Text(DateFormat('MMMM').format(DateTime(2020, m)), overflow: TextOverflow.ellipsis),
+                    child: Text(DateFormat('MMMM').format(DateTime(2020, m)),
+                        overflow: TextOverflow.ellipsis),
                   );
                 }),
                 onChanged: (val) => controller.selectedMonth.value = val!,
@@ -131,7 +198,9 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
                 style: TextStyle(fontSize: 14.sp, color: AppColors.textPrimary),
                 items: [
                   const DropdownMenuItem(value: '', child: Text('All')),
-                  ...controller.allTimeSlots.map((h) => DropdownMenuItem(value: h, child: Text(h.split(' - ')[0], overflow: TextOverflow.ellipsis)))
+                  ...controller.allTimeSlots.map((h) => DropdownMenuItem(
+                      value: h,
+                      child: Text(h.split(' - ')[0], overflow: TextOverflow.ellipsis)))
                 ],
                 onChanged: (val) => controller.selectedHour.value = val ?? '',
               ),
@@ -281,7 +350,9 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
                         if (isSelected) {
                           borderColor = dayColor == DayColor.available
                               ? const Color(0xFF2E7D32)
-                              : (dayColor == DayColor.booked ? const Color(0xFFC62828) : Colors.black87);
+                              : (dayColor == DayColor.booked
+                              ? const Color(0xFFC62828)
+                              : Colors.black87);
                         }
 
                         final isHighlighted = dayColor != DayColor.none || isSelected;
@@ -832,11 +903,15 @@ class WorkerHomeView extends GetView<WorkerHomeController> {
   }
 }
 
-class NextJobsSection extends GetView<WorkerHomeController> {
+// ------------------------------------------------------------------------
+// NextJobsSection (unchanged)
+// ------------------------------------------------------------------------
+class NextJobsSection extends StatelessWidget {
   const NextJobsSection({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.find<WorkerHomeController>();
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
       child: Column(
