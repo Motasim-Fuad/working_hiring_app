@@ -2198,20 +2198,20 @@ class _PaymentCompletedCardWidgetState
                                 color: AppColors.textPrimary),
                           ),
                           SizedBox(height: 4.h),
-                          Row(
-                            children: [
-                              Icon(Icons.star,
-                                  size: 16.sp, color: Colors.amber),
-                              SizedBox(width: 4.w),
-                              Text(
-                                  widget.msg?.clientRating?.toString() ??
-                                      "—",
-                                  style: TextStyle(
-                                      fontSize: 13.sp,
-                                      color: Colors.grey.shade700,
-                                      fontWeight: FontWeight.w600)),
-                            ],
-                          ),
+                          // Row(
+                          //   children: [
+                          //     Icon(Icons.star,
+                          //         size: 16.sp, color: Colors.amber),
+                          //     SizedBox(width: 4.w),
+                          //     Text(
+                          //         widget.msg?.clientRating?.toString() ??
+                          //             "—",
+                          //         style: TextStyle(
+                          //             fontSize: 13.sp,
+                          //             color: Colors.grey.shade700,
+                          //             fontWeight: FontWeight.w600)),
+                          //   ],
+                          // ),
                         ],
                       ),
                     ),
@@ -2226,8 +2226,8 @@ class _PaymentCompletedCardWidgetState
                       borderRadius: BorderRadius.circular(12.r)),
                   child: Column(
                     children: [
-                      _summaryRow(Icons.work_outline,
-                          "Category: ${widget.msg?.category ?? "—"}"),
+                      // _summaryRow(Icons.work_outline,
+                      //     "Category: ${widget.msg?.category ?? "—"}"),
                       SizedBox(height: 8.h),
                       _summaryRow(
                           Icons.calendar_today_outlined,

@@ -1210,6 +1210,11 @@ class MessageController extends GetxController {
     final amountFromRef = ref?.proposedBudget;
     final amount = amountFromRef ?? order?.amount;
 
+    // ✅ Duration set from workingHour
+    final String? duration = order?.workingHour != null
+        ? '${order!.workingHour} hour${order.workingHour! > 1 ? 's' : ''}'
+        : null;
+
     return MessageModel(
       id: chatMessageId,
       text: _summaryFor(event.eventType, ref),
@@ -1237,9 +1242,11 @@ class MessageController extends GetxController {
       isRescheduleRequest: ref?.changesType == 'TIME' ||
           ref?.changesType == 'DATE' ||
           ref?.changesType == 'TIME_AND_DATE',
+
+      duration: duration,   // ✅
+      // category, clientRating purposely not set (will be null)
     );
   }
-
   String _summaryFor(String eventType, OrderChangesRequest? ref) {
     switch (eventType) {
       case OrderEventType.orderCreated:
