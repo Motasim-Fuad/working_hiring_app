@@ -11,6 +11,8 @@ import '../../../main/controllers/main_controller.dart';
 import '../../../../routes/app_pages.dart';
 import '../controllers/home_controller.dart';
 import '../inner_widget/home_baner/home_banner.dart';
+// ⬇️ নতুন ইমপোর্ট – CreateCustomOfferView
+import '../../custom_offer/views/custom_offer_view.dart';
 
 class HomeView extends GetView<HomeController> {
   const HomeView({super.key});
@@ -22,13 +24,12 @@ class HomeView extends GetView<HomeController> {
       body: SafeArea(
         child: Column(
           children: [
-            const HomeHeader(), // Added Header
+            const HomeHeader(),
             Expanded(
               child: RefreshIndicator(
                 color: const Color(0xFF6CA34D),
                 onRefresh: () => controller.loadInitialData(),
                 child: SingleChildScrollView(
-                  // ✅ এই physics না দিলে content কম হলে pull কাজ করবে না
                   physics: const AlwaysScrollableScrollPhysics(),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,12 +38,9 @@ class HomeView extends GetView<HomeController> {
                       const HomeSearchBar(),
                       const HomeMyActivitySection(),
                       _buildServiceGrid(),
-                      // const MoreCategoriesSection(),
                       const RecommendedHelpersSection(),
                       const RecentActivitySection(),
-                      SizedBox(
-                        height: 120.h,
-                      ), // Space for the floating button
+                      SizedBox(height: 120.h),
                     ],
                   ),
                 ),
@@ -65,7 +63,6 @@ class HomeView extends GetView<HomeController> {
             style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 15.h),
-
           Obx(() => GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -83,7 +80,8 @@ class HomeView extends GetView<HomeController> {
               return InkWell(
                 onTap: () {
                   controller.selectCategory(service.title ?? '');
-                  Get.toNamed(Routes.HELPER_LIST, arguments: service.title?.tr ?? '');
+                  Get.toNamed(Routes.HELPER_LIST,
+                      arguments: service.title?.tr ?? '');
                 },
                 borderRadius: BorderRadius.circular(12.r),
                 child: Container(
@@ -123,7 +121,7 @@ class HomeView extends GetView<HomeController> {
                       if (isSelected)
                         Container(
                           decoration: BoxDecoration(
-                            color: Colors.white.withAlpha(128), // 0.5 opacity
+                            color: Colors.white.withAlpha(128),
                             borderRadius: BorderRadius.circular(12.r),
                           ),
                           child: Center(
@@ -146,6 +144,9 @@ class HomeView extends GetView<HomeController> {
   }
 }
 
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ✅ HomeMyActivitySection – অপরিবর্তিত
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 class HomeMyActivitySection extends GetView<HomeController> {
   const HomeMyActivitySection({super.key});
 
@@ -164,10 +165,18 @@ class HomeMyActivitySection extends GetView<HomeController> {
           Obx(() {
             final activity = controller.activityData.value;
             final items = [
-              _activityItem("Active Jobs", (activity?.activeOrders ?? 0).toString(), Icons.work_outline, Colors.blue),
-              _activityItem("Completed", (activity?.completedOrders ?? 0).toString(), Icons.check_circle_outline, Colors.green),
-              _activityItem("Total Spent", r'$' + (activity?.totalSpent ?? 0).toStringAsFixed(0), Icons.account_balance_wallet_outlined, Colors.purple),
-              _activityItem("My Rating", (activity?.avgRating ?? 0.0).toStringAsFixed(1), Icons.star_outline, Colors.orange),
+              _activityItem("Active Jobs",
+                  (activity?.activeOrders ?? 0).toString(), Icons.work_outline,
+                  Colors.blue),
+              _activityItem("Completed",
+                  (activity?.completedOrders ?? 0).toString(),
+                  Icons.check_circle_outline, Colors.green),
+              _activityItem("Total Spent",
+                  r'$' + (activity?.totalSpent ?? 0).toStringAsFixed(0),
+                  Icons.account_balance_wallet_outlined, Colors.purple),
+              _activityItem("My Rating",
+                  (activity?.avgRating ?? 0.0).toStringAsFixed(1),
+                  Icons.star_outline, Colors.orange),
             ];
             return GridView.builder(
               shrinkWrap: true,
@@ -218,9 +227,17 @@ class HomeMyActivitySection extends GetView<HomeController> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600, fontWeight: FontWeight.w500)),
+                Text(title,
+                    style: TextStyle(
+                        fontSize: 12.sp,
+                        color: Colors.grey.shade600,
+                        fontWeight: FontWeight.w500)),
                 SizedBox(height: 2.h),
-                Text(value, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.black)),
+                Text(value,
+                    style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black)),
               ],
             ),
           ),
@@ -230,6 +247,9 @@ class HomeMyActivitySection extends GetView<HomeController> {
   }
 }
 
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ✅ HomeSearchBar – অপরিবর্তিত
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 class HomeSearchBar extends StatefulWidget {
   const HomeSearchBar({super.key});
 
@@ -263,11 +283,11 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
           prefixIcon: const Icon(Icons.search, color: Colors.grey),
           suffixIcon: _controller.text.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.clear, color: Colors.grey),
-                  onPressed: () {
-                    _controller.clear();
-                  },
-                )
+            icon: const Icon(Icons.clear, color: Colors.grey),
+            onPressed: () {
+              _controller.clear();
+            },
+          )
               : null,
           filled: true,
           fillColor: Colors.grey.shade100,
@@ -281,6 +301,9 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
   }
 }
 
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ✅ MoreCategoriesSection – কমেন্ট করা আছে, আপাতত রেখেছি
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 class MoreCategoriesSection extends GetView<HomeController> {
   const MoreCategoriesSection({super.key});
 
@@ -300,7 +323,8 @@ class MoreCategoriesSection extends GetView<HomeController> {
             if (controller.moreCategories.isEmpty) {
               return Padding(
                 padding: EdgeInsets.symmetric(vertical: 12.h),
-                child: Text("No sub-categories available", style: TextStyle(color: Colors.grey, fontSize: 14.sp)),
+                child: Text("No sub-categories available",
+                    style: TextStyle(color: Colors.grey, fontSize: 14.sp)),
               );
             }
             return SizedBox(
@@ -308,7 +332,7 @@ class MoreCategoriesSection extends GetView<HomeController> {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: controller.moreCategories.length,
-                separatorBuilder: (_, _2) => SizedBox(width: 15.w),
+                separatorBuilder: (_, __) => SizedBox(width: 15.w),
                 itemBuilder: (context, index) {
                   final cat = controller.moreCategories[index];
                   return Column(
@@ -341,6 +365,9 @@ class MoreCategoriesSection extends GetView<HomeController> {
   }
 }
 
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ✅ RecommendedHelpersSection – **ক্লিকেবল করা হয়েছে**
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 class RecommendedHelpersSection extends GetView<HomeController> {
   const RecommendedHelpersSection({super.key});
 
@@ -358,15 +385,18 @@ class RecommendedHelpersSection extends GetView<HomeController> {
           SizedBox(height: 15.h),
           Obx(() {
             if (controller.isLoadingHelpers.value) {
-              return Center(child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                child: const CircularProgressIndicator(),
-              ));
+              return Center(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                  child: const CircularProgressIndicator(),
+                ),
+              );
             }
             if (controller.recommendedHelpers.isEmpty) {
               return Padding(
                 padding: EdgeInsets.symmetric(vertical: 12.h),
-                child: const Text("No recommendations yet", style: TextStyle(color: Colors.grey)),
+                child: const Text("No recommendations yet",
+                    style: TextStyle(color: Colors.grey)),
               );
             }
             return ListView.separated(
@@ -379,51 +409,70 @@ class RecommendedHelpersSection extends GetView<HomeController> {
                 final double score = ((helper.rating ?? 0) * 0.4) +
                     (((helper.totalTasks ?? 0) > 20 ? 4.0 : 2.5) * 0.3) +
                     (((helper.distance ?? 10) < 5 ? 4.0 : 2.5) * 0.3);
-                return Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12.r),
-                    border: Border.all(color: Colors.grey.shade200),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.02),
-                        blurRadius: 5,
-                        offset: const Offset(0, 2),
-                      )
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: const Color(0xFF6CA34D).withOpacity(0.2),
-                        child: Text(
-                          (helper.companyName ?? '?')[0],
-                          style: const TextStyle(color: Color(0xFF6CA34D), fontWeight: FontWeight.bold),
+
+                // 👇 ক্লিক করলে CreateCustomOfferView-এ যাবে
+                return GestureDetector(
+                  onTap: () {
+                    Get.to(
+                          () => const CreateCustomOfferView(),
+                      arguments: {
+                        'workerID': helper.id.toString(),
+                        'workerName': helper.companyName ?? helper.name ?? 'Helper',
+                        'workerAvatar': helper.avatarUrl ?? '',
+                        'categoryID': '',
+                      },
+                    );
+                  },
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(color: Colors.grey.shade200),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.02),
+                          blurRadius: 5,
+                          offset: const Offset(0, 2),
+                        )
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: const Color(0xFF6CA34D).withOpacity(0.2),
+                          child: Text(
+                            (helper.companyName ?? '?')[0],
+                            style: const TextStyle(
+                                color: Color(0xFF6CA34D), fontWeight: FontWeight.bold),
+                          ),
                         ),
-                      ),
-                      SizedBox(width: 15.w),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(helper.companyName ?? 'Helper', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp)),
-                            SizedBox(height: 4.h),
-                            Row(
-                              children: [
-                                Icon(Icons.star, size: 14.sp, color: Colors.amber),
-                                SizedBox(width: 4.w),
-                                Text(
-                                  "${(helper.rating ?? 0).toStringAsFixed(1)}  •  Smart Score: ${score.toStringAsFixed(2)}",
-                                  style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600),
-                                ),
-                              ],
-                            )
-                          ],
+                        SizedBox(width: 15.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(helper.companyName ?? 'Helper',
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.bold, fontSize: 16.sp)),
+                              SizedBox(height: 4.h),
+                              Row(
+                                children: [
+                                  Icon(Icons.star, size: 14.sp, color: Colors.amber),
+                                  SizedBox(width: 4.w),
+                                  Text(
+                                    "${(helper.rating ?? 0).toStringAsFixed(1)}  •  Smart Score: ${score.toStringAsFixed(2)}",
+                                    style: TextStyle(
+                                        fontSize: 12.sp, color: Colors.grey.shade600),
+                                  ),
+                                ],
+                              )
+                            ],
+                          ),
                         ),
-                      ),
-                      const Icon(Icons.chevron_right, color: Colors.grey),
-                    ],
+                        const Icon(Icons.chevron_right, color: Colors.grey),
+                      ],
+                    ),
                   ),
                 );
               },
@@ -435,6 +484,9 @@ class RecommendedHelpersSection extends GetView<HomeController> {
   }
 }
 
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ✅ RecentActivitySection – অপরিবর্তিত
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 class RecentActivitySection extends GetView<HomeController> {
   const RecentActivitySection({super.key});
 
@@ -455,7 +507,8 @@ class RecentActivitySection extends GetView<HomeController> {
             if (activities.isEmpty) {
               return Padding(
                 padding: EdgeInsets.symmetric(vertical: 12.h),
-                child: Text("No recent activity", style: TextStyle(color: Colors.grey, fontSize: 14.sp)),
+                child: Text("No recent activity",
+                    style: TextStyle(color: Colors.grey, fontSize: 14.sp)),
               );
             }
             return ListView.builder(
@@ -474,8 +527,10 @@ class RecentActivitySection extends GetView<HomeController> {
                     ),
                     child: Icon(Icons.history, color: Colors.blue, size: 20.sp),
                   ),
-                  title: Text(activity.title ?? '', style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500)),
-                  subtitle: Text(activity.timestamp ?? '', style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600)),
+                  title: Text(activity.title ?? '',
+                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500)),
+                  subtitle: Text(activity.timestamp ?? '',
+                      style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600)),
                 );
               },
             );
