@@ -560,9 +560,10 @@ class _HelperListViewState extends State<HelperListView> {
                       minimumSize: Size(double.infinity, 48.h),
                       padding: EdgeInsets.symmetric(vertical: 12.h),
                     ),
-                    child: FittedBox(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
-                        'Request This Helper',
+                        'Send Request',
                         style: TextStyle(
                             fontWeight: FontWeight.w600, fontSize: 14.sp),
                       ),

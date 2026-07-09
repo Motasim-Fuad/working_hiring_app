@@ -47,8 +47,7 @@ class ChangesRequestModel {
     return t == 'COUNTER';
   }
 
-  /// ✅ True if this change request is a time/date proposal from provider.
-  /// Matches TIME, DATE, TIME_AND_DATE, or generic TIME_CHANGE type values.
+  /// True if this change request is a time/date proposal from provider.
   bool get isTimeChange {
     final t = (changesType ?? requestType ?? '').toUpperCase();
     return t == 'TIME' ||
@@ -95,6 +94,9 @@ class OrderModel {
   final bool isProviderReview;
   final bool isCustomerReview;
 
+  // ✅ NEW: latest action on the order from provider or customer
+  final String? orderChangeAction;
+
   const OrderModel({
     required this.id,
     this.title,
@@ -125,45 +127,34 @@ class OrderModel {
     this.createdAt,
     this.isProviderReview = false,
     this.isCustomerReview = false,
+    this.orderChangeAction,
   });
 
-  /// ✅ How many COUNTER changes requests exist for this order.
-  /// Used to enforce the one-counter-per-side rule in MyJobView.
+  /// How many COUNTER changes requests exist for this order.
   int get counterCount {
     if (changesRequests == null) return 0;
     return changesRequests!.where((r) => r.isCounter).length;
   }
 
-  /// ✅ True if the PROVIDER has already sent a counter on this order.
-  /// Checks for a COUNTER request sent by PROVIDER.
-  /// Falls back to counterCount > 0 if sender field is absent
-  /// (older API versions that don't send 'sender').
+  /// True if the PROVIDER has already sent a counter on this order.
   bool get providerAlreadyCountered {
     if (changesRequests == null) return false;
     final counters = changesRequests!.where((r) => r.isCounter).toList();
     if (counters.isEmpty) return false;
-    // If sender info available, check specifically for provider counter
     final hasSenderInfo = counters.any((r) => r.sender != null);
     if (hasSenderInfo) {
-      return counters
-          .any((r) => (r.sender ?? '').toUpperCase() == 'PROVIDER');
+      return counters.any((r) => (r.sender ?? '').toUpperCase() == 'PROVIDER');
     }
-    // Fallback: any counter exists → provider already countered
-    // (safe assumption since in MyJobView we only care about provider side)
     return counters.isNotEmpty;
   }
 
-  /// ✅ NEW: the most recent PENDING time-change request on this order,
-  /// if any. Used by the client's order card to show Accept/Decline for
-  /// a provider's "Propose New Time" request, right on the order card
-  /// itself (no separate screen).
+  /// The most recent PENDING time-change request, if any.
   ChangesRequestModel? get pendingTimeChangeRequest {
     if (changesRequests == null) return null;
     final pending = changesRequests!
         .where((r) => r.isTimeChange && r.isPending)
         .toList();
     if (pending.isEmpty) return null;
-    // Most recently created one (highest id) wins if multiple exist.
     pending.sort((a, b) => b.id.compareTo(a.id));
     return pending.first;
   }
@@ -229,8 +220,7 @@ class OrderModel {
           : e.toString())
           .toList(),
       changesRequests: (json['changes_requests'] as List<dynamic>?)
-          ?.map((e) =>
-          ChangesRequestModel.fromJson(e as Map<String, dynamic>))
+          ?.map((e) => ChangesRequestModel.fromJson(e as Map<String, dynamic>))
           .toList(),
       confirmationOtp: json['confirmation_OTP'] as String?,
       acceptedAt: json['accepted_at'] as String?,
@@ -239,6 +229,8 @@ class OrderModel {
       createdAt: json['created_at'] as String?,
       isProviderReview: json['is_provider_review'] as bool? ?? false,
       isCustomerReview: json['is_customer_review'] as bool? ?? false,
+      // ✅ Parse the new field
+      orderChangeAction: json['order_change_action'] as String?,
     );
   }
 }

@@ -29,34 +29,30 @@ class MyJobController extends GetxController {
   StreamSubscription<OrderEvent>? _busSub;
   VoidCallback? _notifyUnsub;
 
-  /// Session-based counter tracking for provider.
-  final Map<int, DateTime> _counterSentTimes = {};
+  /// Session-based counter tracking for provider (used to hide Counter button).
+  final Set<int> _counterSentIds = {};
 
-  /// ✅ Track client counters via notification.
+  /// ✅ Track client counters based on order_change_action from API.
   final Set<int> _clientCounteredIds = {};
 
   bool hasCountered(int orderId) {
-    if (_counterSentTimes.containsKey(orderId)) return true;
+    if (_counterSentIds.contains(orderId)) return true;
     final allJobs = [...pendingJobs, ...acceptedJobs, ...completedJobs];
     final job = allJobs.where((j) => j.id == orderId).firstOrNull;
     return job?.providerAlreadyCountered ?? false;
   }
 
-  /// ✅ Check if client has countered this order.
   bool hasClientCountered(int orderId) {
     debugPrint('[MyJob] hasClientCountered($orderId): _clientCounteredIds=$_clientCounteredIds');
     if (_clientCounteredIds.contains(orderId)) {
       debugPrint('[MyJob] ✅ Client counter found in session set for order $orderId');
       return true;
     }
-    // Fallback to API data if changes_requests exists (though it usually doesn't)
+    // Fallback: check orderChangeAction if not in set (should not happen after loadJobs)
     final allJobs = [...pendingJobs, ...acceptedJobs, ...completedJobs];
     final job = allJobs.where((j) => j.id == orderId).firstOrNull;
-    if (job?.changesRequests == null) return false;
-    final result = job!.changesRequests!.any((r) =>
-    r.isCounter && (r.sender ?? '').toUpperCase() == 'CUSTOMER');
-    debugPrint('[MyJob] hasClientCountered($orderId) from API: $result');
-    return result;
+    if (job?.orderChangeAction == 'CUSTOMER_COUNTER_SEND') return true;
+    return false;
   }
 
   /// Session-based "Propose New Time" tracking.
@@ -109,74 +105,46 @@ class MyJobController extends GetxController {
     });
   }
 
-  /// ✅ Listen to notifications and detect client counters using timestamp trick.
+  /// Listen to notifications – reload orders to pick up updated order_change_action.
   void _subscribeToNotifications() {
-    final ws = Get.find<WebSocketService>();
     _notifyUnsub = NotificationDispatcher.instance.addListener((data) {
       final entityType = (data['entity_type'] as String?)?.toLowerCase();
-      final entityId = data['entity'];
-      final notifyText = data['notify_text'] as String?;
-
-      debugPrint('[MyJob] Notification received: type=$entityType, id=$entityId, text=$notifyText');
-
-      if (entityType == 'order' && entityId is int && notifyText != null) {
-        // Detect counter notifications
-        if (notifyText.contains('COUNTER OFFER SEND')) {
-          // Check if this is our own counter echo
-          final bool isOurOwn = _isOwnCounterEcho(entityId);
-          if (!isOurOwn) {
-            // It must be the client's counter
-            _clientCounteredIds.add(entityId);
-            debugPrint('[MyJob] ✅ Client counter detected via notification for order $entityId');
-            // Force UI refresh
-            pendingJobs.refresh();
-            acceptedJobs.refresh();
-            completedJobs.refresh();
-          } else {
-            debugPrint('[MyJob] Skipping own counter echo for order $entityId');
-          }
-        }
-        // Always reload orders to keep data fresh
+      if (entityType == 'order') {
         loadJobs();
       }
     });
-  }
-
-  /// Returns true if this notification is the echo of our own counter.
-  bool _isOwnCounterEcho(int orderId) {
-    final sendTime = _counterSentTimes[orderId];
-    if (sendTime == null) return false; // we didn't send a counter for this order
-    // If the notification arrived within 2 seconds of our send, it's our own echo.
-    final diff = DateTime.now().difference(sendTime);
-    final isEcho = diff.inSeconds < 2;
-    debugPrint('[MyJob] _isOwnCounterEcho: order=$orderId, diff=${diff.inSeconds}s, isEcho=$isEcho');
-    return isEcho;
   }
 
   Future<void> loadJobs() async {
     isLoading.value = true;
     try {
       final orders = await _orderRepo.getProviderOrders();
-      pendingJobs.value =
-          orders.where((o) => o.status == 'PENDING').toList();
+      pendingJobs.value = orders.where((o) => o.status == 'PENDING').toList();
       acceptedJobs.value = orders
           .where((o) =>
       o.status == 'ACCEPT' ||
           o.status == 'CONFIRM' ||
           o.status == 'IN_PROGRESS')
           .toList();
-      completedJobs.value =
-          orders.where((o) => o.status == 'COMPLETED').toList();
+      completedJobs.value = orders.where((o) => o.status == 'COMPLETED').toList();
 
-      // Clean up stale client‑counter flags for non‑PENDING orders.
+      // ✅ Update client counter flags using order_change_action
+      _clientCounteredIds.clear();
+      for (final job in pendingJobs) {
+        if (job.orderChangeAction == 'CUSTOMER_COUNTER_SEND') {
+          _clientCounteredIds.add(job.id);
+        }
+      }
+
+      // Clean up stale provider counter flags (only for PENDING orders we care about)
       final pendingIds = pendingJobs.map((o) => o.id).toSet();
-      _clientCounteredIds.removeWhere((id) => !pendingIds.contains(id));
+      _counterSentIds.removeWhere((id) => !pendingIds.contains(id));
 
       _resetProposeTimeFlagIfStale(orders);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (_) {
-      // keep empty
+      // ignore
     } finally {
       isLoading.value = false;
     }
@@ -200,8 +168,7 @@ class MyJobController extends GetxController {
       int id, double budget, String message) async {
     try {
       await _orderRepo.sendProviderCounterOffer(id, budget, message);
-      // Store the time we sent the counter to later filter out our own echo.
-      _counterSentTimes[id] = DateTime.now();
+      _counterSentIds.add(id);
       await loadJobs();
       Get.snackbar('Sent', 'Counter offer sent to client.',
           backgroundColor: Colors.green.shade100,
@@ -257,31 +224,27 @@ class MyJobController extends GetxController {
     }
   }
 
+  // ── Complete work ──────────────────────────────────────────────────────
   Future<void> completeWork(int jobId, String otp) async {
     try {
       await _orderRepo.completeWork(jobId, otp);
-
       Get.back();
-
       Get.snackbar(
         "Success",
         "Job completed successfully",
+        backgroundColor: Colors.green.shade100,
+        colorText: Colors.green.shade900,
       );
-      print("1");
       Get.back(result: true);
-      print("2");
-
-      //await loadJobs();
+      await loadJobs();
     } on ApiException catch (e) {
-      Get.snackbar(
-        "Error",
-        e.message,
-      );
+      Get.snackbar("Error", e.message,
+          backgroundColor: Colors.redAccent,
+          colorText: Colors.white);
     } catch (e) {
-      Get.snackbar(
-        "Error",
-        e.toString(),
-      );
+      Get.snackbar("Error", e.toString(),
+          backgroundColor: Colors.redAccent,
+          colorText: Colors.white);
     }
   }
 
