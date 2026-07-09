@@ -325,49 +325,20 @@ class _HelperListViewState extends State<HelperListView> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                Row(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                      decoration: BoxDecoration(
-                        color: helper.availabilityStatus == true
-                            ? Colors.green.shade50
-                            : Colors.red.shade50,
-                        borderRadius: BorderRadius.circular(8.r),
-                        border: Border.all(
-                            color: helper.availabilityStatus == true
-                                ? Colors.green.shade200
-                                : Colors.red.shade200),
-                      ),
-                      child: Text(
-                        helper.availabilityStatus == true ? "AVAILABLE" : "BOOKED",
-                        style: TextStyle(
-                          color: helper.availabilityStatus == true
-                              ? Colors.green.shade700
-                              : Colors.red.shade700,
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                Obx(() {
+                  final isSaved =
+                  controller.savedHelperMap.containsKey(helper.id);
+                  return IconButton(
+                    icon: Icon(
+                      isSaved ? Icons.bookmark : Icons.bookmark_border,
+                      color: isSaved ? const Color(0xFF6CA34D) : Colors.grey,
+                      size: 24.sp,
                     ),
-                    SizedBox(width: 8.w),
-                    // Save/Unsave Button
-                    Obx(() {
-                      final isSaved =
-                      controller.savedHelperMap.containsKey(helper.id);
-                      return IconButton(
-                        icon: Icon(
-                          isSaved ? Icons.bookmark : Icons.bookmark_border,
-                          color: isSaved ? const Color(0xFF6CA34D) : Colors.grey,
-                          size: 24.sp,
-                        ),
-                        onPressed: () => controller.toggleSaveHelper(helper),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                      );
-                    }),
-                  ],
-                ),
+                    onPressed: () => controller.toggleSaveHelper(helper),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                  );
+                }),
               ],
             ),
             SizedBox(height: 16.h),

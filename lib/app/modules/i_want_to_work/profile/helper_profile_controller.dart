@@ -339,6 +339,7 @@ class HelperProfileController extends GetxController {
         'min_booking_hours': minBookingHoursController.text.trim(),
         'details': detailsController.text.trim(),
         'service_category': categoryIds,
+        'availability_status': isAvailable.value,
       }, logoFile: logoFile.value);
       profileData.value = HelperProfileModel.fromJson(data);
 
