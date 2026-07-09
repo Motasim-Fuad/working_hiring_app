@@ -9,6 +9,9 @@ import '../../main/controllers/main_controller.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:http/http.dart' as http;               // নতুন
+import 'package:path_provider/path_provider.dart';   // নতুন
+import 'package:open_filex/open_filex.dart';           // নতুন
 
 // ─────────────────────────────────────────────────────────────
 // Counter-offer bottom sheet
@@ -678,6 +681,106 @@ class _ChatViewState extends State<ChatView> {
     }
   }
 
+  // ────── নতুন মেথড: পিডিএফ / ফাইল ট্যাপ করলে অপশন শীট দেখানো ──────
+  void _handleAttachmentTap(String url, String fileName, String? mime) {
+    final isPdf = (mime?.contains('pdf') ?? false) || fileName.toLowerCase().endsWith('.pdf');
+    Get.bottomSheet(
+      Container(
+        padding: EdgeInsets.all(20.w),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.visibility, color: AppColors.primary),
+              title: Text('Open ${isPdf ? 'PDF' : 'File'}'),
+              onTap: () {
+                Get.back();
+                _downloadAndOpenFile(url, fileName, mime, openAfterDownload: true);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.download, color: AppColors.primary),
+              title: const Text('Download'),
+              onTap: () {
+                Get.back();
+                _downloadAndOpenFile(url, fileName, mime, openAfterDownload: false);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ────── ফাইল ডাউনলোড ও ওপেন / ডাউনলোড সেভ ──────
+  Future<void> _downloadAndOpenFile(
+      String url,
+      String fileName,
+      String? mime, {
+        required bool openAfterDownload,
+      }) async {
+    try {
+      // ডাউনলোড
+      final response = await http.get(Uri.parse(url));
+      if (response.statusCode != 200) {
+        Get.snackbar("Error", "Could not download file.");
+        return;
+      }
+
+      Directory dir;
+      if (openAfterDownload) {
+        // ওপেন করার জন্য টেম্প ফোল্ডার
+        dir = await getTemporaryDirectory();
+      } else {
+        // ডাউনলোড সেভ করার জন্য ডিভাইস স্টোরেজে Download ফোল্ডার
+        if (Platform.isAndroid) {
+          final extDir = await getExternalStorageDirectory();
+          if (extDir != null) {
+            dir = Directory('${extDir.path}/Download');
+            if (!await dir.exists()) {
+              await dir.create(recursive: true);
+            }
+          } else {
+            dir = await getApplicationDocumentsDirectory();
+          }
+        } else {
+          // iOS: ডকুমেন্টস ডিরেক্টরি (Files app থেকে অ্যাক্সেসযোগ্য হয় যদি share sheet ব্যবহার করি,
+          // কিন্তু এখানে সরাসরি সেভ করে ওপেন করাই যথেষ্ট)
+          dir = await getApplicationDocumentsDirectory();
+        }
+      }
+
+      final filePath = '${dir.path}/$fileName';
+      final file = File(filePath);
+      await file.writeAsBytes(response.bodyBytes);
+
+      if (openAfterDownload) {
+        // ফাইল ওপেন
+        final result = await OpenFilex.open(filePath, type: mime);
+        if (result.type != ResultType.done) {
+          Get.snackbar("Error", result.message);
+        }
+      } else {
+        Get.snackbar(
+          "Downloaded",
+          "File saved to Downloads",
+          duration: const Duration(seconds: 2),
+        );
+        // ডাউনলোড শেষে সাথে সাথে ওপেনও করে দাও
+        final openResult = await OpenFilex.open(filePath, type: mime);
+        if (openResult.type != ResultType.done) {
+          // ignore
+        }
+      }
+    } catch (e) {
+      Get.snackbar("Error", "Failed to download file: $e");
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -971,31 +1074,36 @@ class _ChatViewState extends State<ChatView> {
       final name = msg.attachmentName ?? 'Attachment';
       final isPdf = name.toLowerCase().endsWith('.pdf') ||
           (msg.attachmentMime ?? '').contains('pdf');
-      media = Container(
-        width: 220.w,
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              isPdf ? Icons.picture_as_pdf : Icons.insert_drive_file,
-              color: isPdf ? Colors.red.shade400 : const Color(0xFF6CA34D),
-              size: 28.sp,
-            ),
-            SizedBox(width: 10.w),
-            Expanded(
-              child: Text(
-                name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13.sp, color: AppColors.textPrimary),
+      media = GestureDetector(                             // <-- নতুন GestureDetector
+        onTap: hasUrl
+            ? () => _handleAttachmentTap(url!, name, msg.attachmentMime)
+            : null,
+        child: Container(
+          width: 220.w,
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                isPdf ? Icons.picture_as_pdf : Icons.insert_drive_file,
+                color: isPdf ? Colors.red.shade400 : const Color(0xFF6CA34D),
+                size: 28.sp,
               ),
-            ),
-          ],
+              SizedBox(width: 10.w),
+              Expanded(
+                child: Text(
+                  name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 13.sp, color: AppColors.textPrimary),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }
