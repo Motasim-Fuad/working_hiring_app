@@ -169,45 +169,70 @@ class MyJobCard extends StatelessWidget {
 
                 // ── Address + date/time + amount ──────────────────────────
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.location_on,
-                                size: 18, color: Colors.pinkAccent),
-                            const SizedBox(width: 8),
-                            Text(job.address ?? '',
-                                style: const TextStyle(
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(
+                                Icons.location_on,
+                                size: 18,
+                                color: Colors.pinkAccent,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  job.address ?? '',
+                                  style: const TextStyle(
                                     fontSize: 13,
-                                    color: AppColors.textPrimary)),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            const Icon(Icons.calendar_today_outlined,
-                                size: 16, color: Color(0xFF6CA34D)),
-                            const SizedBox(width: 8),
-                            Text(job.workingDate ?? '',
+                                    color: AppColors.textPrimary,
+                                  ),
+                                  softWrap: true,
+                                  maxLines: null,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.calendar_today_outlined,
+                                size: 16,
+                                color: Color(0xFF6CA34D),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                job.workingDate ?? '',
                                 style: const TextStyle(
-                                    fontSize: 13,
-                                    color: AppColors.textPrimary)),
-                            const SizedBox(width: 12),
-                            const Icon(Icons.access_time,
-                                size: 16, color: Color(0xFF6CA34D)),
-                            const SizedBox(width: 6),
-                            Text(job.workingStartTime ?? '',
+                                  fontSize: 13,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              const Icon(
+                                Icons.access_time,
+                                size: 16,
+                                color: Color(0xFF6CA34D),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                job.workingStartTime ?? '',
                                 style: const TextStyle(
-                                    fontSize: 13,
-                                    color: AppColors.textPrimary)),
-                          ],
-                        ),
-                      ],
+                                  fontSize: 13,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 12),
                     Padding(
                       padding: const EdgeInsets.only(right: 8.0),
                       child: Text(

@@ -8,6 +8,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
@@ -21,7 +22,7 @@ import '../../../../data/repositories/availability_repository.dart';
 import '../../../../data/repositories/chat_repository.dart';
 import '../../../../data/repositories/order_repository.dart';
 import '../../../../data/repositories/user_repository.dart';
-import '../../../../data/repositories/helper_repository.dart'; // ✅ নতুন
+import '../../../../data/repositories/helper_repository.dart';
 import '../../../../service/api_service.dart';
 import '../../../../service/order_event_bus.dart';
 import '../../../message/controllers/message_controller.dart';
@@ -33,7 +34,7 @@ class CustomOfferController extends GetxController {
   final CategoryRepository _categoryRepo;
   final UserRepository _userRepo;
   final AvailabilityRepository _availabilityRepo;
-  final HelperRepository _helperRepo; // ✅ নতুন
+  final HelperRepository _helperRepo;
 
   CustomOfferController(
       this._orderRepo,
@@ -41,7 +42,7 @@ class CustomOfferController extends GetxController {
       this._categoryRepo,
       this._userRepo,
       this._availabilityRepo,
-      this._helperRepo, // ✅ নতুন প্যারামিটার
+      this._helperRepo,
       );
 
   // Arguments
@@ -140,6 +141,31 @@ class CustomOfferController extends GetxController {
     _loadUserLocation();
   }
 
+
+  Future<String> getAddressFromLatLng(double lat, double lng) async {
+    try {
+      List<Placemark> placemarks = await placemarkFromCoordinates(lat, lng);
+      if (placemarks.isNotEmpty) {
+        final p = placemarks.first;
+        // পূর্ণাঙ্গ ঠিকানা তৈরি করুন
+        List<String> parts = [];
+        if (p.street != null && p.street!.isNotEmpty) parts.add(p.street!);
+        if (p.subLocality != null && p.subLocality!.isNotEmpty) parts.add(p.subLocality!);
+        if (p.locality != null && p.locality!.isNotEmpty) parts.add(p.locality!);
+        if (p.administrativeArea != null && p.administrativeArea!.isNotEmpty) parts.add(p.administrativeArea!);
+        if (p.postalCode != null && p.postalCode!.isNotEmpty) parts.add(p.postalCode!);
+        if (p.country != null && p.country!.isNotEmpty) parts.add(p.country!);
+        return parts.join(', ');
+      }
+      return ''; // fallback
+    } catch (e) {
+      debugPrint('Reverse geocoding error: $e');
+      return ''; // যদি ব্যর্থ হয়, পরে কোঅর্ডিনেট দেখাবেন
+    }
+  }
+
+
+
   // ─── Helper fetch ────────────────────────────────────────────
 
   Future<void> _fetchHelperDetails(int id) async {
@@ -210,11 +236,22 @@ class CustomOfferController extends GetxController {
     }
   }
 
-  void setSelectedLocation(double lat, double lng, {String? addressText}) {
+  void setSelectedLocation(double lat, double lng, {String? addressText}) async {
     selectedLat.value = lat;
     selectedLng.value = lng;
+
     if (addressText != null && addressText.isNotEmpty) {
+      // ম্যাপ পিকার থেকে যদি সরাসরি অ্যাড্রেস আসে (ভবিষ্যতে) তাহলে তা ব্যবহার করুন
       addressController.text = addressText;
+    } else {
+      // নইলে reverse geocode করুন
+      String address = await getAddressFromLatLng(lat, lng);
+      if (address.isNotEmpty) {
+        addressController.text = address;
+      } else {
+        // ব্যর্থ হলে কোঅর্ডিনেট দেখান (পূর্বের মতো)
+        addressController.text = "Lat: ${lat.toStringAsFixed(4)}, Lng: ${lng.toStringAsFixed(4)}";
+      }
     }
   }
 

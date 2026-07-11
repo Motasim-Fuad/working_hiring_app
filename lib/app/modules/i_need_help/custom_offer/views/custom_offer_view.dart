@@ -163,7 +163,7 @@ class CreateCustomOfferView extends StatelessWidget {
                   controller.setSelectedLocation(
                     result.latitude,
                     result.longitude,
-                    addressText: "Lat: ${result.latitude.toStringAsFixed(4)}, Lng: ${result.longitude.toStringAsFixed(4)}",
+                   // addressText: "Lat: ${result.latitude.toStringAsFixed(4)}, Lng: ${result.longitude.toStringAsFixed(4)}",
                   );
                 }
               },

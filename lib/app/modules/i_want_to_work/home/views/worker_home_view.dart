@@ -772,10 +772,10 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
               ),
             ),
             SizedBox(height: 4.h),
-            Obx(() => Text(
+            Text(
               "Applicable to each selected day of every week.",
               style: TextStyle(fontSize: 12.sp, color: AppColors.textSecondary),
-            )),
+            ),
             SizedBox(height: 16.h),
             Text(
               "Select Days",
