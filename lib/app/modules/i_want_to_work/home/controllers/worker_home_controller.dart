@@ -101,19 +101,27 @@ class WorkerHomeController extends GetxController {
     return c;
   }
 
+
+
   SlotState effectiveSlotState(DateTime date, String slot) {
     final norm = DateTime(date.year, date.month, date.day);
-    final backendState = slotStates[norm]?[slot];
-    if (backendState == SlotState.booked || backendState == SlotState.available) {
-      return backendState!;
+
+    // ধাপ ১: যদি এই তারিখের জন্য কোনো এক্সেপশন (ম্যাপ) থাকে, সেটাই চূড়ান্ত
+    final dateMap = slotStates[norm];
+    if (dateMap != null && dateMap.containsKey(slot)) {
+      return dateMap[slot]!; // available, booked, বা unavailable
     }
+
+    // ধাপ ২: কোনো এক্সেপশন না থাকলে উইকলি প্যাটার্ন ফলব্যাক
     final dayName = weekDays[norm.weekday - 1];
     if (selectedDaysOfWeek.contains(dayName) &&
         _slotsInRange(startTime.value, endTime.value).contains(slot)) {
       return SlotState.available;
     }
+
     return SlotState.unavailable;
   }
+
 
   int _availableSlotCount(DateTime date) {
     int c = 0;
@@ -290,25 +298,29 @@ class WorkerHomeController extends GetxController {
     print('📆 [WorkerHome] Month availability: ${availableDays.length} days');
   }
 
-  // ------------------------------------------------------------------------
-  // Load slots for a specific date (exceptions)
-  // ------------------------------------------------------------------------
   Future<void> loadSlotsForDate(DateTime date) async {
     final normalized = DateTime(date.year, date.month, date.day);
     isLoadingAvailability.value = true;
     try {
       final dateStr = DateFormat('dd-MM-yyyy').format(normalized);
       final slots = await _availabilityRepo.getDateSlotList(dateStr);
-      print('🕒 [WorkerHome] Slots for $dateStr: ${slots.length}');
 
       final map = <String, SlotState>{};
       for (final s in slots) {
-        if (s.isBooked) {
+        // ধরুন s.status থেকে স্ট্রিং আসছে (AVAILABLE/BOOKED/UNAVAILABLE)
+        // অথবা s.isAvailable, s.isBooked বুলিয়ান। নিচে সব কভার করা হলো:
+        if (s.status == 'BOOKED' || s.isBooked == true) {
           map[s.slot] = SlotState.booked;
-        } else if (s.isAvailable) {
+        } else if (s.status == 'AVAILABLE' || s.isAvailable == true) {
           map[s.slot] = SlotState.available;
+        } else if (s.status == 'UNAVAILABLE') {
+          // 🔥 মূল ফিক্স: অফ থাকা স্লটকেও ম্যাপে রাখুন
+          map[s.slot] = SlotState.unavailable;
         }
       }
+
+      // যদি কোনো স্লট API তে না-ও আসে (সেটা ডিফল্ট প্যাটার্নের অংশ),
+      // তাহলে আমরা ম্যাপে রাখব না, কারন effectiveSlotState তাতে প্যাটার্ন ফলব্যাক করবে।
       slotStates[normalized] = map;
       slotStates.refresh();
     } catch (e) {

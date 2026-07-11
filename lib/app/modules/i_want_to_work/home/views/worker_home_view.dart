@@ -773,7 +773,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
             ),
             SizedBox(height: 4.h),
             Obx(() => Text(
-              "Applies to every selected day in ${controller.monthLabel}.",
+              "Applicable to each selected day of every week.",
               style: TextStyle(fontSize: 12.sp, color: AppColors.textSecondary),
             )),
             SizedBox(height: 16.h),
