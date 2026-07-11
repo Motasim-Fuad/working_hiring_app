@@ -91,35 +91,39 @@ class _HelperListViewState extends State<HelperListView> {
           _buildFilterSection(),
           _buildSortSection(context),
           Expanded(
-            child: Obx(() {
-              if (controller.displayedHelpers.isEmpty) {
-                return const Center(
-                    child: Text("No helpers match your filter criteria.",
-                        style: TextStyle(color: Colors.grey)));
-              }
-              return ListView.builder(
-                controller: _scrollController,
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-                itemCount: controller.displayedHelpers.length + 1,
-                itemBuilder: (context, index) {
-                  if (index == controller.displayedHelpers.length) {
-                    return Obx(() {
-                      if (controller.isLoadingMore.value) {
-                        return Padding(
-                          padding: EdgeInsets.symmetric(vertical: 20.h),
-                          child: const Center(
-                              child: CircularProgressIndicator(
-                                  color: Color(0xFF6CA34D))),
-                        );
-                      }
-                      return const SizedBox.shrink();
-                    });
-                  }
-                  final helper = controller.displayedHelpers[index];
-                  return _buildHelperCard(helper);
-                },
-              );
-            }),
+            child: RefreshIndicator(
+              onRefresh: controller.loadHelpers,
+              color: const Color(0xFF6CA34D),
+              child: Obx(() {
+                if (controller.displayedHelpers.isEmpty) {
+                  return const Center(
+                      child: Text("No helpers match your filter criteria.",
+                          style: TextStyle(color: Colors.grey)));
+                }
+                return ListView.builder(
+                  controller: _scrollController,
+                  padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+                  itemCount: controller.displayedHelpers.length + 1,
+                  itemBuilder: (context, index) {
+                    if (index == controller.displayedHelpers.length) {
+                      return Obx(() {
+                        if (controller.isLoadingMore.value) {
+                          return Padding(
+                            padding: EdgeInsets.symmetric(vertical: 20.h),
+                            child: const Center(
+                                child: CircularProgressIndicator(
+                                    color: Color(0xFF6CA34D))),
+                          );
+                        }
+                        return const SizedBox.shrink();
+                      });
+                    }
+                    final helper = controller.displayedHelpers[index];
+                    return _buildHelperCard(helper);
+                  },
+                );
+              }),
+            ),
           ),
         ],
       ),
