@@ -876,33 +876,81 @@ class MessageController extends GetxController {
     final eventType = event.eventType;
 
     // Counter handling
+    // if (eventType == OrderEventType.orderCounter && orderId != null) {
+    //   if (isMe) {
+    //     chat.messages.refresh();
+    //     return;
+    //   }
+    //   final card = chat.messages.firstWhereOrNull(
+    //         (m) =>
+    //     m.orderId == orderId &&
+    //         (m.type == MessageType.offer || m.type == MessageType.quote),
+    //   );
+    //   if (card != null) {
+    //     card.counterCount += 1;
+    //     card.senderRole = senderRole;
+    //     card.offerStatus = 'pending';
+    //     if (event.reference?.proposedBudget != null) {
+    //       card.proposedBudget = event.reference!.proposedBudget;
+    //     } else if (event.order?.amount != null) {
+    //       card.proposedBudget = event.order!.amount;
+    //     }
+    //     if ((event.reference?.message ?? '').isNotEmpty) {
+    //       card.counterMessage = event.reference!.message;
+    //     }
+    //     chat.messages.refresh();
+    //     debugPrint('[WS] Counter from other party applied to order $orderId '
+    //         '(count=${card.counterCount}, sender=$senderRole)');
+    //     return;
+    //   }
+    // }
+
     if (eventType == OrderEventType.orderCounter && orderId != null) {
+      // ১. যদি আমিই কাউন্টার পাঠাই, তাহলে কিছু করব না (শুধু রিফ্রেশ)
       if (isMe) {
         chat.messages.refresh();
         return;
       }
-      final card = chat.messages.firstWhereOrNull(
-            (m) =>
-        m.orderId == orderId &&
-            (m.type == MessageType.offer || m.type == MessageType.quote),
+
+      // ২. লিস্টে ওই অর্ডার আইডির কার্ডটি খুঁজি
+      final index = chat.messages.indexWhere(
+            (m) => m.orderId == orderId && (m.type == MessageType.offer || m.type == MessageType.quote),
       );
-      if (card != null) {
-        card.counterCount += 1;
-        card.senderRole = senderRole;
-        card.offerStatus = 'pending';
-        if (event.reference?.proposedBudget != null) {
-          card.proposedBudget = event.reference!.proposedBudget;
-        } else if (event.order?.amount != null) {
-          card.proposedBudget = event.order!.amount;
-        }
-        if ((event.reference?.message ?? '').isNotEmpty) {
-          card.counterMessage = event.reference!.message;
-        }
+
+      if (index != -1) {
+        final oldCard = chat.messages[index];
+
+        // ৩. নতুন কার্ড তৈরি করি (পুরানো সব ডেটা কপি + শুধু কাউন্টার সম্পর্কিত ফিল্ড আপডেট)
+        final updatedCard = oldCard.copyWith(
+          counterCount: oldCard.counterCount + 1,
+          senderRole: senderRole,
+          offerStatus: 'pending',
+          proposedBudget: event.reference?.proposedBudget ?? oldCard.proposedBudget,
+          counterMessage: event.reference?.message ?? oldCard.counterMessage,
+        );
+
+        // ৪. লিস্টে পুরানো জায়গায় নতুন কার্ড বসাই (রিপ্লেস)
+        chat.messages[index] = updatedCard;
         chat.messages.refresh();
+
         debugPrint('[WS] Counter from other party applied to order $orderId '
-            '(count=${card.counterCount}, sender=$senderRole)');
+            '(count=${updatedCard.counterCount}, sender=$senderRole, budget=${updatedCard.proposedBudget})');
         return;
       }
+
+      // ৫. যদি কোনো কার্ড না-ও পাওয়া যায়, তবে নতুন কার্ড তৈরি করি (পূর্বের লজিক অনুযায়ী)
+      final newCard = _buildEventMessage(
+        event,
+        isMe: isMe,
+        senderRole: senderRole,
+        chatMessageId: event.chatMessageId,
+        timestamp: event.timestamp ?? 'Now',
+      );
+      chat.messages.add(newCard);
+      _sortMessages(chat.messages);
+      chat.messages.refresh();
+      debugPrint('[WS] No existing card found; created new card for order $orderId');
+      return;
     }
 
     final isTimeOrHourEvent = eventType == OrderEventType.orderChangeRequest ||
