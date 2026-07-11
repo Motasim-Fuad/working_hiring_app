@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
 import 'app/core/constants/app_strings.dart';
@@ -16,7 +15,6 @@ import 'app/service/websocket_service.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized(); // ✅ এটা লাগবে
   await dotenv.load(fileName: ".env");
-  await GetStorage.init();
   Get.put(OrderEventBus(), permanent: true);
   Get.put(WebSocketService(), permanent: true);
   runApp(const MyApp());
@@ -36,9 +34,9 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         translations: AppStrings(),
-        locale: GetStorage().read('lang') == 'zh'
-            ? const Locale('zh', 'CN')
-            : const Locale('en', 'US'),
+        // locale: GetStorage().read('lang') == 'zh'
+        //     ? const Locale('zh', 'CN')
+        //     : const Locale('en', 'US'),
         fallbackLocale: const Locale('en', 'US'),
         initialRoute: AppPages.initial,
         getPages: AppPages.routes,

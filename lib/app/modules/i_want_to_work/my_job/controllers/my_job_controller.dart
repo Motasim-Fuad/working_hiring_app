@@ -207,20 +207,30 @@ class MyJobController extends GetxController {
       final position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
       );
+
       final placemarks = await placemarkFromCoordinates(
-          position.latitude, position.longitude);
+        position.latitude,
+        position.longitude,
+      );
+
       final address = placemarks.isNotEmpty
-          ? '${placemarks[0].street}, ${placemarks[0].locality}'
+          ? '${placemarks.first.street}, ${placemarks.first.locality}'
           : 'Current Location';
-      await _orderRepo.startWork(
-          id, address, position.latitude, position.longitude);
+
+      final message = await _orderRepo.startWork(
+        id,
+        address,
+        position.latitude,
+        position.longitude,
+      );
+
       await loadJobs();
-      Get.snackbar('Success', 'Work started. OTP sent to customer.');
+
+      Get.snackbar('Success', message);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
-    } catch (_) {
-      Get.snackbar(
-          'Error', 'Could not start work. Check location services.');
+    } catch (e) {
+      Get.snackbar('Error', e.toString());
     }
   }
 

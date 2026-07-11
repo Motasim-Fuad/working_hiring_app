@@ -229,12 +229,27 @@ class OrderRepository {
     );
   }
 
-  Future<void> startWork(int id, String address, double lat, double lng) async {
+  Future<String> startWork(
+      int id,
+      String address,
+      double lat,
+      double lng,
+      ) async {
     _client.profileType = 'provider';
-    await _client.post(
+
+    final response = await _client.post(
       url: _fullUrl(ApiUrl.providerOrderStartWork(id)),
-      body: {'start': true, 'address': address, 'lat': lat, 'lng': lng},
+      body: {
+        'start': true,
+        'address': address,
+        'lat': lat,
+        'lng': lng,
+      },
     );
+
+    parseApiResponse(response);
+
+    return response.body['message'] ?? '';
   }
 
   Future<void> completeWork(int id, String otp) async {
