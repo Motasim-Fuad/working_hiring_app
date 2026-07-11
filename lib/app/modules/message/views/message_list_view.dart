@@ -14,10 +14,6 @@ class MessageListView extends GetView<MessageController> {
   @override
   Widget build(BuildContext context) {
     if (!Get.isRegistered<MessageController>()) {
-      // ✅ FIX: MessageController now requires AvailabilityRepository as
-      // a third constructor argument, for "Propose New Time"'s real
-      // available-slot picker in ChatView (same repository
-      // MyJobController already uses successfully).
       if (!Get.isRegistered<AvailabilityRepository>()) {
         Get.put(AvailabilityRepository(Get.find()));
       }
@@ -44,106 +40,112 @@ class MessageListView extends GetView<MessageController> {
           ),
         ),
       ),
-      body: Obx(() {
-        if (controller.isLoadingRooms.value && controller.chats.isEmpty) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (controller.chats.isEmpty) {
-          return const Center(
-            child: Text(
-              "No conversations yet.",
-              style: TextStyle(color: Colors.grey),
+      body: RefreshIndicator(
+        onRefresh: controller.loadRooms,
+        child: Obx(() {
+          // Always return a scrollable ListView so RefreshIndicator works.
+          if (controller.isLoadingRooms.value && controller.chats.isEmpty) {
+            return  ListView(
+              children: [Center(child: CircularProgressIndicator())],
+            );
+          }
+          if (controller.chats.isEmpty) {
+            return  ListView(
+              children: [Center(child: Text("No conversations yet."))],
+            );
+          }
+          return ListView.separated(
+            padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8.h),
+            itemCount: controller.chats.length,
+            separatorBuilder: (c, i) => const Divider(
+              height: 1,
+              color: Color(0xFFF0F0F0),
             ),
-          );
-        }
-        return ListView.separated(
-          padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8.h),
-          itemCount: controller.chats.length,
-          separatorBuilder: (c, i) => const Divider(
-            height: 1,
-            color: Color(0xFFF0F0F0),
-          ),
-          itemBuilder: (context, index) {
-            final chat = controller.chats[index];
-            return ListTile(
-              contentPadding: EdgeInsets.symmetric(
-                vertical: 8.h,
-                horizontal: 16.w,
-              ),
-              onTap: () => Get.to(() => ChatView(chat: chat)),
-              leading: Stack(
-                children: [
-                  CircleAvatar(
-                    radius: 28.r,
-                    backgroundColor: Colors.grey.shade200,
-                    backgroundImage: chat.avatar.isNotEmpty ? NetworkImage(chat.avatar) : null,
-                    child: chat.avatar.isEmpty ? const Icon(Icons.person, color: Colors.grey) : null,
-                  ),
-
-                  if (chat.avatar.isNotEmpty)
-                    Positioned(
-                      right: 0,
-                      bottom: 2.h,
-                      child: Container(
-                        width: 16.w,
-                        height: 16.h,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF007AFF),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
-                        ),
-                        child: Icon(
-                          Icons.check,
-                          size: 10.sp,
-                          color: Colors.white,
+            itemBuilder: (context, index) {
+              final chat = controller.chats[index];
+              return ListTile(
+                contentPadding: EdgeInsets.symmetric(
+                  vertical: 8.h,
+                  horizontal: 16.w,
+                ),
+                onTap: () => Get.to(() => ChatView(chat: chat)),
+                leading: Stack(
+                  children: [
+                    CircleAvatar(
+                      radius: 28.r,
+                      backgroundColor: Colors.grey.shade200,
+                      backgroundImage: chat.avatar.isNotEmpty
+                          ? NetworkImage(chat.avatar)
+                          : null,
+                      child: chat.avatar.isEmpty
+                          ? const Icon(Icons.person, color: Colors.grey)
+                          : null,
+                    ),
+                    if (chat.avatar.isNotEmpty)
+                      Positioned(
+                        right: 0,
+                        bottom: 2.h,
+                        child: Container(
+                          width: 16.w,
+                          height: 16.h,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF007AFF),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
+                          ),
+                          child: Icon(
+                            Icons.check,
+                            size: 10.sp,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-              title: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    chat.name,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                      fontSize: 16.sp,
-                    ),
-                  ),
-                  Flexible(
-                    child: Text(
-                      chat.timeAgo,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
+                  ],
+                ),
+                title: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      chat.name,
                       style: TextStyle(
-                        color: Colors.black87,
-                        fontSize: 13.sp,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                        fontSize: 16.sp,
                       ),
                     ),
-                  ),
-                ],
-              ),
-              subtitle: Padding(
-                padding: EdgeInsets.only(top: 4.h),
-                child: Text(
-                  chat.lastMessage,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14.sp,
+                    Flexible(
+                      child: Text(
+                        chat.timeAgo,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: TextStyle(
+                          color: Colors.black87,
+                          fontSize: 13.sp,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                subtitle: Padding(
+                  padding: EdgeInsets.only(top: 4.h),
+                  child: Text(
+                    chat.lastMessage,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14.sp,
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
-        );
-      }),
+              );
+            },
+          );
+        }),
+      ),
     );
   }
 }
