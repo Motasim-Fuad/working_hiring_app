@@ -41,6 +41,7 @@ class WorkerProfileController extends GetxController {
   var strikes = 1.obs;
   var completionRate = 98.obs;
   var isVerified = false.obs;
+  var isAVAILABLE =false.obs;
   final RxBool isLoading = false.obs;
 
   // Availability data
@@ -49,12 +50,24 @@ class WorkerProfileController extends GetxController {
 
   UserModel? _user;
 
-  ImageProvider get displayPhoto {
-    if (pickedPhoto.value != null) return FileImage(pickedPhoto.value!);
-    if (networkPhotoUrl.value.isNotEmpty) {
+  // ImageProvider get displayPhoto {
+  //   if (pickedPhoto.value != null) return FileImage(pickedPhoto.value!);
+  //   if (networkPhotoUrl.value.isNotEmpty) {
+  //     return NetworkImage(networkPhotoUrl.value);
+  //   }
+  //   return AssetImage(avatar.value);
+  // }
+
+  ImageProvider? get displayPhoto {
+    if (pickedPhoto.value != null) {
+      return FileImage(pickedPhoto.value!);
+    }
+
+    if (networkPhotoUrl.value.trim().isNotEmpty) {
       return NetworkImage(networkPhotoUrl.value);
     }
-    return AssetImage(avatar.value);
+
+    return null;
   }
 
   @override

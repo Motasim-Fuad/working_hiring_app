@@ -43,12 +43,16 @@ class ProfileController extends GetxController {
   final RxList<Map<String, dynamic>> myReviews = <Map<String, dynamic>>[].obs;
 
   // -- Computed photo provider --
-  ImageProvider get displayPhoto {
-    if (pickedPhoto.value != null) return FileImage(pickedPhoto.value!);
-    if (networkPhotoUrl.value.isNotEmpty) {
+  ImageProvider? get displayPhoto {
+    if (pickedPhoto.value != null) {
+      return FileImage(pickedPhoto.value!);
+    }
+
+    if (networkPhotoUrl.value.trim().isNotEmpty) {
       return NetworkImage(networkPhotoUrl.value);
     }
-    return AssetImage(avatar.value);
+
+    return null;
   }
 
   @override

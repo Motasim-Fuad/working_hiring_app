@@ -678,7 +678,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
           ),
           SizedBox(height: 4.h),
           Text(
-            "Override just this date. Available fills your daily time range; Unavailable clears it.",
+            "Override just this date.To click Available fills your daily time range",
             style: TextStyle(fontSize: 11.sp, color: AppColors.textSecondary, height: 1.3),
           ),
           SizedBox(height: 8.h),
@@ -697,14 +697,20 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                   endTime: controller.endTime.value,
                 ),
               ),
-              _buildDateActionChip(
-                label: "Unavailable",
-                icon: Icons.cancel_outlined,
-                color: const Color(0xFFEF5350),
-                onTap: () => controller.setSpecialDate(date, isAvailable: false),
-              ),
+              // _buildDateActionChip(
+              //   label: "Unavailable",
+              //   icon: Icons.cancel_outlined,
+              //   color: const Color(0xFFEF5350),
+              //   onTap: () => controller.setSpecialDate(
+              //       date, isAvailable: false,
+              //     startTime: controller.startTime.value,
+              //     endTime: controller.endTime.value,
+              //   ),
+              // ),
             ],
           ),
+          SizedBox(height: 8.h),
+          Text("NB: If you to clear Available any date do it manually by clicking selected time slot.",style: TextStyle(color:Colors.redAccent),)
         ],
       ),
     );

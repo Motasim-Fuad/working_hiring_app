@@ -427,12 +427,12 @@ class WorkerHomeController extends GetxController {
         'end_time': et,
       });
       await loadSlotsForDate(norm);
-      Get.snackbar("Updated", isAvailable ? "Date marked available." : "Date cleared.",
-          snackPosition: SnackPosition.TOP,
-          backgroundColor: const Color(0xFF6CA34D),
-          colorText: Colors.white,
-          margin: const EdgeInsets.all(16),
-          borderRadius: 12);
+      // Get.snackbar("Updated", isAvailable ? "Date marked available." : "Date cleared.",
+      //     snackPosition: SnackPosition.TOP,
+      //     backgroundColor: const Color(0xFF6CA34D),
+      //     colorText: Colors.white,
+      //     margin: const EdgeInsets.all(16),
+      //     borderRadius: 12);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {

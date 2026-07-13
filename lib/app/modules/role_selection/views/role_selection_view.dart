@@ -92,11 +92,11 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
                                 letterSpacing: 1.2,
                               ),
                             ),
-                            Text(
-                              AppStrings.iNeedHelpDesc.tr,
-                              style: TextStyle(
-                                  fontSize: 13.sp, color: Colors.white70),
-                            ),
+                            // Text(
+                            //   AppStrings.iNeedHelpDesc.tr,
+                            //   style: TextStyle(
+                            //       fontSize: 13.sp, color: Colors.white70),
+                            // ),
                           ],
                         ),
                       ),
@@ -161,11 +161,11 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
                                 letterSpacing: 1.2,
                               ),
                             ),
-                            Text(
-                              AppStrings.iWantToWorkDesc.tr,
-                              style: TextStyle(
-                                  fontSize: 13.sp, color: Colors.white70),
-                            ),
+                            // Text(
+                            //   AppStrings.iWantToWorkDesc.tr,
+                            //   style: TextStyle(
+                            //       fontSize: 13.sp, color: Colors.white70),
+                            // ),
                           ],
                         ),
                       ),

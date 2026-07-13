@@ -20,6 +20,7 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
     super.initState();
     // Populate form fields with existing profile data
     controller.populateEditFields();
+
   }
 
   @override
@@ -57,14 +58,28 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                       onTap: controller.pickLogo,
                       child: Obx(() {
                         final file = controller.logoFile.value;
+                        final logoUrl = controller.profileData.value?.logo;
+
+                        ImageProvider? imageProvider;
+
+                        if (file != null) {
+                          imageProvider = FileImage(file);
+                        } else if (logoUrl != null && logoUrl.isNotEmpty) {
+                          imageProvider = NetworkImage(logoUrl);
+                        }
+
                         return Stack(
                           children: [
                             CircleAvatar(
                               radius: 48,
                               backgroundColor: Colors.grey.shade200,
-                              backgroundImage: file != null ? FileImage(file) : null,
-                              child: file == null
-                                  ? Icon(Icons.person, size: 48, color: Colors.grey.shade500)
+                              backgroundImage: imageProvider,
+                              child: imageProvider == null
+                                  ? Icon(
+                                Icons.person,
+                                size: 48,
+                                color: Colors.grey.shade500,
+                              )
                                   : null,
                             ),
                             Positioned(
@@ -76,7 +91,11 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                                   color: Color(0xFF4CAF50),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.camera_alt, size: 16, color: Colors.white),
+                                child: const Icon(
+                                  Icons.camera_alt,
+                                  size: 16,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ],

@@ -129,6 +129,12 @@ class HelperProfileController extends GetxController {
       cityController.text = loc?.city ?? '';
       latController.text = loc?.lat?.toString() ?? '';
       lngController.text = loc?.lng?.toString() ?? '';
+
+      print("Company: ${profile.companyName}");
+      print("Details: ${profile.details}");
+      print("Logo: ${profile.logo}");
+
+
     }
   }
 

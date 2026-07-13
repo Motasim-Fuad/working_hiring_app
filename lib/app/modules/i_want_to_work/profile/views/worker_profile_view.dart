@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:working_hiring/app/modules/i_want_to_work/profile/helper_profile_model.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
@@ -98,7 +99,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                 SizedBox(height: 32.h),
                 _buildAccountStatusSection(helperController),
                 SizedBox(height: 32.h),
-                _buildAvailabilitySection(),
+                _buildAvailabilitySection(helperController),
                 SizedBox(height: 32.h),
                 _buildSkillsSection(helperController),
                 SizedBox(height: 32.h),
@@ -530,37 +531,24 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
   }
 
   // ─── Availability ─────────────────────────────────────────────────────────
-  Widget _buildAvailabilitySection() {
+  Widget _buildAvailabilitySection(HelperProfileController helperController) {
     // Use an Obx to watch availability data changes
     return Obx(() {
       final availabilityList = controller.weeklyAvailability;
       final isLoading = controller.isAvailabilityLoading.value;
-
+      final profile = helperController.profileData.value;
       // Determine overall availability (any day AVAILABLE)
-      final anyAvailable = availabilityList.any((day) => day.dayStatus == 'AVAILABLE');
+      final anyAvailable = profile?.availabilityStatus?? "";
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text('Availability', style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
+              Text('${
+                  anyAvailable == true  ? "Your are available now":"Your are unavailable now"
+              }', style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
               SizedBox(width: 12.w),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                decoration: BoxDecoration(
-                  color: anyAvailable ? Colors.green.shade50 : Colors.grey.shade100,
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                child: Text(
-                  anyAvailable ? 'Available' : 'Unavailable',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.bold,
-                    color: anyAvailable ? Colors.green : Colors.grey,
-                  ),
-                ),
-              ),
             ],
           ),
           SizedBox(height: 16.h),

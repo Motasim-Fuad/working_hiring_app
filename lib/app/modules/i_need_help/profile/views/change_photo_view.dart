@@ -140,9 +140,16 @@ class ChangePhotoView extends GetView<ProfileController> {
                     },
                     child: CircleAvatar(
                       radius: 60.r,
+                      backgroundColor: Colors.grey.shade200,
                       backgroundImage: controller.displayPhoto,
-                      backgroundColor: Colors.grey[200],
-                    ),
+                      child: controller.displayPhoto == null
+                          ? Icon(
+                        Icons.person,
+                        size: 50,
+                        color: Colors.grey,
+                      )
+                          : null,
+                    )
                   ),
                 ),
                 // Optional camera icon overlay or separate button? Design just shows avatar.

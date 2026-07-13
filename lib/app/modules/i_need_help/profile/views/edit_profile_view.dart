@@ -86,9 +86,17 @@ class EditProfileView extends GetView<ProfileController> {
         if (isPhoto)
           Obx(
                 () => CircleAvatar(
-              radius: 20.r,
-              backgroundImage: controller.displayPhoto,
-            ),
+                  radius: 30.r,
+                  backgroundColor: Colors.grey.shade200,
+                  backgroundImage: controller.displayPhoto,
+                  child: controller.displayPhoto == null
+                      ? Icon(
+                    Icons.person,
+                    size: 25,
+                    color: Colors.grey,
+                  )
+                      : null,
+                )
           )
         else if (obsValue != null)
           Obx(

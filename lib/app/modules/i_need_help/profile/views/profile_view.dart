@@ -36,10 +36,17 @@ class ProfileView extends GetView<ProfileController> {
                   children: [
                     Obx(
                       () => CircleAvatar(
-                        radius: 50.r,
-                        backgroundColor: Colors.transparent,
+                        radius: 60.r,
+                        backgroundColor: Colors.grey.shade200,
                         backgroundImage: controller.displayPhoto,
-                      ),
+                        child: controller.displayPhoto == null
+                            ? Icon(
+                          Icons.person,
+                          size: 50,
+                          color: Colors.grey,
+                        )
+                            : null,
+                      )
                     ),
                     SizedBox(height: 16.h),
                     Obx(
@@ -54,20 +61,30 @@ class ProfileView extends GetView<ProfileController> {
                         ),
                       ),
                     ),
+                    SizedBox(height: 16.h),
+                    Obx(
+                      () => Text(
+                        controller.userEmail.value.isNotEmpty
+                            ? controller.userEmail.value
+                            : '—',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          color: Colors.grey,
+
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
               SizedBox(height: 40.h),
 
-              // Menu Items Section (Removed Expanded and ListView to fix layout crash)
-              Obx(
-                () => _buildMenuItem(
+             _buildMenuItem(
                   icon: AppImages.user,
                   title: AppStrings.account.tr,
-                  subtitle: controller.userEmail.value,
                   onTap: () => Get.to(() => const EditProfileView()),
                 ),
-              ),
+
               Divider(height: 1.h, color: Color(0xFFF0F0F0)),
 
               _buildMenuItem(
@@ -314,7 +331,6 @@ class ProfileView extends GetView<ProfileController> {
   Widget _buildMenuItem({
     required dynamic icon,
     required String title,
-    String? subtitle,
     required VoidCallback onTap,
   }) {
     return ListTile(
@@ -338,12 +354,7 @@ class ProfileView extends GetView<ProfileController> {
           fontSize: 16.sp,
         ),
       ),
-      trailing: subtitle != null
-          ? Text(
-              subtitle,
-              style: TextStyle(color: Colors.black87, fontSize: 15.sp),
-            )
-          : Icon(
+      trailing: Icon(
               Icons.arrow_forward_ios,
               size: 16.sp,
               color: Color(0xFFBDBDBD),
