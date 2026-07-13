@@ -82,6 +82,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
           onRefresh: () async {
             await helperController.fetchProfile();
             await controller.loadProfile();
+            await controller.fetchWeeklyAvailability();
           },
           child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
@@ -97,7 +98,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                 SizedBox(height: 32.h),
                 _buildAccountStatusSection(helperController),
                 SizedBox(height: 32.h),
-                _buildAvailabilitySection(helperController),
+                _buildAvailabilitySection(),
                 SizedBox(height: 32.h),
                 _buildSkillsSection(helperController),
                 SizedBox(height: 32.h),
@@ -529,101 +530,100 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
   }
 
   // ─── Availability ─────────────────────────────────────────────────────────
-  Widget _buildAvailabilitySection(HelperProfileController helperController) {
-    final isAvailable =
-        helperController.profileData.value?.availabilityStatus ?? false;
-    final days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  Widget _buildAvailabilitySection() {
+    // Use an Obx to watch availability data changes
+    return Obx(() {
+      final availabilityList = controller.weeklyAvailability;
+      final isLoading = controller.isAvailabilityLoading.value;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Text('Availability',
-                style: TextStyle(
-                    fontSize: 18.sp, fontWeight: FontWeight.bold)),
-            SizedBox(width: 12.w),
-            Container(
-              padding:
-              EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-              decoration: BoxDecoration(
-                color: isAvailable
-                    ? Colors.green.shade50
-                    : Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-              child: Text(
-                isAvailable ? 'Available' : 'Unavailable',
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.bold,
-                  color: isAvailable ? Colors.green : Colors.grey,
-                ),
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: 16.h),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: days.map((day) {
-              // For now, assume availability pattern (Mon-Fri if available)
-              final bool available =
-                  isAvailable && day != 'Sat' && day != 'Sun';
-              Color bgColor = available
-                  ? const Color(0xFFF0F9EA)
-                  : Colors.grey.shade100;
-              Color borderColor = available
-                  ? const Color(0xFF6CA34D).withOpacity(0.3)
-                  : Colors.grey.shade200;
-              Color textColor = available
-                  ? const Color(0xFF6CA34D)
-                  : Colors.grey.shade400;
+      // Determine overall availability (any day AVAILABLE)
+      final anyAvailable = availabilityList.any((day) => day.dayStatus == 'AVAILABLE');
 
-              return Container(
-                margin: EdgeInsets.only(right: 8.w),
-                padding: EdgeInsets.symmetric(
-                    horizontal: 16.w, vertical: 12.h),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text('Availability', style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
+              SizedBox(width: 12.w),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                 decoration: BoxDecoration(
-                  color: bgColor,
+                  color: anyAvailable ? Colors.green.shade50 : Colors.grey.shade100,
                   borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(color: borderColor),
                 ),
                 child: Text(
-                  day,
+                  anyAvailable ? 'Available' : 'Unavailable',
                   style: TextStyle(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.bold,
-                      color: textColor),
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.bold,
+                    color: anyAvailable ? Colors.green : Colors.grey,
+                  ),
                 ),
-              );
-            }).toList(),
+              ),
+            ],
           ),
-        ),
-        SizedBox(height: 16.h),
-        Row(
-          children: [
-            _buildLegendItem(const Color(0xFF6CA34D), 'Available'),
-            SizedBox(width: 16.w),
-            _buildLegendItem(Colors.grey.shade400, 'Unavailable'),
-          ],
-        ),
-      ],
-    );
+          SizedBox(height: 16.h),
+
+          if (isLoading)
+            const Center(child: CircularProgressIndicator())
+          else if (availabilityList.isEmpty)
+            const Text('No availability data', style: TextStyle(color: Colors.grey))
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: availabilityList.map((day) {
+                  final bool available = day.dayStatus == 'AVAILABLE';
+                  final Color bgColor = available ? const Color(0xFFF0F9EA) : Colors.grey.shade100;
+                  final Color borderColor = available ? const Color(0xFF6CA34D).withOpacity(0.3) : Colors.grey.shade200;
+                  final Color textColor = available ? const Color(0xFF6CA34D) : Colors.grey.shade400;
+
+                  return Container(
+                    margin: EdgeInsets.only(right: 8.w),
+                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                    decoration: BoxDecoration(
+                      color: bgColor,
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(color: borderColor),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          day.day,
+                          style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: textColor),
+                        ),
+                        SizedBox(height: 4.h),
+                        Text(
+                          day.dayStatus,
+                          style: TextStyle(fontSize: 10.sp, color: textColor, fontWeight: FontWeight.w500),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          SizedBox(height: 16.h),
+          Row(
+            children: [
+              _buildLegendItem(const Color(0xFF6CA34D), 'Available'),
+              SizedBox(width: 16.w),
+              _buildLegendItem(Colors.grey.shade400, 'Unavailable'),
+            ],
+          ),
+        ],
+      );
+    });
   }
 
   Widget _buildLegendItem(Color color, String label) {
     return Row(
       children: [
-        Container(
-          width: 8.w,
-          height: 8.h,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
+        Container(width: 8.w, height: 8.h, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         SizedBox(width: 6.w),
-        Text(label,
-            style: TextStyle(fontSize: 12.sp, color: Colors.grey)),
+        Text(label, style: TextStyle(fontSize: 12.sp, color: Colors.grey)),
       ],
     );
   }

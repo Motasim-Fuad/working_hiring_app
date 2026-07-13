@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../data/repositories/user_repository.dart';
 import '../../../../data/models/user_model.dart';
+import '../../../../data/repositories/availability_repository.dart';
+import '../../../../data/models/availability_model.dart';
 import '../../../../service/api_service.dart';
 import '../../../../service/shared_prefs_helper.dart';
 import '../../../../service/websocket_service.dart';
@@ -14,15 +16,16 @@ import '../../../message/controllers/message_controller.dart';
 
 class WorkerProfileController extends GetxController {
   final UserRepository _userRepo;
+  final AvailabilityRepository _availabilityRepo;
 
-  WorkerProfileController(this._userRepo);
+  WorkerProfileController(this._userRepo, this._availabilityRepo);
 
   // Text controllers for editing
   final firstNameController = TextEditingController();
   final lastNameController = TextEditingController();
   final phoneController = TextEditingController();
 
-  // Reactive display fields (for UI)
+  // Reactive display fields
   final RxString displayName = ''.obs;
   final RxString displayPhone = ''.obs;
   final RxString displayEmail = ''.obs;
@@ -40,6 +43,10 @@ class WorkerProfileController extends GetxController {
   var isVerified = false.obs;
   final RxBool isLoading = false.obs;
 
+  // Availability data
+  final RxList<WeeklyDayAvailability> weeklyAvailability = <WeeklyDayAvailability>[].obs;
+  final RxBool isAvailabilityLoading = false.obs;
+
   UserModel? _user;
 
   ImageProvider get displayPhoto {
@@ -54,6 +61,7 @@ class WorkerProfileController extends GetxController {
   void onInit() {
     super.onInit();
     loadProfile();
+    fetchWeeklyAvailability(); // call independently
   }
 
   Future<void> loadProfile() async {
@@ -74,13 +82,35 @@ class WorkerProfileController extends GetxController {
       networkPhotoUrl.value = _user!.photo ?? '';
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
-    } catch (_) {
-      // Silently use defaults
+    } catch (e) {
+      print("Error loading profile: $e");
     } finally {
       isLoading.value = false;
     }
   }
 
+  Future<void> fetchWeeklyAvailability() async {
+    isAvailabilityLoading.value = true;
+    try {
+      print("🔄 Fetching weekly availability...");
+      final list = await _availabilityRepo.getWeeklyAvailability(profileType: 'provider');
+      print("✅ Fetched ${list.length} days: ${list.map((d) => '${d.day}:${d.dayStatus}').join(', ')}");
+      weeklyAvailability.assignAll(list);
+    } on ApiException catch (e) {
+      print("❌ API error: ${e.message}");
+      Get.snackbar("Error", "Could not load availability: ${e.message}");
+    } catch (e) {
+      print("❌ Unexpected error: $e");
+      Get.snackbar("Error", "Something went wrong while loading availability");
+    } finally {
+      isAvailabilityLoading.value = false;
+    }
+  }
+
+  // Call this from a pull-to-refresh or a button
+  Future<void> refreshAll() async {
+    await Future.wait([loadProfile(), fetchWeeklyAvailability()]);
+  }
   Future<void> updateName() async {
     try {
       await _userRepo.updateCurrentUser({

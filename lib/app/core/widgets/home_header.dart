@@ -27,11 +27,11 @@ class HomeHeader extends GetView<MainController> {
         children: [
           Expanded(
             child: InkWell(
-              onTap: () {
-                if (hasHomeController) {
-                  Get.find<HomeController>().openLocationList();
-                }
-              },
+              // onTap: () {
+              //   if (hasHomeController) {
+              //     Get.find<HomeController>().openLocationList();
+              //   }
+              // },
               borderRadius: BorderRadius.circular(8.r),
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 4.0.h),
@@ -57,7 +57,7 @@ class HomeHeader extends GetView<MainController> {
                                     Get.find<HomeController>().currentAddress.value,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      fontSize: 24.sp,
+                                      fontSize: 16.sp,
                                       fontWeight: FontWeight.bold,
                                       color: Colors.black,
                                     ),

@@ -1,7 +1,8 @@
 import 'package:get/get.dart';
 import '../../../../../app/data/repositories/user_repository.dart';
 import '../../../../../app/data/repositories/helper_repository.dart';
-import '../../../../../app/data/repositories/category_repository.dart'; // add this
+import '../../../../../app/data/repositories/category_repository.dart';
+import '../../../../../app/data/repositories/availability_repository.dart'; // <-- add this
 import '../../../../../app/service/api_service.dart';
 import '../controllers/worker_profile_controller.dart';
 import '../helper_profile_controller.dart';
@@ -14,8 +15,9 @@ class WorkerProfileBinding extends Bindings {
     }
     Get.lazyPut<UserRepository>(() => UserRepository(Get.find()), fenix: true);
     Get.lazyPut<HelperRepository>(() => HelperRepository(Get.find()), fenix: true);
-    // Add CategoryRepository
     Get.lazyPut<CategoryRepository>(() => CategoryRepository(Get.find()), fenix: true);
+    Get.lazyPut<AvailabilityRepository>(() => AvailabilityRepository(Get.find()), fenix: true); // <-- added
+
     // Inject both repositories into HelperProfileController
     Get.lazyPut<HelperProfileController>(
           () => HelperProfileController(
@@ -24,6 +26,14 @@ class WorkerProfileBinding extends Bindings {
       ),
       fenix: true,
     );
-    Get.lazyPut<WorkerProfileController>(() => WorkerProfileController(Get.find()));
+
+    // ✅ Pass both repositories to WorkerProfileController
+    Get.lazyPut<WorkerProfileController>(
+          () => WorkerProfileController(
+        Get.find<UserRepository>(),
+        Get.find<AvailabilityRepository>(),
+      ),
+      fenix: true,
+    );
   }
 }
