@@ -15,49 +15,74 @@ class ClientReviewsView extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: const CustomAppBar(title: 'My Reviews'),
-      body: Obx(() {
-        final reviews = controller.myReviews;
-        if (reviews.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.star_border, size: 60.sp, color: Colors.grey.shade400),
-                SizedBox(height: 16.h),
-                Text(
-                  "You haven't submitted any reviews yet.",
-                  style: TextStyle(fontSize: 16.sp, color: Colors.grey.shade600),
-                ),
-              ],
-            ),
-          );
-        }
-        return ListView.builder(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
-          itemCount: reviews.length,
-          itemBuilder: (context, index) {
-            final r = reviews[index];
-            final provider = r['provider'] as Map<String, dynamic>? ?? {};
-            final providerName = provider['company_name'] as String? ?? 'Helper';
-            final rating = (r['rating'] as num?)?.toDouble() ?? 0.0;
-            final reviewText = r['review'] as String? ?? '';
-            final createdAt = r['created_at'] as String?;
-            DateTime? date;
-            if (createdAt != null) {
-              try {
-                date = DateTime.parse(createdAt);
-              } catch (_) {}
-            }
+      body: RefreshIndicator(
+        onRefresh: controller.loadMyReviews,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return Obx(() {
+              final reviews = controller.myReviews;
+              if (reviews.isEmpty) {
+                // Empty state – still a scrollable ListView so RefreshIndicator works
+                return ListView(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+                  children: [
+                    SizedBox(
+                      height: constraints.maxHeight,
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.star_border,
+                              size: 60.sp,
+                              color: Colors.grey.shade400,
+                            ),
+                            SizedBox(height: 16.h),
+                            Text(
+                              "You haven't submitted any reviews yet.",
+                              style: TextStyle(
+                                fontSize: 16.sp,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }
+              // Reviews list
+              return ListView.builder(
+                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+                itemCount: reviews.length,
+                itemBuilder: (context, index) {
+                  final r = reviews[index];
+                  final provider = r['provider'] as Map<String, dynamic>? ?? {};
+                  final providerName =
+                      provider['company_name'] as String? ?? 'Helper';
+                  final rating = (r['rating'] as num?)?.toDouble() ?? 0.0;
+                  final reviewText = r['review'] as String? ?? '';
+                  final createdAt = r['created_at'] as String?;
+                  DateTime? date;
+                  if (createdAt != null) {
+                    try {
+                      date = DateTime.parse(createdAt);
+                    } catch (_) {}
+                  }
 
-            return _buildReviewCard(
-              providerName: providerName,
-              rating: rating,
-              reviewText: reviewText,
-              date: date,
-            );
+                  return _buildReviewCard(
+                    providerName: providerName,
+                    rating: rating,
+                    reviewText: reviewText,
+                    date: date,
+                  );
+                },
+              );
+            });
           },
-        );
-      }),
+        ),
+      ),
     );
   }
 
@@ -107,7 +132,7 @@ class ClientReviewsView extends StatelessWidget {
               ],
             ),
           ),
-          Divider(height: 1.h, color: Color(0xFFF0F0F0)),
+          Divider(height: 1.h, color: const Color(0xFFF0F0F0)),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
             child: Column(
