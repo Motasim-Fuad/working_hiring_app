@@ -543,14 +543,36 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text('${
-                  anyAvailable == true  ? "Your are available now":"Your are unavailable now"
-              }', style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
-              SizedBox(width: 12.w),
-            ],
-          ),
+
+             Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.grey,width: 1),
+                borderRadius: BorderRadius.circular(10)
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    Text("Availability Status  : ",style: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black54
+                    ),),
+                      Text('${
+                          anyAvailable == true  ? " Available":"Unavailable "
+                      }', style: TextStyle(
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.bold,
+                          color: anyAvailable == true  ? Colors.green : Colors.redAccent
+                      )),
+
+                    SizedBox(width: 12.w),
+                  ],
+                ),
+              ),
+            ),
+
           SizedBox(height: 16.h),
 
           if (isLoading)

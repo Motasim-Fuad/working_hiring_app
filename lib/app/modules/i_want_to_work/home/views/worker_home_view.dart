@@ -697,16 +697,6 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                   endTime: controller.endTime.value,
                 ),
               ),
-              // _buildDateActionChip(
-              //   label: "Unavailable",
-              //   icon: Icons.cancel_outlined,
-              //   color: const Color(0xFFEF5350),
-              //   onTap: () => controller.setSpecialDate(
-              //       date, isAvailable: false,
-              //     startTime: controller.startTime.value,
-              //     endTime: controller.endTime.value,
-              //   ),
-              // ),
             ],
           ),
           SizedBox(height: 8.h),
