@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -24,16 +25,7 @@ import '../../../service/api_url.dart';
 // Enums and Models
 // ─────────────────────────────────────────────────────────────
 
-enum MessageType {
-  text,
-  offer,
-  quote,
-  image,
-  video,
-  audio,
-  file,
-  systemEvent,
-}
+enum MessageType { text, offer, quote, image, video, audio, file, systemEvent }
 
 class ChatModel {
   final String name;
@@ -264,7 +256,8 @@ class MessageModel {
   }
 
   @override
-  String toString() => 'MessageModel(id: $id, text: $text, isMe: $isMe, time: $time)';
+  String toString() =>
+      'MessageModel(id: $id, text: $text, isMe: $isMe, time: $time)';
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -285,6 +278,7 @@ class MessageController extends GetxController {
 
   final RxList<ChatModel> chats = <ChatModel>[].obs;
   final RxBool isLoadingRooms = false.obs;
+  final Map<String, int> _messageLoadEpoch = <String, int>{};
   String? _activeRoomUuid;
   ChatModel? _activeChatModel;
 
@@ -323,21 +317,34 @@ class MessageController extends GetxController {
   Future<void> loadMessages(ChatModel chat) async {
     final int? roomId = chat.roomId;
     final String? uuid = chat.roomUuid;
+    final loadKey = uuid ?? 'room_${roomId ?? identityHashCode(chat)}';
+    final loadEpoch = (_messageLoadEpoch[loadKey] ?? 0) + 1;
+    _messageLoadEpoch[loadKey] = loadEpoch;
     debugPrint('[MSG] loadMessages start — roomId=$roomId uuid=$uuid');
 
     if (roomId != null) {
       try {
-        final msgs = await _chatRepo.getMessages(roomId, profileType: _profileType);
+        final msgs = await _chatRepo.getMessages(
+          roomId,
+          profileType: _profileType,
+        );
+        if (_messageLoadEpoch[loadKey] != loadEpoch) return;
         _processAndSetMessages(chat, msgs);
         return;
       } catch (e) {
-        debugPrint('[MSG] loadMessages with roomId failed: $e, falling back to UUID');
+        debugPrint(
+          '[MSG] loadMessages with roomId failed: $e, falling back to UUID',
+        );
       }
     }
 
     if (uuid != null && uuid.isNotEmpty) {
       try {
-        final msgs = await _chatRepo.getMessagesByUuid(uuid, profileType: _profileType);
+        final msgs = await _chatRepo.getMessagesByUuid(
+          uuid,
+          profileType: _profileType,
+        );
+        if (_messageLoadEpoch[loadKey] != loadEpoch) return;
         _processAndSetMessages(chat, msgs);
         return;
       } catch (e) {
@@ -420,7 +427,6 @@ class MessageController extends GetxController {
   //   isLoadingRooms.value = false;
   // }
 
-
   Future<void> loadRooms() async {
     if (isLoadingRooms.value) return;
     isLoadingRooms.value = true;
@@ -464,24 +470,28 @@ class MessageController extends GetxController {
           );
           newChats.add(updatedChat);
         } else {
-          newChats.add(ChatModel(
-            name: r.name ?? 'User',
-            avatar: fullAvatarUrl,   // ✅ ফুল URL বসছে
-            lastMessage: r.lastMessage ?? '',
-            timeAgo: _formatTimeAgo(r.lastMessageTime),
-            isOnline: r.isOnline ?? false,
-            hasUnread: (r.unreadCount ?? 0) > 0,
-            roomUuid: r.uuid,
-            roomId: r.id,
-          ));
+          newChats.add(
+            ChatModel(
+              name: r.name ?? 'User',
+              avatar: fullAvatarUrl, // ✅ ফুল URL বসছে
+              lastMessage: r.lastMessage ?? '',
+              timeAgo: _formatTimeAgo(r.lastMessageTime),
+              isOnline: r.isOnline ?? false,
+              hasUnread: (r.unreadCount ?? 0) > 0,
+              roomUuid: r.uuid,
+              roomId: r.id,
+            ),
+          );
         }
       }
 
       // পুরানো চ্যাটগুলোর মধ্যে যেগুলো আর নতুন লিস্টে নেই, সেগুলো রেখে দিচ্ছি
       for (final c in existingChats.values) {
-        final stillExists = newChats.any((nc) =>
-        (c.roomUuid != null && nc.roomUuid == c.roomUuid) ||
-            (c.roomId != null && nc.roomId == c.roomId));
+        final stillExists = newChats.any(
+          (nc) =>
+              (c.roomUuid != null && nc.roomUuid == c.roomUuid) ||
+              (c.roomId != null && nc.roomId == c.roomId),
+        );
         if (!stillExists) {
           newChats.add(c);
         }
@@ -507,34 +517,151 @@ class MessageController extends GetxController {
     return count;
   }
 
-  void _processAndSetMessages(ChatModel chat, List<ChatMessageModel> msgs) {
-    debugPrint('[MSG] got ${msgs.length} messages from API');
-    final newMsgs = <MessageModel>[];
+  bool _isOrderTimelineItem(MessageModel message) => message.orderId != null;
 
-    final existingKeys = <String>{};
-    final tempMessagesByOrderId = <int, MessageModel>{};
+  /// Combines the newest order event with data already known by the current
+  /// card. The incoming event owns the timestamp, id, sender and state, while
+  /// older non-null presentation data is kept when a compact WebSocket event
+  /// omits it.
+  MessageModel _mergeOrderCard(
+    MessageModel? previous,
+    MessageModel incoming, {
+    int? counterCount,
+  }) {
+    if (previous == null) {
+      if (counterCount != null) incoming.counterCount = counterCount;
+      return incoming;
+    }
 
-    for (final m in chat.messages) {
-      if (m.orderId != null && m.eventType != null) {
-        existingKeys.add('${m.orderId}_${m.eventType}');
-      }
-      if (m.isTemporary && m.orderId != null) {
-        tempMessagesByOrderId[m.orderId!] = m;
+    return incoming.copyWith(
+      taskTitle: incoming.taskTitle ?? previous.taskTitle,
+      category: incoming.category ?? previous.category,
+      address: incoming.address ?? previous.address,
+      date: incoming.date ?? previous.date,
+      timeSlot: incoming.timeSlot ?? previous.timeSlot,
+      jobState: incoming.jobState ?? previous.jobState,
+      budget: incoming.budget ?? previous.budget,
+      proposedBudget: incoming.proposedBudget ?? previous.proposedBudget,
+      proposedDate: incoming.proposedDate ?? previous.proposedDate,
+      proposedTimeSlot: incoming.proposedTimeSlot ?? previous.proposedTimeSlot,
+      laborCost: incoming.laborCost ?? previous.laborCost,
+      materialsCost: incoming.materialsCost ?? previous.materialsCost,
+      duration: incoming.duration ?? previous.duration,
+      description: incoming.description ?? previous.description,
+      photoUrl: incoming.photoUrl ?? previous.photoUrl,
+      clientRating: incoming.clientRating ?? previous.clientRating,
+      cancellationReason:
+          incoming.cancellationReason ?? previous.cancellationReason,
+      counterMessage: incoming.counterMessage ?? previous.counterMessage,
+      orderAttachments: incoming.orderAttachments.isNotEmpty
+          ? incoming.orderAttachments
+          : previous.orderAttachments,
+      changesRequestId: incoming.changesRequestId ?? previous.changesRequestId,
+      changesType: incoming.changesType ?? previous.changesType,
+      proposedHour: incoming.proposedHour ?? previous.proposedHour,
+      proposedDateStr: incoming.proposedDateStr ?? previous.proposedDateStr,
+      proposedTime: incoming.proposedTime ?? previous.proposedTime,
+      proposedMessage: incoming.proposedMessage ?? previous.proposedMessage,
+      confirmationOtp: incoming.confirmationOtp ?? previous.confirmationOtp,
+      counterCount:
+          counterCount ??
+          (incoming.counterCount > previous.counterCount
+              ? incoming.counterCount
+              : previous.counterCount),
+      hoursSet: incoming.hoursSet || previous.hoursSet,
+      workCompleted: incoming.workCompleted || previous.workCompleted,
+      feedbackGiven: incoming.feedbackGiven || previous.feedbackGiven,
+    );
+  }
+
+  /// Keeps exactly one visible card for an order. Removing the old card and
+  /// inserting the merged card with the newest event timestamp naturally
+  /// moves it behind every normal message that happened before that event.
+  void _upsertOrderCard(
+    List<MessageModel> target,
+    MessageModel incoming, {
+    int? counterCount,
+  }) {
+    final orderId = incoming.orderId;
+    if (orderId == null) {
+      target.add(incoming);
+      return;
+    }
+
+    MessageModel? previous;
+    for (final message in target) {
+      if (message.orderId == orderId) previous = message;
+    }
+
+    // History APIs commonly return newest-first while live messages arrive in
+    // chronological order. Never let an older history/live race move the card
+    // backwards or replace the newest state.
+    if (previous != null) {
+      final previousTime = _parseTime(previous.time);
+      final incomingTime = _parseTime(incoming.time);
+      final incomingIsOlder = previous.time == 'Now' && !previous.isTemporary
+          ? incoming.time != 'Now'
+          : previousTime != null &&
+                incomingTime != null &&
+                incomingTime.isBefore(previousTime);
+      if (incomingIsOlder) {
+        if (counterCount != null && counterCount > previous.counterCount) {
+          previous.counterCount = counterCount;
+        }
+        return;
       }
     }
 
-    for (final m in msgs) {
+    target.removeWhere((message) => message.orderId == orderId);
+    target.add(_mergeOrderCard(previous, incoming, counterCount: counterCount));
+  }
+
+  void _processAndSetMessages(ChatModel chat, List<ChatMessageModel> msgs) {
+    debugPrint('[MSG] got ${msgs.length} messages from API');
+    final orderedMessages = [...msgs]
+      ..sort((a, b) {
+        final aTime = _parseTime(a.createdAt ?? '');
+        final bTime = _parseTime(b.createdAt ?? '');
+        if (aTime == null && bTime == null) return 0;
+        if (aTime == null) return -1;
+        if (bTime == null) return 1;
+        return aTime.compareTo(bTime);
+      });
+    final history = <MessageModel>[];
+    final seenMessageIds = <int>{};
+    final counterByOrder = <int, int>{};
+
+    for (final raw in orderedMessages) {
+      final orderId = (raw.eventData?['id'] as num?)?.toInt();
+      if ((raw.eventType ?? '').toUpperCase() == OrderEventType.orderCounter &&
+          orderId != null) {
+        counterByOrder[orderId] = (counterByOrder[orderId] ?? 0) + 1;
+      }
+    }
+
+    for (final m in orderedMessages) {
       try {
+        // A chat-message id identifies one concrete server message. Unlike
+        // orderId + eventType, it does not collapse two valid counters or two
+        // valid status transitions for the same order.
+        if (m.id != null && !seenMessageIds.add(m.id!)) continue;
+
         final isMe = _isProvider
             ? m.senderRole == 'PROVIDER'
             : m.senderRole == 'CUSTOMER';
-        final senderRole = isMe ? _currentRole : (_isProvider ? 'client' : 'provider');
+        final senderRole = isMe
+            ? _currentRole
+            : (_isProvider ? 'client' : 'provider');
         final mtype = (m.messageType ?? '').toUpperCase();
         MessageModel? newMsg;
 
         if (mtype == 'EVENT') {
-          final order = m.eventData != null ? OrderSnapshot.fromJson(m.eventData!) : null;
-          final reference = m.referenceData != null ? OrderChangesRequest.fromJson(m.referenceData!) : null;
+          final order = m.eventData != null
+              ? OrderSnapshot.fromJson(m.eventData!)
+              : null;
+          final reference = m.referenceData != null
+              ? OrderChangesRequest.fromJson(m.referenceData!)
+              : null;
           final event = OrderEvent(
             id: m.id ?? 0,
             eventType: m.eventType ?? '',
@@ -554,8 +681,10 @@ class MessageController extends GetxController {
             timestamp: m.createdAt ?? '',
           );
           if (newMsg != null && newMsg.orderId != null) {
-            newMsg.counterCount =
-                _countCountersForOrder(msgs, newMsg.orderId);
+            newMsg.counterCount = _countCountersForOrder(
+              orderedMessages,
+              newMsg.orderId,
+            );
           }
         } else if (_isMediaMessageType(mtype)) {
           final att = m.attachmentData;
@@ -582,80 +711,59 @@ class MessageController extends GetxController {
           );
         }
 
-        if (newMsg != null) {
-          if (newMsg.orderId != null && newMsg.eventType != null) {
-            final isMultiEvent =
-                newMsg.eventType == 'ORDER_CHANGE_REQUEST' ||
-                    newMsg.eventType == 'ORDER_HOUR_SET';
-            final key = isMultiEvent
-                ? '${newMsg.orderId}_${newMsg.eventType}_${newMsg.id ?? newMsg.time}'
-                : '${newMsg.orderId}_${newMsg.eventType}';
-            if (existingKeys.contains(key)) {
-              debugPrint('[MSG] Skipping duplicate event: orderId=${newMsg.orderId}, eventType=${newMsg.eventType}');
-              continue;
-            }
-            existingKeys.add(key);
-          }
-
-          if (newMsg.orderId != null && tempMessagesByOrderId.containsKey(newMsg.orderId)) {
-            final tempMsg = tempMessagesByOrderId[newMsg.orderId!]!;
-            final idx = chat.messages.indexOf(tempMsg);
-            if (idx != -1) {
-              final replacedMsg = newMsg.copyWith(id: tempMsg.id);
-              chat.messages[idx] = replacedMsg;
-              debugPrint('[MSG] Replaced temporary message (orderId=${newMsg.orderId}) with real API data');
-              continue;
-            }
-          }
-
-          newMsgs.add(newMsg);
+        if (newMsg == null) continue;
+        if (_isOrderTimelineItem(newMsg)) {
+          _upsertOrderCard(
+            history,
+            newMsg,
+            counterCount: counterByOrder[newMsg.orderId],
+          );
+        } else {
+          history.add(newMsg);
         }
       } catch (e) {
         debugPrint('loadMessages: skipping malformed message id=${m.id}: $e');
       }
     }
 
-    final counterByOrder = <int, int>{};
-    for (final m in [...chat.messages, ...newMsgs]) {
-      if (m.orderId != null) {
-        counterByOrder[m.orderId!] =
-            _countCountersForOrder(msgs, m.orderId);
-      }
-    }
-    for (final m in newMsgs) {
-      if (m.orderId != null && counterByOrder.containsKey(m.orderId)) {
-        m.counterCount = counterByOrder[m.orderId]!;
-      }
-    }
-    for (final m in chat.messages) {
-      if (m.orderId != null && counterByOrder.containsKey(m.orderId)) {
-        m.counterCount = counterByOrder[m.orderId]!;
-      }
-    }
-
     final ordersWithHourSet = <int>{};
     final ordersCompleted = <int>{};
-    for (final m in msgs) {
+    for (final m in orderedMessages) {
       final oid = (m.eventData?['id'] as num?)?.toInt();
       if (oid == null) continue;
-      if (m.eventType == OrderEventType.orderHourSet) ordersWithHourSet.add(oid);
-      if (m.eventType == OrderEventType.orderCompleted) ordersCompleted.add(oid);
+      if (m.eventType == OrderEventType.orderHourSet)
+        ordersWithHourSet.add(oid);
+      if (m.eventType == OrderEventType.orderCompleted)
+        ordersCompleted.add(oid);
     }
-    for (final m in [...newMsgs, ...chat.messages]) {
+    for (final m in history) {
       if (m.orderId == null) continue;
       if (ordersWithHourSet.contains(m.orderId)) m.hoursSet = true;
       if (ordersCompleted.contains(m.orderId)) m.workCompleted = true;
     }
 
-    final historyIds = newMsgs.map((m) => m.id).whereType<int>().toSet();
+    final historyIds = history.map((m) => m.id).whereType<int>().toSet();
     final liveOnly = chat.messages
-        .where((m) => m.id == null || (!historyIds.contains(m.id) && !m.isTemporary))
+        .where(
+          (m) => m.isTemporary || (m.id != null && !historyIds.contains(m.id)),
+        )
         .toList();
 
-    final allMsgs = <MessageModel>[...newMsgs, ...liveOnly];
+    final allMsgs = <MessageModel>[...history];
+    for (final message in liveOnly) {
+      if (_isOrderTimelineItem(message)) {
+        _upsertOrderCard(allMsgs, message);
+      } else if (message.id == null ||
+          !allMsgs.any((existing) => existing.id == message.id)) {
+        allMsgs.add(message);
+      }
+    }
     _sortMessages(allMsgs);
     chat.messages.value = allMsgs;
-    debugPrint('[MSG] loaded ${newMsgs.length} history + ${liveOnly.length} live messages, sorted');
+    debugPrint(
+      '[MSG] loaded ${history.length} history + '
+      '${liveOnly.length} live messages; one latest card per order',
+    );
   }
 
   // ─── Message Sorting ───────────────────────────────────────
@@ -720,11 +828,11 @@ class MessageController extends GetxController {
   }
 
   Future<bool> sendAttachment(
-      ChatModel chat,
-      File file,
-      String type, {
-        String? caption,
-      }) async {
+    ChatModel chat,
+    File file,
+    String type, {
+    String? caption,
+  }) async {
     final ws = _findWsService();
     if (ws == null || !ws.isChatConnected.value) {
       Get.snackbar(
@@ -784,7 +892,9 @@ class MessageController extends GetxController {
 
     final sender = ((data['sender'] as String?) ?? '').toUpperCase();
     final isMe = sender == _profileType.toUpperCase();
-    final senderRole = isMe ? _currentRole : (_isProvider ? 'client' : 'provider');
+    final senderRole = isMe
+        ? _currentRole
+        : (_isProvider ? 'client' : 'provider');
     final wsId = data['id'] as int?;
     final wsText = (data['content'] as String?) ?? '';
     final wsTime = data['timestamp']?.toString() ?? 'Now';
@@ -801,7 +911,7 @@ class MessageController extends GetxController {
     MessageModel? tempMsg;
     if (wsId != null) {
       tempMsg = targetChat.messages.firstWhereOrNull(
-            (m) => m.isTemporary && m.text == wsText && m.isMe == isMe,
+        (m) => m.isTemporary && m.text == wsText && m.isMe == isMe,
       );
     }
 
@@ -833,7 +943,9 @@ class MessageController extends GetxController {
         senderRole: senderRole,
         time: wsTime,
         type: _mapMediaMessageType(messageType),
-        attachmentUrl: _absoluteUrl((att?['file_url'] ?? att?['url']) as String?),
+        attachmentUrl: _absoluteUrl(
+          (att?['file_url'] ?? att?['url']) as String?,
+        ),
         attachmentName: att?['name'] as String?,
         attachmentSize: (att?['size'] as num?)?.toInt(),
         attachmentMime: att?['mime'] as String?,
@@ -864,16 +976,28 @@ class MessageController extends GetxController {
 
     if (roomUuid == null) return;
 
-    final chat = _activeChatModel ?? chats.firstWhereOrNull((c) => c.roomUuid == roomUuid);
+    final chat =
+        _activeChatModel ??
+        chats.firstWhereOrNull((c) => c.roomUuid == roomUuid);
     if (chat == null) return;
 
     final senderUpper = (event.sender ?? '').toUpperCase();
     final isMe = senderUpper == _profileType.toUpperCase();
-    final senderRole = isMe ? _currentRole : (_isProvider ? 'client' : 'provider');
+    final senderRole = isMe
+        ? _currentRole
+        : (_isProvider ? 'client' : 'provider');
     final timestamp = event.timestamp ?? 'Now';
     final chatMessageId = event.chatMessageId;
     final orderId = event.order?.id;
     final eventType = event.eventType;
+
+    // WebSocket may echo a frame already loaded from history. Only the exact
+    // server chat-message id is a duplicate; event type is not.
+    if (chatMessageId != null &&
+        chat.messages.any((message) => message.id == chatMessageId)) {
+      debugPrint('[WS] Event message $chatMessageId already applied');
+      return;
+    }
 
     // Counter handling
     // if (eventType == OrderEventType.orderCounter && orderId != null) {
@@ -906,93 +1030,34 @@ class MessageController extends GetxController {
     // }
 
     if (eventType == OrderEventType.orderCounter && orderId != null) {
-      // ১. যদি আমিই কাউন্টার পাঠাই, তাহলে কিছু করব না (শুধু রিফ্রেশ)
-      if (isMe) {
-        chat.messages.refresh();
-        return;
-      }
-
-      // ২. লিস্টে ওই অর্ডার আইডির কার্ডটি খুঁজি
-      final index = chat.messages.indexWhere(
-            (m) => m.orderId == orderId && (m.type == MessageType.offer || m.type == MessageType.quote),
+      final previous = chat.messages.lastWhereOrNull(
+        (message) => message.orderId == orderId,
       );
-
-      if (index != -1) {
-        final oldCard = chat.messages[index];
-
-        // ৩. নতুন কার্ড তৈরি করি (পুরানো সব ডেটা কপি + শুধু কাউন্টার সম্পর্কিত ফিল্ড আপডেট)
-        final updatedCard = oldCard.copyWith(
-          counterCount: oldCard.counterCount + 1,
-          senderRole: senderRole,
-          offerStatus: 'pending',
-          proposedBudget: event.reference?.proposedBudget ?? oldCard.proposedBudget,
-          counterMessage: event.reference?.message ?? oldCard.counterMessage,
-        );
-
-        // ৪. লিস্টে পুরানো জায়গায় নতুন কার্ড বসাই (রিপ্লেস)
-        chat.messages[index] = updatedCard;
-        chat.messages.refresh();
-
-        debugPrint('[WS] Counter from other party applied to order $orderId '
-            '(count=${updatedCard.counterCount}, sender=$senderRole, budget=${updatedCard.proposedBudget})');
-        return;
-      }
-
-      // ৫. যদি কোনো কার্ড না-ও পাওয়া যায়, তবে নতুন কার্ড তৈরি করি (পূর্বের লজিক অনুযায়ী)
-      final newCard = _buildEventMessage(
+      final incoming = _buildEventMessage(
         event,
         isMe: isMe,
         senderRole: senderRole,
         chatMessageId: event.chatMessageId,
         timestamp: event.timestamp ?? 'Now',
       );
-      chat.messages.add(newCard);
+      final alreadyAppliedOptimistically =
+          isMe && (previous?.isTemporary ?? false);
+      final nextCounterCount = alreadyAppliedOptimistically
+          ? previous!.counterCount
+          : (previous?.counterCount ?? 0) + 1;
+      _upsertOrderCard(
+        chat.messages,
+        incoming,
+        counterCount: nextCounterCount > 2 ? 2 : nextCounterCount,
+      );
       _sortMessages(chat.messages);
       chat.messages.refresh();
-      debugPrint('[WS] No existing card found; created new card for order $orderId');
+      debugPrint(
+        '[WS] Moved counter card for order $orderId to latest '
+        '(count=${nextCounterCount > 2 ? 2 : nextCounterCount}, '
+        'sender=$senderRole)',
+      );
       return;
-    }
-
-    final isTimeOrHourEvent = eventType == OrderEventType.orderChangeRequest ||
-        eventType == OrderEventType.orderHourSet;
-
-    if (!isTimeOrHourEvent && orderId != null && eventType != null) {
-      final exists = chat.messages.any((m) =>
-      m.orderId == orderId && m.eventType == eventType);
-      if (exists) {
-        debugPrint('[WS] Event already exists (orderId=$orderId, type=$eventType) — skipping duplicate');
-        chat.messages.refresh();
-        return;
-      }
-    } else if (!isTimeOrHourEvent) {
-      final exists = chat.messages.any((m) {
-        if (chatMessageId != null && m.id == chatMessageId) return true;
-        if (m.time == timestamp) return true;
-        return false;
-      });
-      if (exists) {
-        debugPrint('[WS] Event already exists (timestamp=$timestamp) — skipping duplicate');
-        return;
-      }
-    }
-
-    if (!isTimeOrHourEvent && event.isStatusTransition) {
-      if (orderId != null) {
-        final existing = chat.messages.firstWhereOrNull(
-              (m) => m.orderId == orderId &&
-              (m.type == MessageType.offer ||
-                  m.type == MessageType.quote ||
-                  m.type == MessageType.systemEvent),
-        );
-        if (existing != null) {
-          final newStatus = event.order?.status ?? 'PENDING';
-          existing.offerStatus = _mapOrderStatus(newStatus, existing.isMe);
-          existing.jobState = newStatus.toLowerCase();
-          chat.messages.refresh();
-          debugPrint('[WS] Updated existing card for order $orderId to status $newStatus');
-          return;
-        }
-      }
     }
 
     final msg = _buildEventMessage(
@@ -1009,24 +1074,11 @@ class MessageController extends GetxController {
       msg.counterCount = cnt;
     }
 
-    if (orderId != null && !isTimeOrHourEvent) {
-      final tempMsg = chat.messages.firstWhereOrNull(
-            (m) => m.isTemporary && m.orderId == orderId,
-      );
-      if (tempMsg != null) {
-        final idx = chat.messages.indexOf(tempMsg);
-        if (idx != -1) {
-          final replacedMsg = msg.copyWith(id: tempMsg.id);
-          chat.messages[idx] = replacedMsg;
-          _sortMessages(chat.messages);
-          chat.messages.refresh();
-          debugPrint('[WS] Replaced temporary message (orderId=$orderId) with real event data');
-          return;
-        }
-      }
+    if (orderId != null) {
+      _upsertOrderCard(chat.messages, msg);
+    } else {
+      chat.messages.add(msg);
     }
-
-    chat.messages.add(msg);
     _sortMessages(chat.messages);
     chat.messages.refresh();
 
@@ -1054,7 +1106,7 @@ class MessageController extends GetxController {
       debugPrint('[WS] Already connected to room $roomUuid — keeping socket');
       _activeChatModel =
           chats.firstWhereOrNull((c) => c.roomUuid == roomUuid) ??
-              _activeChatModel;
+          _activeChatModel;
       return;
     }
 
@@ -1114,12 +1166,12 @@ class MessageController extends GetxController {
           duration: const Duration(seconds: 4),
           mainButton: (entityType == 'order' && entityId is int)
               ? TextButton(
-            onPressed: () {
-              Get.closeAllSnackbars();
-              _openOrderDeepLink(entityId);
-            },
-            child: const Text('View'),
-          )
+                  onPressed: () {
+                    Get.closeAllSnackbars();
+                    _openOrderDeepLink(entityId);
+                  },
+                  child: const Text('View'),
+                )
               : null,
         );
       }
@@ -1128,7 +1180,9 @@ class MessageController extends GetxController {
         _enrichAndEmitOrderEvent(entityId);
       }
 
-      if (entityType == null || entityType == 'message' || entityType == 'chat') {
+      if (entityType == null ||
+          entityType == 'message' ||
+          entityType == 'chat') {
         loadRooms();
       }
     });
@@ -1154,11 +1208,13 @@ class MessageController extends GetxController {
         endTime: order.endTime,
         createdAt: order.createdAt,
       );
-      bus.emit(OrderEvent(
-        id: 0,
-        eventType: OrderEventType.orderUpdated,
-        order: snapshot,
-      ));
+      bus.emit(
+        OrderEvent(
+          id: 0,
+          eventType: OrderEventType.orderUpdated,
+          order: snapshot,
+        ),
+      );
     } catch (e) {
       debugPrint('Failed to enrich order #$orderId from notification: $e');
     }
@@ -1241,12 +1297,12 @@ class MessageController extends GetxController {
   }
 
   MessageModel _buildEventMessage(
-      OrderEvent event, {
-        required bool isMe,
-        required String senderRole,
-        required int? chatMessageId,
-        required String timestamp,
-      }) {
+    OrderEvent event, {
+    required bool isMe,
+    required String senderRole,
+    required int? chatMessageId,
+    required String timestamp,
+  }) {
     final order = event.order;
     final ref = event.reference;
     final backendStatus = order?.status ?? 'PENDING';
@@ -1287,14 +1343,16 @@ class MessageController extends GetxController {
       proposedTime: ref?.proposedTime,
       proposedMessage: ref?.message,
       counterMessage: ref?.changesType == 'COUNTER' ? ref?.message : null,
-      isRescheduleRequest: ref?.changesType == 'TIME' ||
+      isRescheduleRequest:
+          ref?.changesType == 'TIME' ||
           ref?.changesType == 'DATE' ||
           ref?.changesType == 'TIME_AND_DATE',
 
-      duration: duration,   // ✅
+      duration: duration, // ✅
       // category, clientRating purposely not set (will be null)
     );
   }
+
   String _summaryFor(String eventType, OrderChangesRequest? ref) {
     switch (eventType) {
       case OrderEventType.orderCreated:
@@ -1324,10 +1382,10 @@ class MessageController extends GetxController {
   }
 
   Future<void> _enrichWorkStartWithOtp(
-      ChatModel chat,
-      MessageModel msg,
-      int orderId,
-      ) async {
+    ChatModel chat,
+    MessageModel msg,
+    int orderId,
+  ) async {
     try {
       final detail = await _orderRepo.getCustomerOrderDetail(orderId);
       msg.confirmationOtp = detail.confirmationOtp;
@@ -1369,7 +1427,11 @@ class MessageController extends GetxController {
 
   // ─── Starting a new chat ───────────────────────────────────
 
-  Future<ChatModel> startChat(int providerId, String name, {String? photo}) async {
+  Future<ChatModel> startChat(
+    int providerId,
+    String name, {
+    String? photo,
+  }) async {
     try {
       final room = await _chatRepo.startChat(providerId);
       final chat = ChatModel(
@@ -1394,7 +1456,10 @@ class MessageController extends GetxController {
     final ws = _findWsService();
     final msgId = msg.id;
     final roomUuid = chat.roomUuid;
-    if (ws == null || !ws.isChatConnected.value || msgId == null || roomUuid == null) {
+    if (ws == null ||
+        !ws.isChatConnected.value ||
+        msgId == null ||
+        roomUuid == null) {
       return;
     }
     ws.sendChatDelete(messageId: msgId, roomUuid: roomUuid);
@@ -1433,12 +1498,12 @@ class MessageController extends GetxController {
   }
 
   Future<void> sendCounterOffer(
-      ChatModel chat,
-      MessageModel originalQuote,
-      double newPrice,
-      String currentRole,
-      String message,
-      ) async {
+    ChatModel chat,
+    MessageModel originalQuote,
+    double newPrice,
+    String currentRole,
+    String message,
+  ) async {
     final orderId = originalQuote.orderId;
     if (orderId == null) {
       Get.snackbar("Error", "Order information missing.");
@@ -1450,15 +1515,10 @@ class MessageController extends GetxController {
       } else {
         await _orderRepo.sendCounterOffer(orderId, newPrice, message);
       }
-      for (final m in chat.messages) {
-        if (m.orderId == orderId) {
-          m.counterCount += 1;
-          m.senderRole = _currentRole;
-          m.offerStatus = 'pending';
-          m.proposedBudget = newPrice;
-          m.counterMessage = message;
-        }
-      }
+      // The backend broadcasts the canonical ORDER_COUNTER event. Do not
+      // overwrite that real timestamp with a local `Now` card after the REST
+      // response wins/loses the race. Refetch also recovers if WS was missed.
+      await loadMessages(chat);
       isJobUnderNegotiation.value = true;
       chat.messages.refresh();
       Get.snackbar("Sent", "Counter offer sent.");
@@ -1469,15 +1529,40 @@ class MessageController extends GetxController {
     }
   }
 
-  void onDeclineQuote(MessageModel quote, ChatModel chat) {
-    quote.offerStatus = 'declined';
-    chat.messages.refresh();
-    Get.snackbar("Declined", "You have declined the offer.",
-        backgroundColor: Colors.red.shade100);
+  Future<void> onDeclineQuote(MessageModel quote, ChatModel chat) async {
+    final orderId = quote.orderId;
+    if (orderId == null) {
+      Get.snackbar("Error", "Order information missing.");
+      return;
+    }
+    try {
+      // Order/My Job use these same backend endpoints for declining a pending
+      // offer, so Chat must not remain a local-only state change.
+      if (_isProvider) {
+        await _orderRepo.cancelProviderOrder(orderId, 'Offer declined');
+      } else {
+        await _orderRepo.cancelOrder(orderId, 'Offer declined');
+      }
+      quote.offerStatus = 'declined';
+      await loadMessages(chat);
+      chat.messages.refresh();
+      Get.snackbar(
+        "Declined",
+        "You have declined the offer.",
+        backgroundColor: Colors.red.shade100,
+      );
+    } on ApiException catch (e) {
+      Get.snackbar("Error", e.message);
+    } catch (_) {
+      Get.snackbar("Error", "Failed to decline. Please try again.");
+    }
   }
 
-  Future<void> cancelRequest(MessageModel msg, ChatModel chat,
-      {String reason = "Cancelled by user"}) async {
+  Future<void> cancelRequest(
+    MessageModel msg,
+    ChatModel chat, {
+    String reason = "Cancelled by user",
+  }) async {
     final orderId = msg.orderId;
     if (orderId == null) {
       msg.offerStatus = 'cancelled';
@@ -1494,8 +1579,11 @@ class MessageController extends GetxController {
       msg.offerStatus = 'cancelled';
       msg.cancellationReason = reason;
       chat.messages.refresh();
-      Get.snackbar("Cancelled", "Request cancelled successfully.",
-          backgroundColor: Colors.grey.shade200);
+      Get.snackbar(
+        "Cancelled",
+        "Request cancelled successfully.",
+        backgroundColor: Colors.grey.shade200,
+      );
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
@@ -1544,11 +1632,11 @@ class MessageController extends GetxController {
   }
 
   void _setOrderFlag(
-      int orderId, {
-        bool? hoursSet,
-        bool? workCompleted,
-        bool? feedbackGiven,
-      }) {
+    int orderId, {
+    bool? hoursSet,
+    bool? workCompleted,
+    bool? feedbackGiven,
+  }) {
     for (final c in chats) {
       var changed = false;
       for (final m in c.messages) {
@@ -1571,10 +1659,10 @@ class MessageController extends GetxController {
   }
 
   Future<void> respondToCancellation(
-      MessageModel msg,
-      ChatModel chat,
-      String action,
-      ) async {
+    MessageModel msg,
+    ChatModel chat,
+    String action,
+  ) async {
     final orderId = msg.orderId;
     final requestId = msg.changesRequestId;
     if (orderId == null || requestId == null) {
@@ -1604,10 +1692,10 @@ class MessageController extends GetxController {
 
   // ✅ respondToTimeChange - robust null checks, correct API routing
   Future<void> respondToTimeChange(
-      MessageModel msg,
-      ChatModel chat,
-      String action,
-      ) async {
+    MessageModel msg,
+    ChatModel chat,
+    String action,
+  ) async {
     final orderId = msg.orderId;
     final requestId = msg.changesRequestId;
 
@@ -1639,7 +1727,9 @@ class MessageController extends GetxController {
         );
       }
 
-      msg.offerStatus = action.toUpperCase() == 'ACCEPT' ? 'accepted' : 'declined';
+      msg.offerStatus = action.toUpperCase() == 'ACCEPT'
+          ? 'accepted'
+          : 'declined';
       chat.messages.refresh();
 
       Get.snackbar(
@@ -1660,10 +1750,10 @@ class MessageController extends GetxController {
 
   // ✅ confirmHourChange - client confirms/declines provider's hour change
   Future<void> confirmHourChange(
-      MessageModel msg,
-      ChatModel chat,
-      String action,
-      ) async {
+    MessageModel msg,
+    ChatModel chat,
+    String action,
+  ) async {
     final orderId = msg.orderId;
     final requestId = msg.changesRequestId;
 
@@ -1686,7 +1776,9 @@ class MessageController extends GetxController {
         status: apiStatus,
       );
 
-      msg.offerStatus = action.toUpperCase() == 'ACCEPT' ? 'accepted' : 'declined';
+      msg.offerStatus = action.toUpperCase() == 'ACCEPT'
+          ? 'accepted'
+          : 'declined';
       chat.messages.refresh();
 
       Get.snackbar(
@@ -1726,11 +1818,11 @@ class MessageController extends GetxController {
   // card). Both callers pass the exact orderId bound to the card the
   // button lives on. No ChatModel needed here anymore.
   Future<void> proposeNewTimeFromOrder(
-      int orderId,
-      String date,
-      String time,
-      String message,
-      ) async {
+    int orderId,
+    String date,
+    String time,
+    String message,
+  ) async {
     if (!_isProvider) {
       Get.snackbar('Error', 'Only providers can propose a new time.');
       return;
@@ -1752,7 +1844,8 @@ class MessageController extends GetxController {
       // WebSocket will push ORDER_CHANGE_REQUEST event to chat automatically.
     } on ApiException catch (e) {
       final msg = e.message;
-      final isAvailabilityError = msg.toLowerCase().contains('unavailable') ||
+      final isAvailabilityError =
+          msg.toLowerCase().contains('unavailable') ||
           msg.toLowerCase().contains('unavailasble');
       Get.snackbar(
         'Cannot Propose Time',
@@ -1801,9 +1894,12 @@ class MessageController extends GetxController {
       );
       return false;
     } catch (e) {
-      Get.snackbar('Error', 'Failed to complete. Please try again.',
-          backgroundColor: Colors.red.shade100,
-          colorText: Colors.red.shade900);
+      Get.snackbar(
+        'Error',
+        'Failed to complete. Please try again.',
+        backgroundColor: Colors.red.shade100,
+        colorText: Colors.red.shade900,
+      );
       return false;
     }
   }

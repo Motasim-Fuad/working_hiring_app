@@ -53,20 +53,20 @@ class OrderSnapshot {
   });
 
   factory OrderSnapshot.fromJson(Map<String, dynamic> j) => OrderSnapshot(
-        id: (j['id'] as num?)?.toInt() ?? 0,
-        title: j['title'] as String?,
-        description: j['description'] as String?,
-        area: j['area'] as String?,
-        amount: double.tryParse(j['amount']?.toString() ?? ''),
-        status: j['status'] as String?,
-        paymentStatus: j['payment_status'] as String?,
-        workingDate: j['working_date'] as String?,
-        workingStartTime: j['working_start_time'] as String?,
-        workingHour: (j['working_hour'] as num?)?.toInt(),
-        endTime: j['end_time'] as String?,
-        endDatetime: j['end_datetime'] as String?,
-        createdAt: j['created_at'] as String?,
-      );
+    id: (j['id'] as num?)?.toInt() ?? 0,
+    title: j['title'] as String?,
+    description: j['description'] as String?,
+    area: j['area'] as String?,
+    amount: double.tryParse(j['amount']?.toString() ?? ''),
+    status: j['status'] as String?,
+    paymentStatus: j['payment_status'] as String?,
+    workingDate: j['working_date'] as String?,
+    workingStartTime: j['working_start_time'] as String?,
+    workingHour: (j['working_hour'] as num?)?.toInt(),
+    endTime: j['end_time'] as String?,
+    endDatetime: j['end_datetime'] as String?,
+    createdAt: j['created_at'] as String?,
+  );
 }
 
 /// Wire schema for `event.reference_object` — populated for COUNTER, CANCEL,
@@ -77,7 +77,7 @@ class OrderChangesRequest {
   final String? requestBy; // "CUSTOMER" | "PROVIDER"
   final String? status; // "ACCEPT" | "DECLINED" | "NO_RESPONSE"
   final String?
-      changesType; // TIME | DATE | TIME_AND_DATE | AMOUNT | COUNTER | SET_HOUR | CANCEL
+  changesType; // TIME | DATE | TIME_AND_DATE | AMOUNT | COUNTER | SET_HOUR | CANCEL
   final Map<String, dynamic> changesData;
   final String? createdAt;
   final String? updatedAt;
@@ -156,19 +156,29 @@ class OrderEvent {
     String? roomUuid,
   }) {
     final ev = frame['event'] as Map<String, dynamic>? ?? const {};
-    final orderObj = ev['order_object'];
-    final refObj = ev['reference_object'];
+    final payload = ev['payload'] is Map
+        ? Map<String, dynamic>.from(ev['payload'] as Map)
+        : const <String, dynamic>{};
+    final orderObj = ev['order_object'] ?? payload['order_object'];
+    final refObj = ev['reference_object'] ?? payload['reference_object'];
+    final rawOrderId =
+        ev['order_id'] ?? payload['order_id'] ?? frame['order_id'];
+    final fallbackOrder = orderObj is Map
+        ? Map<String, dynamic>.from(orderObj)
+        : rawOrderId is num
+        ? <String, dynamic>{'id': rawOrderId.toInt()}
+        : null;
     return OrderEvent(
-      id: (ev['id'] as int?) ?? 0,
-      eventType: (ev['event_type'] as String?) ?? '',
-      order: orderObj is Map<String, dynamic>
-          ? OrderSnapshot.fromJson(orderObj)
+      id: (ev['id'] as num?)?.toInt() ?? (payload['id'] as num?)?.toInt() ?? 0,
+      eventType: (ev['event_type'] ?? payload['event_type']) as String? ?? '',
+      order: fallbackOrder != null
+          ? OrderSnapshot.fromJson(fallbackOrder)
           : null,
-      reference: refObj is Map<String, dynamic>
-          ? OrderChangesRequest.fromJson(refObj)
+      reference: refObj is Map
+          ? OrderChangesRequest.fromJson(Map<String, dynamic>.from(refObj))
           : null,
-      createdAt: ev['created_at'] as String?,
-      updatedAt: ev['updated_at'] as String?,
+      createdAt: (ev['created_at'] ?? payload['created_at'])?.toString(),
+      updatedAt: (ev['updated_at'] ?? payload['updated_at'])?.toString(),
       sender: frame['sender'] as String?,
       chatMessageId: frame['id'] as int?,
       timestamp: frame['timestamp'] as String?,

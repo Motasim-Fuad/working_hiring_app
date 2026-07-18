@@ -15,11 +15,13 @@ Map<String, dynamic>? _firstAttachment(dynamic attachments) {
   }
   return null;
 }
+
 class ChatRoomModel {
   /// Integer primary key — used for GET /room/{id}/message/.
   /// Nullable because some backend responses (e.g. /room/start-chat/) only
   /// return the uuid.
   final int? id;
+
   /// UUID — used for WebSocket connection
   final String uuid;
   final String? name;
@@ -137,9 +139,31 @@ class ChatMessageModel {
     final full = [firstName, lastName].where((s) => s.isNotEmpty).join(' ');
 
     final eventMap = json['event'] as Map<String, dynamic>?;
-    final eventData = eventMap?['order_object'] as Map<String, dynamic>?;
-    final referenceData =
-        eventMap?['reference_object'] as Map<String, dynamic>?;
+    final payload = eventMap?['payload'] is Map
+        ? Map<String, dynamic>.from(eventMap!['payload'] as Map)
+        : const <String, dynamic>{};
+
+    // Different order events are not serialized identically by the backend.
+    // Counter/status events usually expose order_object directly, while OTP,
+    // completion, review and some notification events keep it in payload.
+    final rawOrder = eventMap?['order_object'] ?? payload['order_object'];
+    Map<String, dynamic>? eventData = rawOrder is Map
+        ? Map<String, dynamic>.from(rawOrder)
+        : null;
+
+    // Last-resort identity keeps every order event attached to its canonical
+    // card even when the event carries only order_id.
+    final rawOrderId =
+        eventMap?['order_id'] ?? payload['order_id'] ?? json['order_id'];
+    if (eventData == null && rawOrderId is num) {
+      eventData = {'id': rawOrderId.toInt()};
+    }
+
+    final rawReference =
+        eventMap?['reference_object'] ?? payload['reference_object'];
+    final referenceData = rawReference is Map
+        ? Map<String, dynamic>.from(rawReference)
+        : null;
     final attachments = json['attachments'];
 
     return ChatMessageModel(
@@ -153,7 +177,7 @@ class ChatMessageModel {
       extraData: json['extra_data'] as Map<String, dynamic>?,
       senderRole: json['sender'] as String?,
       messageType: json['message_type'] as String?,
-      eventType: eventMap?['event_type'] as String?,
+      eventType: (eventMap?['event_type'] ?? payload['event_type']) as String?,
       eventData: eventData,
       referenceData: referenceData,
       attachmentData: _firstAttachment(attachments),
@@ -175,15 +199,22 @@ class ChatRepository {
       body: {'provider_id': providerId},
     );
     final body = response.body;
-    debugPrint('[ROOM] startChat raw body keys: ${body is Map ? body.keys.toList() : body}');
+    debugPrint(
+      '[ROOM] startChat raw body keys: ${body is Map ? body.keys.toList() : body}',
+    );
     if (body is Map && body['status'] == true) {
       final roomData = (body['room'] ?? body['data']) as Map<String, dynamic>?;
-      debugPrint('[ROOM] startChat roomData keys: ${roomData?.keys.toList()} id=${roomData?['id']} uuid=${roomData?['uuid']}');
-      if (roomData == null) throw ApiException('Chat room not returned by server', body);
+      debugPrint(
+        '[ROOM] startChat roomData keys: ${roomData?.keys.toList()} id=${roomData?['id']} uuid=${roomData?['uuid']}',
+      );
+      if (roomData == null)
+        throw ApiException('Chat room not returned by server', body);
       return ChatRoomModel.fromJson(roomData, isProviderView: false);
     }
     final msg = body is Map
-        ? (body['message'] is String ? body['message'] as String : 'Failed to start chat')
+        ? (body['message'] is String
+              ? body['message'] as String
+              : 'Failed to start chat')
         : 'Failed to start chat';
     throw ApiException(msg, body);
   }
@@ -197,10 +228,17 @@ class ChatRepository {
     if (list.isNotEmpty) {
       final first = list.first as Map;
       debugPrint('[ROOM] first room ALL keys: ${first.keys.toList()}');
-      debugPrint('[ROOM] first room id="${first['id']}" uuid="${first['uuid']}" room_id="${first['room_id']}"');
+      debugPrint(
+        '[ROOM] first room id="${first['id']}" uuid="${first['uuid']}" room_id="${first['room_id']}"',
+      );
     }
     return list
-        .map((e) => ChatRoomModel.fromJson(e as Map<String, dynamic>, isProviderView: false))
+        .map(
+          (e) => ChatRoomModel.fromJson(
+            e as Map<String, dynamic>,
+            isProviderView: false,
+          ),
+        )
         .toList();
   }
 
@@ -213,18 +251,25 @@ class ChatRepository {
     if (list.isNotEmpty) {
       final first = list.first as Map;
       debugPrint('[ROOM] first provider room ALL keys: ${first.keys.toList()}');
-      debugPrint('[ROOM] first provider room id="${first['id']}" uuid="${first['uuid']}" room_id="${first['room_id']}"');
+      debugPrint(
+        '[ROOM] first provider room id="${first['id']}" uuid="${first['uuid']}" room_id="${first['room_id']}"',
+      );
     }
     return list
-        .map((e) => ChatRoomModel.fromJson(e as Map<String, dynamic>, isProviderView: true))
+        .map(
+          (e) => ChatRoomModel.fromJson(
+            e as Map<String, dynamic>,
+            isProviderView: true,
+          ),
+        )
         .toList();
   }
 
-// Optional: If backend supports history by UUID
+  // Optional: If backend supports history by UUID
   Future<List<ChatMessageModel>> getMessagesByUuid(
-      String uuid, {
-        required String profileType, // 'provider' বা 'customer'
-      }) async {
+    String uuid, {
+    required String profileType, // 'provider' বা 'customer'
+  }) async {
     _client.profileType = profileType;
     final response = await _client.get(
       url: _fullUrl('${ApiUrl.roomMessagesByUuid(profileType)}?uuid=$uuid'),
@@ -236,10 +281,11 @@ class ChatRepository {
         .toList();
   }
 
-
   /// Fetches paginated message history for [roomPk] (integer ChatRoom id).
-  Future<List<ChatMessageModel>> getMessages(int roomPk,
-      {String profileType = 'customer'}) async {
+  Future<List<ChatMessageModel>> getMessages(
+    int roomPk, {
+    String profileType = 'customer',
+  }) async {
     _client.profileType = profileType;
     final response = await _client.get(
       url: _fullUrl(ApiUrl.roomMessages(roomPk)),

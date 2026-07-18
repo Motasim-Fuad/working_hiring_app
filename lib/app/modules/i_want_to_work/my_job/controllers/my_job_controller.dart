@@ -39,13 +39,22 @@ class MyJobController extends GetxController {
     if (_counterSentIds.contains(orderId)) return true;
     final allJobs = [...pendingJobs, ...acceptedJobs, ...completedJobs];
     final job = allJobs.where((j) => j.id == orderId).firstOrNull;
+    final action = (job?.orderChangeAction ?? '').toUpperCase();
+    if (action == 'PROVIDER_COUNTER_SEND' ||
+        action == 'CUSTOMER_COUNTER_SEND') {
+      return true;
+    }
     return job?.providerAlreadyCountered ?? false;
   }
 
   bool hasClientCountered(int orderId) {
-    debugPrint('[MyJob] hasClientCountered($orderId): _clientCounteredIds=$_clientCounteredIds');
+    debugPrint(
+      '[MyJob] hasClientCountered($orderId): _clientCounteredIds=$_clientCounteredIds',
+    );
     if (_clientCounteredIds.contains(orderId)) {
-      debugPrint('[MyJob] ✅ Client counter found in session set for order $orderId');
+      debugPrint(
+        '[MyJob] ✅ Client counter found in session set for order $orderId',
+      );
       return true;
     }
     // Fallback: check orderChangeAction if not in set (should not happen after loadJobs)
@@ -92,7 +101,9 @@ class MyJobController extends GetxController {
 
       if (event.eventType == OrderEventType.orderCounter) {
         final sender = (event.sender ?? '').toUpperCase().trim();
-        debugPrint('[MyJob] ORDER_COUNTER via bus: sender=$sender, orderId=$orderId');
+        debugPrint(
+          '[MyJob] ORDER_COUNTER via bus: sender=$sender, orderId=$orderId',
+        );
         if (sender == 'CUSTOMER') {
           _clientCounteredIds.add(orderId);
           debugPrint('[MyJob] ✅ Client counter added (bus) for order $orderId');
@@ -121,12 +132,16 @@ class MyJobController extends GetxController {
       final orders = await _orderRepo.getProviderOrders();
       pendingJobs.value = orders.where((o) => o.status == 'PENDING').toList();
       acceptedJobs.value = orders
-          .where((o) =>
-      o.status == 'ACCEPT' ||
-          o.status == 'CONFIRM' ||
-          o.status == 'IN_PROGRESS')
+          .where(
+            (o) =>
+                o.status == 'ACCEPT' ||
+                o.status == 'CONFIRM' ||
+                o.status == 'IN_PROGRESS',
+          )
           .toList();
-      completedJobs.value = orders.where((o) => o.status == 'COMPLETED').toList();
+      completedJobs.value = orders
+          .where((o) => o.status == 'COMPLETED')
+          .toList();
 
       // ✅ Update client counter flags using order_change_action
       _clientCounteredIds.clear();
@@ -155,24 +170,29 @@ class MyJobController extends GetxController {
     try {
       await _orderRepo.acceptProviderOrder(id);
       await loadJobs();
-      Get.snackbar('Accepted', 'Job accepted successfully.',
-          backgroundColor: Colors.green.shade100,
-          colorText: Colors.green.shade900);
+      Get.snackbar(
+        'Accepted',
+        'Job accepted successfully.',
+        backgroundColor: Colors.green.shade100,
+        colorText: Colors.green.shade900,
+      );
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     }
   }
 
   // ── Counter offer ──────────────────────────────────────────────────────
-  Future<void> sendCounterOffer(
-      int id, double budget, String message) async {
+  Future<void> sendCounterOffer(int id, double budget, String message) async {
     try {
       await _orderRepo.sendProviderCounterOffer(id, budget, message);
       _counterSentIds.add(id);
       await loadJobs();
-      Get.snackbar('Sent', 'Counter offer sent to client.',
-          backgroundColor: Colors.green.shade100,
-          colorText: Colors.green.shade900);
+      Get.snackbar(
+        'Sent',
+        'Counter offer sent to client.',
+        backgroundColor: Colors.green.shade100,
+        colorText: Colors.green.shade900,
+      );
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (_) {
@@ -248,13 +268,19 @@ class MyJobController extends GetxController {
       Get.back(result: true);
       await loadJobs();
     } on ApiException catch (e) {
-      Get.snackbar("Error", e.message,
-          backgroundColor: Colors.redAccent,
-          colorText: Colors.white);
+      Get.snackbar(
+        "Error",
+        e.message,
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+      );
     } catch (e) {
-      Get.snackbar("Error", e.toString(),
-          backgroundColor: Colors.redAccent,
-          colorText: Colors.white);
+      Get.snackbar(
+        "Error",
+        e.toString(),
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+      );
     }
   }
 
@@ -296,7 +322,11 @@ class MyJobController extends GetxController {
 
   // ── Propose new time: submit ────────────────────────────────────────────
   Future<void> proposeNewTime(
-      int id, String date, String time, String message) async {
+    int id,
+    String date,
+    String time,
+    String message,
+  ) async {
     try {
       await _orderRepo.providerProposeNewTime(
         id,
@@ -307,18 +337,21 @@ class MyJobController extends GetxController {
       );
       _proposeTimeSentIds.add(id);
       await loadJobs();
-      Get.snackbar('Sent', 'New time proposed to client.',
-          backgroundColor: Colors.green.shade100,
-          colorText: Colors.green.shade900);
+      Get.snackbar(
+        'Sent',
+        'New time proposed to client.',
+        backgroundColor: Colors.green.shade100,
+        colorText: Colors.green.shade900,
+      );
     } on ApiException catch (e) {
       final isAvailabilityError =
           e.message.toLowerCase().contains('unavailable') ||
-              e.message.toLowerCase().contains('unavailasble');
+          e.message.toLowerCase().contains('unavailasble');
       Get.snackbar(
         isAvailabilityError ? 'Availability Off' : 'Cannot Propose Time',
         isAvailabilityError
             ? 'Your availability is currently set to OFF.\n'
-            'Go to Profile → turn ON your availability, then try again.'
+                  'Go to Profile → turn ON your availability, then try again.'
             : e.message,
         snackPosition: SnackPosition.TOP,
         duration: const Duration(seconds: 7),
@@ -332,10 +365,12 @@ class MyJobController extends GetxController {
 
   // ── Respond to cancellation request ───────────────────────────────────
   Future<void> cancelAcceptJob(
-      int orderId, int changesRequestId, String action) async {
+    int orderId,
+    int changesRequestId,
+    String action,
+  ) async {
     try {
-      await _orderRepo.cancelAcceptProvider(
-          orderId, changesRequestId, action);
+      await _orderRepo.cancelAcceptProvider(orderId, changesRequestId, action);
       await loadJobs();
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
