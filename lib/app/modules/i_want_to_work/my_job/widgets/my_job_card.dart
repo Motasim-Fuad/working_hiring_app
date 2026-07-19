@@ -539,9 +539,30 @@ class MyJobCard extends StatelessWidget {
                   // ],
                 ],
 
-                // IN_PROGRESS → Complete Work only
+                // IN_PROGRESS → cancellation remains available until the job
+                // is completed; completion still requires the customer's OTP.
                 if (status == 'IN_PROGRESS' && onCompleteWork != null) ...[
                   const SizedBox(height: 16),
+                  if (onCancel != null) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: onCancel,
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          side: const BorderSide(color: Colors.redAccent),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                        ),
+                        child: const Text('Cancel',
+                            style: TextStyle(
+                                color: Colors.redAccent,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(

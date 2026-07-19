@@ -26,18 +26,22 @@ class ChangesRequestModel {
   });
 
   factory ChangesRequestModel.fromJson(Map<String, dynamic> json) {
+    final changesData = json['changes_data'] is Map
+        ? Map<String, dynamic>.from(json['changes_data'] as Map)
+        : const <String, dynamic>{};
     return ChangesRequestModel(
-      id: json['id'] as int,
-      requestType: json['request_type'] as String?,
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      requestType: (json['request_type'] ?? json['changes_type']) as String?,
       changesType: json['changes_type'] as String?,
       status: json['status'] as String?,
-      message: json['message'] as String?,
-      proposedDate: json['proposed_date'] as String?,
-      proposedTime: json['proposed_time'] as String?,
+      message: (json['message'] ?? changesData['message']) as String?,
+      proposedDate: (json['proposed_date'] ?? changesData['date']) as String?,
+      proposedTime: (json['proposed_time'] ?? changesData['time']) as String?,
       proposedAmount: (json['proposed_amount'] as num?)?.toDouble(),
       proposedBudget: (json['proposed_budget'] as num?)?.toDouble(),
-      proposedHour: json['proposed_hour'] as int?,
-      sender: json['sender'] as String?,
+      proposedHour:
+          ((json['proposed_hour'] ?? changesData['set_hour']) as num?)?.toInt(),
+      sender: (json['sender'] ?? json['request_by']) as String?,
     );
   }
 
@@ -56,10 +60,15 @@ class ChangesRequestModel {
         t == 'TIME_CHANGE';
   }
 
+  bool get isCancellation {
+    final t = (changesType ?? requestType ?? '').toUpperCase();
+    return t == 'CANCEL' || t == 'CANCELLATION';
+  }
+
   /// True if this change request is still awaiting a response.
   bool get isPending {
     final s = (status ?? '').toUpperCase();
-    return s.isEmpty || s == 'PENDING';
+    return s.isEmpty || s == 'PENDING' || s == 'NO_RESPONSE';
   }
 }
 
@@ -86,6 +95,7 @@ class OrderModel {
   final String? subCategoryName;
   final List<String>? attachments;
   final List<ChangesRequestModel>? changesRequests;
+  final ChangesRequestModel? changesRequestPending;
   final String? confirmationOtp;
   final String? acceptedAt;
   final String? startedAt;
@@ -93,6 +103,9 @@ class OrderModel {
   final String? createdAt;
   final bool isProviderReview;
   final bool isCustomerReview;
+  final bool isCancelRequest;
+  final String? cancelRequestBy;
+  final String? cancelRequestAcceptBy;
 
   // ✅ NEW: latest action on the order from provider or customer
   final String? orderChangeAction;
@@ -120,6 +133,7 @@ class OrderModel {
     this.subCategoryName,
     this.attachments,
     this.changesRequests,
+    this.changesRequestPending,
     this.confirmationOtp,
     this.acceptedAt,
     this.startedAt,
@@ -127,6 +141,9 @@ class OrderModel {
     this.createdAt,
     this.isProviderReview = false,
     this.isCustomerReview = false,
+    this.isCancelRequest = false,
+    this.cancelRequestBy,
+    this.cancelRequestAcceptBy,
     this.orderChangeAction,
   });
 
@@ -157,6 +174,57 @@ class OrderModel {
     if (pending.isEmpty) return null;
     pending.sort((a, b) => b.id.compareTo(a.id));
     return pending.first;
+  }
+
+  ChangesRequestModel? get pendingCancellationRequest {
+    final direct = changesRequestPending;
+    if (direct != null && direct.isCancellation && direct.isPending) {
+      return direct;
+    }
+    final pending = (changesRequests ?? const <ChangesRequestModel>[])
+        .where((r) => r.isCancellation && r.isPending)
+        .toList();
+    if (pending.isEmpty) return null;
+    pending.sort((a, b) => b.id.compareTo(a.id));
+    return pending.first;
+  }
+
+  /// Backend keeps CANCELLATION_REQUEST after a request is declined. Once the
+  /// pending request is cleared, a paid order is functionally CONFIRM again.
+  String get effectiveStatus {
+    final raw = (status ?? '').toUpperCase();
+
+    // The current backend keeps REFUND_REQUEST/REFUND after an in-progress
+    // cancellation has been declined, while clearing both the requester and
+    // the pending change request.  In that state the cancellation is over and
+    // the order must remain in its pre-cancellation workflow state.
+    if (raw == 'REFUND_REQUEST' &&
+        isCancelRequest &&
+        pendingCancellationRequest == null &&
+        (cancelRequestBy ?? '').trim().isEmpty &&
+        (cancelRequestAcceptBy ?? '').trim().isEmpty) {
+      if ((completedAt ?? '').trim().isNotEmpty) return 'COMPLETED';
+      if ((startedAt ?? '').trim().isNotEmpty) return 'IN_PROGRESS';
+      return 'CONFIRM';
+    }
+
+    if (raw == 'CANCELLATION_REQUEST' &&
+        pendingCancellationRequest == null &&
+        (paymentStatus ?? '').toUpperCase() == 'PAID') {
+      return 'CONFIRM';
+    }
+    return raw;
+  }
+
+  String get effectivePaymentStatus {
+    final raw = (paymentStatus ?? '').toUpperCase();
+    if ((status ?? '').toUpperCase() == 'REFUND_REQUEST' &&
+        effectiveStatus != 'REFUND_REQUEST' &&
+        isCancelRequest &&
+        pendingCancellationRequest == null) {
+      return 'PAID';
+    }
+    return raw;
   }
 
   factory OrderModel.fromJson(Map<String, dynamic> json) {
@@ -222,6 +290,10 @@ class OrderModel {
       changesRequests: (json['changes_requests'] as List<dynamic>?)
           ?.map((e) => ChangesRequestModel.fromJson(e as Map<String, dynamic>))
           .toList(),
+      changesRequestPending: json['changes_request_pending'] is Map
+          ? ChangesRequestModel.fromJson(Map<String, dynamic>.from(
+              json['changes_request_pending'] as Map))
+          : null,
       confirmationOtp: json['confirmation_OTP'] as String?,
       acceptedAt: json['accepted_at'] as String?,
       startedAt: json['started_at'] as String?,
@@ -229,6 +301,9 @@ class OrderModel {
       createdAt: json['created_at'] as String?,
       isProviderReview: json['is_provider_review'] as bool? ?? false,
       isCustomerReview: json['is_customer_review'] as bool? ?? false,
+      isCancelRequest: json['is_cancel_request'] as bool? ?? false,
+      cancelRequestBy: json['cancel_request_by']?.toString(),
+      cancelRequestAcceptBy: json['cancel_request_accept_by']?.toString(),
       // ✅ Parse the new field
       orderChangeAction: json['order_change_action'] as String?,
     );

@@ -4,7 +4,6 @@
 
 import 'dart:io';
 
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -98,6 +97,7 @@ class MessageModel {
   String? eventType;
   int? changesRequestId;
   String? changesType;
+  String? changesRequestStatus;
   int? proposedHour;
   String? proposedDateStr;
   String? proposedTime;
@@ -149,6 +149,7 @@ class MessageModel {
     String? eventType,
     int? changesRequestId,
     String? changesType,
+    String? changesRequestStatus,
     int? proposedHour,
     String? proposedDateStr,
     String? proposedTime,
@@ -196,6 +197,8 @@ class MessageModel {
       eventType: eventType ?? this.eventType,
       changesRequestId: changesRequestId ?? this.changesRequestId,
       changesType: changesType ?? this.changesType,
+      changesRequestStatus:
+          changesRequestStatus ?? this.changesRequestStatus,
       proposedHour: proposedHour ?? this.proposedHour,
       proposedDateStr: proposedDateStr ?? this.proposedDateStr,
       proposedTime: proposedTime ?? this.proposedTime,
@@ -244,6 +247,7 @@ class MessageModel {
     this.eventType,
     this.changesRequestId,
     this.changesType,
+    this.changesRequestStatus,
     this.proposedHour,
     this.proposedDateStr,
     this.proposedTime,
@@ -557,6 +561,8 @@ class MessageController extends GetxController {
       changesRequestId:
           incoming.changesRequestId ?? previous.changesRequestId,
       changesType: incoming.changesType ?? previous.changesType,
+      changesRequestStatus:
+          incoming.changesRequestStatus ?? previous.changesRequestStatus,
       proposedHour: incoming.proposedHour ?? previous.proposedHour,
       proposedDateStr:
           incoming.proposedDateStr ?? previous.proposedDateStr,
@@ -1093,9 +1099,7 @@ class MessageController extends GetxController {
     // }
 
     if (eventType == OrderEventType.orderCounter && orderId != null) {
-      final previous = chat.messages.lastWhereOrNull(
-        (message) => message.orderId == orderId,
-      );
+      final previous = _lastMessageForOrder(chat.messages, orderId);
       final incoming = _buildEventMessage(
         event,
         isMe: isMe,
@@ -1148,8 +1152,9 @@ class MessageController extends GetxController {
         event.order?.id != null) {
       // _upsertOrderCard merges into a new canonical object. Enrich that
       // visible object, not the incoming object that may already be removed.
-      final visibleCard = chat.messages.lastWhereOrNull(
-            (message) => message.orderId == event.order!.id,
+      final visibleCard = _lastMessageForOrder(
+            chat.messages,
+            event.order!.id,
           ) ??
           msg;
       _enrichWorkStartWithOtp(chat, visibleCard, event.order!.id);
@@ -1161,6 +1166,17 @@ class MessageController extends GetxController {
   WebSocketService? _findWsService() {
     if (Get.isRegistered<WebSocketService>()) {
       return Get.find<WebSocketService>();
+    }
+    return null;
+  }
+
+  MessageModel? _lastMessageForOrder(
+      List<MessageModel> messages,
+      int orderId,
+      ) {
+    for (var index = messages.length - 1; index >= 0; index--) {
+      final message = messages[index];
+      if (message.orderId == orderId) return message;
     }
     return null;
   }
@@ -1265,8 +1281,8 @@ class MessageController extends GetxController {
         title: order.title,
         description: order.description,
         amount: order.amount,
-        status: order.status,
-        paymentStatus: order.paymentStatus,
+        status: order.effectiveStatus,
+        paymentStatus: order.effectivePaymentStatus,
         workingDate: order.workingDate,
         workingStartTime: order.workingStartTime,
         workingHour: order.workingHour,
@@ -1382,9 +1398,32 @@ class MessageController extends GetxController {
     final order = event.order;
     final ref = event.reference;
     final backendStatus = order?.status ?? 'PENDING';
-    final offerStatus = event.eventType == OrderEventType.orderCompleted
+    var offerStatus = event.eventType == OrderEventType.orderCompleted
         ? 'completed'
         : _mapOrderStatus(backendStatus, isMe);
+    if (event.eventType == OrderEventType.orderCancel) {
+      final cancelStatus = (ref?.status ?? '').toUpperCase();
+      if (backendStatus.toUpperCase() == 'CANCELLED' ||
+          cancelStatus == 'ACCEPT') {
+        offerStatus = 'cancelled';
+      } else if (cancelStatus == 'DECLINED' || cancelStatus == 'DECLINE') {
+        // A declined cancellation restores the order to the status carried by
+        // this authoritative event. This is especially important after work
+        // has started: IN_PROGRESS must not fall back to a stale cancellation
+        // card (or to the generic paid state).
+        offerStatus = _mapOrderStatus(backendStatus, isMe);
+        if (offerStatus == 'pending' || offerStatus == 'sent') {
+          offerStatus =
+              (order?.paymentStatus ?? '').toUpperCase() == 'PAID'
+                  ? 'paid'
+                  : 'pending';
+        }
+      } else if (cancelStatus.isEmpty ||
+          cancelStatus == 'PENDING' ||
+          cancelStatus == 'NO_RESPONSE') {
+        offerStatus = 'cancellationRequested';
+      }
+    }
     DateTime? workingDate;
     final dateStr = order?.workingDate;
     if (dateStr != null) workingDate = DateTime.tryParse(dateStr);
@@ -1416,10 +1455,14 @@ class MessageController extends GetxController {
       eventType: event.eventType,
       changesRequestId: ref?.id,
       changesType: ref?.changesType,
+      changesRequestStatus: ref?.status,
       proposedHour: ref?.proposedHour,
       proposedDateStr: ref?.proposedDate,
       proposedTime: ref?.proposedTime,
       proposedMessage: ref?.message,
+      cancellationReason: event.eventType == OrderEventType.orderCancel
+          ? ref?.message
+          : null,
       counterMessage: ref?.changesType == 'COUNTER' ? ref?.message : null,
       isRescheduleRequest: ref?.changesType == 'TIME' ||
           ref?.changesType == 'DATE' ||
@@ -1645,16 +1688,22 @@ class MessageController extends GetxController {
       chat.messages.refresh();
       return;
     }
+    final wasPaid = msg.offerStatus == 'paid' ||
+        msg.offerStatus == 'inProgress' ||
+        msg.offerStatus == 'completed' ||
+        msg.hoursSet ||
+        msg.workCompleted;
     try {
       if (_isProvider) {
         await _orderRepo.cancelProviderOrder(orderId, reason);
       } else {
         await _orderRepo.cancelOrder(orderId, reason);
       }
-      msg.offerStatus = 'cancelled';
-      msg.cancellationReason = reason;
-      chat.messages.refresh();
-      Get.snackbar("Cancelled", "Request cancelled successfully.",
+      await loadMessages(chat);
+      Get.snackbar(wasPaid ? "Request Sent" : "Cancelled",
+          wasPaid
+              ? "Cancellation request sent for approval."
+              : "Order cancelled successfully.",
           backgroundColor: Colors.grey.shade200);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
@@ -1750,8 +1799,7 @@ class MessageController extends GetxController {
       } else {
         await _orderRepo.cancelAcceptCustomer(orderId, requestId, action);
       }
-      msg.offerStatus = action == 'ACCEPT' ? 'cancelled' : 'pending';
-      chat.messages.refresh();
+      await loadMessages(chat);
       Get.snackbar(
         'Submitted',
         action == 'ACCEPT'

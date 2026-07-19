@@ -102,12 +102,14 @@ class MyJobView extends GetView<MyJobController> {
           itemCount: jobs.length,
           itemBuilder: (context, index) {
             final job = jobs[index];
-            final status = job.status ?? '';
+            final status = job.effectiveStatus;
 
             // ✅ clientCountered: true if client has countered this order
             final bool clientCountered = controller.hasClientCountered(job.id);
 
-            return MyJobCard(
+            return Column(
+              children: [
+                MyJobCard(
               job: job,
               status: status,
               clientCountered: clientCountered,
@@ -127,7 +129,8 @@ class MyJobView extends GetView<MyJobController> {
                   : null,
 
               // CONFIRM only → Start Work (client paid)
-              onStartWork: status == 'CONFIRM'
+              onStartWork: status == 'CONFIRM' &&
+                      job.pendingCancellationRequest == null
                   ? () => controller.startWork(job.id)
                   : null,
 
@@ -137,7 +140,10 @@ class MyJobView extends GetView<MyJobController> {
                   : null,
 
               // Cancel: ACCEPT or CONFIRM only
-              onCancel: (status == 'ACCEPT' || status == 'CONFIRM')
+              onCancel: (status == 'ACCEPT' || status == 'CONFIRM' ||
+                      status == 'CANCELLATION_REQUEST' ||
+                      status == 'IN_PROGRESS') &&
+                      job.pendingCancellationRequest == null
                   ? () => _showCancelJobDialog(context, job)
                   : null,
 
@@ -149,11 +155,67 @@ class MyJobView extends GetView<MyJobController> {
 
               // proposeTimeAlreadySent:
               // status == 'CONFIRM' && controller.hasProposedTime(job.id),
+                ),
+                if (job.pendingCancellationRequest != null)
+                  _buildCancellationRequestPanel(job),
+              ],
             );
           },
         ),
       );
     });
+  }
+
+  Widget _buildCancellationRequestPanel(OrderModel job) {
+    final request = job.pendingCancellationRequest!;
+    final requestedByCustomer =
+        (request.sender ?? '').toUpperCase() == 'CUSTOMER';
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.only(bottom: 16.h),
+      padding: EdgeInsets.all(14.w),
+      decoration: BoxDecoration(
+        color: Colors.orange.shade50,
+        border: Border.all(color: Colors.orange.shade200),
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Cancellation requested',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp)),
+          if ((request.message ?? '').isNotEmpty) ...[
+            SizedBox(height: 6.h),
+            Text('Reason: ${request.message}',
+                style: TextStyle(fontSize: 13.sp)),
+          ],
+          SizedBox(height: 12.h),
+          if (requestedByCustomer)
+            Row(children: [
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () => controller.cancelAcceptJob(
+                      job.id, request.id, 'ACCEPT'),
+                  style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF6CA34D)),
+                  child: const Text('Accept',
+                      style: TextStyle(color: Colors.white)),
+                ),
+              ),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => controller.cancelAcceptJob(
+                      job.id, request.id, 'DECLINED'),
+                  child: const Text('Decline'),
+                ),
+              ),
+            ])
+          else
+            const Text('Waiting for customer approval.'),
+        ],
+      ),
+    );
   }
 
   // ── Counter offer bottom sheet ──────────────────────────────────────────
@@ -719,6 +781,7 @@ class MyJobView extends GetView<MyJobController> {
   void _showCancelJobDialog(BuildContext context, OrderModel job) {
     final reasonCtrl = TextEditingController();
     final isAgreed = false.obs;
+    final isPaid = (job.paymentStatus ?? '').toUpperCase() == 'PAID';
 
     Get.dialog(
       Dialog(
@@ -732,7 +795,7 @@ class MyJobView extends GetView<MyJobController> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Cancel Job',
+                Text(isPaid ? 'Request Cancellation' : 'Cancel Job',
                     style: TextStyle(
                         fontSize: 20.sp,
                         fontWeight: FontWeight.bold,
@@ -746,7 +809,9 @@ class MyJobView extends GetView<MyJobController> {
                     SizedBox(width: 8.w),
                     Expanded(
                       child: Text(
-                          'This cancellation will result in 1 strike.',
+                          isPaid
+                              ? 'The customer must approve this cancellation request.'
+                              : 'This cancellation will result in 1 strike.',
                           style: TextStyle(
                               fontSize: 14.sp,
                               color: Colors.redAccent,
@@ -756,7 +821,9 @@ class MyJobView extends GetView<MyJobController> {
                 ),
                 SizedBox(height: 13.h),
                 Text(
-                    'Are you sure you want to cancel this job? Frequent cancellations may affect your profile rating.',
+                    isPaid
+                        ? 'The order will remain active until the customer accepts your request.'
+                        : 'Are you sure you want to cancel this job? Frequent cancellations may affect your profile rating.',
                     style: TextStyle(
                         fontSize: 14.sp,
                         color: AppColors.textSecondary,
@@ -784,7 +851,8 @@ class MyJobView extends GetView<MyJobController> {
                   ),
                 ),
                 SizedBox(height: 16.h),
-                Obx(() => Row(
+                if (!isPaid)
+                  Obx(() => Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(
@@ -832,7 +900,7 @@ class MyJobView extends GetView<MyJobController> {
                                 snackPosition: SnackPosition.BOTTOM);
                             return;
                           }
-                          if (!isAgreed.value) {
+                          if (!isPaid && !isAgreed.value) {
                             Get.snackbar(
                                 'Error',
                                 'Please check the acknowledgment box',

@@ -967,13 +967,41 @@ class _ChatViewState extends State<ChatView> {
       msg.offerStatus = 'expired';
     }
 
+    final cancellationResponse =
+        (msg.changesRequestStatus ?? '').toUpperCase();
+    final cancellationWasDeclined = cancellationResponse == 'DECLINED' ||
+        cancellationResponse == 'DECLINE';
+    if (msg.eventType == OrderEventType.orderCancel &&
+        cancellationWasDeclined) {
+      final restoredStatus = (msg.jobState ?? '').toUpperCase();
+      msg.offerStatus = restoredStatus == 'IN_PROGRESS'
+          ? 'inProgress'
+          : restoredStatus == 'COMPLETED'
+              ? 'completed'
+              : 'paid';
+    }
+
+    final cancellationIsPending = cancellationResponse.isEmpty ||
+        cancellationResponse == 'PENDING' ||
+        cancellationResponse == 'NO_RESPONSE';
+    if (msg.eventType == OrderEventType.orderCancel &&
+        msg.offerStatus == 'cancellationRequested' &&
+        cancellationIsPending) {
+      return SystemEventCardWidget(
+        msg: msg,
+        controller: _ctrl,
+        chat: _chat,
+      );
+    }
+
     // Status wins over wire event type. Work-start, set-hours, completion and
     // review events update the same full order card instead of rendering a
     // separate compact SystemEventCardWidget.
     if (msg.offerStatus == 'paid' ||
         msg.offerStatus == 'inProgress' ||
         msg.offerStatus == 'completed') {
-      return PaymentCompletedCardWidget(msg: msg, controller: _ctrl);
+      return PaymentCompletedCardWidget(
+          msg: msg, controller: _ctrl, chat: _chat);
     }
     if (msg.offerStatus == 'accepted') {
       final isClientMode = Get.find<MainController>().activePhase.value == 1;
@@ -2034,6 +2062,18 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                           ],
                         ),
                       ),
+                      SizedBox(height: 10.h),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                          onPressed: () => widget.controller
+                              .cancelRequest(widget.msg, widget.chat),
+                          style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: Colors.redAccent)),
+                          child: const Text('Cancel Booking',
+                              style: TextStyle(color: Colors.redAccent)),
+                        ),
+                      ),
                     ],
                   ] else ...[
                     Container(
@@ -2117,9 +2157,13 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
 class PaymentCompletedCardWidget extends StatefulWidget {
   final MessageModel? msg;
   final MessageController controller;
+  final ChatModel chat;
 
   const PaymentCompletedCardWidget(
-      {super.key, this.msg, required this.controller});
+      {super.key,
+      this.msg,
+      required this.controller,
+      required this.chat});
 
   @override
   State<PaymentCompletedCardWidget> createState() =>
@@ -2382,6 +2426,22 @@ class _PaymentCompletedCardWidgetState
                       // ),
                     ],
                   ),
+                if (widget.msg?.orderId != null && !isCompleted) ...[
+                  SizedBox(height: 12.h),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: () => widget.controller.cancelRequest(
+                          widget.msg!, widget.chat),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Colors.redAccent),
+                        padding: EdgeInsets.symmetric(vertical: 12.h),
+                      ),
+                      child: const Text('Request Cancellation',
+                          style: TextStyle(color: Colors.redAccent)),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
