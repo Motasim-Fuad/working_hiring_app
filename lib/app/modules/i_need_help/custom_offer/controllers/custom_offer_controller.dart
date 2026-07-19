@@ -529,30 +529,14 @@ class CustomOfferController extends GetxController {
         msgCtrl.chats.add(chat);
       }
 
-      final tempId = -DateTime.now().millisecondsSinceEpoch;
-      final offerMsg = MessageModel(
-        id: tempId,
-        text: 'Request Form',
-        isMe: true,
-        time: 'Now',
-        type: MessageType.offer,
-        taskTitle: taskTitleController.text,
-        category: selectedCategory.value,
-        address: addressController.text,
-        date: selectedDate.value,
-        timeSlot: selectedTime.value != null
-            ? "${selectedTime.value!.hour}:${selectedTime.value!.minute.toString().padLeft(2, '0')}"
-            : '',
-        proposedBudget: budget.value,
-        offerStatus: 'sent',
-        jobState: 'sent',
-        description: detailsController.text,
-        orderId: created.id,
-      );
-
-      chat.messages.add(offerMsg);
-      msgCtrl.sortChatMessages(chat);
-      chat.messages.refresh();
+      // ORDER_CREATED is broadcast while createOrder is being processed, so
+      // the customer may not be connected to this room early enough to receive
+      // that WS frame. Previously we inserted a fake negative-id / `Now` card.
+      // That card always sorted after subsequent normal messages and survived
+      // history refreshes until another order event (for example COUNTER)
+      // replaced it. Load the persisted server message instead, which carries
+      // the real chat-message id and timestamp used by both participants.
+      await msgCtrl.loadMessages(chat);
 
       if (Get.isBottomSheetOpen == true) {
         Get.back();
