@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:working_hiring/app/core/widgets/custom_button.dart';
 import '../../../../core/constants/app_images.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../data/models/order_model.dart';
@@ -316,17 +317,21 @@ class OrderView extends GetView<OrderController> {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx),
+              onPressed: () => Get.back(),
               child: const Text("Back")),
           ElevatedButton(
             onPressed: () {
               controller.cancelOrder(order.id, reasonController.text);
-              Navigator.pop(ctx);
+              //Navigator.pop(ctx);
+              Get.back();
             },
             style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.redAccent),
-            child: Text(isPaid ? "Send Request" : "Confirm Cancel",
-                style: TextStyle(color: Colors.white)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(isPaid ? "Send Request" : "Confirm Cancel",
+                  style: TextStyle(color: Colors.white)),
+            ),
           ),
         ],
       ),
