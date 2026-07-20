@@ -283,9 +283,13 @@ class OrderModel {
           parseCategoryName(json['category']),
       subCategoryName: json['sub_category_name'] as String?,
       attachments: (json['attachments'] as List<dynamic>?)
-          ?.map((e) => e is Map
-          ? (e['file'] as String? ?? e.toString())
-          : e.toString())
+          ?.map((e) {
+            if (e is Map) {
+              return (e['file'] ?? e['file_url'] ?? e['url'])?.toString() ?? '';
+            }
+            return e?.toString() ?? '';
+          })
+          .where((e) => e.trim().isNotEmpty)
           .toList(),
       changesRequests: (json['changes_requests'] as List<dynamic>?)
           ?.map((e) => ChangesRequestModel.fromJson(e as Map<String, dynamic>))

@@ -73,6 +73,7 @@ class MessageModel {
   final DateTime? date;
   String offerStatus;
   String? timeSlot;
+  String? endTime;
   String? jobState;
   double? budget;
   double? proposedBudget;
@@ -125,6 +126,7 @@ class MessageModel {
     DateTime? date,
     String? offerStatus,
     String? timeSlot,
+    String? endTime,
     String? jobState,
     double? budget,
     double? proposedBudget,
@@ -173,6 +175,7 @@ class MessageModel {
       date: date ?? this.date,
       offerStatus: offerStatus ?? this.offerStatus,
       timeSlot: timeSlot ?? this.timeSlot,
+      endTime: endTime ?? this.endTime,
       jobState: jobState ?? this.jobState,
       budget: budget ?? this.budget,
       proposedBudget: proposedBudget ?? this.proposedBudget,
@@ -232,6 +235,7 @@ class MessageModel {
     this.materialsCost,
     this.duration,
     this.timeSlot,
+    this.endTime,
     this.jobState,
     this.description,
     this.photoUrl,
@@ -291,6 +295,8 @@ class MessageController extends GetxController {
   final RxList<ChatModel> chats = <ChatModel>[].obs;
   final RxBool isLoadingRooms = false.obs;
   final Map<String, int> _messageLoadEpoch = <String, int>{};
+  final Map<int, List<String>> _orderAttachmentCache = <int, List<String>>{};
+  final Set<int> _loadingOrderAttachments = <int>{};
   String? _activeRoomUuid;
   ChatModel? _activeChatModel;
 
@@ -529,8 +535,14 @@ class MessageController extends GetxController {
     MessageModel incoming, {
     int? counterCount,
   }) {
+    final cachedAttachments = incoming.orderId == null
+        ? const <String>[]
+        : (_orderAttachmentCache[incoming.orderId!] ?? const <String>[]);
     if (previous == null) {
       if (counterCount != null) incoming.counterCount = counterCount;
+      if (incoming.orderAttachments.isEmpty && cachedAttachments.isNotEmpty) {
+        incoming.orderAttachments = List<String>.from(cachedAttachments);
+      }
       return incoming;
     }
 
@@ -540,6 +552,7 @@ class MessageController extends GetxController {
       address: incoming.address ?? previous.address,
       date: incoming.date ?? previous.date,
       timeSlot: incoming.timeSlot ?? previous.timeSlot,
+      endTime: incoming.endTime ?? previous.endTime,
       jobState: incoming.jobState ?? previous.jobState,
       budget: incoming.budget ?? previous.budget,
       proposedBudget: incoming.proposedBudget ?? previous.proposedBudget,
@@ -557,7 +570,9 @@ class MessageController extends GetxController {
       counterMessage: incoming.counterMessage ?? previous.counterMessage,
       orderAttachments: incoming.orderAttachments.isNotEmpty
           ? incoming.orderAttachments
-          : previous.orderAttachments,
+          : previous.orderAttachments.isNotEmpty
+              ? previous.orderAttachments
+              : cachedAttachments,
       changesRequestId:
           incoming.changesRequestId ?? previous.changesRequestId,
       changesType: incoming.changesType ?? previous.changesType,
@@ -1447,6 +1462,7 @@ class MessageController extends GetxController {
       address: order?.area,
       date: workingDate,
       timeSlot: order?.workingStartTime,
+      endTime: order?.endTime,
       proposedBudget: amount,
       description: order?.description,
       offerStatus: offerStatus,
@@ -1528,24 +1544,70 @@ class MessageController extends GetxController {
 
   Future<void> loadOrderAttachments(MessageModel msg) async {
     final orderId = msg.orderId;
-    if (orderId == null || msg.orderAttachments.isNotEmpty) return;
+    if (orderId == null) return;
+
+    final cached = _orderAttachmentCache[orderId];
+    if (cached != null && cached.isNotEmpty) {
+      _applyOrderAttachments(orderId, cached, fallback: msg);
+      return;
+    }
+    if (msg.orderAttachments.isNotEmpty) {
+      _orderAttachmentCache[orderId] = List<String>.from(msg.orderAttachments);
+      _applyOrderAttachments(orderId, msg.orderAttachments, fallback: msg);
+      return;
+    }
+    if (!_loadingOrderAttachments.add(orderId)) return;
+
     try {
-      final detail = _isProvider
-          ? await _orderRepo.getProviderOrderDetail(orderId)
-          : await _orderRepo.getCustomerOrderDetail(orderId);
-      final urls = (detail.attachments ?? [])
-          .where((u) => u.trim().isNotEmpty)
-          .toList();
-      if (urls.isEmpty) return;
-      msg.orderAttachments = urls;
-      for (final c in chats) {
-        if (c.messages.contains(msg)) {
-          c.messages.refresh();
-          break;
+      for (var attempt = 0; attempt < 3; attempt++) {
+        if (attempt > 0) {
+          await Future<void>.delayed(
+            Duration(milliseconds: attempt == 1 ? 350 : 800),
+          );
         }
+        final detail = _isProvider
+            ? await _orderRepo.getProviderOrderDetail(orderId)
+            : await _orderRepo.getCustomerOrderDetail(orderId);
+        final urls = (detail.attachments ?? [])
+            .where((u) => u.trim().isNotEmpty)
+            .map((u) => _absoluteUrl(u) ?? u)
+            .toSet()
+            .toList();
+        if (urls.isEmpty) continue;
+
+        _orderAttachmentCache[orderId] = List<String>.unmodifiable(urls);
+        _applyOrderAttachments(orderId, urls, fallback: msg);
+        debugPrint(
+          'loadOrderAttachments success for #$orderId: ${urls.length} file(s)',
+        );
+        return;
       }
+      debugPrint('loadOrderAttachments empty after retries for #$orderId');
     } catch (e) {
       debugPrint('loadOrderAttachments failed for #$orderId: $e');
+    } finally {
+      _loadingOrderAttachments.remove(orderId);
+    }
+  }
+
+  void _applyOrderAttachments(
+    int orderId,
+    List<String> urls, {
+    MessageModel? fallback,
+  }) {
+    var updatedCurrentCard = false;
+    for (final c in chats) {
+      var chatChanged = false;
+      for (final current in c.messages) {
+        if (current.orderId != orderId) continue;
+        current.orderAttachments = List<String>.from(urls);
+        chatChanged = true;
+        updatedCurrentCard = true;
+      }
+      if (chatChanged) c.messages.refresh();
+    }
+    if (!updatedCurrentCard && fallback != null) {
+      fallback.orderAttachments = List<String>.from(urls);
     }
   }
 
@@ -1621,7 +1683,7 @@ class MessageController extends GetxController {
     }
   }
 
-  Future<void> sendCounterOffer(
+  Future<bool> sendCounterOffer(
       ChatModel chat,
       MessageModel originalQuote,
       double newPrice,
@@ -1631,7 +1693,7 @@ class MessageController extends GetxController {
     final orderId = originalQuote.orderId;
     if (orderId == null) {
       Get.snackbar("Error", "Order information missing.");
-      return;
+      return false;
     }
     try {
       if (_isProvider) {
@@ -1646,10 +1708,13 @@ class MessageController extends GetxController {
       isJobUnderNegotiation.value = true;
       chat.messages.refresh();
       Get.snackbar("Sent", "Counter offer sent.");
+      return true;
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
+      return false;
     } catch (e) {
       Get.snackbar("Error", "Failed to send counter offer.");
+      return false;
     }
   }
 
@@ -1936,7 +2001,7 @@ class MessageController extends GetxController {
   // both MyJobView (CONFIRM card) and ChatView (Payment Completed
   // card). Both callers pass the exact orderId bound to the card the
   // button lives on. No ChatModel needed here anymore.
-  Future<void> proposeNewTimeFromOrder(
+  Future<bool> proposeNewTimeFromOrder(
       int orderId,
       String date,
       String time,
@@ -1944,7 +2009,7 @@ class MessageController extends GetxController {
       ) async {
     if (!_isProvider) {
       Get.snackbar('Error', 'Only providers can propose a new time.');
-      return;
+      return false;
     }
     try {
       await _orderRepo.providerProposeNewTime(
@@ -1961,6 +2026,7 @@ class MessageController extends GetxController {
         colorText: Colors.green.shade900,
       );
       // WebSocket will push ORDER_CHANGE_REQUEST event to chat automatically.
+      return true;
     } on ApiException catch (e) {
       final msg = e.message;
       final isAvailabilityError = msg.toLowerCase().contains('unavailable') ||
@@ -1974,8 +2040,10 @@ class MessageController extends GetxController {
         duration: const Duration(seconds: 7),
         backgroundColor: Colors.orange.shade100,
       );
+      return false;
     } catch (e) {
       Get.snackbar('Error', 'Failed to propose new time. Please try again.');
+      return false;
     }
   }
 

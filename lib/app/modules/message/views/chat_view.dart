@@ -14,6 +14,103 @@ import 'package:http/http.dart' as http; // নতুন
 import 'package:path_provider/path_provider.dart'; // নতুন
 import 'package:open_filex/open_filex.dart'; // নতুন
 
+TimeOfDay? _parseOrderTime(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return null;
+  final value = raw.trim().toUpperCase();
+  final match = RegExp(r'^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$')
+      .firstMatch(value);
+  if (match == null) return null;
+  var hour = int.tryParse(match.group(1)!) ?? 0;
+  final minute = int.tryParse(match.group(2)!) ?? 0;
+  final period = match.group(3);
+  if (period == 'PM' && hour < 12) hour += 12;
+  if (period == 'AM' && hour == 12) hour = 0;
+  if (hour > 23 || minute > 59) return null;
+  return TimeOfDay(hour: hour, minute: minute);
+}
+
+String _displayOrderTime(BuildContext context, String? raw) {
+  final parsed = _parseOrderTime(raw);
+  if (parsed == null) return (raw == null || raw.trim().isEmpty) ? '—' : raw;
+  return MaterialLocalizations.of(context).formatTimeOfDay(
+    parsed,
+    alwaysUse24HourFormat: false,
+  );
+}
+
+String _displayOrderEndTime(BuildContext context, MessageModel msg) {
+  if ((msg.endTime ?? '').trim().isNotEmpty) {
+    return _displayOrderTime(context, msg.endTime);
+  }
+  final start = _parseOrderTime(msg.timeSlot);
+  final hours = int.tryParse(RegExp(r'\d+').firstMatch(msg.duration ?? '')?.group(0) ?? '');
+  if (start == null || hours == null) return '—';
+  final totalMinutes = (start.hour * 60 + start.minute + hours * 60) % (24 * 60);
+  return MaterialLocalizations.of(context).formatTimeOfDay(
+    TimeOfDay(hour: totalMinutes ~/ 60, minute: totalMinutes % 60),
+    alwaysUse24HourFormat: false,
+  );
+}
+
+class _OrderAttachmentsStrip extends StatelessWidget {
+  final List<String> urls;
+  const _OrderAttachmentsStrip({required this.urls});
+
+  @override
+  Widget build(BuildContext context) {
+    if (urls.isEmpty) return const SizedBox.shrink();
+    return SizedBox(
+      height: 68.h,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: urls.length,
+        separatorBuilder: (_, __) => SizedBox(width: 8.w),
+        itemBuilder: (_, index) {
+          final url = urls[index];
+          final isPdf = Uri.tryParse(url)?.path.toLowerCase().endsWith('.pdf') ??
+              url.toLowerCase().contains('.pdf');
+          return GestureDetector(
+            onTap: isPdf
+                ? null
+                : () => Get.dialog(
+                      Dialog(
+                        backgroundColor: Colors.transparent,
+                        insetPadding: EdgeInsets.all(16.w),
+                        child: InteractiveViewer(
+                          child: Image.network(url, fit: BoxFit.contain),
+                        ),
+                      ),
+                    ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8.r),
+              child: isPdf
+                  ? Container(
+                      width: 68.w,
+                      color: Colors.grey.shade100,
+                      alignment: Alignment.center,
+                      child: Icon(Icons.picture_as_pdf,
+                          color: Colors.red.shade400, size: 28.sp),
+                    )
+                  : Image.network(
+                      url,
+                      width: 68.w,
+                      height: 68.h,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 68.w,
+                        color: Colors.grey.shade200,
+                        alignment: Alignment.center,
+                        child: const Icon(Icons.broken_image),
+                      ),
+                    ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
 // ─────────────────────────────────────────────────────────────
 // Counter-offer bottom sheet
 // ─────────────────────────────────────────────────────────────
@@ -155,18 +252,18 @@ void showCounterOfferBottomSheet(
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {
+                onPressed: () async {
                   final price = double.tryParse(priceController.text) ?? 0.0;
                   final message = messageController.text.trim();
                   if (price > 0 && message.isNotEmpty) {
-                    controller.sendCounterOffer(
+                    final success = await controller.sendCounterOffer(
                       chat,
                       msg,
                       price,
                       currentRole,
                       message,
                     );
-                    Get.back();
+                    if (success && Get.isBottomSheetOpen == true) Get.back();
                   } else {
                     Get.snackbar(
                       "Error",
@@ -211,8 +308,8 @@ void showProposeTimeBottomSheet(
   int orderId,
   MessageController controller,
 ) {
-  DateTime? selectedDate;
-  String? selectedSlot;
+  final selectedDate = Rxn<DateTime>();
+  final selectedSlot = Rxn<String>();
   final descCtrl = TextEditingController();
   // ✅ Type is now DateSlot (matches fetchAvailableSlots' new return
   // type, which routes through AvailabilityRepository like MyJobView).
@@ -224,7 +321,7 @@ void showProposeTimeBottomSheet(
     isLoadingSlots.value = true;
     slotsError.value = '';
     slots.clear();
-    selectedSlot = null;
+    selectedSlot.value = null;
 
     try {
       final available = await controller.fetchAvailableSlots(date);
@@ -242,15 +339,14 @@ void showProposeTimeBottomSheet(
 
   Get.bottomSheet(
     isScrollControlled: true,
-    StatefulBuilder(
-      builder: (ctx, setState) {
-        return Padding(
+    Obx(
+      () => Padding(
           padding: EdgeInsets.only(
-            bottom: MediaQuery.of(ctx).viewInsets.bottom,
+            bottom: MediaQuery.of(Get.context!).viewInsets.bottom,
           ),
           child: Container(
             constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(ctx).size.height * 0.85,
+              maxHeight: MediaQuery.of(Get.context!).size.height * 0.85,
             ),
             padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
             decoration: BoxDecoration(
@@ -298,9 +394,9 @@ void showProposeTimeBottomSheet(
                   InkWell(
                     onTap: () async {
                       final picked = await showDatePicker(
-                        context: ctx,
+                        context: Get.context!,
                         initialDate:
-                            selectedDate ??
+                            selectedDate.value ??
                             DateTime.now().add(const Duration(days: 1)),
                         firstDate: DateTime.now(),
                         lastDate: DateTime.now().add(const Duration(days: 365)),
@@ -316,9 +412,8 @@ void showProposeTimeBottomSheet(
                         ),
                       );
                       if (picked != null) {
-                        setState(() => selectedDate = picked);
+                        selectedDate.value = picked;
                         await loadSlots(picked);
-                        setState(() {});
                       }
                     },
                     borderRadius: BorderRadius.circular(12.r),
@@ -335,12 +430,12 @@ void showProposeTimeBottomSheet(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            selectedDate != null
-                                ? '${selectedDate!.year}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}'
+                            selectedDate.value != null
+                                ? '${selectedDate.value!.year}-${selectedDate.value!.month.toString().padLeft(2, '0')}-${selectedDate.value!.day.toString().padLeft(2, '0')}'
                                 : 'Tap to select a date',
                             style: TextStyle(
                               fontSize: 15.sp,
-                              color: selectedDate != null
+                              color: selectedDate.value != null
                                   ? Colors.black
                                   : Colors.grey,
                             ),
@@ -356,7 +451,7 @@ void showProposeTimeBottomSheet(
                   ),
                   SizedBox(height: 16.h),
 
-                  if (selectedDate != null) ...[
+                  if (selectedDate.value != null) ...[
                     Text(
                       'Available Time Slots',
                       style: TextStyle(
@@ -366,7 +461,7 @@ void showProposeTimeBottomSheet(
                     ),
                     SizedBox(height: 8.h),
 
-                    Obx(() {
+                    Builder(builder: (_) {
                       if (isLoadingSlots.value) {
                         return Center(
                           child: Padding(
@@ -418,13 +513,9 @@ void showProposeTimeBottomSheet(
                           // "09:00 AM - 10:00 AM" → "09:00 AM". Same
                           // approach as MyJobView's slot picker.
                           final startTime = s.slot.split('-').first.trim();
-                          final isSelected = selectedSlot == startTime;
+                          final isSelected = selectedSlot.value == startTime;
                           return GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                selectedSlot = startTime;
-                              });
-                            },
+                            onTap: () => selectedSlot.value = startTime,
                             child: Container(
                               padding: EdgeInsets.symmetric(
                                 horizontal: 14.w,
@@ -501,7 +592,7 @@ void showProposeTimeBottomSheet(
                       onPressed: () async {
                         // ✅ async করুন
                         // --- ভ্যালিডেশন চেক ---
-                        if (selectedDate == null) {
+                        if (selectedDate.value == null) {
                           Get.snackbar(
                             'Missing',
                             'Please select a date.',
@@ -509,7 +600,7 @@ void showProposeTimeBottomSheet(
                           );
                           return; // শীট খোলা থাকবে
                         }
-                        if (selectedSlot == null) {
+                        if (selectedSlot.value == null) {
                           Get.snackbar(
                             'Missing',
                             'Please select an available time slot.',
@@ -527,22 +618,20 @@ void showProposeTimeBottomSheet(
                         }
 
                         // --- সব ঠিক থাকলে প্রথমে শীট বন্ধ করুন ---
-                        Navigator.pop(
-                          context,
-                        ); // ✅ Get.back() এর বদলে এটি ব্যবহার করুন
-
-                        // --- তারপর অ্যাসিঙ্ক অপারেশন চালান ---
                         final dateStr =
-                            '${selectedDate!.year}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}';
+                            '${selectedDate.value!.year}-${selectedDate.value!.month.toString().padLeft(2, '0')}-${selectedDate.value!.day.toString().padLeft(2, '0')}';
 
                         try {
-                          await controller.proposeNewTimeFromOrder(
+                          final success =
+                              await controller.proposeNewTimeFromOrder(
                             orderId,
                             dateStr,
-                            selectedSlot!,
+                            selectedSlot.value!,
                             descCtrl.text.trim(),
                           );
-                          // সফল হলে snackbar দেখাবে (কন্ট্রোলারের ভিতরে আছে)
+                          if (success && Get.isBottomSheetOpen == true) {
+                            Get.back();
+                          }
                         } catch (e) {
                           // এরর হলে ইউজারকে জানান
                           Get.snackbar(
@@ -576,8 +665,7 @@ void showProposeTimeBottomSheet(
               ),
             ),
           ),
-        );
-      },
+        ),
     ),
   );
 }
@@ -1673,7 +1761,17 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                   ] else ...[
                     _infoRow(
                       Icons.calendar_today_outlined,
-                      "${widget.msg.date?.toString().split(' ')[0] ?? 'Date'} @ ${widget.msg.timeSlot ?? ''}",
+                      widget.msg.date?.toString().split(' ')[0] ?? 'Date',
+                    ),
+                    SizedBox(height: 6.h),
+                    _infoRow(
+                      Icons.play_circle_outline,
+                      "Start Time: ${_displayOrderTime(context, widget.msg.timeSlot)}",
+                    ),
+                    SizedBox(height: 6.h),
+                    _infoRow(
+                      Icons.stop_circle_outlined,
+                      "End Time: ${_displayOrderEndTime(context, widget.msg)}",
                     ),
                   ],
 
@@ -1741,7 +1839,9 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                         separatorBuilder: (_, __) => SizedBox(width: 8.w),
                         itemBuilder: (_, i) {
                           final url = widget.msg.orderAttachments[i];
-                          final isPdf = url.toLowerCase().endsWith('.pdf');
+                          final isPdf =
+                              Uri.tryParse(url)?.path.toLowerCase().endsWith('.pdf') ??
+                              url.toLowerCase().contains('.pdf');
                           return GestureDetector(
                             onTap: isPdf ? null : () => _openImage(url),
                             child: ClipRRect(
@@ -2014,6 +2114,16 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
   bool _isExpanded = false;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.msg.orderId != null && widget.msg.orderAttachments.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        widget.controller.loadOrderAttachments(widget.msg);
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final double total = widget.msg.proposedBudget ?? widget.msg.budget ?? 0.0;
     final isPaid = widget.msg.offerStatus == 'paid';
@@ -2138,7 +2248,15 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                               "Date Not Set",
                         ),
                         SizedBox(height: 8.h),
-                        _summaryItem("Time:", widget.msg.timeSlot ?? "—"),
+                        _summaryItem(
+                          "Start Time:",
+                          _displayOrderTime(context, widget.msg.timeSlot),
+                        ),
+                        SizedBox(height: 8.h),
+                        _summaryItem(
+                          "End Time:",
+                          _displayOrderEndTime(context, widget.msg),
+                        ),
                         SizedBox(height: 8.h),
                         _summaryItem("Duration:", widget.msg.duration ?? "—"),
                       ],
@@ -2180,6 +2298,12 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                       ),
                     ),
                   ),
+                  if (widget.msg.orderAttachments.isNotEmpty) ...[
+                    SizedBox(height: 12.h),
+                    _OrderAttachmentsStrip(
+                      urls: widget.msg.orderAttachments,
+                    ),
+                  ],
                   SizedBox(height: 24.h),
                   Container(
                     width: double.infinity,
@@ -2438,6 +2562,17 @@ class _PaymentCompletedCardWidgetState
   bool _isExpanded = false;
 
   @override
+  void initState() {
+    super.initState();
+    final msg = widget.msg;
+    if (msg?.orderId != null && msg!.orderAttachments.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        widget.controller.loadOrderAttachments(msg);
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final double total =
         widget.msg?.proposedBudget ?? widget.msg?.budget ?? 0.0;
@@ -2569,8 +2704,13 @@ class _PaymentCompletedCardWidgetState
                       ),
                       SizedBox(height: 8.h),
                       _summaryRow(
-                        Icons.schedule_outlined,
-                        "Time: ${widget.msg?.timeSlot ?? "—"}",
+                        Icons.play_circle_outline,
+                        "Start Time: ${_displayOrderTime(context, widget.msg?.timeSlot)}",
+                      ),
+                      SizedBox(height: 8.h),
+                      _summaryRow(
+                        Icons.stop_circle_outlined,
+                        "End Time: ${widget.msg == null ? '—' : _displayOrderEndTime(context, widget.msg!)}",
                       ),
                       SizedBox(height: 8.h),
                       _summaryRow(
@@ -2616,6 +2756,12 @@ class _PaymentCompletedCardWidgetState
                     ),
                   ),
                 ),
+                if (widget.msg?.orderAttachments.isNotEmpty == true) ...[
+                  SizedBox(height: 12.h),
+                  _OrderAttachmentsStrip(
+                    urls: widget.msg!.orderAttachments,
+                  ),
+                ],
                 SizedBox(height: 20.h),
                 Center(
                   child: Text(
@@ -3021,14 +3167,13 @@ void _showSetLogHoursBottomSheet(
   int orderId,
   MessageController controller,
 ) {
-  String? selectedHours;
+  final selectedHours = Rxn<String>();
   final notesCtrl = TextEditingController();
 
   Get.bottomSheet(
     isScrollControlled: true,
-    StatefulBuilder(
-      builder: (context, setState) {
-        return Container(
+    Obx(
+      () => Container(
           padding: const EdgeInsets.all(24),
           decoration: const BoxDecoration(
             color: Colors.white,
@@ -3036,7 +3181,7 @@ void _showSetLogHoursBottomSheet(
           ),
           child: Padding(
             padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom,
+              bottom: MediaQuery.of(Get.context!).viewInsets.bottom,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -3067,7 +3212,7 @@ void _showSetLogHoursBottomSheet(
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
-                  value: selectedHours,
+                  value: selectedHours.value,
                   hint: const Text(
                     "Select hours",
                     style: TextStyle(color: Colors.grey, fontSize: 14),
@@ -3080,7 +3225,7 @@ void _showSetLogHoursBottomSheet(
                         ),
                       )
                       .toList(),
-                  onChanged: (v) => setState(() => selectedHours = v),
+                  onChanged: (v) => selectedHours.value = v,
                   decoration: InputDecoration(
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -3122,7 +3267,7 @@ void _showSetLogHoursBottomSheet(
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () async {
-                      final hours = int.tryParse(selectedHours ?? '');
+                      final hours = int.tryParse(selectedHours.value ?? '');
                       if (hours == null) {
                         Get.snackbar(
                           "Error",
@@ -3132,14 +3277,16 @@ void _showSetLogHoursBottomSheet(
                         );
                         return;
                       }
-                     await controller.setWorkHour(
+                      final success = await controller.setWorkHour(
                         orderId,
                         hours,
                         message: notesCtrl.text.trim().isNotEmpty
                             ? notesCtrl.text.trim()
                             : null,
                       );
-                       Get.back();
+                      if (success && Get.isBottomSheetOpen == true) {
+                        Get.back();
+                      }
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF6DA54B),
@@ -3163,8 +3310,7 @@ void _showSetLogHoursBottomSheet(
               ],
             ),
           ),
-        );
-      },
+        ),
     ),
   );
 }
@@ -3220,11 +3366,13 @@ class SystemEventCardWidget extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (msg.date != null || (msg.timeSlot ?? '').isNotEmpty)
-                  _sub(
-                    'Date: ${msg.date?.toString().split(' ')[0] ?? '—'}'
-                    '${(msg.timeSlot ?? '').isNotEmpty ? ' @ ${msg.timeSlot}' : ''}',
-                  ),
+                if (msg.date != null)
+                  _sub('Date: ${msg.date?.toString().split(' ')[0] ?? '—'}'),
+                if ((msg.timeSlot ?? '').isNotEmpty)
+                  _sub('Start Time: ${_displayOrderTime(context, msg.timeSlot)}'),
+                if ((msg.timeSlot ?? '').isNotEmpty ||
+                    (msg.endTime ?? '').isNotEmpty)
+                  _sub('End Time: ${_displayOrderEndTime(context, msg)}'),
                 if ((msg.address ?? '').isNotEmpty)
                   _sub('Location: ${msg.address}'),
                 if (msg.proposedBudget != null || msg.budget != null)

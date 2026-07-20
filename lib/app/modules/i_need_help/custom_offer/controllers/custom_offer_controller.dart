@@ -125,15 +125,10 @@ class CustomOfferController extends GetxController {
     budgetController.addListener(() {
       final val = double.tryParse(budgetController.text);
       if (val != null && val != budget.value) {
-        final min = minBudget;
-        final clamped = val.clamp(min, 500).toDouble();
-        if (clamped != val) {
-          budgetController.text = clamped.toInt().toString();
-          budgetController.selection = TextSelection.fromPosition(
-            TextPosition(offset: budgetController.text.length),
-          );
-        }
-        budget.value = clamped;
+        // Do not clamp/rewrite while the user is typing. Rewriting after the
+        // first digit made values such as 200 impossible to enter. Minimum
+        // budget validation still runs before the offer is submitted.
+        budget.value = val < 0 ? 0 : val;
       }
     });
 
@@ -259,7 +254,7 @@ class CustomOfferController extends GetxController {
 
   void updateBudget(double value) {
     final min = minBudget;
-    final clamped = value.clamp(min, 500).toDouble();
+    final clamped = value < min ? min : value;
     budget.value = clamped;
     budgetController.text = clamped.toInt().toString();
   }
@@ -509,6 +504,7 @@ class CustomOfferController extends GetxController {
             workingDate: created.workingDate,
             workingStartTime: created.workingStartTime,
             workingHour: created.workingHour,
+            endTime: created.endTime,
             createdAt: created.createdAt,
           ),
         ));

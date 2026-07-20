@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -210,7 +211,7 @@ class CreateCustomOfferView extends StatelessWidget {
                               width: 45.w,
                               child: TextField(
                                 controller: controller.budgetController,
-                                keyboardType: TextInputType.number,
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 decoration: const InputDecoration(isDense: true, border: InputBorder.none, contentPadding: EdgeInsets.zero),
                                 style: const TextStyle(fontWeight: FontWeight.bold),
                                 textAlign: TextAlign.center,
@@ -222,7 +223,15 @@ class CreateCustomOfferView extends StatelessWidget {
                     ],
                   ),
                   SizedBox(height: 16.h),
-                  Obx(() => SliderTheme(
+                  Obx(() {
+                    final sliderMax = math.max(
+                      500.0,
+                      math.max(
+                        controller.minBudget + 1,
+                        controller.budget.value,
+                      ),
+                    ).toDouble();
+                    return SliderTheme(
                     data: SliderThemeData(
                       activeTrackColor: const Color(0xFF6CA34D),
                       inactiveTrackColor: Colors.grey.shade300,
@@ -231,12 +240,15 @@ class CreateCustomOfferView extends StatelessWidget {
                       trackHeight: 4,
                     ),
                     child: Slider(
-                      value: controller.budget.value.clamp(controller.minBudget, 500),
+                      value: controller.budget.value
+                          .clamp(controller.minBudget, sliderMax)
+                          .toDouble(),
                       min: controller.minBudget,
-                      max: 500,
+                      max: sliderMax,
                       onChanged: (val) => controller.updateBudget(val),
                     ),
-                  )),
+                  );
+                  }),
                 ],
               ),
             ),
@@ -342,11 +354,10 @@ class CreateCustomOfferView extends StatelessWidget {
 
   void _showAttachmentSourceSheet(CustomOfferController controller) {
     Get.bottomSheet(
-      Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-        ),
+      Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+        clipBehavior: Clip.antiAlias,
         child: SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
