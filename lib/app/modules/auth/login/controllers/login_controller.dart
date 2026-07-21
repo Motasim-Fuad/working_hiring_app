@@ -78,10 +78,15 @@ class LoginController extends GetxController {
       {String? defaultProfile}) async {
     await SharedPrefsHelper.setString(AppConstants.token, access);
     await SharedPrefsHelper.setString(AppConstants.refreshToken, refresh);
-    if (defaultProfile != null && defaultProfile.isNotEmpty) {
-      await SharedPrefsHelper.setString(
-          AppConstants.defaultProfile, defaultProfile);
-    }
+    final normalizedProfile = defaultProfile?.trim().toUpperCase();
+    final profileToStore =
+        normalizedProfile == 'PROVIDER' || normalizedProfile == 'CUSTOMER'
+            ? normalizedProfile!
+            : 'CUSTOMER';
+    await SharedPrefsHelper.setString(
+      AppConstants.defaultProfile,
+      profileToStore,
+    );
     // Now that a token is persisted, bring the notification socket online
     // (spec §5). It would have silently no-op'd at app start without a token.
     if (Get.isRegistered<WebSocketService>()) {
@@ -89,11 +94,10 @@ class LoginController extends GetxController {
     }
   }
 
-  String _routeAfterLogin(String? defaultProfile) {
-    if (defaultProfile == 'CUSTOMER' || defaultProfile == 'PROVIDER') {
-      return Routes.MAIN;
-    }
-    return Routes.ROLE_SELECTION;
+  String _routeAfterLogin() {
+    // Login always enters the main dashboard. MainController reads the stored
+    // profile and users can switch between customer/provider from HomeHeader.
+    return Routes.MAIN;
   }
 
   Future<void> loginWithPassword() async {
@@ -110,7 +114,7 @@ class LoginController extends GetxController {
         authResp.refresh,
         defaultProfile: authResp.defaultProfile,
       );
-      Get.offAllNamed(_routeAfterLogin(authResp.defaultProfile));
+      Get.offAllNamed(_routeAfterLogin());
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
@@ -156,7 +160,7 @@ class LoginController extends GetxController {
         authResp.refresh,
         defaultProfile: authResp.defaultProfile,
       );
-      Get.offAllNamed(_routeAfterLogin(authResp.defaultProfile));
+      Get.offAllNamed(_routeAfterLogin());
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
