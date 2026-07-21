@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../constants/app_colors.dart';
+import '../responsive_layout.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
@@ -31,7 +32,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -40,7 +41,15 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       child: AppBar(
         toolbarHeight: toolbarHeight,
         title: title != null
-            ? Text(title!, style: const TextStyle(color: AppColors.textPrimary))
+            ? Text(
+                title!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: AppResponsive.font(18),
+                ),
+              )
             : null,
         backgroundColor: Colors.white,
         elevation: 0,
@@ -50,7 +59,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                 icon: Icon(
                   icons ?? Icons.keyboard_arrow_left,
                   color: AppColors.textPrimary,
-                  size: 30.sp,
+                  size: AppResponsive.icon(30),
                 ),
                 onPressed: onPressed ?? () => Get.back(),
               )

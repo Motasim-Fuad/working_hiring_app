@@ -11,6 +11,7 @@ import '../controllers/order_controller.dart';
 import 'order_detail_view.dart';
 import 'review_view.dart';
 import '../../payment/views/payment_view.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // RULE SUMMARY for All Order tab (client side):
@@ -52,8 +53,11 @@ class OrderView extends GetView<OrderController> {
             ],
           ),
         ),
-        body: TabBarView(
-          children: [
+        body: ResponsiveCenter(
+          maxWidth: AppResponsive.contentMaxWidth,
+          padding: EdgeInsets.zero,
+          child: TabBarView(
+            children: [
             Obx(() => _buildOrderList(
               context: context,
               orders: controller.allOrders.toList(),
@@ -69,7 +73,8 @@ class OrderView extends GetView<OrderController> {
               orders: controller.completedOrders,
               cardBuilder: _buildCompletedOrderCard,
             )),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -88,13 +93,13 @@ class OrderView extends GetView<OrderController> {
         child: ListView(
           children: [
             SizedBox(
-              height: 400.h,
+              height: AppResponsive.height(400, min: 240, max: 480),
               child: Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.volunteer_activism_outlined,
-                        size: 64.sp,
+                        size: AppResponsive.icon(64),
                         color: const Color(0xFF6CA34D).withValues(alpha: 0.5)),
                     SizedBox(height: 16.h),
                     Text(AppStrings.beFirstToHelp.tr,

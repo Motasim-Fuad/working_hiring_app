@@ -5,6 +5,7 @@ import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../controllers/worker_account_verification_controller.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerAccountVerificationResultView
     extends GetView<WorkerAccountVerificationController> {
@@ -30,8 +31,8 @@ class WorkerAccountVerificationResultView
             Expanded(
               child: Center(
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 24.0.h),
-                  child: Column(
+                  child: ResponsiveCenter(
+                    child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       // Icon
@@ -74,6 +75,7 @@ class WorkerAccountVerificationResultView
                         ),
                       ),
                     ],
+                    ),
                   ),
                 ),
               ),
@@ -81,11 +83,12 @@ class WorkerAccountVerificationResultView
 
             // Button - Pinned to bottom with SafeArea
             SafeArea(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 24.0.h),
+              child: ResponsiveCenter(
+                child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 24.0.h),
                 child: SizedBox(
                   width: double.infinity,
-                  height: 50.h,
+                  height: AppResponsive.height(70, min: 60, max: 76),
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
@@ -111,6 +114,7 @@ class WorkerAccountVerificationResultView
                     ),
                   ),
                 ),
+              ),
               ),
             ),
           ],

@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/custom_button.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 import '../controllers/login_controller.dart';
 
 class OtpVerifyView extends GetView<LoginController> {
@@ -26,9 +27,24 @@ class OtpVerifyView extends GetView<LoginController> {
         ),
       ),
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
-          child: Column(
+        child: LayoutBuilder(
+          builder: (context, viewport) {
+            final horizontalPadding = AppResponsive.horizontalPadding(context);
+            final contentWidth = (MediaQuery.sizeOf(context).width -
+                    (horizontalPadding * 2))
+                .clamp(0.0, AppResponsive.formMaxWidth)
+                .toDouble();
+            final otpDigitSize = ((contentWidth - 40) / 6)
+                .clamp(38.0, 48.0)
+                .toDouble();
+            return SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: ResponsiveCenter(
+              maxWidth: AppResponsive.formMaxWidth,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: viewport.maxHeight - 32),
+                child: IntrinsicHeight(
+                  child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(height: 10.h),
@@ -53,7 +69,10 @@ class OtpVerifyView extends GetView<LoginController> {
               // OTP Fields
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(6, (index) => _buildOtpDigit(context, index)),
+                children: List.generate(
+                  6,
+                  (index) => _buildOtpDigit(context, index, otpDigitSize),
+                ),
               ),
 
               SizedBox(height: 24.h),
@@ -85,8 +104,9 @@ class OtpVerifyView extends GetView<LoginController> {
 
               // Resend Code
               Center(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       'haventGotCode'.tr,
@@ -118,16 +138,21 @@ class OtpVerifyView extends GetView<LoginController> {
               )),
               SizedBox(height: 30.h),
             ],
-          ),
+                  ),
+                ),
+              ),
+            ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildOtpDigit(BuildContext context, int index) {
+  Widget _buildOtpDigit(BuildContext context, int index, double width) {
     return Container(
-      width: 48.w,
-      height: 48.h,
+      width: width,
+      height: width,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: Colors.white,

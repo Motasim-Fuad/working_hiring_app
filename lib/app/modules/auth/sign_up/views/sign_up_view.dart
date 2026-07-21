@@ -10,6 +10,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/custom_button.dart';
 import '../../../../core/widgets/custom_text_field.dart';
 import '../../../../core/widgets/social_button.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 import '../controllers/signup_controller.dart';
 import 'map_picker_view.dart';
 import '../../../../routes/app_pages.dart';
@@ -30,9 +31,14 @@ class SignUpView extends GetView<SignupController> {
         ),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
-          child: Form(
+        child: GestureDetector(
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          behavior: HitTestBehavior.translucent,
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: ResponsiveCenter(
+              maxWidth: AppResponsive.formMaxWidth,
+              child: Form(
             key: controller.signupFormKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,7 +53,9 @@ class SignUpView extends GetView<SignupController> {
                   ),
                 ),
                 SizedBox(height: 10.h),
-                Row(
+                Wrap(
+                  spacing: 3,
+                  runSpacing: 4,
                   children: [
                     Text(
                       AppStrings.alreadyHaveAccount.tr,
@@ -57,7 +65,6 @@ class SignUpView extends GetView<SignupController> {
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    SizedBox(width: 3.w,),
                     GestureDetector(
                       onTap: () => Get.toNamed(Routes.SIGN_IN),
                       child: Text(
@@ -74,26 +81,29 @@ class SignUpView extends GetView<SignupController> {
                 SizedBox(height: 30.h),
 
                 // Name Row
-                Row(
-                  children: [
-                    Expanded(
-                      child: CustomTextField(
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final firstName = CustomTextField(
                         hintText: AppStrings.firstName.tr,
                         controller: controller.firstNameController,
                         validator: (value) =>
                             controller.validateRequired(value, "First Name"),
-                      ),
-                    ),
-                    SizedBox(width: 16.w),
-                    Expanded(
-                      child: CustomTextField(
+                      );
+                    final lastName = CustomTextField(
                         hintText: AppStrings.lastName.tr,
                         controller: controller.lastNameController,
                         validator: (value) =>
                             controller.validateRequired(value, "Last Name"),
-                      ),
-                    ),
-                  ],
+                      );
+                    if (constraints.maxWidth < 420) {
+                      return Column(children: [firstName, const SizedBox(height: 16), lastName]);
+                    }
+                    return Row(children: [
+                      Expanded(child: firstName),
+                      const SizedBox(width: 16),
+                      Expanded(child: lastName),
+                    ]);
+                  },
                 ),
                 SizedBox(height: 16.h),
 
@@ -163,7 +173,7 @@ class SignUpView extends GetView<SignupController> {
                     hintText: AppStrings.phoneHint.tr,
                     hintStyle: TextStyle(
                       color: Colors.black38,
-                      fontSize: 14.sp,
+                     // fontSize: 14.sp,
                     ),
                     filled: true,
                     fillColor: Colors.white,
@@ -232,7 +242,7 @@ class SignUpView extends GetView<SignupController> {
                                 color: cityText.isNotEmpty
                                     ? AppColors.textPrimary
                                     : Colors.black38,
-                                fontSize: 14.sp,
+                             //   fontSize: 14.sp,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -333,6 +343,8 @@ class SignUpView extends GetView<SignupController> {
 
                 SizedBox(height: 40.h),
               ],
+            ),
+              ),
             ),
           ),
         ),

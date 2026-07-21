@@ -8,6 +8,7 @@ import '../../../../data/models/ticket_model.dart';
 import '../../../../data/repositories/ticket_repository.dart';
 import '../controllers/worker_support_ticket_controller.dart';
 import '../../../i_need_help/profile/views/support_ticket_feedback_view.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerSupportTicketHistoryView extends GetView<WorkerSupportTicketController> {
   const WorkerSupportTicketHistoryView({super.key});
@@ -41,7 +42,10 @@ class WorkerSupportTicketHistoryView extends GetView<WorkerSupportTicketControll
           ),
         ),
       ),
-      body: Obx(() {
+      body: ResponsiveCenter(
+        maxWidth: AppResponsive.contentMaxWidth,
+        padding: EdgeInsets.zero,
+        child: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -57,7 +61,8 @@ class WorkerSupportTicketHistoryView extends GetView<WorkerSupportTicketControll
             return _buildTicketCard(ticket, controller);
           },
         );
-      }),
+        }),
+      ),
     );
   }
 

@@ -7,6 +7,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/custom_button.dart';
 import '../../../../core/widgets/custom_text_field.dart';
 import '../../../../core/widgets/social_button.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 import '../../../../routes/app_pages.dart';
 import '../../password_reset/views/forgot_password_view.dart';
 import '../controllers/login_controller.dart';
@@ -28,9 +29,14 @@ class LoginView extends GetView<LoginController> {
         ),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
-          child: Form(
+        child: GestureDetector(
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          behavior: HitTestBehavior.translucent,
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: ResponsiveCenter(
+              maxWidth: AppResponsive.formMaxWidth,
+              child: Form(
             key: controller.loginFormKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,7 +51,9 @@ class LoginView extends GetView<LoginController> {
                   ),
                 ),
                 SizedBox(height: 8.h),
-                Row(
+                Wrap(
+                  spacing: 2,
+                  runSpacing: 4,
                   children: [
                     Text(
                       'or, ',
@@ -135,8 +143,7 @@ class LoginView extends GetView<LoginController> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Flexible(
-                      child: TextButton(
+                    TextButton(
                         onPressed: () {
                           // Navigate to ForgotPasswordView
                           Get.to(() => const ForgotPasswordView());
@@ -145,16 +152,13 @@ class LoginView extends GetView<LoginController> {
                           "Forgot password?",
                           style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w500),
                         ),
-                      ),
                     ),
-                    Flexible(
-                      child: TextButton(
+                    TextButton(
                         onPressed: () => Get.to(() => const EmailEntryView()),
                         child: Text(
                           "Send OTP instead".tr,
                           style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
                         ),
-                      ),
                     ),
                   ],
                 ),
@@ -199,6 +203,8 @@ class LoginView extends GetView<LoginController> {
                 ),
                 SizedBox(height: 30.h),
               ],
+            ),
+              ),
             ),
           ),
         ),

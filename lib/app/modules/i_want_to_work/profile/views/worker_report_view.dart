@@ -5,6 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../controllers/worker_report_controller.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerReportView extends GetView<WorkerReportController> {
   const WorkerReportView({super.key});
@@ -42,9 +43,13 @@ class WorkerReportView extends GetView<WorkerReportController> {
   }
 
   Widget _buildOverviewTab() {
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
-      child: Column(
+    return ResponsiveCenter(
+      maxWidth: AppResponsive.contentMaxWidth,
+      padding: EdgeInsets.zero,
+      child: SingleChildScrollView(
+        child: ResponsiveCenter(
+          maxWidth: AppResponsive.contentMaxWidth,
+          child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildEarningSummaryCard(),
@@ -113,6 +118,8 @@ class WorkerReportView extends GetView<WorkerReportController> {
             );
           }),
         ],
+          ),
+        ),
       ),
     );
   }
@@ -278,8 +285,11 @@ class WorkerReportView extends GetView<WorkerReportController> {
       },
     ];
 
-    return ListView.builder(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+    return ResponsiveCenter(
+      maxWidth: AppResponsive.contentMaxWidth,
+      padding: EdgeInsets.zero,
+      child: ListView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       itemCount: transactions.length,
       itemBuilder: (context, index) {
         final group = transactions[index];
@@ -350,6 +360,7 @@ class WorkerReportView extends GetView<WorkerReportController> {
           ],
         );
       },
+      ),
     );
   }
 }

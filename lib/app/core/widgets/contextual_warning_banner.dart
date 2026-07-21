@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:async';
+import 'responsive_layout.dart';
 
 class ContextualWarningBanner extends StatefulWidget {
   final String message;
@@ -60,6 +61,7 @@ class _ContextualWarningBannerState extends State<ContextualWarningBanner> {
           ),
           child: _isVisible
               ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(widget.icon, color: widget.iconColor, size: 20.sp),
                     SizedBox(width: 12.w),
@@ -68,7 +70,7 @@ class _ContextualWarningBannerState extends State<ContextualWarningBanner> {
                         widget.message,
                         style: TextStyle(
                           color: widget.textColor,
-                          fontSize: 14.sp,
+                          fontSize: AppResponsive.font(14),
                           fontWeight: FontWeight.w500,
                         ),
                       ),

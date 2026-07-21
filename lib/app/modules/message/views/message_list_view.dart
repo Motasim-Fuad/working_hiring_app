@@ -7,6 +7,7 @@ import '../../../data/repositories/order_repository.dart';
 import '../../../data/repositories/availability_repository.dart';
 import '../controllers/message_controller.dart';
 import 'chat_view.dart';
+import '../../../core/widgets/responsive_layout.dart';
 
 class MessageListView extends GetView<MessageController> {
   const MessageListView({super.key});
@@ -40,7 +41,10 @@ class MessageListView extends GetView<MessageController> {
           ),
         ),
       ),
-      body: RefreshIndicator(
+      body: ResponsiveCenter(
+        maxWidth: AppResponsive.contentMaxWidth,
+        padding: EdgeInsets.zero,
+        child: RefreshIndicator(
         onRefresh: controller.loadRooms,
         child: Obx(() {
           // Always return a scrollable ListView so RefreshIndicator works.
@@ -72,7 +76,7 @@ class MessageListView extends GetView<MessageController> {
                 leading: Stack(
                   children: [
                     CircleAvatar(
-                      radius: 28.r,
+                      radius: AppResponsive.icon(28),
                       backgroundColor: Colors.grey.shade200,
                       backgroundImage: chat.avatar.isNotEmpty
                           ? NetworkImage(chat.avatar)
@@ -86,8 +90,8 @@ class MessageListView extends GetView<MessageController> {
                         right: 0,
                         bottom: 2.h,
                         child: Container(
-                          width: 16.w,
-                          height: 16.h,
+                          width: AppResponsive.icon(16),
+                          height: AppResponsive.icon(16),
                           decoration: BoxDecoration(
                             color: const Color(0xFF007AFF),
                             shape: BoxShape.circle,
@@ -107,14 +111,19 @@ class MessageListView extends GetView<MessageController> {
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
-                    Text(
-                      chat.name,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                        fontSize: 16.sp,
+                    Expanded(
+                      child: Text(
+                        chat.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
+                          fontSize: AppResponsive.font(16),
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 12),
                     Flexible(
                       child: Text(
                         chat.timeAgo,
@@ -145,6 +154,7 @@ class MessageListView extends GetView<MessageController> {
             },
           );
         }),
+      ),
       ),
     );
   }

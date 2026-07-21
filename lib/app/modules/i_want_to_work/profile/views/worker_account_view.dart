@@ -8,6 +8,7 @@ import '../controllers/worker_profile_controller.dart';
 import 'worker_change_name_view.dart';
 import 'worker_change_phone_view.dart';
 import '../../../../routes/app_pages.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerAccountView extends GetView<WorkerProfileController> {
   const WorkerAccountView({super.key});
@@ -17,9 +18,9 @@ class WorkerAccountView extends GetView<WorkerProfileController> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: CustomAppBar(title: AppStrings.account.tr, showLeading: true),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
+      body: ResponsiveCenter(
         child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(
             children: [
               // ─── Photo (editable) ──────────────────────────

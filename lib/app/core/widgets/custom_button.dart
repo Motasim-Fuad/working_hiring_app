@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
+import 'responsive_layout.dart';
 
 enum ButtonType { primary, outline, text }
 
@@ -37,7 +38,7 @@ class CustomButton extends StatelessWidget {
 
     return SizedBox(
       width: buttonWidth,
-      height: height.h,
+      height: AppResponsive.height(height, min: 48, max: 64),
       child: _buildButtonChild(),
     );
   }
@@ -81,8 +82,8 @@ class CustomButton extends StatelessWidget {
     if (isLoading) {
       return Center(
         child: SizedBox(
-          width: 24.w,
-          height: 24.h,
+          width: AppResponsive.icon(24),
+          height: AppResponsive.icon(24),
           child: CircularProgressIndicator(
             strokeWidth: 2,
             color: color,
@@ -98,8 +99,8 @@ class CustomButton extends StatelessWidget {
           SvgPicture.asset(
             icon!,
             colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-            width: 24.sp,
-            height: 24.sp,
+            width: AppResponsive.icon(24),
+            height: AppResponsive.icon(24),
           ),
           SizedBox(width: 8.w),
         ],
@@ -110,7 +111,7 @@ class CustomButton extends StatelessWidget {
               text,
               style: TextStyle(
                 color: color,
-                fontSize: 16.sp,
+                fontSize: AppResponsive.font(16),
                 fontWeight: FontWeight.w600,
                 height: 1.0, // Fix vertical alignment/clipping
               ),

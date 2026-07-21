@@ -13,6 +13,7 @@ import '../../../../data/models/availability_model.dart';
 import '../controllers/my_job_controller.dart';
 import '../widgets/my_job_card.dart';
 import 'job_otp_verification_view.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 
 class MyJobView extends GetView<MyJobController> {
   const MyJobView({super.key});
@@ -40,12 +41,16 @@ class MyJobView extends GetView<MyJobController> {
             ],
           ),
         ),
-        body: TabBarView(
-          children: [
+        body: ResponsiveCenter(
+          maxWidth: AppResponsive.contentMaxWidth,
+          padding: EdgeInsets.zero,
+          child: TabBarView(
+            children: [
             _buildJobList(controller.pendingJobs),
             _buildJobList(controller.acceptedJobs),
             _buildJobList(controller.completedJobs),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -60,14 +65,14 @@ class MyJobView extends GetView<MyJobController> {
           child: ListView(
             children: [
               SizedBox(
-                height: 400.h,
+                height: AppResponsive.height(400, min: 240, max: 480),
                 child: Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
                         Icons.volunteer_activism_outlined,
-                        size: 64.sp,
+                        size: AppResponsive.icon(64),
                         color: const Color(0xFF6CA34D).withValues(alpha: 0.5),
                       ),
                       SizedBox(height: 16.h),

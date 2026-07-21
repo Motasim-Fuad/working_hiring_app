@@ -12,6 +12,7 @@ import '../controllers/worker_profile_controller.dart';
 import '../helper_profile_controller.dart';
 import '../edit_helper_profile_view.dart';
 import '../create_helper_profile_view.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerProfileView extends GetView<WorkerProfileController> {
   const WorkerProfileView({super.key});
@@ -86,9 +87,10 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
             await controller.fetchWeeklyAvailability();
           },
           child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
             physics: const AlwaysScrollableScrollPhysics(),
-            child: Column(
+            child: ResponsiveCenter(
+              maxWidth: AppResponsive.contentMaxWidth,
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildProfileHeader(helperController),
@@ -106,6 +108,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                 _buildReviewsSection(helperController),
                 SizedBox(height: 100.h),
               ],
+              ),
             ),
           ),
         );

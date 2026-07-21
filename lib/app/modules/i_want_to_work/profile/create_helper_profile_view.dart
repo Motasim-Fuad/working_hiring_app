@@ -5,6 +5,7 @@ import 'helper_profile_controller.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../auth/sign_up/views/map_picker_view.dart';
 import 'dart:io';
+import '../../../core/widgets/responsive_layout.dart';
 class CreateHelperProfileView extends GetView<HelperProfileController> {
   const CreateHelperProfileView({Key? key}) : super(key: key);
 
@@ -22,8 +23,9 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
         return Stack(
           children: [
             SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: ResponsiveCenter(
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
@@ -182,6 +184,7 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
                     ),
                   ),
                 ],
+                ),
               ),
             ),
             if (controller.isLoading.value)

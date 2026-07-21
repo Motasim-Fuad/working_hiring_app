@@ -5,6 +5,7 @@ import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/custom_text_field.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 import '../controllers/worker_profile_controller.dart';
 
 class WorkerAddBankDetailsView extends GetView<WorkerProfileController> {
@@ -19,8 +20,9 @@ class WorkerAddBankDetailsView extends GetView<WorkerProfileController> {
         showLeading: true,
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
-        child: Column(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: ResponsiveCenter(
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -89,6 +91,7 @@ class WorkerAddBankDetailsView extends GetView<WorkerProfileController> {
               ),
             ),
           ],
+          ),
         ),
       ),
     );

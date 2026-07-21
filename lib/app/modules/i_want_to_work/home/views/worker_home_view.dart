@@ -10,6 +10,7 @@ import '../../../../data/repositories/category_repository.dart';   // adjust pat
 import '../../../../data/repositories/user_repository.dart';
 import '../../../../data/repositories/helper_repository.dart';
 import '../../../../data/repositories/order_repository.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerHomeView extends StatefulWidget {
   const WorkerHomeView({super.key});
@@ -80,42 +81,46 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                 onRefresh: () => controller.loadInitialData(),
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(height: 10.h),
-                      Obx(() {
-                        bool showBanner =
-                            controller.isVerifyBannerVisible.value && !controller.isVerified.value;
-                        if (!showBanner) return const SizedBox.shrink();
-                        return Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20.w),
-                          child: Stack(
-                            children: [
-                              _buildVerificationBanner(),
-                              Positioned(
-                                top: 4.h,
-                                right: 4.w,
-                                child: IconButton(
-                                  icon: Icon(Icons.close, color: Colors.black54, size: 20.sp),
-                                  onPressed: () =>
-                                  controller.isVerifyBannerVisible.value = false,
+                  child: ResponsiveCenter(
+                    maxWidth: AppResponsive.contentMaxWidth,
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: 10.h),
+                        Obx(() {
+                          bool showBanner =
+                              controller.isVerifyBannerVisible.value && !controller.isVerified.value;
+                          if (!showBanner) return const SizedBox.shrink();
+                          return Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 20.w),
+                            child: Stack(
+                              children: [
+                                _buildVerificationBanner(),
+                                Positioned(
+                                  top: 4.h,
+                                  right: 4.w,
+                                  child: IconButton(
+                                    icon: Icon(Icons.close, color: Colors.black54, size: 20.sp),
+                                    onPressed: () =>
+                                    controller.isVerifyBannerVisible.value = false,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }),
-                      SizedBox(height: 20.h),
-                      _buildDailyAvailableTime(),
-                      SizedBox(height: 20.h),
-                      _buildTopFilters(),
-                      SizedBox(height: 20.h),
-                      _buildCalendarSection(context),
-                      SizedBox(height: 20.h),
-                      const NextJobsSection(),
-                      SizedBox(height: 20.h),
-                    ],
+                              ],
+                            ),
+                          );
+                        }),
+                        SizedBox(height: 20.h),
+                        _buildDailyAvailableTime(),
+                        SizedBox(height: 20.h),
+                        _buildTopFilters(),
+                        SizedBox(height: 20.h),
+                        _buildCalendarSection(context),
+                        SizedBox(height: 20.h),
+                        const NextJobsSection(),
+                        SizedBox(height: 20.h),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -292,10 +297,8 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                   SizedBox(height: 20.h),
                   // Days of week header
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day) {
-                      return SizedBox(
-                        width: 36.w,
+                      return Expanded(
                         child: Center(
                           child: Text(
                             day,
@@ -507,7 +510,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
           SizedBox(height: 16.h),
           SizedBox(
             width: double.infinity,
-            height: 50.h,
+            height: AppResponsive.height(50, min: 48, max: 56),
             child: ElevatedButton(
               onPressed: () => controller.showVerificationUi(),
               style: ElevatedButton.styleFrom(

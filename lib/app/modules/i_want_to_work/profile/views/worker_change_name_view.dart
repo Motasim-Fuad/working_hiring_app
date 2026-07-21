@@ -5,6 +5,7 @@ import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/custom_text_field.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 import '../controllers/worker_profile_controller.dart';
 
 class WorkerChangeNameView extends GetView<WorkerProfileController> {
@@ -15,9 +16,16 @@ class WorkerChangeNameView extends GetView<WorkerProfileController> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: CustomAppBar(title: AppStrings.name.tr, showLeading: true),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
-        child: Column(
+      body: SafeArea(
+        top: false,
+        child: LayoutBuilder(
+          builder: (context, viewport) => SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: ResponsiveCenter(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: viewport.maxHeight - 48),
+                child: IntrinsicHeight(
+                  child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -63,6 +71,11 @@ class WorkerChangeNameView extends GetView<WorkerProfileController> {
             ),
             SizedBox(height: 20.h),
           ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_strings.dart';
+import 'responsive_layout.dart';
 
 class BottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -34,13 +35,14 @@ class BottomNavBar extends StatelessWidget {
         backgroundColor: Colors.white,
         selectedItemColor: AppColors.primary,
         unselectedItemColor: Colors.grey,
+        iconSize: AppResponsive.icon(24),
         selectedLabelStyle: TextStyle(
           fontWeight: FontWeight.w600,
-          fontSize: 12.sp,
+          fontSize: AppResponsive.font(12),
         ),
         unselectedLabelStyle: TextStyle(
           fontWeight: FontWeight.w500,
-          fontSize: 12.sp,
+          fontSize: AppResponsive.font(12),
         ),
         elevation: 0,
         items: [

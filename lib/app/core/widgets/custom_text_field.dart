@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
+import 'responsive_layout.dart';
 
 class CustomTextField extends StatelessWidget {
   final String hintText;
@@ -46,21 +47,24 @@ class CustomTextField extends StatelessWidget {
           validator: validator,
           onChanged: onChanged,
           maxLines: maxLines,
-          style: TextStyle(fontSize: 16.sp, color: AppColors.textPrimary),
+          style: TextStyle(
+            fontSize: AppResponsive.font(16),
+            color: AppColors.textPrimary,
+          ),
           decoration: InputDecoration(
             hintText: hintText,
             errorText: errorText,
             hintStyle: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 16.sp,
+              fontSize: AppResponsive.font(16),
             ),
             filled: true,
             fillColor: Colors.white,
             prefixIcon: prefixIcon,
             suffixIcon: suffixIcon,
             contentPadding: EdgeInsets.symmetric(
-              horizontal: 16.w,
-              vertical: 16.h,
+              horizontal: 16,
+              vertical: AppResponsive.height(16, min: 13, max: 18),
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12.r),

@@ -8,20 +8,28 @@ import '../constants/app_strings.dart';
 import '../../modules/main/controllers/main_controller.dart';
 import '../../modules/i_need_help/home/controllers/home_controller.dart';
 import 'language_selector.dart';
+import 'responsive_layout.dart';
 
 class HomeHeader extends GetView<MainController> {
   const HomeHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [_buildLocationHeader(), _buildRoleSwitcher()]);
+    return ResponsiveCenter(
+      maxWidth: AppResponsive.wideContentMaxWidth,
+      padding: EdgeInsets.zero,
+      child: Column(children: [_buildLocationHeader(context), _buildRoleSwitcher(context)]),
+    );
   }
 
-  Widget _buildLocationHeader() {
+  Widget _buildLocationHeader(BuildContext context) {
     final hasHomeController = Get.isRegistered<HomeController>();
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppResponsive.horizontalPadding(context),
+        vertical: 10,
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -105,7 +113,7 @@ class HomeHeader extends GetView<MainController> {
               ),
             ),
           ),
-          SizedBox(width: 10.w),
+          const SizedBox(width: 10),
           GestureDetector(
             onTap: () => Get.toNamed('/notification'),
             child: Stack(
@@ -136,15 +144,31 @@ class HomeHeader extends GetView<MainController> {
     );
   }
 
-  Widget _buildRoleSwitcher() {
+  Widget _buildRoleSwitcher(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-      child: Row(
-        children: [
-          Expanded(child: _buildToggleContainer()),
-          SizedBox(width: 10.w),
-          SizedBox(width: 140.w, child: const LanguageSelector(isHomeView: true)),
-        ],
+      padding: EdgeInsets.symmetric(
+        horizontal: AppResponsive.horizontalPadding(context),
+        vertical: 10,
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final stack = constraints.maxWidth < 360;
+          final toggle = _buildToggleContainer();
+          const language = LanguageSelector(isHomeView: true);
+          if (stack) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [toggle, const SizedBox(height: 8), language],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: toggle),
+              const SizedBox(width: 10),
+              const SizedBox(width: 140, child: language),
+            ],
+          );
+        },
       ),
     );
   }
@@ -211,7 +235,7 @@ class HomeHeader extends GetView<MainController> {
               style: TextStyle(
                 color: isActive ? Colors.white : Colors.grey.shade600,
                 fontWeight: FontWeight.w600,
-                fontSize: 12.sp,
+                fontSize: AppResponsive.font(12),
               ),
             ),
           ),

@@ -8,6 +8,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../data/repositories/ticket_repository.dart';
 import '../controllers/worker_support_ticket_controller.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerSupportTicketView extends StatelessWidget {
   const WorkerSupportTicketView({super.key});
@@ -38,13 +39,17 @@ class WorkerSupportTicketView extends StatelessWidget {
           ),
         ),
       ),
-      body: Obx(() {
+      body: ResponsiveCenter(
+        maxWidth: AppResponsive.contentMaxWidth,
+        padding: EdgeInsets.zero,
+        child: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
         return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
-          child: Column(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: ResponsiveCenter(
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Subject
@@ -74,7 +79,7 @@ class WorkerSupportTicketView extends StatelessWidget {
               // Submit button
               SizedBox(
                 width: double.infinity,
-                height: 50.h,
+                height: AppResponsive.height(50, min: 48, max: 56),
                 child: ElevatedButton(
                   onPressed: controller.submitTicket,
                   style: ElevatedButton.styleFrom(
@@ -93,9 +98,11 @@ class WorkerSupportTicketView extends StatelessWidget {
               ),
               SizedBox(height: 20.h),
             ],
+            ),
           ),
         );
-      }),
+        }),
+      ),
       bottomNavigationBar: _buildTermsRow(controller),
     );
   }
@@ -184,7 +191,11 @@ class WorkerSupportTicketView extends StatelessWidget {
 
   void _showOrderSelectionSheet(BuildContext context, WorkerSupportTicketController controller) {
     Get.bottomSheet(
-      Container(
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppResponsive.formMaxWidth),
+          child: Container(
         margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.r),
@@ -209,6 +220,8 @@ class WorkerSupportTicketView extends StatelessWidget {
               }).toList(),
             );
           }),
+        ),
+          ),
         ),
       ),
       isScrollControlled: true,
@@ -258,8 +271,9 @@ class WorkerSupportTicketView extends StatelessWidget {
 
   Widget _buildTermsRow(WorkerSupportTicketController controller) {
     return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(left: 24.w, right: 24.w, bottom: 24.h, top: 16.h),
+      child: ResponsiveCenter(
+        child: Padding(
+        padding: EdgeInsets.only(bottom: 24.h, top: 16.h),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -324,6 +338,7 @@ class WorkerSupportTicketView extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

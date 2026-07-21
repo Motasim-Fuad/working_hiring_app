@@ -6,6 +6,7 @@ import 'package:get_storage/get_storage.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_images.dart';
 import '../constants/app_strings.dart';
+import 'responsive_layout.dart';
 
 class LanguageSelector extends StatelessWidget {
   const LanguageSelector({super.key, this.isHomeView = false});
@@ -13,9 +14,14 @@ class LanguageSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final iconOnly = isHomeView && constraints.maxWidth < 72;
+        return Container(
       padding: EdgeInsets.symmetric(
-          horizontal: isHomeView ? 12.w : 16.w, vertical: isHomeView ? 8.h : 12.h),
+        horizontal: iconOnly ? 6 : (isHomeView ? 8 : 16),
+        vertical: isHomeView ? 8 : 12,
+      ),
       decoration: BoxDecoration(
         border: isHomeView ? null : Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(isHomeView ? 25.r : 12.r),
@@ -41,15 +47,17 @@ class LanguageSelector extends StatelessWidget {
                 Get.locale?.languageCode == 'zh'
                     ? AppIcons.flagZh
                     : AppIcons.flagEn,
-                width: isHomeView ? 16.sp : 24.sp,
-                height: isHomeView ? 16.sp : 24.sp,
+                width: AppResponsive.icon(isHomeView ? 16 : 24),
+                height: AppResponsive.icon(isHomeView ? 16 : 24),
                 fit: BoxFit.cover, // Ensures the flag fills the 24x24 circle
               ),
             ),
-            SizedBox(width: isHomeView ? 6.w : 12.w),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+            if (!iconOnly) SizedBox(width: isHomeView ? 6 : 12),
+            if (!iconOnly) Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                 isHomeView
                     ? const SizedBox()
                     : Text(
@@ -64,28 +72,38 @@ class LanguageSelector extends StatelessWidget {
                       ? AppStrings.chinese
                       : AppStrings.english,
                   style: TextStyle(
-                    fontSize: isHomeView ? 12.sp : 16.sp,
+                    fontSize: AppResponsive.font(isHomeView ? 12 : 16),
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ],
+                ],
+              ),
             ),
-            isHomeView ? SizedBox(width: 2.w) : const Spacer(),
-            const Icon(
+            if (!iconOnly) const SizedBox(width: 2),
+            if (!iconOnly) Icon(
               Icons.keyboard_arrow_down,
               color: AppColors.textSecondary,
+              size: AppResponsive.icon(isHomeView ? 18 : 24),
             ),
           ],
         ),
       ),
+        );
+      },
     );
   }
 
   void _showLanguageBottomSheet(BuildContext context) {
     final box = GetStorage();
     Get.bottomSheet(
-      Container(
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppResponsive.formMaxWidth),
+          child: Container(
         color: Colors.white,
         child: SafeArea(
           bottom: true,
@@ -115,7 +133,9 @@ class LanguageSelector extends StatelessWidget {
             ), // Closes Wrap
           ), // Closes Padding
         ), // Closes SafeArea
-      ), // Closes Container
+          ),
+        ),
+      ),
     ); // Closes Get.bottomSheet
   }
 }

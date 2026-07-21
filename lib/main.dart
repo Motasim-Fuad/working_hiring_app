@@ -12,6 +12,16 @@ import 'app/routes/app_pages.dart';
 import 'app/service/order_event_bus.dart';
 import 'app/service/websocket_service.dart';
 
+double _responsiveFontSize(num fontSize, ScreenUtil instance) {
+  final width = instance.screenWidth;
+
+  // Preserve the original ScreenUtil behaviour on phones. On wider screens,
+  // increase typography only slightly instead of scaling it with full width.
+  if (width >= 1024) return fontSize.toDouble() * 1.08;
+  if (width >= 600) return fontSize.toDouble() * 1.04;
+  return fontSize.toDouble() * instance.scaleWidth;
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized(); // ✅ এটা লাগবে
   await dotenv.load(fileName: ".env");
@@ -29,6 +39,7 @@ class MyApp extends StatelessWidget {
       designSize: const Size(375, 812),
       minTextAdapt: true,
       splitScreenMode: true,
+      fontSizeResolver: _responsiveFontSize,
       builder: (context, child) => GetMaterialApp(
         title: 'Worker Hiring App',
         debugShowCheckedModeBanner: false,
@@ -40,15 +51,22 @@ class MyApp extends StatelessWidget {
         fallbackLocale: const Locale('en', 'US'),
         initialRoute: AppPages.initial,
         getPages: AppPages.routes,
-        builder: (context, child) => ResponsiveBreakpoints.builder(
-          child: child!,
-          breakpoints: [
-            const Breakpoint(start: 0, end: 450, name: MOBILE),
-            const Breakpoint(start: 451, end: 800, name: TABLET),
-            const Breakpoint(start: 801, end: 1920, name: DESKTOP),
-            const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
-          ],
-        ),
+        builder: (context, child) {
+          final media = MediaQuery.of(context);
+          final textScale = media.textScaler.scale(1).clamp(0.9, 1.3);
+          return MediaQuery(
+            data: media.copyWith(textScaler: TextScaler.linear(textScale)),
+            child: ResponsiveBreakpoints.builder(
+              child: child ?? const SizedBox.shrink(),
+              breakpoints: const [
+                Breakpoint(start: 0, end: 599, name: MOBILE),
+                Breakpoint(start: 600, end: 1023, name: TABLET),
+                Breakpoint(start: 1024, end: 1919, name: DESKTOP),
+                Breakpoint(start: 1920, end: double.infinity, name: '4K'),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

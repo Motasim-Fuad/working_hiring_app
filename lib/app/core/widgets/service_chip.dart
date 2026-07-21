@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
+import 'responsive_layout.dart';
 
 class ServiceChip extends StatelessWidget {
   final String iconPath;
@@ -23,8 +24,8 @@ class ServiceChip extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(30.r),
       child: Container(
-        height: 48.h,
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+        constraints: const BoxConstraints(minHeight: 44, maxHeight: 56),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           color: isSelected
               ? const Color(0xFFF2F8F2)
@@ -40,18 +41,26 @@ class ServiceChip extends StatelessWidget {
             if (isSelected)
               Padding(
                 padding: EdgeInsets.only(right: 8.0.w),
-                child: Icon(Icons.check, color: AppColors.primary, size: 20.sp),
+                child: Icon(
+                  Icons.check,
+                  color: AppColors.primary,
+                  size: AppResponsive.icon(20),
+                ),
               )
             else
               Padding(
                 padding: EdgeInsets.only(right: 8.0.w),
-                child: SvgPicture.asset(iconPath, width: 24.sp, height: 24.sp),
+                child: SvgPicture.asset(
+                  iconPath,
+                  width: AppResponsive.icon(24),
+                  height: AppResponsive.icon(24),
+                ),
               ),
             Flexible(
               child: Text(
                 label,
                 style: TextStyle(
-                  fontSize: 14.sp,
+                  fontSize: AppResponsive.font(14),
                   fontWeight: FontWeight.w500,
                   color: AppColors.textPrimary,
                 ),

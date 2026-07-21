@@ -6,6 +6,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/contextual_warning_banner.dart';
 import '../controllers/worker_account_verification_controller.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerAccountVerificationInstructionView
     extends GetView<WorkerAccountVerificationController> {
@@ -38,8 +39,8 @@ class WorkerAccountVerificationInstructionView
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 24.0.w),
-                child: Column(
+                child: ResponsiveCenter(
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(height: 10.h),
@@ -67,16 +68,18 @@ class WorkerAccountVerificationInstructionView
                       height: 20.h,
                     ), // Add some bottom spacing for scrollable content
                   ],
+                  ),
                 ),
               ),
             ),
 
             // Continue Button - Pinned to bottom
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 24.0.h),
-              child: SizedBox(
+            ResponsiveCenter(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 24.0.h),
+                child: SizedBox(
                 width: double.infinity,
-                height: 50.h,
+                height: AppResponsive.height(70, min: 60, max: 76),
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
@@ -95,6 +98,7 @@ class WorkerAccountVerificationInstructionView
                     ),
                   ),
                 ),
+                ),
               ),
             ),
           ],
@@ -105,8 +109,8 @@ class WorkerAccountVerificationInstructionView
 
   Widget _buildIdCardIllustration() {
     return Container(
-      width: 300.w,
-      height: 190.h,
+      width: 300.w.clamp(250.0, 360.0),
+      height: 190.h.clamp(158.0, 228.0),
       decoration: BoxDecoration(
         color: const Color(0xFF78A8B6), // Teal-ish background
         borderRadius: BorderRadius.circular(16.r),

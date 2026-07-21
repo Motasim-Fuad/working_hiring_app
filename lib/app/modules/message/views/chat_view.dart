@@ -13,6 +13,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:http/http.dart' as http; // নতুন
 import 'package:path_provider/path_provider.dart'; // নতুন
 import 'package:open_filex/open_filex.dart'; // নতুন
+import '../../../core/widgets/responsive_layout.dart';
 
 TimeOfDay? _parseOrderTime(String? raw) {
   if (raw == null || raw.trim().isEmpty) return null;
@@ -985,8 +986,11 @@ class _ChatViewState extends State<ChatView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Column(
-        children: [
+      body: ResponsiveCenter(
+        maxWidth: 900,
+        padding: EdgeInsets.zero,
+        child: Column(
+          children: [
           _buildTopProfileSection(),
           Expanded(
             child: Obx(() {
@@ -1014,7 +1018,8 @@ class _ChatViewState extends State<ChatView> {
             }),
           ),
           _buildInputArea(),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1250,6 +1255,9 @@ class _ChatViewState extends State<ChatView> {
     final hasUrl = url != null && url.isNotEmpty;
     final isImage = msg.type == MessageType.image;
 
+    final attachmentWidth = (MediaQuery.sizeOf(context).width * 0.58)
+        .clamp(180.0, 280.0)
+        .toDouble();
     Widget media;
     if (isImage && hasUrl) {
       media = ClipRRect(
@@ -1258,20 +1266,20 @@ class _ChatViewState extends State<ChatView> {
           onTap: () => _openImageFullScreen(url),
           child: Image.network(
             url,
-            width: 220.w,
+            width: attachmentWidth,
             fit: BoxFit.cover,
             loadingBuilder: (c, child, progress) => progress == null
                 ? child
                 : Container(
-                    width: 220.w,
-                    height: 160.h,
+                    width: attachmentWidth,
+                    height: 160,
                     alignment: Alignment.center,
                     color: Colors.grey.shade100,
                     child: const CircularProgressIndicator(strokeWidth: 2),
                   ),
             errorBuilder: (c, e, s) => Container(
-              width: 220.w,
-              height: 120.h,
+              width: attachmentWidth,
+              height: 120,
               color: Colors.grey.shade200,
               alignment: Alignment.center,
               child: Icon(
@@ -1294,7 +1302,7 @@ class _ChatViewState extends State<ChatView> {
             ? () => _handleAttachmentTap(url!, name, msg.attachmentMime)
             : null,
         child: Container(
-          width: 220.w,
+          width: attachmentWidth,
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
           decoration: BoxDecoration(
             color: Colors.white,
@@ -1623,7 +1631,9 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
       alignment: isSender ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         margin: EdgeInsets.only(bottom: 16.h),
-        width: Get.width * 0.88,
+        width: (MediaQuery.sizeOf(context).width * 0.88)
+            .clamp(280.0, 760.0)
+            .toDouble(),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16.r),
@@ -2132,7 +2142,9 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
       alignment: Alignment.center,
       child: Container(
         margin: EdgeInsets.only(bottom: 24.h, top: 8.h),
-        width: Get.width * 0.9,
+        width: (MediaQuery.sizeOf(context).width * 0.9)
+            .clamp(280.0, 760.0)
+            .toDouble(),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16.r),

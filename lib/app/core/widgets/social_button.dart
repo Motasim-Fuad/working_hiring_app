@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
+import 'responsive_layout.dart';
 
 class SocialButton extends StatelessWidget {
   final String text;
@@ -21,7 +22,7 @@ class SocialButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 56.h,
+      height: AppResponsive.height(56, min: 50, max: 64),
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
@@ -34,8 +35,8 @@ class SocialButton extends StatelessWidget {
         child: isLoading
           ? Center(
               child: SizedBox(
-                width: 24.w,
-                height: 24.h,
+                width: AppResponsive.icon(24),
+                height: AppResponsive.icon(24),
                 child: const CircularProgressIndicator(
                   strokeWidth: 2,
                   color: AppColors.textPrimary,
@@ -45,14 +46,18 @@ class SocialButton extends StatelessWidget {
           : Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SvgPicture.asset(iconPath, width: 24.sp, height: 24.sp),
+                SvgPicture.asset(
+                  iconPath,
+                  width: AppResponsive.icon(24),
+                  height: AppResponsive.icon(24),
+                ),
                 SizedBox(width: 12.w),
                 Flexible(
                   child: Text(
                     text,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 16.sp,
+                      fontSize: AppResponsive.font(16),
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
                     ),

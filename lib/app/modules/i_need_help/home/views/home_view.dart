@@ -13,6 +13,7 @@ import '../controllers/home_controller.dart';
 import '../inner_widget/home_baner/home_banner.dart';
 // ⬇️ নতুন ইমপোর্ট – CreateCustomOfferView
 import '../../custom_offer/views/custom_offer_view.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 
 class HomeView extends GetView<HomeController> {
   const HomeView({super.key});
@@ -31,17 +32,21 @@ class HomeView extends GetView<HomeController> {
                 onRefresh: () => controller.loadInitialData(),
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      HomeBanner(),
-                      const HomeSearchBar(),
-                      const HomeMyActivitySection(),
-                      _buildServiceGrid(),
-                      const RecommendedHelpersSection(),
-                      const RecentActivitySection(),
-                      SizedBox(height: 120.h),
-                    ],
+                  child: ResponsiveCenter(
+                    maxWidth: AppResponsive.wideContentMaxWidth,
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        HomeBanner(),
+                        const HomeSearchBar(),
+                        const HomeMyActivitySection(),
+                        _buildServiceGrid(),
+                        const RecommendedHelpersSection(),
+                        const RecentActivitySection(),
+                        SizedBox(height: 120.h),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -67,8 +72,8 @@ class HomeView extends GetView<HomeController> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: controller.servicesCategories.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 280,
               mainAxisSpacing: 15,
               crossAxisSpacing: 15,
               childAspectRatio: 1.1,
@@ -182,8 +187,8 @@ class HomeMyActivitySection extends GetView<HomeController> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: items.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 340,
                 mainAxisSpacing: 15,
                 crossAxisSpacing: 15,
                 childAspectRatio: 2.2,

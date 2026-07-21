@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/custom_button.dart';
+import '../../../core/widgets/responsive_layout.dart';
 import '../controllers/onboarding_controller.dart';
 
 class OnboardingView extends GetView<OnboardingController> {
@@ -14,9 +15,18 @@ class OnboardingView extends GetView<OnboardingController> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Column(
-          children: [
-            SizedBox(height: 20.h),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final compactHeight = constraints.maxHeight < 620;
+            final showBadges = constraints.maxHeight >= 520;
+            return ResponsiveCenter(
+              maxWidth: AppResponsive.contentMaxWidth,
+              padding: EdgeInsets.symmetric(
+                horizontal: AppResponsive.horizontalPadding(context),
+              ),
+              child: Column(
+                children: [
+                  SizedBox(height: compactHeight ? 8 : 20),
 
             Obx(
               () => Row(
@@ -25,9 +35,9 @@ class OnboardingView extends GetView<OnboardingController> {
                   controller.pages.length,
                   (index) => AnimatedContainer(
                     duration: const Duration(milliseconds: 300),
-                    margin: EdgeInsets.symmetric(horizontal: 4.w),
-                    height: 4.h,
-                    width: 40.w,
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    height: 4,
+                    width: constraints.maxWidth < 360 ? 30 : 40,
                     decoration: BoxDecoration(
                       color: controller.currentPage.value == index
                           ? AppColors.primary
@@ -38,7 +48,7 @@ class OnboardingView extends GetView<OnboardingController> {
                 ),
               ),
             ),
-            SizedBox(height: 30.h),
+                  SizedBox(height: compactHeight ? 12 : 24),
             Expanded(
               child: PageView.builder(
                 controller: controller.pageController,
@@ -48,12 +58,12 @@ class OnboardingView extends GetView<OnboardingController> {
                   return Column(
                     children: [
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 24.0.w),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: Text(
                           controller.pages[index].title.tr,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 20.sp,
+                            fontSize: AppResponsive.font(20),
                             fontWeight: FontWeight.bold,
                             color: AppColors.textPrimary,
                             height: 1.2,
@@ -62,24 +72,24 @@ class OnboardingView extends GetView<OnboardingController> {
                       ),
                       Padding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: 24.0.w,
-                          vertical: 20.h,
+                          horizontal: 8,
+                          vertical: compactHeight ? 8 : 16,
                         ),
                         child: Text(
                           controller.pages[index].subTitle.tr,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 12.sp,
+                            fontSize: AppResponsive.font(12),
                             // fontWeight: FontWeight.bold,
                             color: AppColors.textPrimary,
                             height: 1.2,
                           ),
                         ),
                       ),
-                      SizedBox(height: 30.h),
+                      SizedBox(height: compactHeight ? 8 : 20),
                       Expanded(
                         child: Container(
-                          margin: EdgeInsets.symmetric(horizontal: 24.w),
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(24.r),
                             image: DecorationImage(
@@ -95,38 +105,40 @@ class OnboardingView extends GetView<OnboardingController> {
               ),
             ),
 
-            SizedBox(height: 30.h),
+                  if (showBadges) ...[
+                    SizedBox(height: compactHeight ? 8 : 20),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: _buildTrustBadge(Icons.verified_user,
+                              AppStrings.tenKVerified.tr, AppStrings.helpers.tr),
+                        ),
+                        Expanded(
+                          child: _buildTrustBadge(Icons.shield, AppStrings.oneHundredPercent.tr,
+                              AppStrings.securePayBadge.tr),
+                        ),
+                        Expanded(
+                          child: _buildTrustBadge(Icons.star, AppStrings.ninetyNinePercent.tr,
+                              AppStrings.successRate.tr),
+                        ),
+                      ],
+                    ),
+                  ],
 
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _buildTrustBadge(Icons.verified_user,
-                        AppStrings.tenKVerified.tr, AppStrings.helpers.tr),
-                  ),
-                  Expanded(
-                    child: _buildTrustBadge(Icons.shield, AppStrings.oneHundredPercent.tr,
-                        AppStrings.securePayBadge.tr),
-                  ),
-                  Expanded(
-                    child: _buildTrustBadge(Icons.star, AppStrings.ninetyNinePercent.tr,
-                        AppStrings.successRate.tr),
+            // Bottom Area
+                  SizedBox(height: compactHeight ? 8 : 16),
+                  Padding(
+                    padding: EdgeInsets.only(bottom: compactHeight ? 8 : 20),
+                    child: CustomButton(
+                      text: AppStrings.getStarted.tr,
+                      onPressed: controller.createAccount,
+                    ),
                   ),
                 ],
               ),
-            ),
-
-            // Bottom Area
-            Padding(
-              padding: EdgeInsets.fromLTRB(24.0.w, 10.h, 24.0.w, 24.0.h),
-              child: CustomButton(
-                text: AppStrings.getStarted.tr,
-                onPressed: controller.createAccount,
-              ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
@@ -135,12 +147,18 @@ class OnboardingView extends GetView<OnboardingController> {
   Widget _buildTrustBadge(IconData icon, String title, String subtitle) {
     return Column(
       children: [
-        Icon(icon, color: const Color(0xFF6CA34D), size: 28.sp),
-        SizedBox(height: 4.h),
+        Icon(icon, color: const Color(0xFF6CA34D), size: AppResponsive.icon(28)),
+        const SizedBox(height: 4),
         Text(title,
             textAlign: TextAlign.center,
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp)),
-        Text(subtitle, textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 12.sp)),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppResponsive.font(14))),
+        Text(subtitle,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: Colors.grey, fontSize: AppResponsive.font(12))),
       ],
     );
   }

@@ -5,6 +5,7 @@ import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/custom_button.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 import '../controllers/worker_profile_controller.dart';
 
 class WorkerChangePhotoView extends GetView<WorkerProfileController> {
@@ -15,9 +16,13 @@ class WorkerChangePhotoView extends GetView<WorkerProfileController> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: CustomAppBar(title: AppStrings.photo.tr, showLeading: true),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 24.0.h),
-        child: Column(
+      body: LayoutBuilder(
+        builder: (context, viewport) => SingleChildScrollView(
+          child: ResponsiveCenter(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: viewport.maxHeight - 48),
+              child: IntrinsicHeight(
+                child: Column(
           children: [
             SizedBox(height: 20.h),
             Text(
@@ -61,6 +66,10 @@ class WorkerChangePhotoView extends GetView<WorkerProfileController> {
             ),
             SizedBox(height: 20.h),
           ],
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -68,7 +77,11 @@ class WorkerChangePhotoView extends GetView<WorkerProfileController> {
 
   void _showPhotoOptions(BuildContext context) {
     Get.bottomSheet(
-      Container(
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppResponsive.formMaxWidth),
+          child: Container(
         color: Colors.white,
         child: SafeArea(
           child: Column(
@@ -107,6 +120,8 @@ class WorkerChangePhotoView extends GetView<WorkerProfileController> {
                 onTap: () => Get.back(),
               ),
             ],
+          ),
+        ),
           ),
         ),
       ),

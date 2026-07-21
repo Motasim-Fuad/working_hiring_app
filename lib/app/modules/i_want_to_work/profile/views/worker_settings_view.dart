@@ -14,6 +14,7 @@ import 'worker_report_view.dart';
 import 'worker_support_ticket_view.dart';
 import 'worker_support_ticket_history_view.dart';
 import '../../saved_tasks/views/saved_tasks_view.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerSettingsView extends GetView<WorkerProfileController> {
   const WorkerSettingsView({super.key});
@@ -23,7 +24,10 @@ class WorkerSettingsView extends GetView<WorkerProfileController> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: const CustomAppBar(title: "Settings"),
-      body: ListView(
+      body: ResponsiveCenter(
+        maxWidth: AppResponsive.contentMaxWidth,
+        padding: EdgeInsets.zero,
+        child: ListView(
         children: [
           const SizedBox(height: 10),
           _buildMenuItem(
@@ -188,6 +192,7 @@ class WorkerSettingsView extends GetView<WorkerProfileController> {
           ),
           const Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
         ],
+        ),
       ),
     );
   }

@@ -5,6 +5,7 @@ import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../controllers/worker_account_verification_controller.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerAccountVerificationView
     extends GetView<WorkerAccountVerificationController> {
@@ -58,23 +59,23 @@ class WorkerAccountVerificationView
               children: [
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 24.w,
-                      vertical: 16.h,
+                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                    child: ResponsiveCenter(
+                      child: controller.selectedDocumentType.value.isEmpty
+                          ? _buildDocumentSelection()
+                          : _buildDetailsForm(),
                     ),
-                    child: controller.selectedDocumentType.value.isEmpty
-                        ? _buildDocumentSelection()
-                        : _buildDetailsForm(),
                   ),
                 ),
 
                 // Continue Button
                 SafeArea(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 24.0.w, vertical: 24.0.h),
+                  child: ResponsiveCenter(
+                    child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24.0.h),
                     child: SizedBox(
                       width: double.infinity,
-                      height: 50.h,
+                      height: AppResponsive.height(70, min: 60, max: 76),
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
@@ -100,6 +101,7 @@ class WorkerAccountVerificationView
                         ),
                       ),
                     ),
+                  ),
                   ),
                 ),
               ],
@@ -152,7 +154,7 @@ class WorkerAccountVerificationView
             SizedBox(height: 32.h),
             SizedBox(
               width: double.infinity,
-              height: 50.h,
+              height: AppResponsive.height(50, min: 48, max: 56),
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,

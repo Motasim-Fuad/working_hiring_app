@@ -4,6 +4,7 @@ import 'package:camera/camera.dart';
 import 'package:get/get.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../controllers/worker_account_verification_controller.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerAccountVerificationCameraView
     extends GetView<WorkerAccountVerificationController> {
@@ -13,8 +14,12 @@ class WorkerAccountVerificationCameraView
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF1E1E1E), // Dark background from image
-      body: Stack(
-        children: [
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final frameWidth = (constraints.maxWidth * 0.85).clamp(260.0, 720.0);
+          final frameHeight = (frameWidth * 0.63).clamp(164.0, constraints.maxHeight * 0.62);
+          return Stack(
+            children: [
           // Close button
           Positioned(
             top: 50.h,
@@ -32,8 +37,8 @@ class WorkerAccountVerificationCameraView
               children: [
                 // Camera Frame
                 Container(
-                  width: Get.width * 0.85,
-                  height: Get.width * 0.85 * 0.63,
+                  width: frameWidth,
+                  height: frameHeight,
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.white, width: 2),
                     borderRadius: BorderRadius.circular(12.r),
@@ -124,7 +129,9 @@ class WorkerAccountVerificationCameraView
               ),
             ),
           ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

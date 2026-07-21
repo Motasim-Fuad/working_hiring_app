@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../constants/app_colors.dart';
+import '../responsive_layout.dart';
 
 class AppLinkButton extends StatelessWidget {
   final String text;
@@ -27,7 +28,7 @@ class AppLinkButton extends StatelessWidget {
         child: Text(
           text,
           style: TextStyle(
-            fontSize: 14.sp,
+            fontSize: AppResponsive.font(14),
             color: color,
             fontWeight: FontWeight.w600,
             decoration: underline ? TextDecoration.underline : TextDecoration.none,

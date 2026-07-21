@@ -4,6 +4,7 @@ import 'package:working_hiring/app/data/models/category_model.dart';
 import 'helper_profile_controller.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../auth/sign_up/views/map_picker_view.dart';
+import '../../../core/widgets/responsive_layout.dart';
 
 class EditHelperProfileView extends StatefulWidget {
   const EditHelperProfileView({Key? key}) : super(key: key);
@@ -37,8 +38,9 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
         return Stack(
           children: [
             SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: ResponsiveCenter(
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
@@ -263,6 +265,7 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                     ),
                   ),
                 ],
+                ),
               ),
             ),
             if (controller.isLoading.value)

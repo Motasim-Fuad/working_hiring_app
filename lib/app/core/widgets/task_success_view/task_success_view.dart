@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../constants/app_strings.dart';
+import '../responsive_layout.dart';
 class TaskSuccessCoustomView extends StatelessWidget {
   final String imagePath;
   final String title;
@@ -31,11 +32,16 @@ class TaskSuccessCoustomView extends StatelessWidget {
         0xFFCBEFB6,
       ), // Light green background from design
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
-          child: Column(
+        child: LayoutBuilder(
+          builder: (context, viewport) => SingleChildScrollView(
+            child: ResponsiveCenter(
+              maxWidth: AppResponsive.formMaxWidth,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: viewport.maxHeight - 32),
+                child: IntrinsicHeight(
+                  child: Column(
             children: [
-              SizedBox(height: 80.h),
+              SizedBox(height: viewport.maxHeight < 650 ? 20 : 60),
 
               // "Let's Go" Text added to match design requirements and avoid image bleed
               Text(
@@ -51,7 +57,7 @@ class TaskSuccessCoustomView extends StatelessWidget {
               // "Let's Go" Image
               Image.asset(
                 imagePath,
-                height: 200.h,
+                height: viewport.maxHeight < 650 ? 120 : 200,
                 fit: BoxFit.contain,
               ), // Assuming 'successful.png' contains the text "Let's Go" logic or similar. If not, text widget.
               // Design shows big "Let's Go" which looks like graphic text.
@@ -63,13 +69,13 @@ class TaskSuccessCoustomView extends StatelessWidget {
                 style: TextStyle(fontSize: 18.sp, color: const Color(0xFF1B1C1E)),
               ),
 
-              SizedBox(height: 40.h),
+              SizedBox(height: viewport.maxHeight < 650 ? 16 : 32),
 
               _buildStepRow(subTitleNum1, subTitle1.tr),
               SizedBox(height: 16.h),
               _buildStepRow(subTitleNum2, subTitle2.tr),
 
-              SizedBox(height: 50.h),
+              SizedBox(height: viewport.maxHeight < 650 ? 20 : 40),
               SizedBox(
                 width: double.infinity,
                 height: 56.h,
@@ -108,6 +114,10 @@ class TaskSuccessCoustomView extends StatelessWidget {
               ),
               SizedBox(height: 10.h),
             ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -136,12 +146,14 @@ class TaskSuccessCoustomView extends StatelessWidget {
           ),
         ),
         SizedBox(width: 12.w),
-        Text(
-          text,
-          style: TextStyle(
-            fontSize: 16.sp,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF1B1C1E),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: AppResponsive.font(16),
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF1B1C1E),
+            ),
           ),
         ),
       ],
