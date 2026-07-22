@@ -264,7 +264,11 @@ void showCounterOfferBottomSheet(
                       currentRole,
                       message,
                     );
-                    if (success && Get.isBottomSheetOpen == true) Get.back();
+                    if (success) {
+                      if (context.mounted) {
+                        Navigator.of(context, rootNavigator: true).pop();
+                      }
+                    }
                   } else {
                     Get.snackbar(
                       "Error",
@@ -630,8 +634,10 @@ void showProposeTimeBottomSheet(
                             selectedSlot.value!,
                             descCtrl.text.trim(),
                           );
-                          if (success && Get.isBottomSheetOpen == true) {
-                            Get.back();
+                          if (success) {
+                            if (context.mounted) {
+                              Navigator.of(context, rootNavigator: true).pop();
+                            }
                           }
                         } catch (e) {
                           // এরর হলে ইউজারকে জানান
@@ -3075,7 +3081,11 @@ class _PaymentCompletedCardWidgetState
 
                   orderId, rating.value, reviewController.text.trim());
 
-              if (success && Get.isDialogOpen == true) Get.back();
+              if (success) {
+                if (context.mounted) {
+                  Navigator.of(context, rootNavigator: true).pop();
+                }
+              }
             },
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -3142,7 +3152,11 @@ void _showSetHoursDialog(
                       orderId,
                       hours,
                     );
-                    if (success && Get.isDialogOpen == true) Get.back();
+                    if (success) {
+                      if (context.mounted) {
+                        Navigator.of(context, rootNavigator: true).pop();
+                      }
+                    }
                   } else {
                     Get.snackbar(
                       "Error",
@@ -3296,8 +3310,10 @@ void _showSetLogHoursBottomSheet(
                             ? notesCtrl.text.trim()
                             : null,
                       );
-                      if (success && Get.isBottomSheetOpen == true) {
-                        Get.back();
+                      if (success) {
+                        if (context.mounted) {
+                          Navigator.of(context, rootNavigator: true).pop();
+                        }
                       }
                     },
                     style: ElevatedButton.styleFrom(
@@ -3761,7 +3777,12 @@ class SystemEventCardWidget extends StatelessWidget {
                 rating.value,
                 reviewCtrl.text.trim(),
               );
-              if (success && Get.isDialogOpen == true) Get.back();
+              if (success) {
+                final overlayContext = Get.overlayContext;
+                if (overlayContext != null && overlayContext.mounted) {
+                  Navigator.of(overlayContext, rootNavigator: true).pop();
+                }
+              }
             },
             child: const Text('Submit'),
           ),
