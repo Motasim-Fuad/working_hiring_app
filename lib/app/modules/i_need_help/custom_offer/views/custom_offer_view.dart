@@ -224,12 +224,12 @@ class CreateCustomOfferView extends StatelessWidget {
                   ),
                   SizedBox(height: 16.h),
                   Obx(() {
+                    // Slider stays between the calculated minimum budget and
+                    // 2x that amount. A manually typed value may exceed this
+                    // range; in that case only the thumb stays at the end.
                     final sliderMax = math.max(
-                      500.0,
-                      math.max(
-                        controller.minBudget + 1,
-                        controller.budget.value,
-                      ),
+                      controller.minBudget + 1,
+                      controller.minBudget * 2,
                     ).toDouble();
                     return SliderTheme(
                     data: SliderThemeData(
