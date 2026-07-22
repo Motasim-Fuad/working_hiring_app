@@ -46,7 +46,14 @@ class HomeController extends GetxController {
   final Rx<LatLng?> selectedMapLocation = Rx<LatLng?>(null);
   Completer<GoogleMapController> mapController = Completer();
 
-  final RxList<String> bannerImages = <String>[].obs;
+  // Local asset banners only. Add more asset constants/paths here.
+  final RxList<String> bannerImages = <String>[
+   AppImages.homeBanner1,
+   AppImages.homeBanner2,
+   AppImages.homeBanner3,
+   AppImages.homeBanner4,
+
+  ].obs;
   final RxList<CustomerScreenSlide> slides = <CustomerScreenSlide>[].obs;
   final RxBool isLoadingSlides = false.obs;
 
@@ -202,30 +209,13 @@ class HomeController extends GetxController {
   }
 
   Future<void> loadCustomerSlides() async {
-    isLoadingSlides.value = true;
-    try {
-      final client = Get.find<ApiClient>();
-      client.profileType = 'customer';
-      final response = await client.get(url: '${ApiUrl.baseUrl}${ApiUrl.customerScreens}');
-      final data = parseApiResponse(response);
-      final list = data as List<dynamic>;
-      slides.value = list
-          .map((e) => CustomerScreenSlide.fromJson(e as Map<String, dynamic>))
-          .toList();
-      final images = slides
-          .where((s) => s.image != null && s.image!.isNotEmpty)
-          .map((s) => s.image!)
-          .toList();
-      bannerImages.value = images.isNotEmpty ? images : [AppImages.homeBanner];
-    } on ApiException catch (_) {
-      bannerImages.value = [AppImages.homeBanner];
-      Get.snackbar('Error', 'Could not load banner slides');
-    } catch (_) {
-      bannerImages.value = [AppImages.homeBanner];
-      Get.snackbar('Error', 'Connection failed. Check your network.');
-    } finally {
-      isLoadingSlides.value = false;
-    }
+    // Banner images are bundled assets; no backend/network request is needed.
+    bannerImages.assignAll([
+      AppImages.homeBanner1,
+      AppImages.homeBanner2,
+      AppImages.homeBanner3,
+      AppImages.homeBanner4,
+    ]);
   }
 
   @override

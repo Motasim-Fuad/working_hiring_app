@@ -12,8 +12,8 @@ class AppImages {
   static const String onboarding3 = '${imgbasepath}onboarding3.png';
 
   static const String successful = '${imgbasepath}successful.png';
-  static const String manBanner = '${imgbasepath}manP.svg';
-  static const String phoneReceiver = '${imgbasepath}phone-receiver.svg';
+ // static const String manBanner = '${imgbasepath}manP.svg';
+  //static const String phoneReceiver = '${imgbasepath}phone-receiver.svg';
 
   // Avatars / People
   static const String alexSmith = '${imgbasepath}man1.png';
@@ -38,6 +38,7 @@ class AppImages {
   static const String bell = '${imgbasepathIcon}bell.svg';
 
   // Profile Icons
+  //
   static const String user = '${imgbasepathIcon}user.svg';
   static const String lock = '${imgbasepathIcon}lock-line.svg';
   static const String wallet = '${imgbasepathIcon}wallet.svg';
@@ -60,10 +61,13 @@ class AppImages {
   static const String search = '${imgbasepathIcon}search.svg';
 
   // Home Banner
-  static const String homeBanner = '${imgbasepath}home_banner.png';
+  static const String homeBanner1 = '${imgbasepath}home_banner1.jpg';
+  static const String homeBanner2 = '${imgbasepath}home_banner2.jpg';
+  static const String homeBanner3 = '${imgbasepath}home_banner3.jpg';
+  static const String homeBanner4 = '${imgbasepath}home_banner4.jpg';
 
   // Services
-  static const String furnitureAssembly =
+   static const String furnitureAssembly =
       '${imgbasepathIcon}furniture_assembly.svg';
   static const String homeAssistance = '${imgbasepathIcon}home_assistance.svg';
   static const String minorRepairs = '${imgbasepathIcon}minor_repairs.svg';
