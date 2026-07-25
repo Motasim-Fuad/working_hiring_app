@@ -33,24 +33,29 @@ class HelperProfileView extends GetView<HelperDetailController> {
             child: Text("Could not load helper.", style: TextStyle(fontSize: 14.sp, color: Colors.grey)),
           );
         }
-        return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildProfileHeader(),
-              SizedBox(height: 32.h),
-              _buildBioSection(),
-              SizedBox(height: 32.h),
-              _buildPricingSection(),
-              SizedBox(height: 32.h),
-              _buildAvailabilitySection(),
-              SizedBox(height: 32.h),
-              _buildSkillsSection(),
-              SizedBox(height: 32.h),
-              _buildReviewsSection(),
-              SizedBox(height: 40.h),
-            ],
+        return RefreshIndicator(
+          color: const Color(0xFF6CA34D),
+          onRefresh: controller.refreshProfile,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildProfileHeader(),
+                SizedBox(height: 32.h),
+                _buildBioSection(),
+                SizedBox(height: 32.h),
+                _buildPricingSection(),
+                SizedBox(height: 32.h),
+                _buildAvailabilitySection(),
+                SizedBox(height: 32.h),
+                _buildSkillsSection(),
+                SizedBox(height: 32.h),
+                _buildReviewsSection(),
+                SizedBox(height: 40.h),
+              ],
+            ),
           ),
         );
       }),
@@ -395,21 +400,20 @@ class HelperProfileView extends GetView<HelperDetailController> {
   }
 
   Widget _buildReviewsSection() {
-    final helper = controller.helper;
-    final reviews = helper?.reviews ?? const [];
+    final reviews = controller.customerReviews;
 
     if (reviews.isEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Reviews", style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
+          Text("Customer Reviews", style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
           SizedBox(height: 12.h),
           Row(
             children: [
               Icon(Icons.star_border, color: Colors.amber, size: 18.sp),
               SizedBox(width: 6.w),
               Text(
-                "No reviews yet",
+                "No customer reviews yet",
                 style: TextStyle(fontSize: 14.sp, color: Colors.grey.shade600),
               ),
             ],
@@ -418,111 +422,276 @@ class HelperProfileView extends GetView<HelperDetailController> {
       );
     }
 
-    double avg = controller.rating;
-    if (avg <= 0) {
-      final rated = reviews.map((r) => _reviewRating(r)).whereType<double>().toList();
-      if (rated.isNotEmpty) {
-        avg = rated.reduce((a, b) => a + b) / rated.length;
-      }
-    }
+    final avg = controller.rating;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text("Reviews", style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
+        Text("Customer Reviews", style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
         SizedBox(height: 16.h),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  avg > 0 ? avg.toStringAsFixed(1) : "—",
-                  style: TextStyle(fontSize: 32.sp, fontWeight: FontWeight.bold, color: Colors.black),
+        Container(
+          padding: EdgeInsets.all(18.w),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFAFAFA),
+            borderRadius: BorderRadius.circular(16.r),
+            border: Border.all(color: Colors.grey.shade200),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 86.w,
+                child: Column(
+                  children: [
+                    Text(
+                      avg.toStringAsFixed(1),
+                      style: TextStyle(
+                        fontSize: 36.sp,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.black87,
+                        height: 1,
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+                    _buildStars(avg, 15.sp),
+                    SizedBox(height: 6.h),
+                    Text(
+                      "${reviews.length} review${reviews.length == 1 ? '' : 's'}",
+                      style: TextStyle(
+                        fontSize: 11.sp,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ],
                 ),
-                Row(
-                  children: List.generate(5, (i) {
-                    final filled = i < avg.round();
-                    return Icon(
-                      filled ? Icons.star : Icons.star_border,
-                      color: Colors.amber,
-                      size: 14.sp,
+              ),
+              SizedBox(width: 16.w),
+              Container(width: 1, height: 96.h, color: Colors.grey.shade300),
+              SizedBox(width: 16.w),
+              Expanded(
+                child: Column(
+                  children: List.generate(5, (index) {
+                    final star = 5 - index;
+                    final count = reviews
+                        .where(
+                          (review) =>
+                      (_reviewRating(review) ?? 0).round() == star,
+                    )
+                        .length;
+                    return Padding(
+                      padding: EdgeInsets.symmetric(vertical: 2.h),
+                      child: Row(
+                        children: [
+                          Text(
+                            "$star",
+                            style: TextStyle(
+                              fontSize: 11.sp,
+                              color: Colors.grey.shade700,
+                            ),
+                          ),
+                          SizedBox(width: 3.w),
+                          Icon(
+                            Icons.star_rounded,
+                            size: 12.sp,
+                            color: Colors.amber.shade700,
+                          ),
+                          SizedBox(width: 7.w),
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(20.r),
+                              child: LinearProgressIndicator(
+                                minHeight: 6.h,
+                                value: count / reviews.length,
+                                backgroundColor: Colors.grey.shade200,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.amber.shade600,
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 7.w),
+                          SizedBox(
+                            width: 18.w,
+                            child: Text(
+                              "$count",
+                              textAlign: TextAlign.right,
+                              style: TextStyle(
+                                fontSize: 10.sp,
+                                color: Colors.grey.shade500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     );
                   }),
                 ),
-                SizedBox(height: 4.h),
-                Text(
-                  "${reviews.length} Review${reviews.length == 1 ? '' : 's'}",
-                  style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade500),
-                ),
-              ],
-            ),
-            SizedBox(width: 20.w),
-            Expanded(
-              child: SizedBox(
-                height: 85.h,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: reviews.length,
-                  itemBuilder: (context, index) {
-                    final r = reviews[index];
-                    final text = _reviewText(r);
-                    final stars = (_reviewRating(r) ?? 0).round();
-                    return Container(
-                      width: 220.w,
-                      margin: EdgeInsets.only(right: 12.w),
-                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12.r),
-                        border: Border.all(color: Colors.grey.shade200),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.02),
-                            blurRadius: 5,
-                            offset: const Offset(0, 2),
-                          )
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: List.generate(
-                              5,
-                                  (i) => Icon(
-                                i < stars ? Icons.star : Icons.star_border,
-                                color: Colors.amber,
-                                size: 12.sp,
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: 6.h),
-                          Expanded(
-                            child: Text(
-                              text.isNotEmpty ? "\"$text\"" : "No comment",
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                color: Colors.grey.shade700,
-                                fontStyle: FontStyle.italic,
-                                height: 1.4,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
               ),
+            ],
+          ),
+        ),
+        SizedBox(height: 18.h),
+        ...reviews.asMap().entries.map(
+              (entry) => Padding(
+            padding: EdgeInsets.only(
+              bottom: entry.key == reviews.length - 1 ? 0 : 12.h,
             ),
-          ],
+            child: _buildReviewCard(entry.value),
+          ),
         ),
       ],
     );
+  }
+
+  Widget _buildReviewCard(dynamic review) {
+    final customer = review is Map && review['customer'] is Map
+        ? review['customer'] as Map
+        : const {};
+    final firstName = customer['first_name']?.toString().trim() ?? '';
+    final lastName = customer['last_name']?.toString().trim() ?? '';
+    final fallbackName = customer['full_name']?.toString().trim() ??
+        customer['username']?.toString().trim() ??
+        '';
+    final joinedName = "$firstName $lastName".trim();
+    final reviewerName = joinedName.isNotEmpty
+        ? joinedName
+        : (fallbackName.isNotEmpty ? fallbackName : "Customer");
+    final photo = customer['photo']?.toString();
+    final text = _reviewText(review);
+    final rating = _reviewRating(review) ?? 0;
+    final date = _reviewDate(review);
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.025),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 20.r,
+                backgroundColor: const Color(0xFF6CA34D).withOpacity(0.12),
+                backgroundImage: photo != null && photo.isNotEmpty
+                    ? NetworkImage(photo)
+                    : null,
+                child: photo == null || photo.isEmpty
+                    ? Text(
+                  reviewerName.substring(0, 1).toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF6CA34D),
+                  ),
+                )
+                    : null,
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      reviewerName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    Row(
+                      children: [
+                        _buildStars(rating, 14.sp),
+                        if (date.isNotEmpty) ...[
+                          SizedBox(width: 8.w),
+                          Flexible(
+                            child: Text(
+                              date,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                color: Colors.grey.shade500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 12.h),
+          Text(
+            text.isNotEmpty ? text : "No written feedback.",
+            style: TextStyle(
+              fontSize: 13.sp,
+              color: Colors.grey.shade800,
+              height: 1.5,
+            ),
+          ),
+          SizedBox(height: 12.h),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.verified_outlined,
+                size: 14.sp,
+                color: const Color(0xFF6CA34D),
+              ),
+              SizedBox(width: 5.w),
+              Text(
+                "Verified booking",
+                style: TextStyle(
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF6CA34D),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStars(double rating, double size) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(5, (index) {
+        final position = index + 1;
+        final icon = rating >= position
+            ? Icons.star_rounded
+            : rating >= position - 0.5
+            ? Icons.star_half_rounded
+            : Icons.star_outline_rounded;
+        return Icon(icon, color: Colors.amber.shade700, size: size);
+      }),
+    );
+  }
+
+  String _reviewDate(dynamic review) {
+    if (review is! Map) return '';
+    final raw = review['created_at'] ?? review['date'] ?? review['created'];
+    if (raw == null) return '';
+    final parsed = DateTime.tryParse(raw.toString());
+    if (parsed == null) return '';
+    return DateFormat('MMM d, yyyy').format(parsed.toLocal());
   }
 
   double? _reviewRating(dynamic r) {

@@ -56,7 +56,13 @@ class HelperDetailController extends GetxController {
       isLoading.value = false;
     }
     // Once we know the helper, load today's availability.
-    loadAvailability(selectedDay.value);
+    await loadAvailability(selectedDay.value);
+  }
+
+  Future<void> refreshProfile() async {
+    final id = _helperId;
+    if (id == null) return;
+    await loadHelperDetail(id);
   }
 
   /// Loads the helper's slots for [day].
@@ -84,7 +90,46 @@ class HelperDetailController extends GetxController {
   bool isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
-  double get rating => helper?.rating ?? 0.0;
+  List<dynamic> get customerReviews {
+    final reviews = helper?.reviews ?? const <dynamic>[];
+    return reviews.where(_isCustomerReview).toList(growable: false);
+  }
+
+  bool _isCustomerReview(dynamic review) {
+    if (review is! Map) return false;
+
+    final rawRole = review['reviewer_role'] ??
+        review['given_by_role'] ??
+        review['from_role'] ??
+        review['role'];
+    final role = rawRole?.toString().trim().toUpperCase();
+    if (role != null && role.isNotEmpty) {
+      return role == 'CUSTOMER' || role == 'CLIENT';
+    }
+
+    if (review['is_provider_review'] == true) return false;
+    if (review['is_customer_review'] == true) return true;
+    return review['customer'] is Map;
+  }
+
+  double get rating {
+    final ratings = customerReviews
+        .map(_reviewRating)
+        .whereType<double>()
+        .where((value) => value >= 1 && value <= 5)
+        .toList(growable: false);
+    if (ratings.isEmpty) return 0.0;
+    return ratings.reduce((a, b) => a + b) / ratings.length;
+  }
+
+  double? _reviewRating(dynamic review) {
+    if (review is! Map) return null;
+    final value = review['rating'] ?? review['stars'] ?? review['score'];
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value);
+    return null;
+  }
+
   int get totalTasks => helper?.totalTasks ?? 0;
-  int get reviewCount => helper?.reviews?.length ?? 0;
+  int get reviewCount => customerReviews.length;
 }
