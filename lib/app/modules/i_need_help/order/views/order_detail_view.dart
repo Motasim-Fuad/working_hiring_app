@@ -478,7 +478,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
 
   String _formatCurrency(double amount) {
     return NumberFormat.currency(
-      symbol: '৳',
+      symbol: '\$',
       decimalDigits: 0,
     ).format(amount);
   }
