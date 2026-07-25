@@ -96,7 +96,7 @@ class SupportTicketView extends StatelessWidget {
           ),
         );
       }),
-      bottomNavigationBar: _buildTermsRow(controller),
+      // bottomNavigationBar: _buildTermsRow(controller),
     );
   }
 
@@ -256,75 +256,75 @@ class SupportTicketView extends StatelessWidget {
     );
   }
 
-  Widget _buildTermsRow(SupportTicketController controller) {
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(left: 24.w, right: 24.w, bottom: 24.h, top: 16.h),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            GestureDetector(
-              onTap: controller.toggleTermsAccepted,
-              behavior: HitTestBehavior.opaque,
-              child: Obx(() {
-                return Container(
-                  margin: EdgeInsets.only(top: 2.h, right: 12.w),
-                  width: 20.w,
-                  height: 20.h,
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: controller.isTermsAccepted.value
-                          ? const Color(0xFF32C759)
-                          : const Color(0xFFE5E5E5),
-                      width: 1.5,
-                    ),
-                    borderRadius: BorderRadius.circular(4.r),
-                    color: controller.isTermsAccepted.value
-                        ? const Color(0xFF32C759)
-                        : Colors.transparent,
-                  ),
-                  child: controller.isTermsAccepted.value
-                      ? Icon(Icons.check, size: 14.sp, color: Colors.white)
-                      : null,
-                );
-              }),
-            ),
-            Expanded(
-              child: RichText(
-                text: TextSpan(
-                  style: TextStyle(
-                    color: const Color(0xFF9E9E9E),
-                    fontSize: 12.sp,
-                    height: 1.5,
-                  ),
-                  children: [
-                    TextSpan(text: AppStrings.termsConfirmText1.tr),
-                    TextSpan(
-                      text: AppStrings.termsOfService.tr,
-                      style: const TextStyle(
-                        color: Colors.black87,
-                        fontWeight: FontWeight.w600,
-                        decoration: TextDecoration.underline,
-                      ),
-                      recognizer: TapGestureRecognizer()..onTap = () {},
-                    ),
-                    TextSpan(text: AppStrings.termsConfirmText2.tr),
-                    TextSpan(
-                      text: AppStrings.privacyStatement.tr,
-                      style: const TextStyle(
-                        color: Colors.black87,
-                        fontWeight: FontWeight.w600,
-                        decoration: TextDecoration.underline,
-                      ),
-                      recognizer: TapGestureRecognizer()..onTap = () {},
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  // Widget _buildTermsRow(SupportTicketController controller) {
+  //   return SafeArea(
+  //     child: Padding(
+  //       padding: EdgeInsets.only(left: 24.w, right: 24.w, bottom: 24.h, top: 16.h),
+  //       child: Row(
+  //         crossAxisAlignment: CrossAxisAlignment.start,
+  //         children: [
+  //           GestureDetector(
+  //             onTap: controller.toggleTermsAccepted,
+  //             behavior: HitTestBehavior.opaque,
+  //             child: Obx(() {
+  //               return Container(
+  //                 margin: EdgeInsets.only(top: 2.h, right: 12.w),
+  //                 width: 20.w,
+  //                 height: 20.h,
+  //                 decoration: BoxDecoration(
+  //                   border: Border.all(
+  //                     color: controller.isTermsAccepted.value
+  //                         ? const Color(0xFF32C759)
+  //                         : const Color(0xFFE5E5E5),
+  //                     width: 1.5,
+  //                   ),
+  //                   borderRadius: BorderRadius.circular(4.r),
+  //                   color: controller.isTermsAccepted.value
+  //                       ? const Color(0xFF32C759)
+  //                       : Colors.transparent,
+  //                 ),
+  //                 child: controller.isTermsAccepted.value
+  //                     ? Icon(Icons.check, size: 14.sp, color: Colors.white)
+  //                     : null,
+  //               );
+  //             }),
+  //           ),
+  //           Expanded(
+  //             child: RichText(
+  //               text: TextSpan(
+  //                 style: TextStyle(
+  //                   color: const Color(0xFF9E9E9E),
+  //                   fontSize: 12.sp,
+  //                   height: 1.5,
+  //                 ),
+  //                 children: [
+  //                   TextSpan(text: AppStrings.termsConfirmText1.tr),
+  //                   TextSpan(
+  //                     text: AppStrings.termsOfService.tr,
+  //                     style: const TextStyle(
+  //                       color: Colors.black87,
+  //                       fontWeight: FontWeight.w600,
+  //                       decoration: TextDecoration.underline,
+  //                     ),
+  //                     recognizer: TapGestureRecognizer()..onTap = () {},
+  //                   ),
+  //                   TextSpan(text: AppStrings.termsConfirmText2.tr),
+  //                   TextSpan(
+  //                     text: AppStrings.privacyStatement.tr,
+  //                     style: const TextStyle(
+  //                       color: Colors.black87,
+  //                       fontWeight: FontWeight.w600,
+  //                       decoration: TextDecoration.underline,
+  //                     ),
+  //                     recognizer: TapGestureRecognizer()..onTap = () {},
+  //                   ),
+  //                 ],
+  //               ),
+  //             ),
+  //           ),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 }
