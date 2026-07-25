@@ -8,7 +8,7 @@ import '../../../../core/widgets/custom_text_field.dart';
 import '../controllers/profile_controller.dart';
 
 class ChangePhoneView extends GetView<ProfileController> {
-  const ChangePhoneView({super.key});
+  ChangePhoneView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +22,7 @@ class ChangePhoneView extends GetView<ProfileController> {
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
         title: Text(
@@ -52,7 +52,7 @@ class ChangePhoneView extends GetView<ProfileController> {
               hintText: AppStrings.phoneNumber.tr,
               controller: phoneController,
             ),
-            const Spacer(),
+            Spacer(),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -62,7 +62,7 @@ class ChangePhoneView extends GetView<ProfileController> {
                   await controller.onUpdateProfile();
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6A9B5D),
+                  backgroundColor: Color(0xFF6A9B5D),
                   padding: EdgeInsets.symmetric(vertical: 16.h),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8.r),
@@ -70,7 +70,7 @@ class ChangePhoneView extends GetView<ProfileController> {
                 ),
                 child: Text(
                   AppStrings.update.tr,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                   ),

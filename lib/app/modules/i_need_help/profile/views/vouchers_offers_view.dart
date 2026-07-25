@@ -7,7 +7,7 @@ import '../../../../data/models/voucher_model.dart';
 import '../../../../core/constants/app_colors.dart';
 
 class VouchersOffersView extends GetView<VouchersOffersController> {
-  const VouchersOffersView({super.key});
+  VouchersOffersView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -17,11 +17,11 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Get.back(),
         ),
         title: Text(
-          'Vouchers & offers',
+          'Vouchers & offers'.tr,
           style: TextStyle(
             color: Colors.black,
             fontSize: 18.sp,
@@ -53,7 +53,7 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
                             )),
                         SizedBox(height: 4.h),
                         Text(
-                          'Saved this month',
+                          'Saved this month'.tr,
                           style: TextStyle(
                             fontSize: 12.sp,
                             color: Colors.grey,
@@ -71,10 +71,10 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.confirmation_num_outlined, color: Colors.black54),
+                          Icon(Icons.confirmation_num_outlined, color: Colors.black54),
                           SizedBox(width: 8.w),
                           Text(
-                            'Add a Voucher',
+                            'Add a Voucher'.tr,
                             style: TextStyle(
                               fontSize: 14.sp,
                               fontWeight: FontWeight.bold,
@@ -130,7 +130,7 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(20.r),
             border: Border.all(
-              color: isSelected ? const Color(0xFF6A9B5D) : Colors.grey.shade300,
+              color: isSelected ? Color(0xFF6A9B5D) : Colors.grey.shade300,
             ),
           ),
           child: Row(
@@ -181,7 +181,7 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
             ),
             SizedBox(height: 24.h),
             Text(
-              'Add a Voucher',
+              'Add a Voucher'.tr,
               style: TextStyle(
                 fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
@@ -192,19 +192,19 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
             TextField(
               controller: codeController,
               decoration: InputDecoration(
-                labelText: 'Voucher code',
-                labelStyle: const TextStyle(color: Colors.grey),
+                labelText: 'Voucher code'.tr,
+                labelStyle: TextStyle(color: Colors.grey),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12.r),
-                  borderSide: const BorderSide(color: Colors.grey),
+                  borderSide: BorderSide(color: Colors.grey),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12.r),
-                  borderSide: const BorderSide(color: Colors.grey),
+                  borderSide: BorderSide(color: Colors.grey),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12.r),
-                  borderSide: const BorderSide(color: Color(0xFF6A9B5D)),
+                  borderSide: BorderSide(color: Color(0xFF6A9B5D)),
                 ),
               ),
               onChanged: (value) {
@@ -223,7 +223,7 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
                           }
                         : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6A9B5D),
+                      backgroundColor: Color(0xFF6A9B5D),
                       disabledBackgroundColor: Colors.grey.shade300,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.r),
@@ -231,7 +231,7 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
                       elevation: 0,
                     ),
                     child: Text(
-                      'Add',
+                      'Add'.tr,
                       style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.bold,
@@ -251,7 +251,7 @@ class VouchersOffersView extends GetView<VouchersOffersController> {
 class VoucherCard extends StatelessWidget {
   final VoucherModel voucher;
 
-  const VoucherCard({super.key, required this.voucher});
+  VoucherCard({super.key, required this.voucher});
 
   @override
   Widget build(BuildContext context) {
@@ -273,7 +273,7 @@ class VoucherCard extends StatelessWidget {
                   width: 40.w,
                   height: 40.h,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE91E63), // Magenta match
+                    color: Color(0xFFE91E63), // Magenta match
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                   child: Center(
@@ -349,11 +349,11 @@ class VoucherCard extends StatelessWidget {
                     children: [
                       TextSpan(
                         text: 'Min. spend Tk ${voucher.minSpend.toInt()} • ',
-                        style: const TextStyle(color: Colors.black54),
+                        style: TextStyle(color: Colors.black54),
                       ),
                       TextSpan(
                         text: 'Expires on ${DateFormat('d MMM yyyy').format(voucher.expiryDate)}',
-                        style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -361,7 +361,7 @@ class VoucherCard extends StatelessWidget {
                 GestureDetector(
                   onTap: () {},
                   child: Text(
-                    'Use now',
+                    'Use now'.tr,
                     style: TextStyle(
                       fontSize: 14.sp,
                       fontWeight: FontWeight.bold,

@@ -11,7 +11,7 @@ import '../../custom_offer/views/custom_offer_view.dart';
 import '../controllers/helper_profile_controller.dart';
 
 class HelperProfileView extends GetView<HelperDetailController> {
-  const HelperProfileView({super.key});
+  HelperProfileView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -26,18 +26,18 @@ class HelperProfileView extends GetView<HelperDetailController> {
       ),
       body: Obx(() {
         if (controller.isLoading.value && controller.helper == null) {
-          return const Center(child: CircularProgressIndicator(color: Color(0xFF6CA34D)));
+          return Center(child: CircularProgressIndicator(color: Color(0xFF6CA34D)));
         }
         if (controller.helper == null) {
           return Center(
-            child: Text("Could not load helper.", style: TextStyle(fontSize: 14.sp, color: Colors.grey)),
+            child: Text("Could not load helper.".tr, style: TextStyle(fontSize: 14.sp, color: Colors.grey)),
           );
         }
         return RefreshIndicator(
-          color: const Color(0xFF6CA34D),
+          color: Color(0xFF6CA34D),
           onRefresh: controller.refreshProfile,
           child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
+            physics: AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,7 +65,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
 
   Widget _buildProfileHeader() {
     final helper = controller.helper;
-    if (helper == null) return const SizedBox.shrink();
+    if (helper == null) return SizedBox.shrink();
     final photoUrl = helper.photo;
     return Center(
       child: Column(
@@ -74,7 +74,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
             padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFF6CA34D).withOpacity(0.3), width: 2),
+              border: Border.all(color: Color(0xFF6CA34D).withOpacity(0.3), width: 2),
             ),
             child: CircleAvatar(
               radius: 44.r,
@@ -101,20 +101,20 @@ class HelperProfileView extends GetView<HelperDetailController> {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
               decoration: BoxDecoration(
-                color: const Color(0xFF6CA34D).withValues(alpha: 0.1),
+                color: Color(0xFF6CA34D).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12.r),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.verified, size: 16.sp, color: const Color(0xFF6CA34D)),
+                  Icon(Icons.verified, size: 16.sp, color: Color(0xFF6CA34D)),
                   SizedBox(width: 4.w),
                   Text(
-                    'Verified',
+                    'Verified'.tr,
                     style: TextStyle(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF6CA34D),
+                      color: Color(0xFF6CA34D),
                     ),
                   ),
                 ],
@@ -147,14 +147,14 @@ class HelperProfileView extends GetView<HelperDetailController> {
 
   Widget _buildBioSection() {
     final helper = controller.helper;
-    if (helper == null) return const SizedBox.shrink();
+    if (helper == null) return SizedBox.shrink();
     final bio = helper.bio;
-    if (bio == null || bio.trim().isEmpty) return const SizedBox.shrink();
+    if (bio == null || bio.trim().isEmpty) return SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "About",
+          "About".tr,
           style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
         ),
         SizedBox(height: 12.h),
@@ -182,14 +182,14 @@ class HelperProfileView extends GetView<HelperDetailController> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "Pricing Details",
+          "Pricing Details".tr,
           style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
         ),
         SizedBox(height: 12.h),
         Container(
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
           decoration: BoxDecoration(
-            color: const Color(0xFFF9F9F9),
+            color: Color(0xFFF9F9F9),
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(color: Colors.grey.shade200),
           ),
@@ -209,7 +209,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
   Widget _buildPriceItem(String title, String value, IconData icon) {
     return Column(
       children: [
-        Icon(icon, color: const Color(0xFF6CA34D), size: 24.sp),
+        Icon(icon, color: Color(0xFF6CA34D), size: 24.sp),
         SizedBox(height: 8.h),
         Text(title, style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600)),
         SizedBox(height: 4.h),
@@ -224,7 +224,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "Availability",
+          "Availability".tr,
           style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
         ),
         SizedBox(height: 14.h),
@@ -246,10 +246,10 @@ class HelperProfileView extends GetView<HelperDetailController> {
                   child: Container(
                     width: 52.w,
                     decoration: BoxDecoration(
-                      color: selected ? const Color(0xFF6CA34D) : const Color(0xFFF5F5F5),
+                      color: selected ? Color(0xFF6CA34D) : Color(0xFFF5F5F5),
                       borderRadius: BorderRadius.circular(12.r),
                       border: Border.all(
-                        color: selected ? const Color(0xFF6CA34D) : Colors.grey.shade300,
+                        color: selected ? Color(0xFF6CA34D) : Colors.grey.shade300,
                       ),
                     ),
                     child: Column(
@@ -287,7 +287,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
           if (controller.isLoadingSlots.value) {
             return Padding(
               padding: EdgeInsets.symmetric(vertical: 12.h),
-              child: const Center(child: CircularProgressIndicator(color: Color(0xFF6CA34D), strokeWidth: 2)),
+              child: Center(child: CircularProgressIndicator(color: Color(0xFF6CA34D), strokeWidth: 2)),
             );
           }
           final slots = controller.daySlots;
@@ -295,7 +295,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
             return Padding(
               padding: EdgeInsets.symmetric(vertical: 8.h),
               child: Text(
-                "No slots for this day.",
+                "No slots for this day.".tr,
                 style: TextStyle(fontSize: 13.sp, color: Colors.grey.shade600),
               ),
             );
@@ -311,7 +311,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
         // Legend.
         Row(
           children: [
-            _buildLegendItem(const Color(0xFF6CA34D), "Available"),
+            _buildLegendItem(Color(0xFF6CA34D), "Available"),
             SizedBox(width: 16.w),
             _buildLegendItem(Colors.red.shade400, "Booked"),
             SizedBox(width: 16.w),
@@ -327,8 +327,8 @@ class HelperProfileView extends GetView<HelperDetailController> {
     Color bg;
     Color fg;
     if (status == 'AVAILABLE') {
-      bg = const Color(0xFFE8F5E9);
-      fg = const Color(0xFF2E7D32);
+      bg = Color(0xFFE8F5E9);
+      fg = Color(0xFF2E7D32);
     } else if (status == 'BOOKED') {
       bg = Colors.red.shade50;
       fg = Colors.red.shade400;
@@ -367,13 +367,13 @@ class HelperProfileView extends GetView<HelperDetailController> {
   Widget _buildSkillsSection() {
     final helper = controller.helper;
     if (helper == null || helper.categories == null || helper.categories!.isEmpty) {
-      return const SizedBox.shrink();
+      return SizedBox.shrink();
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "Skills",
+          "Skills".tr,
           style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
         ),
         SizedBox(height: 12.h),
@@ -386,11 +386,11 @@ class HelperProfileView extends GetView<HelperDetailController> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20.r),
-                border: Border.all(color: const Color(0xFF6CA34D).withOpacity(0.5)),
+                border: Border.all(color: Color(0xFF6CA34D).withOpacity(0.5)),
               ),
               child: Text(
                 skill,
-                style: TextStyle(fontSize: 13.sp, color: const Color(0xFF6CA34D), fontWeight: FontWeight.w600),
+                style: TextStyle(fontSize: 13.sp, color: Color(0xFF6CA34D), fontWeight: FontWeight.w600),
               ),
             );
           }).toList(),
@@ -406,14 +406,14 @@ class HelperProfileView extends GetView<HelperDetailController> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Customer Reviews", style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
+          Text("Customer Reviews".tr, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
           SizedBox(height: 12.h),
           Row(
             children: [
               Icon(Icons.star_border, color: Colors.amber, size: 18.sp),
               SizedBox(width: 6.w),
               Text(
-                "No customer reviews yet",
+                "No customer reviews yet".tr,
                 style: TextStyle(fontSize: 14.sp, color: Colors.grey.shade600),
               ),
             ],
@@ -427,12 +427,12 @@ class HelperProfileView extends GetView<HelperDetailController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text("Customer Reviews", style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
+        Text("Customer Reviews".tr, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
         SizedBox(height: 16.h),
         Container(
           padding: EdgeInsets.all(18.w),
           decoration: BoxDecoration(
-            color: const Color(0xFFFAFAFA),
+            color: Color(0xFFFAFAFA),
             borderRadius: BorderRadius.circular(16.r),
             border: Border.all(color: Colors.grey.shade200),
           ),
@@ -571,7 +571,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
           BoxShadow(
             color: Colors.black.withOpacity(0.025),
             blurRadius: 10,
-            offset: const Offset(0, 3),
+            offset: Offset(0, 3),
           ),
         ],
       ),
@@ -582,7 +582,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
             children: [
               CircleAvatar(
                 radius: 20.r,
-                backgroundColor: const Color(0xFF6CA34D).withOpacity(0.12),
+                backgroundColor: Color(0xFF6CA34D).withOpacity(0.12),
                 backgroundImage: photo != null && photo.isNotEmpty
                     ? NetworkImage(photo)
                     : null,
@@ -592,7 +592,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
                   style: TextStyle(
                     fontSize: 15.sp,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF6CA34D),
+                    color: Color(0xFF6CA34D),
                   ),
                 )
                     : null,
@@ -652,15 +652,15 @@ class HelperProfileView extends GetView<HelperDetailController> {
               Icon(
                 Icons.verified_outlined,
                 size: 14.sp,
-                color: const Color(0xFF6CA34D),
+                color: Color(0xFF6CA34D),
               ),
               SizedBox(width: 5.w),
               Text(
-                "Verified booking",
+                "Verified booking".tr,
                 style: TextStyle(
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF6CA34D),
+                  color: Color(0xFF6CA34D),
                 ),
               ),
             ],
@@ -720,7 +720,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
           BoxShadow(
             color: Colors.black.withOpacity(0.04),
             blurRadius: 10,
-            offset: const Offset(0, -4),
+            offset: Offset(0, -4),
           ),
         ],
       ),
@@ -730,7 +730,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
             final h = controller.helper;
             if (h == null) return;
             Get.to(
-                  () => const CreateCustomOfferView(),
+                  () => CreateCustomOfferView(),
               arguments: {
                 'workerID': h.id.toString(),
                 'workerName': h.companyName ?? 'Helper',
@@ -742,7 +742,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
             );
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF6CA34D),
+            backgroundColor: Color(0xFF6CA34D),
             minimumSize: Size(double.infinity, 56.h),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16.r),
@@ -750,7 +750,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
             elevation: 0,
           ),
           child: Text(
-            "Request This Helper",
+            "Request This Helper".tr,
             style: TextStyle(
               fontSize: 16.sp,
               fontWeight: FontWeight.bold,

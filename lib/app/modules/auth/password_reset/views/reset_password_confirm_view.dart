@@ -7,7 +7,7 @@ import '../../../../core/widgets/custom_text_field.dart';
 import '../controllers/password_reset_controller.dart';
 
 class ResetPasswordConfirmView extends GetView<PasswordResetController> {
-  const ResetPasswordConfirmView({super.key});
+  ResetPasswordConfirmView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +20,7 @@ class ResetPasswordConfirmView extends GetView<PasswordResetController> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
       ),
@@ -34,7 +34,7 @@ class ResetPasswordConfirmView extends GetView<PasswordResetController> {
               children: [
                 SizedBox(height: 10.h),
                 Text(
-                  'Reset Password',
+                  'Reset Password'.tr,
                   style: TextStyle(
                     fontSize: 28.sp,
                     fontWeight: FontWeight.bold,
@@ -67,10 +67,10 @@ class ResetPasswordConfirmView extends GetView<PasswordResetController> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     CustomTextField(
-                      hintText: "New Password",
+                      hintText: "New Password".tr,
                       controller: controller.passwordController,
                       obscureText: !controller.isPasswordVisible.value,
-                      prefixIcon: const Icon(Icons.lock_outline, color: AppColors.primary),
+                      prefixIcon: Icon(Icons.lock_outline, color: AppColors.primary),
                       validator: (value) => (value == null || value.isEmpty) ? "Password is required" : null,
                       onChanged: controller.updatePasswordStrength,
                       borderColor: controller.strengthColor.value,
@@ -78,7 +78,7 @@ class ResetPasswordConfirmView extends GetView<PasswordResetController> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (controller.passwordStrength.value == 'Strong')
-                            const Icon(Icons.check_circle, color: Colors.green),
+                            Icon(Icons.check_circle, color: Colors.green),
                           IconButton(
                             icon: Icon(
                               controller.isPasswordVisible.value ? Icons.visibility_off : Icons.visibility,
@@ -143,7 +143,7 @@ class ResetPasswordConfirmView extends GetView<PasswordResetController> {
             FocusScope.of(context).previousFocus();
           }
         },
-        decoration: const InputDecoration(counterText: "", border: InputBorder.none),
+        decoration: InputDecoration(counterText: "", border: InputBorder.none),
         style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w600),
       ),
     );

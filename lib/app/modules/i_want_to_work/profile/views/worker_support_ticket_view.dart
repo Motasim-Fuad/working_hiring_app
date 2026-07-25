@@ -11,7 +11,7 @@ import '../controllers/worker_support_ticket_controller.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerSupportTicketView extends StatelessWidget {
-  const WorkerSupportTicketView({super.key});
+  WorkerSupportTicketView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +44,7 @@ class WorkerSupportTicketView extends StatelessWidget {
         padding: EdgeInsets.zero,
         child: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child: CircularProgressIndicator());
         }
         return SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -103,7 +103,6 @@ class WorkerSupportTicketView extends StatelessWidget {
         );
         }),
       ),
-      bottomNavigationBar: _buildTermsRow(controller),
     );
   }
 
@@ -116,7 +115,7 @@ class WorkerSupportTicketView extends StatelessWidget {
         ),
         if (withInfo) ...[
           SizedBox(width: 6.w),
-          Icon(Icons.info, color: const Color(0xFFBDBDBD), size: 16.sp),
+          Icon(Icons.info, color: Color(0xFFBDBDBD), size: 16.sp),
         ],
       ],
     );
@@ -125,14 +124,14 @@ class WorkerSupportTicketView extends StatelessWidget {
   Widget _buildTextField(TextEditingController controller, {String? hint}) {
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xFFE5E5E5)),
+        border: Border.all(color: Color(0xFFE5E5E5)),
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: TextField(
         controller: controller,
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: TextStyle(color: const Color(0xFF9E9E9E), fontSize: 14.sp),
+          hintStyle: TextStyle(color: Color(0xFF9E9E9E), fontSize: 14.sp),
           border: InputBorder.none,
           contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
         ),
@@ -143,7 +142,7 @@ class WorkerSupportTicketView extends StatelessWidget {
   Widget _buildMessageField(TextEditingController controller) {
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xFFE5E5E5)),
+        border: Border.all(color: Color(0xFFE5E5E5)),
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: TextField(
@@ -164,7 +163,7 @@ class WorkerSupportTicketView extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
         decoration: BoxDecoration(
-          border: Border.all(color: const Color(0xFFE5E5E5)),
+          border: Border.all(color: Color(0xFFE5E5E5)),
           borderRadius: BorderRadius.circular(8.r),
         ),
         child: Row(
@@ -177,12 +176,12 @@ class WorkerSupportTicketView extends StatelessWidget {
                     ? (order.title ?? 'Order #${order.id}')
                     : AppStrings.selectYourOrder.tr,
                 style: TextStyle(
-                  color: order != null ? Colors.black : const Color(0xFF9E9E9E),
+                  color: order != null ? Colors.black : Color(0xFF9E9E9E),
                   fontSize: 14.sp,
                 ),
               );
             }),
-            Icon(Icons.keyboard_arrow_down, color: const Color(0xFF9E9E9E), size: 20.sp),
+            Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E), size: 20.sp),
           ],
         ),
       ),
@@ -194,7 +193,7 @@ class WorkerSupportTicketView extends StatelessWidget {
       Align(
         alignment: Alignment.bottomCenter,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppResponsive.formMaxWidth),
+          constraints: BoxConstraints(maxWidth: AppResponsive.formMaxWidth),
           child: Container(
         margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         decoration: BoxDecoration(
@@ -205,9 +204,9 @@ class WorkerSupportTicketView extends StatelessWidget {
           borderRadius: BorderRadius.circular(16.r),
           child: Obx(() {
             if (controller.orders.isEmpty) {
-              return const Padding(
+              return Padding(
                 padding: EdgeInsets.all(16.0),
-                child: Center(child: Text('No orders found.')),
+                child: Center(child: Text('No orders found.'.tr)),
               );
             }
             return ListView(
@@ -235,7 +234,7 @@ class WorkerSupportTicketView extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
         decoration: BoxDecoration(
-          border: Border.all(color: const Color(0xFFE5E5E5)),
+          border: Border.all(color: Color(0xFFE5E5E5)),
           borderRadius: BorderRadius.circular(8.r),
         ),
         child: Row(
@@ -246,7 +245,7 @@ class WorkerSupportTicketView extends StatelessWidget {
                 child: Text(
                   isAttached ? controller.attachedFileName.value : AppStrings.addAttachment.tr,
                   style: TextStyle(
-                    color: isAttached ? Colors.black : const Color(0xFF9E9E9E),
+                    color: isAttached ? Colors.black : Color(0xFF9E9E9E),
                     fontSize: 14.sp,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -259,86 +258,12 @@ class WorkerSupportTicketView extends StatelessWidget {
               final isAttached = controller.attachedFileName.value.isNotEmpty;
               return Icon(
                 isAttached ? Icons.check_circle : Icons.attach_file,
-                color: isAttached ? const Color(0xFF32C759) : const Color(0xFF9E9E9E),
+                color: isAttached ? Color(0xFF32C759) : Color(0xFF9E9E9E),
                 size: 20.sp,
               );
             }),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildTermsRow(WorkerSupportTicketController controller) {
-    return SafeArea(
-      child: ResponsiveCenter(
-        child: Padding(
-        padding: EdgeInsets.only(bottom: 24.h, top: 16.h),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            GestureDetector(
-              onTap: controller.toggleTermsAccepted,
-              behavior: HitTestBehavior.opaque,
-              child: Obx(() {
-                return Container(
-                  margin: EdgeInsets.only(top: 2.h, right: 12.w),
-                  width: 20.w,
-                  height: 20.h,
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: controller.isTermsAccepted.value
-                          ? const Color(0xFF32C759)
-                          : const Color(0xFFE5E5E5),
-                      width: 1.5,
-                    ),
-                    borderRadius: BorderRadius.circular(4.r),
-                    color: controller.isTermsAccepted.value
-                        ? const Color(0xFF32C759)
-                        : Colors.transparent,
-                  ),
-                  child: controller.isTermsAccepted.value
-                      ? Icon(Icons.check, size: 14.sp, color: Colors.white)
-                      : null,
-                );
-              }),
-            ),
-            Expanded(
-              child: RichText(
-                text: TextSpan(
-                  style: TextStyle(
-                    color: const Color(0xFF9E9E9E),
-                    fontSize: 12.sp,
-                    height: 1.5,
-                  ),
-                  children: [
-                    TextSpan(text: AppStrings.termsConfirmText1.tr),
-                    TextSpan(
-                      text: AppStrings.termsOfService.tr,
-                      style: const TextStyle(
-                        color: Colors.black87,
-                        fontWeight: FontWeight.w600,
-                        decoration: TextDecoration.underline,
-                      ),
-                      recognizer: TapGestureRecognizer()..onTap = () {},
-                    ),
-                    TextSpan(text: AppStrings.termsConfirmText2.tr),
-                    TextSpan(
-                      text: AppStrings.privacyStatement.tr,
-                      style: const TextStyle(
-                        color: Colors.black87,
-                        fontWeight: FontWeight.w600,
-                        decoration: TextDecoration.underline,
-                      ),
-                      recognizer: TapGestureRecognizer()..onTap = () {},
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
       ),
     );
   }

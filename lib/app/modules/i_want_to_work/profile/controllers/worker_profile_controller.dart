@@ -111,10 +111,10 @@ class WorkerProfileController extends GetxController {
       weeklyAvailability.assignAll(list);
     } on ApiException catch (e) {
       print("❌ API error: ${e.message}");
-      Get.snackbar("Error", "Could not load availability: ${e.message}");
+      Get.snackbar("Error".tr, "Could not load availability: ${e.message}");
     } catch (e) {
       print("❌ Unexpected error: $e");
-      Get.snackbar("Error", "Something went wrong while loading availability");
+      Get.snackbar("Error".tr, "Something went wrong while loading availability".tr);
     } finally {
       isAvailabilityLoading.value = false;
     }
@@ -133,11 +133,11 @@ class WorkerProfileController extends GetxController {
       displayName.value =
           '${firstNameController.text} ${lastNameController.text}'.trim();
       Get.back();
-      Get.snackbar("Success", "Name updated");
+      Get.snackbar("Success".tr, "Name updated".tr);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
-      Get.snackbar("Error", "Something went wrong");
+      Get.snackbar("Error".tr, "Something went wrong".tr);
     }
   }
 
@@ -148,11 +148,11 @@ class WorkerProfileController extends GetxController {
       }, profileType: 'provider');
       displayPhone.value = phoneController.text.trim();
       Get.back();
-      Get.snackbar("Success", "Phone updated");
+      Get.snackbar("Success".tr, "Phone updated".tr);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
-      Get.snackbar("Error", "Something went wrong");
+      Get.snackbar("Error".tr, "Something went wrong".tr);
     }
   }
 
@@ -166,13 +166,13 @@ class WorkerProfileController extends GetxController {
       if (picked == null) return;
       pickedPhoto.value = File(picked.path);
     } catch (_) {
-      Get.snackbar('Error', 'Could not pick image');
+      Get.snackbar('Error'.tr, 'Could not pick image'.tr);
     }
   }
 
   Future<void> updatePhoto() async {
     if (pickedPhoto.value == null) {
-      Get.snackbar('No photo selected', 'Pick an image first');
+      Get.snackbar('No photo selected'.tr, 'Pick an image first'.tr);
       return;
     }
     isUploadingPhoto.value = true;
@@ -185,11 +185,11 @@ class WorkerProfileController extends GetxController {
       networkPhotoUrl.value = updated.photo ?? networkPhotoUrl.value;
       pickedPhoto.value = null;
       Get.back();
-      Get.snackbar('Success', 'Profile photo updated');
+      Get.snackbar('Success'.tr, 'Profile photo updated'.tr);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (_) {
-      Get.snackbar('Error', 'Something went wrong');
+      Get.snackbar('Error'.tr, 'Something went wrong'.tr);
     } finally {
       isUploadingPhoto.value = false;
     }

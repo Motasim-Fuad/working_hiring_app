@@ -10,7 +10,7 @@ import '../../../../data/repositories/ticket_repository.dart';
 import '../controllers/support_ticket_controller.dart';
 
 class SupportTicketView extends StatelessWidget {
-  const SupportTicketView({super.key});
+  SupportTicketView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +40,7 @@ class SupportTicketView extends StatelessWidget {
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child: CircularProgressIndicator());
         }
         return SingleChildScrollView(
           padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
@@ -109,7 +109,7 @@ class SupportTicketView extends StatelessWidget {
         ),
         if (withInfo) ...[
           SizedBox(width: 6.w),
-          Icon(Icons.info, color: const Color(0xFFBDBDBD), size: 16.sp),
+          Icon(Icons.info, color: Color(0xFFBDBDBD), size: 16.sp),
         ],
       ],
     );
@@ -118,14 +118,14 @@ class SupportTicketView extends StatelessWidget {
   Widget _buildTextField(TextEditingController controller, {String? hint}) {
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xFFE5E5E5)),
+        border: Border.all(color: Color(0xFFE5E5E5)),
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: TextField(
         controller: controller,
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: TextStyle(color: const Color(0xFF9E9E9E), fontSize: 14.sp),
+          hintStyle: TextStyle(color: Color(0xFF9E9E9E), fontSize: 14.sp),
           border: InputBorder.none,
           contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
         ),
@@ -136,7 +136,7 @@ class SupportTicketView extends StatelessWidget {
   Widget _buildMessageField(TextEditingController controller) {
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xFFE5E5E5)),
+        border: Border.all(color: Color(0xFFE5E5E5)),
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: TextField(
@@ -157,7 +157,7 @@ class SupportTicketView extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
         decoration: BoxDecoration(
-          border: Border.all(color: const Color(0xFFE5E5E5)),
+          border: Border.all(color: Color(0xFFE5E5E5)),
           borderRadius: BorderRadius.circular(8.r),
         ),
         child: Row(
@@ -170,12 +170,12 @@ class SupportTicketView extends StatelessWidget {
                     ? (order.title ?? 'Order #${order.id}')
                     : AppStrings.selectYourOrder.tr,
                 style: TextStyle(
-                  color: order != null ? Colors.black : const Color(0xFF9E9E9E),
+                  color: order != null ? Colors.black : Color(0xFF9E9E9E),
                   fontSize: 14.sp,
                 ),
               );
             }),
-            Icon(Icons.keyboard_arrow_down, color: const Color(0xFF9E9E9E), size: 20.sp),
+            Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E), size: 20.sp),
           ],
         ),
       ),
@@ -194,9 +194,9 @@ class SupportTicketView extends StatelessWidget {
           borderRadius: BorderRadius.circular(16.r),
           child: Obx(() {
             if (controller.orders.isEmpty) {
-              return const Padding(
+              return Padding(
                 padding: EdgeInsets.all(16.0),
-                child: Center(child: Text('No orders found.')),
+                child: Center(child: Text('No orders found.'.tr)),
               );
             }
             return ListView(
@@ -222,7 +222,7 @@ class SupportTicketView extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
         decoration: BoxDecoration(
-          border: Border.all(color: const Color(0xFFE5E5E5)),
+          border: Border.all(color: Color(0xFFE5E5E5)),
           borderRadius: BorderRadius.circular(8.r),
         ),
         child: Row(
@@ -233,7 +233,7 @@ class SupportTicketView extends StatelessWidget {
                 child: Text(
                   isAttached ? controller.attachedFileName.value : AppStrings.addAttachment.tr,
                   style: TextStyle(
-                    color: isAttached ? Colors.black : const Color(0xFF9E9E9E),
+                    color: isAttached ? Colors.black : Color(0xFF9E9E9E),
                     fontSize: 14.sp,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -246,7 +246,7 @@ class SupportTicketView extends StatelessWidget {
               final isAttached = controller.attachedFileName.value.isNotEmpty;
               return Icon(
                 isAttached ? Icons.check_circle : Icons.attach_file,
-                color: isAttached ? const Color(0xFF32C759) : const Color(0xFF9E9E9E),
+                color: isAttached ? Color(0xFF32C759) : Color(0xFF9E9E9E),
                 size: 20.sp,
               );
             }),
@@ -274,13 +274,13 @@ class SupportTicketView extends StatelessWidget {
   //                 decoration: BoxDecoration(
   //                   border: Border.all(
   //                     color: controller.isTermsAccepted.value
-  //                         ? const Color(0xFF32C759)
-  //                         : const Color(0xFFE5E5E5),
+  //                         ? Color(0xFF32C759)
+  //                         : Color(0xFFE5E5E5),
   //                     width: 1.5,
   //                   ),
   //                   borderRadius: BorderRadius.circular(4.r),
   //                   color: controller.isTermsAccepted.value
-  //                       ? const Color(0xFF32C759)
+  //                       ? Color(0xFF32C759)
   //                       : Colors.transparent,
   //                 ),
   //                 child: controller.isTermsAccepted.value
@@ -293,7 +293,7 @@ class SupportTicketView extends StatelessWidget {
   //             child: RichText(
   //               text: TextSpan(
   //                 style: TextStyle(
-  //                   color: const Color(0xFF9E9E9E),
+  //                   color: Color(0xFF9E9E9E),
   //                   fontSize: 12.sp,
   //                   height: 1.5,
   //                 ),
@@ -301,7 +301,7 @@ class SupportTicketView extends StatelessWidget {
   //                   TextSpan(text: AppStrings.termsConfirmText1.tr),
   //                   TextSpan(
   //                     text: AppStrings.termsOfService.tr,
-  //                     style: const TextStyle(
+  //                     style: TextStyle(
   //                       color: Colors.black87,
   //                       fontWeight: FontWeight.w600,
   //                       decoration: TextDecoration.underline,
@@ -311,7 +311,7 @@ class SupportTicketView extends StatelessWidget {
   //                   TextSpan(text: AppStrings.termsConfirmText2.tr),
   //                   TextSpan(
   //                     text: AppStrings.privacyStatement.tr,
-  //                     style: const TextStyle(
+  //                     style: TextStyle(
   //                       color: Colors.black87,
   //                       fontWeight: FontWeight.w600,
   //                       decoration: TextDecoration.underline,

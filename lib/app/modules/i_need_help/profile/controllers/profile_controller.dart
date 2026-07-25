@@ -108,11 +108,11 @@ class ProfileController extends GetxController {
       displayPhone.value = phoneController.text.trim();
 
       Get.back();
-      Get.snackbar("Success", "Profile updated");
+      Get.snackbar("Success".tr, "Profile updated".tr);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
-      Get.snackbar("Error", "Something went wrong");
+      Get.snackbar("Error".tr, "Something went wrong".tr);
     }
   }
 
@@ -127,13 +127,13 @@ class ProfileController extends GetxController {
       if (picked == null) return;
       pickedPhoto.value = File(picked.path);
     } catch (_) {
-      Get.snackbar('Error', 'Could not pick image');
+      Get.snackbar('Error'.tr, 'Could not pick image'.tr);
     }
   }
 
   Future<void> updatePhoto() async {
     if (pickedPhoto.value == null) {
-      Get.snackbar('No photo selected', 'Pick an image first');
+      Get.snackbar('No photo selected'.tr, 'Pick an image first'.tr);
       return;
     }
     isUploadingPhoto.value = true;
@@ -146,11 +146,11 @@ class ProfileController extends GetxController {
       networkPhotoUrl.value = updated.photo ?? networkPhotoUrl.value;
       pickedPhoto.value = null;
       Get.back();
-      Get.snackbar('Success', 'Profile photo updated');
+      Get.snackbar('Success'.tr, 'Profile photo updated'.tr);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (_) {
-      Get.snackbar('Error', 'Something went wrong');
+      Get.snackbar('Error'.tr, 'Something went wrong'.tr);
     } finally {
       isUploadingPhoto.value = false;
     }

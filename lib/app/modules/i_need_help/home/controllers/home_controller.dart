@@ -114,10 +114,8 @@ class HomeController extends GetxController {
     } catch (_) {}
     await loadAddresses();
     if (userAddresses.isEmpty) {
-      Get.snackbar(
-        'Location needed',
-        'Add your location to discover helpers near you.',
-        duration: const Duration(seconds: 4),
+      Get.snackbar('Location needed'.tr, 'Add your location to discover helpers near you.'.tr,
+        duration: Duration(seconds: 4),
       );
     }
     await Future.wait([
@@ -144,9 +142,9 @@ class HomeController extends GetxController {
         currentFullAddress.value = '';
       }
     } on ApiException catch (_) {
-      Get.snackbar('Error', 'Could not load your addresses');
+      Get.snackbar('Error'.tr, 'Could not load your addresses'.tr);
     } catch (_) {
-      Get.snackbar('Error', 'Connection failed. Check your network.');
+      Get.snackbar('Error'.tr, 'Connection failed. Check your network.'.tr);
     }
   }
 
@@ -159,9 +157,9 @@ class HomeController extends GetxController {
       final categories = await _categoryRepo.getCategories(profileType: 'customer');
       servicesCategories.value = categories;
     } on ApiException catch (_) {
-      Get.snackbar('Error', 'Could not load service categories');
+      Get.snackbar('Error'.tr, 'Could not load service categories'.tr);
     } catch (_) {
-      Get.snackbar('Error', 'Connection failed. Check your network.');
+      Get.snackbar('Error'.tr, 'Connection failed. Check your network.'.tr);
     } finally {
       isLoadingCategories.value = false;
     }
@@ -172,9 +170,9 @@ class HomeController extends GetxController {
     try {
       activityData.value = await _orderRepo.getActivity(profileType: 'customer');
     } on ApiException catch (_) {
-      Get.snackbar('Error', 'Could not load activity data');
+      Get.snackbar('Error'.tr, 'Could not load activity data'.tr);
     } catch (_) {
-      Get.snackbar('Error', 'Connection failed. Check your network.');
+      Get.snackbar('Error'.tr, 'Connection failed. Check your network.'.tr);
     } finally {
       isLoadingActivity.value = false;
     }
@@ -190,9 +188,9 @@ class HomeController extends GetxController {
         profileType: 'customer',
       );
     } on ApiException catch (_) {
-      Get.snackbar('Error', 'Could not load recommended helpers');
+      Get.snackbar('Error'.tr, 'Could not load recommended helpers'.tr);
     } catch (_) {
-      Get.snackbar('Error', 'Connection failed. Check your network.');
+      Get.snackbar('Error'.tr, 'Connection failed. Check your network.'.tr);
     } finally {
       isLoadingHelpers.value = false;
     }
@@ -202,9 +200,9 @@ class HomeController extends GetxController {
     try {
       moreCategories.value = await _categoryRepo.getSubCategories(profileType: 'customer');
     } on ApiException catch (_) {
-      Get.snackbar('Error', 'Could not load sub-categories');
+      Get.snackbar('Error'.tr, 'Could not load sub-categories'.tr);
     } catch (_) {
-      Get.snackbar('Error', 'Connection failed. Check your network.');
+      Get.snackbar('Error'.tr, 'Connection failed. Check your network.'.tr);
     }
   }
 
@@ -261,7 +259,7 @@ class HomeController extends GetxController {
 
   void openLocationList() {
     Get.bottomSheet(
-      const LocationListBottomSheet(),
+      LocationListBottomSheet(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
     );
@@ -269,9 +267,9 @@ class HomeController extends GetxController {
 
   void openAddNewAddressMap() {
     Get.back();
-    selectedMapLocation.value = const LatLng(37.7749, -122.4194);
+    selectedMapLocation.value = LatLng(37.7749, -122.4194);
     Get.bottomSheet(
-      const AddAddressMapDialog(),
+      AddAddressMapDialog(),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       enableDrag: false,
@@ -297,7 +295,7 @@ class HomeController extends GetxController {
 
     serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      Get.snackbar('Error', 'Location services are disabled.');
+      Get.snackbar('Error'.tr, 'Location services are disabled.'.tr);
       return;
     }
 
@@ -305,17 +303,17 @@ class HomeController extends GetxController {
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
-        Get.snackbar('Error', 'Location permissions are denied');
+        Get.snackbar('Error'.tr, 'Location permissions are denied'.tr);
         return;
       }
     }
 
     if (permission == LocationPermission.deniedForever) {
-      Get.snackbar('Error', 'Location permissions are permanently denied.');
+      Get.snackbar('Error'.tr, 'Location permissions are permanently denied.'.tr);
       return;
     }
 
-    Get.snackbar('Loading', 'Fetching GPS location...', snackPosition: SnackPosition.TOP);
+    Get.snackbar('Loading'.tr, 'Fetching GPS location...'.tr, snackPosition: SnackPosition.TOP);
 
     Position position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high
@@ -332,12 +330,12 @@ class HomeController extends GetxController {
 
   Future<void> confirmNewLocation() async {
     if (selectedMapLocation.value == null) {
-      Get.snackbar("Error", "Please drop a pin on the map first.");
+      Get.snackbar("Error".tr, "Please drop a pin on the map first.".tr);
       return;
     }
 
     try {
-      Get.dialog(const Center(child: CircularProgressIndicator()), barrierDismissible: false);
+      Get.dialog(Center(child: CircularProgressIndicator()), barrierDismissible: false);
 
       List<Placemark> placemarks = await placemarkFromCoordinates(
           selectedMapLocation.value!.latitude,
@@ -373,9 +371,9 @@ class HomeController extends GetxController {
         }
 
         Get.back(); // close the map bottom sheet
-        Get.snackbar("Success", "New address saved!");
+        Get.snackbar("Success".tr, "New address saved!".tr);
       } else {
-        Get.snackbar("Error", "Could not fetch address for this location.");
+        Get.snackbar("Error".tr, "Could not fetch address for this location.".tr);
       }
     } catch (e) {
       Get.back();
@@ -390,7 +388,7 @@ class HomeController extends GetxController {
       _setCurrentAddress(fallbackAddr);
 
       Get.back();
-      Get.snackbar("Notice", "Geocoding failed. Location saved as raw coordinate point.");
+      Get.snackbar("Notice".tr, "Geocoding failed. Location saved as raw coordinate point.".tr);
     }
   }
 
@@ -398,7 +396,7 @@ class HomeController extends GetxController {
   // Banner auto‑play
   // --------------------------------------------------------------------------
   void _startAutoPlay() {
-    _timer = Timer.periodic(const Duration(seconds: 3), (Timer timer) {
+    _timer = Timer.periodic(Duration(seconds: 3), (Timer timer) {
       if (bannerImages.isEmpty) return;
       if (currentBannerIndex.value < bannerImages.length - 1) {
         currentBannerIndex.value++;
@@ -408,7 +406,7 @@ class HomeController extends GetxController {
       if (bannerPageController.hasClients) {
         bannerPageController.animateToPage(
           currentBannerIndex.value,
-          duration: const Duration(milliseconds: 350),
+          duration: Duration(milliseconds: 350),
           curve: Curves.easeIn,
         );
       }
@@ -445,9 +443,9 @@ class HomeController extends GetxController {
 
   void changeLanguage(String langCode) {
     if (langCode == 'en') {
-      Get.updateLocale(const Locale('en', 'US'));
+      Get.updateLocale(Locale('en', 'US'));
     } else {
-      Get.updateLocale(const Locale('zh', 'CN'));
+      Get.updateLocale(Locale('zh', 'CN'));
     }
   }
 

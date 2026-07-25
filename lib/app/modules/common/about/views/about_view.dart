@@ -5,7 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../controllers/about_controller.dart';
 
 class AboutView extends GetView<AboutController> {
-  const AboutView({super.key});
+  AboutView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +14,7 @@ class AboutView extends GetView<AboutController> {
       appBar: AppBar(
         title: Text(
           controller.aboutTitle,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
           ),
@@ -23,7 +23,7 @@ class AboutView extends GetView<AboutController> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
       ),
@@ -45,12 +45,12 @@ class AboutView extends GetView<AboutController> {
             SizedBox(height: 20.h),
             // Additional static content or version info could go here
             Text(
-              "Version 1.0.0",
+              "Version 1.0.0".tr,
               style: TextStyle(color: AppColors.textSecondary, fontSize: 14.sp),
             ),
             SizedBox(height: 20.h),
             Text(
-              "© 2026 Worker Hiring App. All rights reserved.",
+              "© 2026 Worker Hiring App. All rights reserved.".tr,
               style: TextStyle(color: AppColors.textSecondary, fontSize: 14.sp),
             ),
           ],

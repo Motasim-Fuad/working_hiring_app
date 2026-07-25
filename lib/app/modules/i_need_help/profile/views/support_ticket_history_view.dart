@@ -10,7 +10,7 @@ import '../controllers/support_ticket_controller.dart';
 import 'support_ticket_feedback_view.dart';
 
 class SupportTicketHistoryView extends GetView<SupportTicketController> {
-  const SupportTicketHistoryView({super.key});
+  SupportTicketHistoryView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +33,7 @@ class SupportTicketHistoryView extends GetView<SupportTicketController> {
           onPressed: () => Get.back(),
         ),
         title: Text(
-          'Ticket History',
+          'Ticket History'.tr,
           style: TextStyle(
             color: Colors.black,
             fontSize: 18.sp,
@@ -43,10 +43,10 @@ class SupportTicketHistoryView extends GetView<SupportTicketController> {
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child: CircularProgressIndicator());
         }
         if (controller.ticketHistory.isEmpty) {
-          return const Center(child: Text('No tickets found.'));
+          return Center(child: Text('No tickets found.'.tr));
         }
         return ListView.separated(
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
@@ -63,8 +63,8 @@ class SupportTicketHistoryView extends GetView<SupportTicketController> {
 
   Widget _buildTicketCard(TicketModel ticket, SupportTicketController controller) {
     final isOpen = ticket.status == 'open';
-    final statusColor = isOpen ? const Color(0xFFFF9500) : const Color(0xFF4CAF50);
-    final statusBg = isOpen ? const Color(0xFFFFF4E5) : const Color(0xFFE8F5E9);
+    final statusColor = isOpen ? Color(0xFFFF9500) : Color(0xFF4CAF50);
+    final statusBg = isOpen ? Color(0xFFFFF4E5) : Color(0xFFE8F5E9);
 
     return GestureDetector(
       onTap: () => Get.to(() => SupportTicketFeedbackView(
@@ -76,13 +76,13 @@ class SupportTicketHistoryView extends GetView<SupportTicketController> {
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         decoration: BoxDecoration(
           color: Colors.white,
-          border: Border.all(color: const Color(0xFFE5E5E5)),
+          border: Border.all(color: Color(0xFFE5E5E5)),
           borderRadius: BorderRadius.circular(12.r),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.02),
               blurRadius: 8,
-              offset: const Offset(0, 2),
+              offset: Offset(0, 2),
             ),
           ],
         ),
@@ -115,7 +115,7 @@ class SupportTicketHistoryView extends GetView<SupportTicketController> {
                       Text(
                         _formatDate(ticket.createdAt),
                         style: TextStyle(
-                          color: const Color(0xFF9E9E9E),
+                          color: Color(0xFF9E9E9E),
                           fontSize: 12.sp,
                         ),
                       ),
@@ -152,7 +152,7 @@ class SupportTicketHistoryView extends GetView<SupportTicketController> {
             Text(
               controller.getOrderTitle(ticket.order),
               style: TextStyle(
-                color: const Color(0xFF6CA34D),
+                color: Color(0xFF6CA34D),
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w600,
               ),
@@ -169,9 +169,9 @@ class SupportTicketHistoryView extends GetView<SupportTicketController> {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
                 decoration: BoxDecoration(
-                  border: Border.all(color: const Color(0xFFE5E5E5)),
+                  border: Border.all(color: Color(0xFFE5E5E5)),
                   borderRadius: BorderRadius.circular(8.r),
-                  color: const Color(0xFFF9FBF9),
+                  color: Color(0xFFF9FBF9),
                 ),
                 child: Row(
                   children: [
@@ -185,7 +185,7 @@ class SupportTicketHistoryView extends GetView<SupportTicketController> {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    Icon(Icons.remove_red_eye_outlined, color: const Color(0xFF6CA34D), size: 20.sp),
+                    Icon(Icons.remove_red_eye_outlined, color: Color(0xFF6CA34D), size: 20.sp),
                   ],
                 ),
               ),

@@ -8,7 +8,7 @@ import '../../../core/widgets/responsive_layout.dart';
 import '../controllers/onboarding_controller.dart';
 
 class OnboardingView extends GetView<OnboardingController> {
-  const OnboardingView({super.key});
+  OnboardingView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -34,8 +34,8 @@ class OnboardingView extends GetView<OnboardingController> {
                 children: List.generate(
                   controller.pages.length,
                   (index) => AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    duration: Duration(milliseconds: 300),
+                    margin: EdgeInsets.symmetric(horizontal: 4),
                     height: 4,
                     width: constraints.maxWidth < 360 ? 30 : 40,
                     decoration: BoxDecoration(
@@ -58,7 +58,7 @@ class OnboardingView extends GetView<OnboardingController> {
                   return Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        padding: EdgeInsets.symmetric(horizontal: 8),
                         child: Text(
                           controller.pages[index].title.tr,
                           textAlign: TextAlign.center,
@@ -89,7 +89,7 @@ class OnboardingView extends GetView<OnboardingController> {
                       SizedBox(height: compactHeight ? 8 : 20),
                       Expanded(
                         child: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          margin: EdgeInsets.symmetric(horizontal: 4),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(24.r),
                             image: DecorationImage(
@@ -147,8 +147,8 @@ class OnboardingView extends GetView<OnboardingController> {
   Widget _buildTrustBadge(IconData icon, String title, String subtitle) {
     return Column(
       children: [
-        Icon(icon, color: const Color(0xFF6CA34D), size: AppResponsive.icon(28)),
-        const SizedBox(height: 4),
+        Icon(icon, color: Color(0xFF6CA34D), size: AppResponsive.icon(28)),
+        SizedBox(height: 4),
         Text(title,
             textAlign: TextAlign.center,
             maxLines: 2,

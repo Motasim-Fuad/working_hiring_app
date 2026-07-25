@@ -68,11 +68,11 @@ class PasswordResetController extends GetxController {
     isRequestingOtp.value = true;
     try {
       await _authRepo.requestPasswordReset(emailController.text.trim());
-      Get.to(() => const ResetPasswordConfirmView(), arguments: {'email': emailController.text.trim()});
+      Get.to(() => ResetPasswordConfirmView(), arguments: {'email': emailController.text.trim()});
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
-      Get.snackbar("Error", "Something went wrong. Please try again.");
+      Get.snackbar("Error".tr, "Something went wrong. Please try again.".tr);
     } finally {
       isRequestingOtp.value = false;
     }
@@ -83,12 +83,12 @@ class PasswordResetController extends GetxController {
 
     String otp = otpControllers.map((c) => c.text).join();
     if (otp.length < 6) {
-      Get.snackbar("Error", "Please enter the complete 6-digit OTP");
+      Get.snackbar("Error".tr, "Please enter the complete 6-digit OTP".tr);
       return;
     }
 
     if (passwordController.text.isEmpty) {
-      Get.snackbar("Error", "Please enter a new password");
+      Get.snackbar("Error".tr, "Please enter a new password".tr);
       return;
     }
 
@@ -99,7 +99,7 @@ class PasswordResetController extends GetxController {
         otp,
         passwordController.text,
       );
-      Get.snackbar("Success", "Password reset successfully. You can now login.");
+      Get.snackbar("Success".tr, "Password reset successfully. You can now login.".tr);
       emailController.clear();
       passwordController.clear();
       for (var c in otpControllers) {
@@ -109,7 +109,7 @@ class PasswordResetController extends GetxController {
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
-      Get.snackbar("Error", "Something went wrong. Please try again.");
+      Get.snackbar("Error".tr, "Something went wrong. Please try again.".tr);
     } finally {
       isResettingPassword.value = false;
     }

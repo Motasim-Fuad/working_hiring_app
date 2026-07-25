@@ -5,7 +5,7 @@ import '../../../../core/constants/app_strings.dart';
 class LocationPickerDialog extends StatelessWidget {
   final VoidCallback onLocationSelected;
 
-  const LocationPickerDialog({
+  LocationPickerDialog({
     super.key,
     required this.onLocationSelected,
   });
@@ -17,9 +17,9 @@ class LocationPickerDialog extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      insetPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
@@ -40,19 +40,19 @@ class LocationPickerDialog extends StatelessWidget {
                     return Container(
                       height: 280,
                       width: double.infinity,
-                      color: const Color(0xFFEDF1F5),
-                      child: const Center(
+                      color: Color(0xFFEDF1F5),
+                      child: Center(
                         child: Icon(Icons.map_outlined, size: 54, color: Color(0xFF9E9E9E)),
                       ),
                     );
                   },
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               // Search TextField
-              const TextField(
+              TextField(
                 decoration: InputDecoration(
-                  hintText: "Search location manually...",
+                  hintText: "Search location manually...".tr,
                   prefixIcon: Icon(Icons.search, color: Colors.grey),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -60,7 +60,7 @@ class LocationPickerDialog extends StatelessWidget {
                   contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
 
               // Confirm Location Button
               SizedBox(
@@ -68,8 +68,8 @@ class LocationPickerDialog extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: onLocationSelected,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6CA34D), // Dark leafy green
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    backgroundColor: Color(0xFF6CA34D), // Dark leafy green
+                    padding: EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -77,7 +77,7 @@ class LocationPickerDialog extends StatelessWidget {
                   ),
                   child: Text(
                     AppStrings.confirmLocation.tr,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -86,7 +86,7 @@ class LocationPickerDialog extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
 
               // My Location Button
               SizedBox(
@@ -94,12 +94,12 @@ class LocationPickerDialog extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () {
                     // Mock GPS detection
-                    Get.snackbar("GPS", "Location detected successfully.");
+                    Get.snackbar("GPS".tr, "Location detected successfully.".tr);
                     onLocationSelected();
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF96D268), // Light green
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    backgroundColor: Color(0xFF96D268), // Light green
+                    padding: EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -107,7 +107,7 @@ class LocationPickerDialog extends StatelessWidget {
                   ),
                   child: Text(
                     AppStrings.myLocation.tr,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,

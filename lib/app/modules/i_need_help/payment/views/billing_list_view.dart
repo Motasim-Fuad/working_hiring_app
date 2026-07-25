@@ -10,7 +10,7 @@ import '../controllers/billing_payments_controller.dart';
 import 'add_billing_view.dart';
 
 class BillingListView extends GetView<BillingPaymentsController> {
-  const BillingListView({super.key});
+  BillingListView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +58,7 @@ class BillingListView extends GetView<BillingPaymentsController> {
             Obx(
               () => ListView.separated(
                 shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
+                physics: NeverScrollableScrollPhysics(),
                 itemCount: controller.paymentMethods.length,
                 separatorBuilder: (_, _) => SizedBox(height: 16.h),
                 itemBuilder: (context, index) {
@@ -72,7 +72,7 @@ class BillingListView extends GetView<BillingPaymentsController> {
                         width: 40.w,
                         height: 25.h,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1A1F71), // Visa color
+                          color: Color(0xFF1A1F71), // Visa color
                           borderRadius: BorderRadius.circular(4.r),
                         ),
                         alignment: Alignment.center,
@@ -100,7 +100,7 @@ class BillingListView extends GetView<BillingPaymentsController> {
                                   ),
                                 ),
                                 Text(
-                                  'CAD',
+                                  'CAD'.tr,
                                   style: TextStyle(
                                     fontSize: 16.sp,
                                     color: AppColors.textPrimary,
@@ -148,7 +148,7 @@ class BillingListView extends GetView<BillingPaymentsController> {
             SizedBox(height: 24.h),
             InkWell(
               onTap: () {
-                Get.to(() => const AddBillingView());
+                Get.to(() => AddBillingView());
               },
               child: Row(
                 children: [

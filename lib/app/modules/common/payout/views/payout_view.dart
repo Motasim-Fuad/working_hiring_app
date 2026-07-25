@@ -5,7 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../controllers/payout_controller.dart';
 
 class PayoutView extends GetView<PayoutController> {
-  const PayoutView({super.key});
+  PayoutView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -18,15 +18,15 @@ class PayoutView extends GetView<PayoutController> {
           backgroundColor: Colors.white,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.black),
+            icon: Icon(Icons.arrow_back, color: Colors.black),
             onPressed: () => Get.back(),
           ),
           title: Text(
-            "Payout Methods",
+            "Payout Methods".tr,
             style: TextStyle(color: Colors.black, fontSize: 18.sp, fontWeight: FontWeight.bold),
           ),
           centerTitle: true,
-          bottom: const TabBar(
+          bottom: TabBar(
             isScrollable: true,
             labelColor: AppColors.primary,
             unselectedLabelColor: Colors.grey,
@@ -50,21 +50,21 @@ class PayoutView extends GetView<PayoutController> {
   Widget _buildPayoutSettingsTab() {
     return Obx(() {
       if (controller.isLoading.value) {
-        return const Center(child: CircularProgressIndicator());
+        return Center(child: CircularProgressIndicator());
       }
       return ListView(
         padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
         children: [
           Text(
-            "Payout Methods",
+            "Payout Methods".tr,
             style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 16.h),
           if (controller.payoutMethods.isEmpty)
             Padding(
               padding: EdgeInsets.symmetric(vertical: 24.h),
-              child: const Text(
-                "No payout methods added yet.",
+              child: Text(
+                "No payout methods added yet.".tr,
                 style: TextStyle(color: Colors.grey),
                 textAlign: TextAlign.center,
               ),
@@ -73,7 +73,7 @@ class PayoutView extends GetView<PayoutController> {
             ...controller.payoutMethods.map((method) => Card(
                   margin: EdgeInsets.only(bottom: 12.h),
                   child: ListTile(
-                    leading: const Icon(Icons.account_balance, color: AppColors.primary),
+                    leading: Icon(Icons.account_balance, color: AppColors.primary),
                     title: Text(
                       method.bankName != null
                           ? "${method.bankName} ···${method.accountNumber ?? ''}"
@@ -86,10 +86,10 @@ class PayoutView extends GetView<PayoutController> {
                         if (!method.isDefault)
                           TextButton(
                             onPressed: () => controller.setDefault(method.id),
-                            child: const Text("Set Default"),
+                            child: Text("Set Default".tr),
                           ),
                         IconButton(
-                          icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                          icon: Icon(Icons.delete_outline, color: Colors.redAccent),
                           onPressed: () => controller.removePayoutMethod(method.id),
                         ),
                       ],
@@ -99,8 +99,8 @@ class PayoutView extends GetView<PayoutController> {
           SizedBox(height: 16.h),
           ElevatedButton.icon(
             onPressed: () => _showAddBankSheet(Get.context!),
-            icon: const Icon(Icons.add),
-            label: const Text("Add Bank Account"),
+            icon: Icon(Icons.add),
+            label: Text("Add Bank Account".tr),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
@@ -129,7 +129,7 @@ class PayoutView extends GetView<PayoutController> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Add Bank Account",
+                Text("Add Bank Account".tr,
                     style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold)),
                 SizedBox(height: 24.h),
                 _inputField("Account Holder Name", controller.accountHolderNameController),
@@ -155,10 +155,10 @@ class PayoutView extends GetView<PayoutController> {
                             ? SizedBox(
                                 height: 20.h,
                                 width: 20.w,
-                                child: const CircularProgressIndicator(
+                                child: CircularProgressIndicator(
                                     strokeWidth: 2, color: Colors.white),
                               )
-                            : Text("Save", style: TextStyle(fontSize: 16.sp)),
+                            : Text("Save".tr, style: TextStyle(fontSize: 16.sp)),
                       ),
                     )),
                 SizedBox(height: 16.h),
@@ -189,15 +189,15 @@ class PayoutView extends GetView<PayoutController> {
                 EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),
-              borderSide: const BorderSide(color: AppColors.border),
+              borderSide: BorderSide(color: AppColors.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),
-              borderSide: const BorderSide(color: AppColors.border),
+              borderSide: BorderSide(color: AppColors.border),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),
-              borderSide: const BorderSide(color: AppColors.primary),
+              borderSide: BorderSide(color: AppColors.primary),
             ),
           ),
         ),
@@ -210,7 +210,7 @@ class PayoutView extends GetView<PayoutController> {
       padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
       children: [
         Text(
-          "Tax Information",
+          "Tax Information".tr,
           style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
         ),
         SizedBox(height: 24.h),
@@ -237,7 +237,7 @@ class PayoutView extends GetView<PayoutController> {
             elevation: 0,
           ),
           child: Text(
-            "Save Tax Documents",
+            "Save Tax Documents".tr,
             style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold),
           ),
         ),
@@ -263,11 +263,11 @@ class PayoutView extends GetView<PayoutController> {
                 EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),
-              borderSide: const BorderSide(color: AppColors.border),
+              borderSide: BorderSide(color: AppColors.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),
-              borderSide: const BorderSide(color: AppColors.border),
+              borderSide: BorderSide(color: AppColors.border),
             ),
           ),
         ),

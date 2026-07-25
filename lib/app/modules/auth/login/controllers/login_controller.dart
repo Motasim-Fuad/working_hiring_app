@@ -118,7 +118,7 @@ class LoginController extends GetxController {
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
-      Get.snackbar("Error", "Something went wrong. Please try again.");
+      Get.snackbar("Error".tr, "Something went wrong. Please try again.".tr);
     } finally {
       isPasswordLoginLoading.value = false;
     }
@@ -132,13 +132,13 @@ class LoginController extends GetxController {
       final contact = emailController.text.trim();
       await _authRepo.requestLoginOtp(contact);
       Get.to(
-        () => const OtpVerifyView(),
+        () => OtpVerifyView(),
         arguments: {'email': contact, 'flowType': 'login'},
       );
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
-      Get.snackbar("Error", "Something went wrong. Please try again.");
+      Get.snackbar("Error".tr, "Something went wrong. Please try again.".tr);
     } finally {
       isOtpRequestLoading.value = false;
     }
@@ -147,7 +147,7 @@ class LoginController extends GetxController {
   Future<void> verifyLoginOtp() async {
     String otp = otpControllers.map((c) => c.text).join();
     if (otp.length < 6) {
-      Get.snackbar("Error", "Please enter the complete 6-digit OTP");
+      Get.snackbar("Error".tr, "Please enter the complete 6-digit OTP".tr);
       return;
     }
 
@@ -164,7 +164,7 @@ class LoginController extends GetxController {
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
-      Get.snackbar("Error", "Something went wrong. Please try again.");
+      Get.snackbar("Error".tr, "Something went wrong. Please try again.".tr);
     } finally {
       isOtpVerifyLoading.value = false;
     }
@@ -174,18 +174,18 @@ class LoginController extends GetxController {
     isGoogleLoginLoading.value = true;
     try {
       // TODO: Integrate with google_sign_in package to get the real accessToken
-      Get.snackbar("Info", "Google Sign-In requires the google_sign_in package");
+      Get.snackbar("Info".tr, "Google Sign-In requires the google_sign_in package".tr);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
-      Get.snackbar("Error", "Something went wrong. Please try again.");
+      Get.snackbar("Error".tr, "Something went wrong. Please try again.".tr);
     } finally {
       isGoogleLoginLoading.value = false;
     }
   }
 
   void onAppleSignIn() {
-    Get.snackbar("Info", "Apple Sign in clicked");
+    Get.snackbar("Info".tr, "Apple Sign in clicked".tr);
   }
 
   @override

@@ -12,7 +12,7 @@ import '../../../message/views/message_list_view.dart';
 import '../../profile/views/worker_profile_view.dart';
 
 class WorkerDashboardView extends GetView<WorkerDashboardController> {
-  const WorkerDashboardView({super.key});
+  WorkerDashboardView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +20,7 @@ class WorkerDashboardView extends GetView<WorkerDashboardController> {
       body: Obx(
             () => IndexedStack(
           index: controller.tabIndex.value,
-          children: const [
+          children: [
             // Added PageStorageKeys to maintain scroll states when switching tabs
             WorkerHomeView(key: PageStorageKey('WorkerHome')),
             MyJobView(key: PageStorageKey('WorkerMyJob')),
@@ -69,7 +69,7 @@ class WorkerDashboardView extends GetView<WorkerDashboardController> {
           iconPath,
           width: 24.w,
           height: 24.h,
-          colorFilter: const ColorFilter.mode(
+          colorFilter: ColorFilter.mode(
             AppColors.textSecondary,
             BlendMode.srcIn,
           ),
@@ -81,7 +81,7 @@ class WorkerDashboardView extends GetView<WorkerDashboardController> {
           iconPath,
           width: 24.w,
           height: 24.h,
-          colorFilter: const ColorFilter.mode(
+          colorFilter: ColorFilter.mode(
             AppColors.primary,
             BlendMode.srcIn,
           ),

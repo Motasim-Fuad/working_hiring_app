@@ -9,7 +9,7 @@ import '../../../i_want_to_work/profile/views/worker_add_billing_view.dart';
 import '../../../i_want_to_work/profile/views/worker_add_bank_details_view.dart';
 
 class WorkerBillingListView extends GetView<WorkerProfileController> {
-  const WorkerBillingListView({super.key});
+  WorkerBillingListView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -54,8 +54,8 @@ class WorkerBillingListView extends GetView<WorkerProfileController> {
 
             // Add Billing Method Button
             TextButton.icon(
-              onPressed: () => Get.to(() => const WorkerAddBillingView()),
-              icon: const Icon(Icons.add, color: Color(0xFF6A9B5D)),
+              onPressed: () => Get.to(() => WorkerAddBillingView()),
+              icon: Icon(Icons.add, color: Color(0xFF6A9B5D)),
               label: Text(
                 AppStrings.addBillingMethod.tr,
                 style: TextStyle(
@@ -71,10 +71,10 @@ class WorkerBillingListView extends GetView<WorkerProfileController> {
             ),
             SizedBox(height: 16.h),
             TextButton.icon(
-              onPressed: () => Get.to(() => const WorkerAddBankDetailsView()),
-              icon: const Icon(Icons.account_balance, color: Color(0xFF6A9B5D)),
+              onPressed: () => Get.to(() => WorkerAddBankDetailsView()),
+              icon: Icon(Icons.account_balance, color: Color(0xFF6A9B5D)),
               label: Text(
-                "Add Bank Account",
+                "Add Bank Account".tr,
                 style: TextStyle(
                   color: Color(0xFF6A9B5D),
                   fontSize: 16.sp,
@@ -87,10 +87,10 @@ class WorkerBillingListView extends GetView<WorkerProfileController> {
               ),
             ),
             SizedBox(height: 32.h),
-            const Divider(),
+            Divider(),
             SizedBox(height: 16.h),
             Text(
-              "Voucher Code",
+              "Voucher Code".tr,
               style: TextStyle(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.bold,
@@ -103,15 +103,15 @@ class WorkerBillingListView extends GetView<WorkerProfileController> {
                 Expanded(
                   child: TextField(
                     decoration: InputDecoration(
-                      hintText: "Enter voucher code",
+                      hintText: "Enter voucher code".tr,
                       contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8.r),
-                        borderSide: const BorderSide(color: AppColors.border),
+                        borderSide: BorderSide(color: AppColors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8.r),
-                        borderSide: const BorderSide(color: AppColors.border),
+                        borderSide: BorderSide(color: AppColors.border),
                       ),
                     ),
                   ),
@@ -119,18 +119,18 @@ class WorkerBillingListView extends GetView<WorkerProfileController> {
                 SizedBox(width: 8.w),
                 ElevatedButton(
                   onPressed: () {
-                    Get.snackbar("Success", "Voucher applied successfully");
+                    Get.snackbar("Success".tr, "Voucher applied successfully".tr);
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6A9B5D),
+                    backgroundColor: Color(0xFF6A9B5D),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8.r),
                     ),
                     padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 14.h),
                     elevation: 0,
                   ),
-                  child: const Text(
-                    "Apply",
+                  child: Text(
+                    "Apply".tr,
                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -160,12 +160,12 @@ class WorkerBillingListView extends GetView<WorkerProfileController> {
                 width: 40.w,
                 height: 24.h,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1A1F71), // Visa Blue or image
+                  color: Color(0xFF1A1F71), // Visa Blue or image
                   borderRadius: BorderRadius.circular(4.r),
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  "VISA",
+                  "VISA".tr,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 10.sp,
@@ -181,7 +181,7 @@ class WorkerBillingListView extends GetView<WorkerProfileController> {
                   fontSize: 16.sp,
                 ),
               ),
-              const Spacer(),
+              Spacer(),
               Text(
                 currency,
                 style: TextStyle(

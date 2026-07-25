@@ -9,7 +9,7 @@ import '../../../core/widgets/service_chip.dart';
 import '../controllers/service_selection_controller.dart';
 
 class ServiceSelectionView extends GetView<ServiceSelectionController> {
-  const ServiceSelectionView({super.key});
+  ServiceSelectionView({super.key});
 
   @override
   Widget build(BuildContext context) {

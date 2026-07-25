@@ -244,7 +244,7 @@ class OrderController extends GetxController {
     try {
       await _orderRepo.acceptOrder(id);
       await _reloadOrdersWithDedup();
-      Get.snackbar('Accepted', 'Order accepted!',
+      Get.snackbar('Accepted'.tr, 'Order accepted!'.tr,
           backgroundColor: Colors.green.shade100,
           colorText: Colors.green.shade900);
     } on ApiException catch (e) {
@@ -260,13 +260,13 @@ class OrderController extends GetxController {
       // Mark immediately so Counter button hides right away
       _clientCounterSentIds.add(id);
       await _reloadOrdersWithDedup();
-      Get.snackbar('Sent', 'Counter offer sent to provider.',
+      Get.snackbar('Sent'.tr, 'Counter offer sent to provider.'.tr,
           backgroundColor: Colors.green.shade100,
           colorText: Colors.green.shade900);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (_) {
-      Get.snackbar('Error', 'Failed to send counter offer.');
+      Get.snackbar('Error'.tr, 'Failed to send counter offer.'.tr);
     }
   }
 
@@ -309,8 +309,8 @@ class OrderController extends GetxController {
         message: message,
       );
       await _reloadOrdersWithDedup();
-      Get.snackbar('Success', 'New time proposed successfully!',
-          backgroundColor: const Color(0xFF6CA34D),
+      Get.snackbar('Success'.tr, 'New time proposed successfully!'.tr,
+          backgroundColor: Color(0xFF6CA34D),
           colorText: Colors.white);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
@@ -335,7 +335,7 @@ class OrderController extends GetxController {
   Future<void> respondToTimeChange(int orderId, String action) async {
     final req = pendingTimeChangeFor(orderId);
     if (req == null || req.id == 0) {
-      Get.snackbar('Error', 'Request reference missing. Pull to refresh and try again.');
+      Get.snackbar('Error'.tr, 'Request reference missing. Pull to refresh and try again.'.tr);
       return;
     }
     try {
@@ -360,7 +360,7 @@ class OrderController extends GetxController {
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (_) {
-      Get.snackbar('Error', 'Failed to respond. Please try again.');
+      Get.snackbar('Error'.tr, 'Failed to respond. Please try again.'.tr);
     }
   }
 }

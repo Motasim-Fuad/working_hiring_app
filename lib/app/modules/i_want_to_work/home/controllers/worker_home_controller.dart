@@ -159,7 +159,7 @@ class WorkerHomeController extends GetxController {
     ever(selectedMonth, (_) => loadMonthAvailability());
 
     // Initial load with a small delay to let everything settle
-    Future.delayed(const Duration(milliseconds: 300), () {
+    Future.delayed(Duration(milliseconds: 300), () {
       loadInitialData();
     });
   }
@@ -194,9 +194,7 @@ class WorkerHomeController extends GetxController {
     } catch (e, stack) {
       print('❌ [WorkerHome] loadInitialData error: $e');
       print(stack);
-      Get.snackbar(
-        'Error',
-        'Could not load your data. Please try again.',
+      Get.snackbar('Error'.tr, 'Could not load your data. Please try again.'.tr,
         snackPosition: SnackPosition.TOP,
       );
     } finally {
@@ -344,7 +342,7 @@ class WorkerHomeController extends GetxController {
 
   Future<void> setDailyAvailableTime() async {
     if (selectedDaysOfWeek.isEmpty) {
-      Get.snackbar("Select days", "Please pick at least one day.");
+      Get.snackbar("Select days".tr, "Please pick at least one day.".tr);
       return;
     }
     isSavingTime.value = true;
@@ -362,17 +360,17 @@ class WorkerHomeController extends GetxController {
         await loadSlotsForDate(selectedDate.value!);
       }
 
-      Get.snackbar("Saved", "Availability updated.",
+      Get.snackbar("Saved".tr, "Availability updated.".tr,
           snackPosition: SnackPosition.TOP,
-          backgroundColor: const Color(0xFF6CA34D),
+          backgroundColor: Color(0xFF6CA34D),
           colorText: Colors.white,
-          margin: const EdgeInsets.all(16),
+          margin: EdgeInsets.all(16),
           borderRadius: 12);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
       print('❌ [WorkerHome] setDailyAvailableTime error: $e');
-      Get.snackbar("Error", "Could not save. Please try again.");
+      Get.snackbar("Error".tr, "Could not save. Please try again.".tr);
     } finally {
       isSavingTime.value = false;
     }
@@ -429,15 +427,15 @@ class WorkerHomeController extends GetxController {
       await loadSlotsForDate(norm);
       // Get.snackbar("Updated", isAvailable ? "Date marked available." : "Date cleared.",
       //     snackPosition: SnackPosition.TOP,
-      //     backgroundColor: const Color(0xFF6CA34D),
+      //     backgroundColor: Color(0xFF6CA34D),
       //     colorText: Colors.white,
-      //     margin: const EdgeInsets.all(16),
+      //     margin: EdgeInsets.all(16),
       //     borderRadius: 12);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
       print('❌ [WorkerHome] setSpecialDate error: $e');
-      Get.snackbar("Error", "Could not update. Please try again.");
+      Get.snackbar("Error".tr, "Could not update. Please try again.".tr);
     }
   }
 
@@ -507,45 +505,45 @@ class WorkerHomeController extends GetxController {
       Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: EdgeInsets.all(24.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text("Verify your account to continue",
+              Text("Verify your account to continue".tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black)),
-              const SizedBox(height: 16),
-              const Text(
-                "Your account isn't verified yet.\nTo send work requests and get hired,\nplease complete your verification.",
+              SizedBox(height: 16),
+              Text(
+                "Your account isn't verified yet.\nTo send work requests and get hired,\nplease complete your verification.".tr,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14, color: Colors.grey, height: 1.5),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: 24),
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => Get.back(),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF6DA54B)),
+                        side: BorderSide(color: Color(0xFF6DA54B)),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        padding: EdgeInsets.symmetric(vertical: 12),
                       ),
-                      child: const Text("Cancel",
+                      child: Text("Cancel".tr,
                           style: TextStyle(color: Color(0xFF6DA54B), fontWeight: FontWeight.bold)),
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  SizedBox(width: 16),
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () { Get.back(); navigateToVerification(); },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF6DA54B),
+                        backgroundColor: Color(0xFF6DA54B),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        padding: EdgeInsets.symmetric(vertical: 12),
                         elevation: 0,
                       ),
-                      child: const Text("Verify now",
+                      child: Text("Verify now".tr,
                           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                     ),
                   ),
@@ -579,7 +577,7 @@ class WorkerHomeController extends GetxController {
     );
   }
 
-  void openFilter() => Get.bottomSheet(const FilterModal(), isScrollControlled: true);
+  void openFilter() => Get.bottomSheet(FilterModal(), isScrollControlled: true);
 
   Future<void> applyFilter() async {
     try {
@@ -605,7 +603,7 @@ class WorkerHomeController extends GetxController {
   void openProposalModal(OrderModel job) {
     proposedBudget.value = '';
     activeJobForProposal.value = job;
-    Get.dialog(const ProposalModal());
+    Get.dialog(ProposalModal());
   }
 
   Future<void> submitProposal(String shortBio) async {
@@ -613,13 +611,13 @@ class WorkerHomeController extends GetxController {
     if (job == null) return;
     final budget = double.tryParse(proposedBudget.value);
     if (budget == null || budget <= 0) {
-      Get.snackbar("Error", "Please enter a valid budget.");
+      Get.snackbar("Error".tr, "Please enter a valid budget.".tr);
       return;
     }
     try {
       await _orderRepo.sendProviderCounterOffer(job.id, budget, shortBio);
       Get.back();
-      Get.snackbar("Success", "Your proposal has been submitted.",
+      Get.snackbar("Success".tr, "Your proposal has been submitted.".tr,
           snackPosition: SnackPosition.TOP);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);

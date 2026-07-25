@@ -8,7 +8,7 @@ import '../../../../core/widgets/custom_text_field.dart';
 import '../controllers/profile_controller.dart';
 
 class ChangeNameView extends GetView<ProfileController> {
-  const ChangeNameView({super.key});
+  ChangeNameView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +29,7 @@ class ChangeNameView extends GetView<ProfileController> {
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
         title: Text(
@@ -64,7 +64,7 @@ class ChangeNameView extends GetView<ProfileController> {
               hintText: AppStrings.lastName.tr,
               controller: lastNameController,
             ),
-            const Spacer(),
+            Spacer(),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -75,7 +75,7 @@ class ChangeNameView extends GetView<ProfileController> {
                   await controller.onUpdateProfile();
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6A9B5D),
+                  backgroundColor: Color(0xFF6A9B5D),
                   padding: EdgeInsets.symmetric(vertical: 16.h),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8.r),
@@ -83,7 +83,7 @@ class ChangeNameView extends GetView<ProfileController> {
                 ),
                 child: Text(
                   AppStrings.save.tr,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                   ),

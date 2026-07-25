@@ -12,7 +12,7 @@ import '../controllers/order_controller.dart';
 
 class ReviewView extends StatefulWidget {
   final int orderId;
-  const ReviewView({super.key, required this.orderId});
+  ReviewView({super.key, required this.orderId});
 
   @override
   State<ReviewView> createState() => _ReviewViewState();
@@ -103,18 +103,14 @@ class _ReviewViewState extends State<ReviewView> {
     Get.back();
 
     if (alreadyReviewed) {
-      Get.snackbar(
-        'Already reviewed',
-        'You have already submitted feedback for this order.',
+      Get.snackbar('Already reviewed'.tr, 'You have already submitted feedback for this order.'.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.blueGrey.shade800,
         colorText: Colors.white,
       );
     } else {
-      Get.snackbar(
-        "Review Submitted",
-        "Your review is saved but hidden.\nUnder the Double-Blind policy, it will only become public once the other party reviews you, or 14 days pass.",
-        duration: const Duration(seconds: 6),
+      Get.snackbar("Review Submitted".tr, "Your review is saved but hidden.\nUnder the Double-Blind policy, it will only become public once the other party reviews you, or 14 days pass.".tr,
+        duration: Duration(seconds: 6),
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.blueGrey.shade800,
         colorText: Colors.white,
@@ -130,7 +126,7 @@ class _ReviewViewState extends State<ReviewView> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.close, color: AppColors.textPrimary),
+          icon: Icon(Icons.close, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
         centerTitle: true,
@@ -193,8 +189,8 @@ class _ReviewViewState extends State<ReviewView> {
                       Icons.star_rounded,
                       size: 40.sp,
                       color: index < _selectedRating
-                          ? const Color(0xFFFFC107) // Amber/Gold
-                          : const Color(0xFFE0E0E0), // Grey
+                          ? Color(0xFFFFC107) // Amber/Gold
+                          : Color(0xFFE0E0E0), // Grey
                     ),
                   ),
                 );
@@ -238,7 +234,7 @@ class _ReviewViewState extends State<ReviewView> {
                     ? SizedBox(
                   height: 20.h,
                   width: 20.h,
-                  child: const CircularProgressIndicator(
+                  child: CircularProgressIndicator(
                     color: Colors.white,
                     strokeWidth: 2,
                   ),

@@ -14,7 +14,7 @@ import '../../../i_need_help/order/controllers/order_controller.dart';
 import 'payment_success_view.dart';
 
 class PaymentView extends StatelessWidget {
-  const PaymentView({super.key});
+  PaymentView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +53,7 @@ class PaymentView extends StatelessWidget {
                 ? null
                 : () async {
               if (orderId == null) {
-                Get.snackbar('Error', 'Order information missing.');
+                Get.snackbar('Error'.tr, 'Order information missing.'.tr);
                 return;
               }
 
@@ -72,7 +72,7 @@ class PaymentView extends StatelessWidget {
 
                 if (cameFromChat) {
                   final result = await Get.to(
-                        () => const PaymentSuccessView(
+                        () => PaymentSuccessView(
                         cameFromChat: true),
                   );
                   if (result == true) {
@@ -80,7 +80,7 @@ class PaymentView extends StatelessWidget {
                   }
                 } else {
                   // Go to success screen, then pop back to orders
-                  await Get.to(() => const PaymentSuccessView());
+                  await Get.to(() => PaymentSuccessView());
                   // Pop PaymentView itself so user lands on Order list
                   Get.back(result: true);
                 }
@@ -91,15 +91,14 @@ class PaymentView extends StatelessWidget {
                     colorText: Colors.red.shade900);
               } catch (_) {
                 isLoading.value = false;
-                Get.snackbar(
-                    'Error', 'Payment failed. Please try again.',
+                Get.snackbar('Error'.tr, 'Payment failed. Please try again.'.tr,
                     backgroundColor: Colors.red.shade100,
                     colorText: Colors.red.shade900);
               }
             },
             style: ElevatedButton.styleFrom(
               padding: EdgeInsets.symmetric(vertical: 16.h),
-              backgroundColor: const Color(0xFF6CA34D),
+              backgroundColor: Color(0xFF6CA34D),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12.r),
               ),
@@ -109,7 +108,7 @@ class PaymentView extends StatelessWidget {
                 ? SizedBox(
               height: 20.h,
               width: 20.h,
-              child: const CircularProgressIndicator(
+              child: CircularProgressIndicator(
                 color: Colors.white,
                 strokeWidth: 2,
               ),
@@ -170,7 +169,7 @@ class PaymentView extends StatelessWidget {
                       vertical: 16.h,
                     ),
                     decoration: BoxDecoration(
-                      border: Border.all(color: const Color(0xFFE5E5E5)),
+                      border: Border.all(color: Color(0xFFE5E5E5)),
                       borderRadius: BorderRadius.circular(8.r),
                     ),
                     child: Row(
@@ -179,7 +178,7 @@ class PaymentView extends StatelessWidget {
                         SizedBox(width: 12.w),
                         Expanded(
                           child: Text(
-                            'Visa ending in 9380',
+                            'Visa ending in 9380'.tr,
                             style: TextStyle(
                               fontSize: 16.sp,
                               color: Colors.black87,
@@ -190,11 +189,11 @@ class PaymentView extends StatelessWidget {
                         Text(
                           AppStrings.change.tr,
                           style: TextStyle(
-                            color: const Color(0xFF6CA34D),
+                            color: Color(0xFF6CA34D),
                             fontSize: 16.sp,
                             fontWeight: FontWeight.w600,
                             decoration: TextDecoration.underline,
-                            decorationColor: const Color(0xFF6CA34D),
+                            decorationColor: Color(0xFF6CA34D),
                           ),
                         ),
                       ],

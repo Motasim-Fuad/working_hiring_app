@@ -7,7 +7,7 @@ import '../../auth/sign_up/views/map_picker_view.dart';
 import '../../../core/widgets/responsive_layout.dart';
 
 class EditHelperProfileView extends StatefulWidget {
-  const EditHelperProfileView({Key? key}) : super(key: key);
+  EditHelperProfileView({Key? key}) : super(key: key);
 
   @override
   State<EditHelperProfileView> createState() => _EditHelperProfileViewState();
@@ -28,10 +28,10 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Edit Profile', style: TextStyle(color: Colors.black)),
+        title: Text('Edit Profile'.tr, style: TextStyle(color: Colors.black)),
         backgroundColor: Colors.white,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black),
+        iconTheme: IconThemeData(color: Colors.black),
       ),
       backgroundColor: Colors.grey[50],
       body: Obx(() {
@@ -43,16 +43,16 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                 child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Update Information',
+                  Text(
+                    'Update Information'.tr,
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Modify your profile details below.',
+                  SizedBox(height: 8),
+                  Text(
+                    'Modify your profile details below.'.tr,
                     style: TextStyle(fontSize: 14, color: Colors.grey),
                   ),
-                  const SizedBox(height: 32),
+                  SizedBox(height: 32),
 
                   // ---------- LOGO PICKER ----------
                   Center(
@@ -88,12 +88,12 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                               right: 0,
                               bottom: 0,
                               child: Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: const BoxDecoration(
+                                padding: EdgeInsets.all(6),
+                                decoration: BoxDecoration(
                                   color: Color(0xFF4CAF50),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.camera_alt,
                                   size: 16,
                                   color: Colors.white,
@@ -105,14 +105,14 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                       }),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  const Center(
+                  SizedBox(height: 8),
+                  Center(
                     child: Text(
-                      'Tap to add a logo / photo',
+                      'Tap to add a logo / photo'.tr,
                       style: TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24),
                   // ---------------------------------
 
                   _buildTextField(
@@ -120,7 +120,7 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                     label: 'Company / Individual Name',
                     hint: 'Enter your name or company',
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
 
                   _buildTextField(
                     controller: controller.detailsController,
@@ -128,7 +128,7 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                     hint: 'Write a brief description about your services',
                     maxLines: 3,
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
 
                   Row(
                     children: [
@@ -138,37 +138,37 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                           label: 'Hourly Rate',
                           hint: 'e.g. 25.00',
                           keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                          TextInputType.numberWithOptions(decimal: true),
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      SizedBox(width: 16),
                       Expanded(
                         child: _buildTextField(
                           controller: controller.minBookingHoursController,
                           label: 'Min. Hours',
                           hint: 'e.g. 2',
                           keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                          TextInputType.numberWithOptions(decimal: true),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24),
 
                   const _CategoryDropdown(),
 
 
                   // ---------- Office Location ----------
-                  const Text(
-                    'Office Location',
+                  Text(
+                    'Office Location'.tr,
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Pick your location on the map',
+                  SizedBox(height: 4),
+                  Text(
+                    'Pick your location on the map'.tr,
                     style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
 
                   // ---------- Pick on Map button ----------
                   SizedBox(
@@ -176,7 +176,7 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                     child: OutlinedButton.icon(
                       onPressed: () async {
                         final result =
-                        await Get.to(() => const MapPickerView());
+                        await Get.to(() => MapPickerView());
                         if (result != null && result is LatLng) {
                           await controller.setLocationFromMap(
                             result.latitude,
@@ -184,19 +184,19 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                           );
                         }
                       },
-                      icon: const Icon(Icons.map, size: 18),
-                      label: const Text("Pick on Map"),
+                      icon: Icon(Icons.map, size: 18),
+                      label: Text("Pick on Map".tr),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF4CAF50),
-                        side: const BorderSide(color: Color(0xFF4CAF50)),
+                        foregroundColor: Color(0xFF4CAF50),
+                        side: BorderSide(color: Color(0xFF4CAF50)),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        padding: EdgeInsets.symmetric(vertical: 14),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
 
                   // ---------- Address (read-only, auto-filled from map) ----------
                   _buildReadOnlyTextField(
@@ -204,18 +204,18 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                     label: 'Address Line',
                     hint: 'Pick on map to fill address',
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
 
                   _buildReadOnlyTextField(
                     controller: controller.cityController,
                     label: 'City',
                     hint: 'Pick on map to fill city',
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24),
 
                   // ---------- Availability ----------
                   Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(12),
@@ -224,8 +224,8 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Availability Status',
+                        Text(
+                          'Availability Status'.tr,
                           style: TextStyle(
                               fontSize: 16, fontWeight: FontWeight.w600),
                         ),
@@ -233,13 +233,13 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                           value: controller.isAvailable.value,
                           onChanged: (val) =>
                           controller.isAvailable.value = val,
-                          activeColor: const Color(0xFF4CAF50),
+                          activeColor: Color(0xFF4CAF50),
                         ),
                       ],
                     ),
                   ),
 
-                  const SizedBox(height: 40),
+                  SizedBox(height: 40),
 
                   SizedBox(
                     width: double.infinity,
@@ -249,14 +249,14 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                           ? null
                           : () => controller.updateProfile(),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF4CAF50),
+                        backgroundColor: Color(0xFF4CAF50),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                         elevation: 0,
                       ),
-                      child: const Text(
-                        'Save Changes',
+                      child: Text(
+                        'Save Changes'.tr,
                         style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -271,7 +271,7 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
             if (controller.isLoading.value)
               Container(
                 color: Colors.white.withOpacity(0.5),
-                child: const Center(
+                child: Center(
                   child: CircularProgressIndicator(color: Color(0xFF4CAF50)),
                 ),
               ),
@@ -294,10 +294,10 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
               fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
@@ -308,7 +308,7 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
             filled: true,
             fillColor: Colors.white,
             contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(color: Colors.grey.shade300),
@@ -319,7 +319,7 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFF4CAF50), width: 1.5),
+              borderSide: BorderSide(color: Color(0xFF4CAF50), width: 1.5),
             ),
           ),
         ),
@@ -338,10 +338,10 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
               fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         TextFormField(
           controller: controller,
           enabled: false,
@@ -351,7 +351,7 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
             filled: true,
             fillColor: Colors.grey.shade50,
             contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(color: Colors.grey.shade300),
@@ -390,22 +390,22 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Service Categories',
+        Text(
+          'Service Categories'.tr,
           style: TextStyle(
               fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         GestureDetector(
           onTap: () => setState(() => _isExpanded = !_isExpanded),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: _isExpanded
-                    ? const Color(0xFF4CAF50)
+                    ? Color(0xFF4CAF50)
                     : Colors.grey.shade300,
                 width: _isExpanded ? 1.5 : 1,
               ),
@@ -417,7 +417,7 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
                     final selected = c.selectedCategoryIds;
                     if (selected.isEmpty) {
                       return Text(
-                        'Select categories',
+                        'Select categories'.tr,
                         style:
                         TextStyle(color: Colors.grey.shade400, fontSize: 14),
                       );
@@ -433,13 +433,13 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
                         return Chip(
                           label: Text(cat.title ?? ''),
                           backgroundColor:
-                          const Color(0xFF4CAF50).withOpacity(0.1),
-                          labelStyle: const TextStyle(
+                          Color(0xFF4CAF50).withOpacity(0.1),
+                          labelStyle: TextStyle(
                               fontSize: 12, color: Color(0xFF4CAF50)),
                           padding: EdgeInsets.zero,
                           materialTapTargetSize:
                           MaterialTapTargetSize.shrinkWrap,
-                          deleteIcon: const Icon(Icons.close,
+                          deleteIcon: Icon(Icons.close,
                               size: 14, color: Color(0xFF4CAF50)),
                           onDeleted: () => c.toggleCategory(id),
                         );
@@ -456,12 +456,12 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
           ),
         ),
         AnimatedSize(
-          duration: const Duration(milliseconds: 250),
+          duration: Duration(milliseconds: 250),
           curve: Curves.easeInOut,
           child: _isExpanded
               ? Container(
-            margin: const EdgeInsets.only(top: 4),
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            margin: EdgeInsets.only(top: 4),
+            padding: EdgeInsets.symmetric(vertical: 8),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
@@ -470,7 +470,7 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
                 BoxShadow(
                   color: Colors.black.withOpacity(0.05),
                   blurRadius: 8,
-                  offset: const Offset(0, 4),
+                  offset: Offset(0, 4),
                 ),
               ],
             ),
@@ -480,19 +480,19 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
                 final categories = c.availableCategories;
                 final selectedIds = c.selectedCategoryIds;
                 if (categories.isEmpty && c.isLoading.value) {
-                  return const Padding(
+                  return Padding(
                     padding: EdgeInsets.all(16),
                     child: Center(child: CircularProgressIndicator()),
                   );
                 }
                 if (categories.isEmpty) {
-                  return const Padding(
+                  return Padding(
                     padding: EdgeInsets.all(16),
-                    child: Center(child: Text('No categories available')),
+                    child: Center(child: Text('No categories available'.tr)),
                   );
                 }
                 return ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 200),
+                  constraints: BoxConstraints(maxHeight: 200),
                   child: ListView(
                     shrinkWrap: true,
                     children: categories.map((cat) {
@@ -504,7 +504,7 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
                         controlAffinity: ListTileControlAffinity.leading,
                         dense: true,
                         contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 16),
+                        EdgeInsets.symmetric(horizontal: 16),
                       );
                     }).toList(),
                   ),
@@ -512,7 +512,7 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
               }),
             ),
           )
-              : const SizedBox.shrink(),
+              : SizedBox.shrink(),
         ),
       ],
     );

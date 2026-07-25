@@ -13,7 +13,7 @@ class PayoutMethod {
   final bool isDefault;
   final bool isVerified;
 
-  const PayoutMethod({
+  PayoutMethod({
     required this.id,
     required this.methodType,
     this.accountHolderName,
@@ -85,7 +85,7 @@ class PayoutController extends GetxController {
     final ifsc = ifscCodeController.text.trim();
 
     if (account.isEmpty || ifsc.isEmpty) {
-      Get.snackbar("Error", "Account number and routing code are required",
+      Get.snackbar("Error".tr, "Account number and routing code are required".tr,
           snackPosition: SnackPosition.BOTTOM);
       return;
     }
@@ -109,13 +109,13 @@ class PayoutController extends GetxController {
         _clearForm();
         await loadPayoutMethods();
         Get.back();
-        Get.snackbar("Success", "Bank account added successfully.");
+        Get.snackbar("Success".tr, "Bank account added successfully.".tr);
       } else {
         final msg = body is Map ? (body['message'] ?? 'Failed to add account.') : 'Failed to add account.';
         Get.snackbar("Error", msg.toString());
       }
     } catch (_) {
-      Get.snackbar("Error", "Failed to add account. Please try again.");
+      Get.snackbar("Error".tr, "Failed to add account. Please try again.".tr);
     } finally {
       isSaving.value = false;
     }
@@ -145,13 +145,13 @@ class PayoutController extends GetxController {
       final body = response.body;
       if (body is Map && body['status'] == true) {
         await loadPayoutMethods();
-        Get.snackbar("Success", "Payout method updated.");
+        Get.snackbar("Success".tr, "Payout method updated.".tr);
       } else {
         final msg = body is Map ? (body['message'] ?? 'Failed to update.') : 'Failed to update.';
         Get.snackbar("Error", msg.toString());
       }
     } catch (_) {
-      Get.snackbar("Error", "Failed to update payout method. Please try again.");
+      Get.snackbar("Error".tr, "Failed to update payout method. Please try again.".tr);
     } finally {
       isSaving.value = false;
     }

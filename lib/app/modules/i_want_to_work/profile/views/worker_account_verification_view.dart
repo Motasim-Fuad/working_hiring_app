@@ -9,7 +9,7 @@ import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerAccountVerificationView
     extends GetView<WorkerAccountVerificationController> {
-  const WorkerAccountVerificationView({super.key});
+  WorkerAccountVerificationView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +123,7 @@ class WorkerAccountVerificationView
             Container(
               padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
               decoration: BoxDecoration(
-                color: const Color(0xFF00C853).withValues(alpha: 0.1),
+                color: Color(0xFF00C853).withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -144,7 +144,7 @@ class WorkerAccountVerificationView
             ),
             SizedBox(height: 12.h),
             Text(
-              'Your account has been verified.',
+              'Your account has been verified.'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14.sp,
@@ -165,7 +165,7 @@ class WorkerAccountVerificationView
                 ),
                 onPressed: () => controller.finishVerification(),
                 child: Text(
-                  'Go to Dashboard',
+                  'Go to Dashboard'.tr,
                   style: TextStyle(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.bold,
@@ -243,7 +243,7 @@ class WorkerAccountVerificationView
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.white : const Color(0xFFF9F9F9),
+          color: isSelected ? Colors.white : Color(0xFFF9F9F9),
           border: Border.all(
             color: isSelected ? AppColors.primary : Colors.transparent,
             width: 1.5,
@@ -254,7 +254,7 @@ class WorkerAccountVerificationView
                   BoxShadow(
                     color: AppColors.primary.withValues(alpha: 0.05),
                     blurRadius: 10,
-                    offset: const Offset(0, 4),
+                    offset: Offset(0, 4),
                   ),
                 ]
               : [],
@@ -293,7 +293,7 @@ class WorkerAccountVerificationView
                       child: Container(
                         width: 10.w,
                         height: 10.h,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.primary,
                           shape: BoxShape.circle,
                         ),
@@ -332,7 +332,7 @@ class WorkerAccountVerificationView
         SizedBox(height: 8.h),
         _buildTextField(
           controller: controller.nameController,
-          hintText: "Alex Smith",
+          hintText: "Alex Smith".tr,
         ),
 
         SizedBox(height: 20.h),
@@ -342,7 +342,7 @@ class WorkerAccountVerificationView
         SizedBox(height: 8.h),
         _buildTextField(
           controller: controller.dobController,
-          hintText: "mm/dd/yy",
+          hintText: "mm/dd/yy".tr,
           readOnly: true,
           onTap: () => controller.pickDateOfBirth(Get.context!),
         ),
@@ -354,7 +354,7 @@ class WorkerAccountVerificationView
         SizedBox(height: 8.h),
         _buildTextField(
           controller: controller.idNumberController,
-          hintText: "45246282554252",
+          hintText: "45246282554252".tr,
         ),
 
         // Upload would go here if needed, but per images 2/3 it's just the form visible.
@@ -386,22 +386,22 @@ class WorkerAccountVerificationView
       onTap: onTap,
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: const TextStyle(color: Color(0xFFBDBDBD)),
+        hintStyle: TextStyle(color: Color(0xFFBDBDBD)),
         contentPadding: EdgeInsets.symmetric(
           horizontal: 16.w,
           vertical: 14.h,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10.r),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10.r),
-          borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
+          borderSide: BorderSide(color: Color(0xFFE0E0E0)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10.r),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: BorderSide(color: AppColors.primary, width: 1.5),
         ),
       ),
     );

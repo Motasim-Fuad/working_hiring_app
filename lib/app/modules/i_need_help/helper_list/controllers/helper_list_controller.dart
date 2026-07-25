@@ -108,7 +108,7 @@ class HelperListController extends GetxController {
 
   void onSearchChanged(String value) {
     _searchTimer?.cancel();
-    _searchTimer = Timer(const Duration(milliseconds: 400), () {
+    _searchTimer = Timer(Duration(milliseconds: 400), () {
       searchQuery.value = value.trim();
       loadHelpers();
     });
@@ -163,7 +163,7 @@ class HelperListController extends GetxController {
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
-      Get.snackbar("Error", "Something went wrong. Please try again.");
+      Get.snackbar("Error".tr, "Something went wrong. Please try again.".tr);
     } finally {
       isLoading.value = false;
     }
@@ -296,7 +296,7 @@ class HelperListController extends GetxController {
       }
     } catch (e) {
       debugPrint('loadSavedHelpers error: $e');
-      Get.snackbar('Error', 'Could not load saved helpers.', snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Error'.tr, 'Could not load saved helpers.'.tr, snackPosition: SnackPosition.BOTTOM);
     } finally {
       isLoadingSaved.value = false;
     }
@@ -311,17 +311,17 @@ class HelperListController extends GetxController {
         savedHelperMap.remove(helper.id);
         // Also update savedHelpers list if it contains this entry
         savedHelpers.removeWhere((e) => e.helper.id == helper.id);
-        Get.snackbar('Removed', '${helper.name} removed from saved.', snackPosition: SnackPosition.BOTTOM);
+        Get.snackbar('Removed'.tr, '${helper.name} removed from saved.', snackPosition: SnackPosition.BOTTOM);
       } else {
         await _helperRepo.saveHelper(helper.id, profileType: 'customer');
         // refresh map to get new entry id
         await fetchSavedHelperMap();
         // also refresh savedHelpers list if open
         await loadSavedHelpers();
-        Get.snackbar('Saved', '${helper.name} saved successfully.', snackPosition: SnackPosition.BOTTOM);
+        Get.snackbar('Saved'.tr, '${helper.name} saved successfully.', snackPosition: SnackPosition.BOTTOM);
       }
     } catch (e) {
-      Get.snackbar('Error', 'Could not save/unsave helper.', snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Error'.tr, 'Could not save/unsave helper.'.tr, snackPosition: SnackPosition.BOTTOM);
     }
   }
 }

@@ -8,7 +8,7 @@ import '../controllers/worker_report_controller.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerReportView extends GetView<WorkerReportController> {
-  const WorkerReportView({super.key});
+  WorkerReportView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -21,9 +21,9 @@ class WorkerReportView extends GetView<WorkerReportController> {
           title: 'Earnings and Transactions',
           showLeading: true,
           bottom: TabBar(
-            labelColor: const Color(0xFF6A9B5D),
+            labelColor: Color(0xFF6A9B5D),
             unselectedLabelColor: Colors.grey,
-            indicatorColor: const Color(0xFF6A9B5D),
+            indicatorColor: Color(0xFF6A9B5D),
             indicatorWeight: 3,
             labelStyle: TextStyle(
               fontWeight: FontWeight.bold,
@@ -55,7 +55,7 @@ class WorkerReportView extends GetView<WorkerReportController> {
           _buildEarningSummaryCard(),
           SizedBox(height: 32.h),
           Text(
-            "Latest Reports",
+            "Latest Reports".tr,
             style: TextStyle(
               fontSize: 18.sp,
               fontWeight: FontWeight.bold,
@@ -65,15 +65,15 @@ class WorkerReportView extends GetView<WorkerReportController> {
           SizedBox(height: 16.h),
           Obx(() {
             if (controller.latestReports.isEmpty) {
-              return const Center(
-                child: Text("No reports available yet.", style: TextStyle(color: Colors.grey)),
+              return Center(
+                child: Text("No reports available yet.".tr, style: TextStyle(color: Colors.grey)),
               );
             }
             return ListView.separated(
               shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
+              physics: NeverScrollableScrollPhysics(),
               itemCount: controller.latestReports.length,
-              separatorBuilder: (context, index) => const Divider(height: 1, color: AppColors.border),
+              separatorBuilder: (context, index) => Divider(height: 1, color: AppColors.border),
               itemBuilder: (context, index) {
                 final report = controller.latestReports[index];
                 final isAvailable = report.status.toLowerCase() == 'available';
@@ -134,7 +134,7 @@ class WorkerReportView extends GetView<WorkerReportController> {
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
-            offset: const Offset(0, 4),
+            offset: Offset(0, 4),
           ),
         ],
         border: Border.all(color: AppColors.border.withOpacity(0.5)),
@@ -161,7 +161,7 @@ class WorkerReportView extends GetView<WorkerReportController> {
           
           Padding(
             padding: EdgeInsets.symmetric(vertical: 16.0.h),
-            child: const Divider(height: 1, color: AppColors.border),
+            child: Divider(height: 1, color: AppColors.border),
           ),
           
           // Bottom Row
@@ -289,7 +289,7 @@ class WorkerReportView extends GetView<WorkerReportController> {
       maxWidth: AppResponsive.contentMaxWidth,
       padding: EdgeInsets.zero,
       child: ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       itemCount: transactions.length,
       itemBuilder: (context, index) {
         final group = transactions[index];
@@ -301,7 +301,7 @@ class WorkerReportView extends GetView<WorkerReportController> {
             Container(
               padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 8.w),
               width: double.infinity,
-              color: const Color(0xFFF9F9F9),
+              color: Color(0xFFF9F9F9),
               child: Text(
                 group['date'].toString(),
                 style: TextStyle(
@@ -310,7 +310,7 @@ class WorkerReportView extends GetView<WorkerReportController> {
                 ),
               ),
             ),
-            const Divider(height: 1, color: AppColors.background),
+            Divider(height: 1, color: AppColors.background),
             ...items.map((item) {
               return Column(
                 children: [
@@ -352,7 +352,7 @@ class WorkerReportView extends GetView<WorkerReportController> {
                       ],
                     ),
                   ),
-                  const Divider(height: 0.5, color: AppColors.textSecondary),
+                  Divider(height: 0.5, color: AppColors.textSecondary),
                 ],
               );
             }),

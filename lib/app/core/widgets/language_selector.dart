@@ -9,7 +9,7 @@ import '../constants/app_strings.dart';
 import 'responsive_layout.dart';
 
 class LanguageSelector extends StatelessWidget {
-  const LanguageSelector({super.key, this.isHomeView = false});
+  LanguageSelector({super.key, this.isHomeView = false});
   final bool isHomeView;
 
   @override
@@ -25,13 +25,13 @@ class LanguageSelector extends StatelessWidget {
       decoration: BoxDecoration(
         border: isHomeView ? null : Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(isHomeView ? 25.r : 12.r),
-        color: isHomeView ? const Color(0xFFF0F0F0) : Colors.transparent,
+        color: isHomeView ? Color(0xFFF0F0F0) : Colors.transparent,
         boxShadow: isHomeView
             ? [
           BoxShadow(
             color: Colors.black.withAlpha(13), // ~0.05 opacity
             blurRadius: 10,
-            offset: const Offset(0, 4),
+            offset: Offset(0, 4),
           )
         ]
             : null,
@@ -59,7 +59,7 @@ class LanguageSelector extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                 isHomeView
-                    ? const SizedBox()
+                    ? SizedBox()
                     : Text(
                   AppStrings.selectLanguage.tr,
                   style: TextStyle(
@@ -69,8 +69,8 @@ class LanguageSelector extends StatelessWidget {
                 ),
                 Text(
                   Get.locale?.languageCode == 'zh'
-                      ? AppStrings.chinese
-                      : AppStrings.english,
+                      ? AppStrings.chinese.tr
+                      : AppStrings.english.tr,
                   style: TextStyle(
                     fontSize: AppResponsive.font(isHomeView ? 12 : 16),
                     fontWeight: FontWeight.w600,
@@ -82,7 +82,7 @@ class LanguageSelector extends StatelessWidget {
                 ],
               ),
             ),
-            if (!iconOnly) const SizedBox(width: 2),
+            if (!iconOnly) SizedBox(width: 2),
             if (!iconOnly) Icon(
               Icons.keyboard_arrow_down,
               color: AppColors.textSecondary,
@@ -102,7 +102,7 @@ class LanguageSelector extends StatelessWidget {
       Align(
         alignment: Alignment.bottomCenter,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppResponsive.formMaxWidth),
+          constraints: BoxConstraints(maxWidth: AppResponsive.formMaxWidth),
           child: Container(
         color: Colors.white,
         child: SafeArea(
@@ -113,18 +113,18 @@ class LanguageSelector extends StatelessWidget {
               children: [
                 ListTile(
                   leading: SvgPicture.asset(AppIcons.flagEn, width: 24.sp),
-                  title: Text(AppStrings.english),
+                  title: Text(AppStrings.english.tr),
                   onTap: () {
-                    Get.updateLocale(const Locale('en', 'US'));
+                    Get.updateLocale(Locale('en', 'US'));
                     box.write('lang', 'en');
                     Get.back();
                   },
                 ),
                 ListTile(
                   leading: SvgPicture.asset(AppIcons.flagZh, width: 24.sp),
-                  title: const Text('${AppStrings.chinese} (Simplified)'),
+                  title: Text('${AppStrings.chinese.tr} (${AppStrings.simplified.tr})'),
                   onTap: () {
-                    Get.updateLocale(const Locale('zh', 'CN'));
+                    Get.updateLocale(Locale('zh', 'CN'));
                     box.write('lang', 'zh');
                     Get.back();
                   },

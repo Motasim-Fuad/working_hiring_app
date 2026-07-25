@@ -16,7 +16,7 @@ import 'map_picker_view.dart';
 import '../../../../routes/app_pages.dart';
 
 class SignUpView extends GetView<SignupController> {
-  const SignUpView({super.key});
+  SignUpView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +26,7 @@ class SignUpView extends GetView<SignupController> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
       ),
@@ -96,11 +96,11 @@ class SignUpView extends GetView<SignupController> {
                             controller.validateRequired(value, "Last Name"),
                       );
                     if (constraints.maxWidth < 420) {
-                      return Column(children: [firstName, const SizedBox(height: 16), lastName]);
+                      return Column(children: [firstName, SizedBox(height: 16), lastName]);
                     }
                     return Row(children: [
                       Expanded(child: firstName),
-                      const SizedBox(width: 16),
+                      SizedBox(width: 16),
                       Expanded(child: lastName),
                     ]);
                   },
@@ -115,7 +115,7 @@ class SignUpView extends GetView<SignupController> {
                   validator: controller.validateEmail,
                   onChanged: controller.validateEmailRealTime,
                   suffixIcon: controller.isEmailValid.value
-                    ? const Icon(Icons.check_circle, color: Colors.green)
+                    ? Icon(Icons.check_circle, color: Colors.green)
                     : null,
                 )),
                 SizedBox(height: 16.h),
@@ -136,7 +136,7 @@ class SignUpView extends GetView<SignupController> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             if (controller.passwordStrength.value == 'Strong')
-                              const Icon(Icons.check_circle, color: Colors.green),
+                              Icon(Icons.check_circle, color: Colors.green),
                             IconButton(
                               icon: Icon(
                                 controller.isPasswordHidden.value
@@ -183,19 +183,19 @@ class SignUpView extends GetView<SignupController> {
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12.r),
-                      borderSide: const BorderSide(color: AppColors.border),
+                      borderSide: BorderSide(color: AppColors.border),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12.r),
-                      borderSide: const BorderSide(color: AppColors.border),
+                      borderSide: BorderSide(color: AppColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12.r),
-                      borderSide: const BorderSide(color: AppColors.primary),
+                      borderSide: BorderSide(color: AppColors.primary),
                     ),
                     errorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12.r),
-                      borderSide: const BorderSide(color: Colors.red),
+                      borderSide: BorderSide(color: Colors.red),
                     ),
                   ),
                   initialCountryCode: 'US',
@@ -209,7 +209,7 @@ class SignUpView extends GetView<SignupController> {
                 InkWell(
                   onTap: () async {
                     final LatLng? result = await Get.to(
-                      () => const MapPickerView(),
+                      () => MapPickerView(),
                     );
                     if (result != null) {
                       await controller.updateLocation(
@@ -233,7 +233,7 @@ class SignUpView extends GetView<SignupController> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.search, color: AppColors.textSecondary),
+                          Icon(Icons.search, color: AppColors.textSecondary),
                           SizedBox(width: 12.w),
                           Expanded(
                             child: Text(
@@ -248,7 +248,7 @@ class SignUpView extends GetView<SignupController> {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const Icon(Icons.location_on, color: AppColors.primary),
+                          Icon(Icons.location_on, color: AppColors.primary),
                         ],
                       ),
                     );
@@ -258,7 +258,7 @@ class SignUpView extends GetView<SignupController> {
 
                 // Referral Code (Optional)
                 CustomTextField(
-                  hintText: 'Referral Code (Optional)',
+                  hintText: 'Referral Code (Optional)'.tr,
                   controller: controller.referralCodeController,
                 ),
                 SizedBox(height: 24.h),
@@ -274,21 +274,21 @@ class SignUpView extends GetView<SignupController> {
                         height: 1.5,
                       ),
                       children: [
-                        const TextSpan(
+                        TextSpan(
                           text: 'By signing up, you agree to our ',
                         ),
                         TextSpan(
                           text: 'Terms of Service',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w600,
                           ),
                           recognizer: TapGestureRecognizer()..onTap = () {},
                         ),
-                        const TextSpan(text: ' and '),
+                        TextSpan(text: ' and '),
                         TextSpan(
                           text: 'Privacy Policy',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w600,
                           ),
@@ -315,15 +315,15 @@ class SignUpView extends GetView<SignupController> {
                 // OR Divider
                 Row(
                   children: [
-                    const Expanded(child: Divider()),
+                    Expanded(child: Divider()),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16.w),
                       child: Text(
                         AppStrings.or.tr,
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ),
-                    const Expanded(child: Divider()),
+                    Expanded(child: Divider()),
                   ],
                 ),
                 SizedBox(height: 24.h),

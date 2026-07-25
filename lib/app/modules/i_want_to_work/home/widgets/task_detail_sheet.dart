@@ -8,7 +8,7 @@ class TaskDetailSheet extends StatelessWidget {
   final Map<String, dynamic> job;
   final VoidCallback onPressedBtn;
 
-  const TaskDetailSheet({
+  TaskDetailSheet({
     super.key,
     required this.job,
     required this.onPressedBtn,
@@ -17,7 +17,7 @@ class TaskDetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -28,7 +28,7 @@ class TaskDetailSheet extends StatelessWidget {
         children: [
           // --- Header ---
           Padding(
-            padding: const EdgeInsets.only(
+            padding: EdgeInsets.only(
               top: 24,
               left: 24,
               right: 24,
@@ -37,10 +37,10 @@ class TaskDetailSheet extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const SizedBox(width: 24), // Spacer for perfect centering
+                SizedBox(width: 24), // Spacer for perfect centering
                 Text(
                   AppStrings.viewTask.tr,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
@@ -48,7 +48,7 @@ class TaskDetailSheet extends StatelessWidget {
                 ),
                 GestureDetector(
                   onTap: () => Get.back(),
-                  child: const Icon(
+                  child: Icon(
                     Icons.close,
                     color: AppColors.textPrimary,
                     size: 24,
@@ -58,7 +58,7 @@ class TaskDetailSheet extends StatelessWidget {
             ),
           ),
 
-          const ContextualWarningBanner(
+          ContextualWarningBanner(
             message:
                 "Please review the job details carefully before sending a request.",
             backgroundColor: Color(0xFFE5F0FF), // Light Blue
@@ -70,90 +70,90 @@ class TaskDetailSheet extends StatelessWidget {
           // --- Scrollable Content ---
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: EdgeInsets.symmetric(horizontal: 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
 
                   // Job Title
                   Text(
                     job['title']?.toString() ?? 'Assemble an IKEA Desk',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
 
                   // Category
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.people_outline,
                         color: AppColors.textSecondary,
                         size: 20,
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: 10),
                       Text(
                         job['category']?.toString() ?? 'Home assistance',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           color: AppColors.textPrimary,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 10),
 
                   // Location
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.location_on,
                         color: Color(0xFFFF3366), // Reddish pin from design
                         size: 20,
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: 10),
                       Text(
                         job['location']?.toString() ??
                             'San Francisco CA', // Fixed typo
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           color: AppColors.textPrimary,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 10),
 
                   // Date & Time
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.calendar_month_outlined,
                         color: Color(0xFF6A9B5D), // Green primary
                         size: 18,
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: 8),
                       Text(
                         job['date']?.toString() ?? '12 Jan, 2026',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColors.textPrimary,
                         ),
                       ),
-                      const SizedBox(width: 16),
-                      const Icon(
+                      SizedBox(width: 16),
+                      Icon(
                         Icons.access_time,
                         color: Color(0xFF6A9B5D),
                         size: 18,
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: 8),
                       Text(
                         job['time']?.toString() ?? '10:00 AM',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColors.textPrimary,
                         ),
@@ -161,7 +161,7 @@ class TaskDetailSheet extends StatelessWidget {
                     ],
                   ),
 
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24),
 
                   // Price (Safely casted to string and added $ if missing)
                   Text(
@@ -170,37 +170,37 @@ class TaskDetailSheet extends StatelessWidget {
                               ? job['price'].toString()
                               : "\$${job['price']}")
                         : '\$80-\$100',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24),
 
                   // Details Heading
-                  const Text(
-                    'Details', // Kept matching exact design typo
+                  Text(
+                    'Details'.tr, // Kept matching exact design typo
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12),
 
                   // Details Body
                   Text(
                     job['description']?.toString() ??
                         "I recently purchased an IKEA MICKE desk and need professional assistance with assembly. The desk is brand new and still in its original packaging. All parts, screws, and the instruction manual are included in the box.\n\nThe desk will be placed in my home office, which has enough space to work comfortably. I’m looking for someone with prior experience assembling IKEA furniture to ensure the desk is assembled correctly and securely.\n\nPlease bring your own basic tools, such as a screwdriver or power drill, to complete the assembly. All furniture parts will be ready on-site before you arrive. Free visitor parking and elevator access are available if needed.\n\nPlease bring your own basic tools (screwdriver or power drill). I’m available today after 5:00 PM, but the time is flexible if needed.",
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       color: AppColors.textSecondary,
                       height: 1.5,
                     ),
                   ),
 
-                  const SizedBox(height: 40),
+                  SizedBox(height: 40),
                 ],
               ),
             ),
@@ -208,23 +208,23 @@ class TaskDetailSheet extends StatelessWidget {
 
           // --- Bottom Fixed Button ---
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+            padding: EdgeInsets.fromLTRB(24, 16, 24, 32),
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: onPressedBtn,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(
+                  backgroundColor: Color(
                     0xFF6A9B5D,
                   ), // Match the exact green
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.symmetric(vertical: 16),
                   elevation: 0,
                 ),
-                child: const Text(
-                  "Offer Help",
+                child: Text(
+                  "Offer Help".tr,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,

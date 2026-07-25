@@ -182,7 +182,7 @@ class CustomOfferController extends GetxController {
       _initializeForm();
     } catch (e) {
       debugPrint('Failed to fetch helper details: $e');
-      Get.snackbar('Error', 'Could not load helper information. Please try again.');
+      Get.snackbar('Error'.tr, 'Could not load helper information. Please try again.'.tr);
     }
   }
 
@@ -294,11 +294,11 @@ class CustomOfferController extends GetxController {
       );
       availableSlots.value = all.where((s) => s.isAvailable).toList();
       if (availableSlots.isEmpty) {
-        Get.snackbar('No slots', 'This helper has no available time on the selected date.');
+        Get.snackbar('No slots'.tr, 'This helper has no available time on the selected date.'.tr);
       }
     } catch (e) {
       debugPrint('[CustomOffer] availability load failed: $e');
-      Get.snackbar('Error', 'Could not load available times. Try again.');
+      Get.snackbar('Error'.tr, 'Could not load available times. Try again.'.tr);
     } finally {
       isLoadingSlots.value = false;
     }
@@ -393,7 +393,7 @@ class CustomOfferController extends GetxController {
 
   void _addFile(File f) {
     if (attachments.length >= _maxFiles) {
-      Get.snackbar('Limit reached', 'You can attach up to $_maxFiles files.');
+      Get.snackbar('Limit reached'.tr, 'You can attach up to $_maxFiles files.');
       return;
     }
     int bytes = 0;
@@ -401,7 +401,7 @@ class CustomOfferController extends GetxController {
       bytes = f.lengthSync();
     } catch (_) {}
     if (bytes > _maxFileMb * 1024 * 1024) {
-      Get.snackbar('File too large', 'Each file must be under $_maxFileMb MB.');
+      Get.snackbar('File too large'.tr, 'Each file must be under $_maxFileMb MB.');
       return;
     }
     attachments.add(f);
@@ -419,23 +419,21 @@ class CustomOfferController extends GetxController {
     if (isSending.value) return;
 
     if (taskTitleController.text.isEmpty) {
-      Get.snackbar("Error", "Please fill out the task title", colorText: Colors.red);
+      Get.snackbar("Error".tr, "Please fill out the task title".tr, colorText: Colors.red);
       return;
     }
     if (workerID.isEmpty) {
-      Get.snackbar("Error", "Worker not selected", colorText: Colors.red);
+      Get.snackbar("Error".tr, "Worker not selected".tr, colorText: Colors.red);
       return;
     }
     final category = selectedCategoryModel.value;
     if (category == null) {
-      Get.snackbar("Error", "Please select a category", colorText: Colors.red);
+      Get.snackbar("Error".tr, "Please select a category".tr, colorText: Colors.red);
       return;
     }
 
     if (budget.value < minBudget) {
-      Get.snackbar(
-        "Budget too low",
-        "Minimum budget for ${workingHour.value} hour(s) is \$${minBudget.toStringAsFixed(0)}",
+      Get.snackbar("Budget too low".tr, "Minimum budget for ${workingHour.value} hour(s) is \$${minBudget.toStringAsFixed(0)}",
         colorText: Colors.red,
       );
       return;
@@ -444,8 +442,7 @@ class CustomOfferController extends GetxController {
     if (selectedSlot.value != null) {
       final check = slotCheck.value;
       if (check == null || !check.isAvailable) {
-        Get.snackbar("Slot unavailable",
-            "Please choose a start time and hours the helper is available for.");
+        Get.snackbar("Slot unavailable".tr, "Please choose a start time and hours the helper is available for.".tr);
         return;
       }
     }
@@ -543,7 +540,7 @@ class CustomOfferController extends GetxController {
       Get.snackbar("Error", e.message);
     } catch (e) {
       debugPrint('CustomOfferController.onSendOffer error: $e');
-      Get.snackbar("Error", "Failed to send offer. Please try again.");
+      Get.snackbar("Error".tr, "Failed to send offer. Please try again.".tr);
     } finally {
       isSending.value = false;
     }

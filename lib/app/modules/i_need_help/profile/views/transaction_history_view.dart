@@ -7,7 +7,7 @@ import '../../../../core/constants/app_strings.dart';
 
 
 class TransactionHistoryView extends StatelessWidget {
-  const TransactionHistoryView({super.key});
+  TransactionHistoryView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +19,7 @@ class TransactionHistoryView extends StatelessWidget {
           backgroundColor: Colors.white,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+            icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
             onPressed: () => Get.back(),
           ),
           centerTitle: true,
@@ -34,9 +34,9 @@ class TransactionHistoryView extends StatelessWidget {
             ),
           ),
           bottom: TabBar(
-            labelColor: const Color(0xFF6A9B5D),
+            labelColor: Color(0xFF6A9B5D),
             unselectedLabelColor: AppColors.textSecondary,
-            indicatorColor: const Color(0xFF6A9B5D),
+            indicatorColor: Color(0xFF6A9B5D),
             indicatorWeight: 3,
             labelStyle: TextStyle(
               fontWeight: FontWeight.bold,
@@ -129,7 +129,7 @@ class TransactionHistoryView extends StatelessWidget {
             Container(
               padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 8.w),
               width: double.infinity,
-              color: const Color(
+              color: Color(
                 0xFFF9F9F9,
               ), // Light hint for date header? Or just whitespace
               // Design shows just text "Jan 10, 2026" with underline separator

@@ -20,7 +20,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../auth/sign_up/views/map_picker_view.dart';
 
 class CreateCustomOfferView extends StatelessWidget {
-  const CreateCustomOfferView({super.key});
+  CreateCustomOfferView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -52,14 +52,14 @@ class CreateCustomOfferView extends StatelessWidget {
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        leading: const SizedBox(),
+        leading: SizedBox(),
         title: Text(
-          "Request Form",
+          "Request Form".tr,
           style: TextStyle(color: Colors.black, fontSize: 18.sp, fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.close, color: Colors.black),
+            icon: Icon(Icons.close, color: Colors.black),
             onPressed: () => Get.back(),
           ),
         ],
@@ -78,7 +78,7 @@ class CreateCustomOfferView extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16.r),
                 border: Border.all(color: AppColors.border),
                 boxShadow: [
-                  BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: const Offset(0, 4)),
+                  BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: Offset(0, 4)),
                 ],
               ),
               child: Row(
@@ -87,14 +87,14 @@ class CreateCustomOfferView extends StatelessWidget {
                     radius: 28.r,
                     backgroundColor: Colors.grey.shade200,
                     backgroundImage: controller.workerAvatar.isNotEmpty ? NetworkImage(controller.workerAvatar) : null,
-                    child: controller.workerAvatar.isEmpty ? const Icon(Icons.person, color: Colors.grey) : null,
+                    child: controller.workerAvatar.isEmpty ? Icon(Icons.person, color: Colors.grey) : null,
                   ),
                   SizedBox(width: 16.w),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("Requesting help from", style: TextStyle(fontSize: 12.sp, color: AppColors.textSecondary)),
+                        Text("Requesting help from".tr, style: TextStyle(fontSize: 12.sp, color: AppColors.textSecondary)),
                         SizedBox(height: 4.h),
                         Text(controller.workerName, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                       ],
@@ -159,7 +159,7 @@ class CreateCustomOfferView extends StatelessWidget {
               hint: "Tap to pick location on map",
               readOnly: true,
               onTap: () async {
-                final result = await Get.to(() => const MapPickerView());
+                final result = await Get.to(() => MapPickerView());
                 if (result != null && result is LatLng) {
                   controller.setSelectedLocation(
                     result.latitude,
@@ -168,7 +168,7 @@ class CreateCustomOfferView extends StatelessWidget {
                   );
                 }
               },
-              suffixIcon: const Icon(Icons.location_on, color: Colors.grey),
+              suffixIcon: Icon(Icons.location_on, color: Colors.grey),
             ),
             SizedBox(height: 24.h),
 
@@ -180,14 +180,14 @@ class CreateCustomOfferView extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.grey.shade50,
                 borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: const Color(0xFFE5E5E5)),
+                border: Border.all(color: Color(0xFFE5E5E5)),
               ),
               child: Column(
                 children: [
                   Row(
                     children: [
-                      Text("Your Budget", style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold)),
-                      const Spacer(),
+                      Text("Your Budget".tr, style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold)),
+                      Spacer(),
                       Obx(() => Text(
                         "Min: \$${controller.minBudget.toStringAsFixed(0)}",
                         style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600),
@@ -200,20 +200,20 @@ class CreateCustomOfferView extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(8.r),
-                          border: Border.all(color: const Color(0xFFE5E5E5)),
+                          border: Border.all(color: Color(0xFFE5E5E5)),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(r"$", style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF6CA34D))),
+                            Text(r"$", style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF6CA34D))),
                             SizedBox(width: 4.w),
                             SizedBox(
                               width: 45.w,
                               child: TextField(
                                 controller: controller.budgetController,
-                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                decoration: const InputDecoration(isDense: true, border: InputBorder.none, contentPadding: EdgeInsets.zero),
-                                style: const TextStyle(fontWeight: FontWeight.bold),
+                                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                                decoration: InputDecoration(isDense: true, border: InputBorder.none, contentPadding: EdgeInsets.zero),
+                                style: TextStyle(fontWeight: FontWeight.bold),
                                 textAlign: TextAlign.center,
                               ),
                             ),
@@ -233,10 +233,10 @@ class CreateCustomOfferView extends StatelessWidget {
                     ).toDouble();
                     return SliderTheme(
                     data: SliderThemeData(
-                      activeTrackColor: const Color(0xFF6CA34D),
+                      activeTrackColor: Color(0xFF6CA34D),
                       inactiveTrackColor: Colors.grey.shade300,
                       thumbColor: Colors.white,
-                      overlayColor: const Color(0xFF6CA34D).withOpacity(0.2),
+                      overlayColor: Color(0xFF6CA34D).withOpacity(0.2),
                       trackHeight: 4,
                     ),
                     child: Slider(
@@ -265,7 +265,7 @@ class CreateCustomOfferView extends StatelessWidget {
             child: Obx(() => ElevatedButton(
               onPressed: controller.isSending.value ? null : controller.onSendOffer,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6CA34D),
+                backgroundColor: Color(0xFF6CA34D),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                 elevation: 0,
               ),
@@ -273,9 +273,9 @@ class CreateCustomOfferView extends StatelessWidget {
                   ? SizedBox(
                 height: 22.h,
                 width: 22.h,
-                child: const CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
               )
-                  : Text("Send Request", style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
+                  : Text("Send Request".tr, style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold)),
             )),
           ),
         ),
@@ -325,8 +325,8 @@ class CreateCustomOfferView extends StatelessWidget {
             child: GestureDetector(
               onTap: () => controller.removeAttachment(file),
               child: Container(
-                padding: const EdgeInsets.all(2),
-                decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                padding: EdgeInsets.all(2),
+                decoration: BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
                 child: Icon(Icons.close, color: Colors.white, size: 14.sp),
               ),
             ),
@@ -343,11 +343,11 @@ class CreateCustomOfferView extends StatelessWidget {
         width: 80.w,
         height: 80.h,
         decoration: BoxDecoration(
-          color: const Color(0xFF6CA34D).withOpacity(0.05),
+          color: Color(0xFF6CA34D).withOpacity(0.05),
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: const Color(0xFF6CA34D).withOpacity(0.3)),
+          border: Border.all(color: Color(0xFF6CA34D).withOpacity(0.3)),
         ),
-        child: Icon(Icons.add, color: const Color(0xFF6CA34D), size: 28.sp),
+        child: Icon(Icons.add, color: Color(0xFF6CA34D), size: 28.sp),
       ),
     );
   }
@@ -366,16 +366,16 @@ class CreateCustomOfferView extends StatelessWidget {
               Container(width: 40.w, height: 4.h, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2.r))),
               SizedBox(height: 8.h),
               ListTile(
-                leading: const Icon(Icons.camera_alt_outlined, color: Color(0xFF6CA34D)),
-                title: const Text("Take a photo"),
+                leading: Icon(Icons.camera_alt_outlined, color: Color(0xFF6CA34D)),
+                title: Text("Take a photo".tr),
                 onTap: () {
                   Get.back();
                   controller.pickImageFromCamera();
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.image_outlined, color: Color(0xFF6CA34D)),
-                title: const Text("Choose from gallery"),
+                leading: Icon(Icons.image_outlined, color: Color(0xFF6CA34D)),
+                title: Text("Choose from gallery".tr),
                 onTap: () {
                   Get.back();
                   controller.pickImageFromGallery();
@@ -383,7 +383,7 @@ class CreateCustomOfferView extends StatelessWidget {
               ),
               ListTile(
                 leading: Icon(Icons.picture_as_pdf, color: Colors.red.shade400),
-                title: const Text("Attach a PDF"),
+                title: Text("Attach a PDF".tr),
                 onTap: () {
                   Get.back();
                   controller.pickPdf();
@@ -419,7 +419,7 @@ class CreateCustomOfferView extends StatelessWidget {
                   Container(width: 40.w, height: 4.h, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2.r))),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                    child: Text("Select Category", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
+                    child: Text("Select Category".tr, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
                   ),
                   Flexible(
                     child: ListView.builder(
@@ -430,7 +430,7 @@ class CreateCustomOfferView extends StatelessWidget {
                         final isSelected = cat.id == selected?.id;
                         return ListTile(
                           title: Text(cat.title ?? 'Category ${cat.id}'),
-                          trailing: isSelected ? const Icon(Icons.check, color: Color(0xFF6CA34D)) : null,
+                          trailing: isSelected ? Icon(Icons.check, color: Color(0xFF6CA34D)) : null,
                           onTap: () {
                             controller.selectedCategoryModel.value = cat;
                             Get.back();
@@ -447,16 +447,16 @@ class CreateCustomOfferView extends StatelessWidget {
         },
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-          decoration: BoxDecoration(color: Colors.white, border: Border.all(color: const Color(0xFFE5E5E5)), borderRadius: BorderRadius.circular(12.r)),
+          decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Color(0xFFE5E5E5)), borderRadius: BorderRadius.circular(12.r)),
           child: Row(
             children: [
               Expanded(
                 child: Text(
                   selected?.title ?? (cats.isEmpty ? 'Loading...' : 'Select category'),
-                  style: TextStyle(fontSize: 16.sp, color: selected == null ? const Color(0xFF9E9E9E) : AppColors.textPrimary),
+                  style: TextStyle(fontSize: 16.sp, color: selected == null ? Color(0xFF9E9E9E) : AppColors.textPrimary),
                 ),
               ),
-              const Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
+              Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
             ],
           ),
         ),
@@ -465,7 +465,7 @@ class CreateCustomOfferView extends StatelessWidget {
   }
 
   Widget _buildLabel(String text) {
-    return Text(text, style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500, color: const Color(0xFF535763)));
+    return Text(text, style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500, color: Color(0xFF535763)));
   }
 
   Widget _buildTextField({
@@ -486,10 +486,10 @@ class CreateCustomOfferView extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hint,
         suffixIcon: suffixIcon,
-        hintStyle: TextStyle(color: const Color(0xFF9E9E9E), fontSize: 16.sp, fontWeight: FontWeight.w400),
+        hintStyle: TextStyle(color: Color(0xFF9E9E9E), fontSize: 16.sp, fontWeight: FontWeight.w400),
         contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFFE5E5E5))),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFF6CA34D))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Color(0xFFE5E5E5))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Color(0xFF6CA34D))),
       ),
     );
   }
@@ -506,12 +506,12 @@ class CreateCustomOfferView extends StatelessWidget {
       borderRadius: BorderRadius.circular(12.r),
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-        decoration: BoxDecoration(color: Colors.white, border: Border.all(color: const Color(0xFFE5E5E5)), borderRadius: BorderRadius.circular(12.r)),
+        decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Color(0xFFE5E5E5)), borderRadius: BorderRadius.circular(12.r)),
         child: Row(
           children: [
             if (leadingIcon != null) ...[leadingIcon, SizedBox(width: 8.w)],
             Expanded(
-              child: Text(value ?? hint, style: TextStyle(fontSize: 16.sp, color: value == null ? const Color(0xFF9E9E9E) : AppColors.textPrimary)),
+              child: Text(value ?? hint, style: TextStyle(fontSize: 16.sp, color: value == null ? Color(0xFF9E9E9E) : AppColors.textPrimary)),
             ),
             trailingIcon,
           ],
@@ -529,8 +529,8 @@ class CreateCustomOfferView extends StatelessWidget {
       return _buildDropdownLikeField(
         hint: "Select date",
         value: displayValue,
-        leadingIcon: SvgPicture.asset(AppImages.calendar, width: 20.sp, colorFilter: const ColorFilter.mode(Color(0xFF676767), BlendMode.srcIn)),
-        trailingIcon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
+        leadingIcon: SvgPicture.asset(AppImages.calendar, width: 20.sp, colorFilter: ColorFilter.mode(Color(0xFF676767), BlendMode.srcIn)),
+        trailingIcon: Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
         onTap: () async {
           final date = await showDatePicker(context: context, initialDate: DateTime.now(), firstDate: DateTime.now(), lastDate: DateTime(2030));
           if (date != null) controller.onDateSelected(date);
@@ -549,8 +549,8 @@ class CreateCustomOfferView extends StatelessWidget {
           _buildDropdownLikeField(
             hint: "Select hours",
             value: "$h hour${h == 1 ? '' : 's'}",
-            leadingIcon: Icon(Icons.timelapse, size: 20.sp, color: const Color(0xFF676767)),
-            trailingIcon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
+            leadingIcon: Icon(Icons.timelapse, size: 20.sp, color: Color(0xFF676767)),
+            trailingIcon: Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
             onTap: () => _showHoursPicker(controller),
           ),
           SizedBox(height: 6.h),
@@ -571,28 +571,28 @@ class CreateCustomOfferView extends StatelessWidget {
         return Padding(
           padding: EdgeInsets.only(top: 8.h),
           child: Row(children: [
-            SizedBox(width: 14.sp, height: 14.sp, child: const CircularProgressIndicator(strokeWidth: 2)),
+            SizedBox(width: 14.sp, height: 14.sp, child: CircularProgressIndicator(strokeWidth: 2)),
             SizedBox(width: 8.w),
-            Text("Checking availability…", style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600)),
+            Text("Checking availability…".tr, style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600)),
           ]),
         );
       }
       final check = controller.slotCheck.value;
-      if (check == null) return const SizedBox.shrink();
+      if (check == null) return SizedBox.shrink();
 
       if (check.isAvailable) {
         return Container(
           margin: EdgeInsets.only(top: 8.h),
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-          decoration: BoxDecoration(color: const Color(0xFFE8F5E9), borderRadius: BorderRadius.circular(10.r)),
+          decoration: BoxDecoration(color: Color(0xFFE8F5E9), borderRadius: BorderRadius.circular(10.r)),
           child: Row(children: [
-            Icon(Icons.check_circle, color: const Color(0xFF2E7D32), size: 18.sp),
+            Icon(Icons.check_circle, color: Color(0xFF2E7D32), size: 18.sp),
             SizedBox(width: 8.w),
             Expanded(child: Text(
                 check.slot != null && check.slot!.isNotEmpty
                     ? "Available: ${check.slot}"
                     : (check.message.isNotEmpty ? check.message : "Slot available"),
-                style: TextStyle(fontSize: 13.sp, color: const Color(0xFF2E7D32), fontWeight: FontWeight.w600))),
+                style: TextStyle(fontSize: 13.sp, color: Color(0xFF2E7D32), fontWeight: FontWeight.w600))),
           ]),
         );
       }
@@ -611,15 +611,15 @@ class CreateCustomOfferView extends StatelessWidget {
           ]),
           if (check.alternatives.isNotEmpty) ...[
             SizedBox(height: 8.h),
-            Text("Available start times:", style: TextStyle(fontSize: 11.sp, color: Colors.grey.shade700)),
+            Text("Available start times:".tr, style: TextStyle(fontSize: 11.sp, color: Colors.grey.shade700)),
             SizedBox(height: 6.h),
             Wrap(spacing: 8.w, runSpacing: 8.h, children: check.alternatives.map((s) =>
                 GestureDetector(
                   onTap: () => controller.selectSlot(s),
                   child: Container(
                     padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8.r), border: Border.all(color: const Color(0xFF6CA34D))),
-                    child: Text(s.slot, style: TextStyle(fontSize: 11.sp, color: const Color(0xFF6CA34D))),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8.r), border: Border.all(color: Color(0xFF6CA34D))),
+                    child: Text(s.slot, style: TextStyle(fontSize: 11.sp, color: Color(0xFF6CA34D))),
                   ),
                 )).toList()),
           ],
@@ -643,7 +643,7 @@ class CreateCustomOfferView extends StatelessWidget {
             Container(width: 40.w, height: 4.h, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2.r))),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-              child: Text("How many hours?", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
+              child: Text("How many hours?".tr, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
             ),
             Flexible(
               child: Obx(() => ListView(
@@ -655,7 +655,7 @@ class CreateCustomOfferView extends StatelessWidget {
                     subtitle: controller.hourlyRate > 0
                         ? Text("\$${(controller.hourlyRate * h).toStringAsFixed(0)}")
                         : null,
-                    trailing: isSelected ? const Icon(Icons.check, color: Color(0xFF6CA34D)) : null,
+                    trailing: isSelected ? Icon(Icons.check, color: Color(0xFF6CA34D)) : null,
                     onTap: () {
                       controller.selectHours(h);
                       Get.back();
@@ -678,17 +678,17 @@ class CreateCustomOfferView extends StatelessWidget {
       return _buildDropdownLikeField(
         hint: noDate ? "Select a date first" : "Select an available time",
         value: slot?.slot,
-        leadingIcon: Icon(Icons.access_time, size: 20.sp, color: const Color(0xFF676767)),
+        leadingIcon: Icon(Icons.access_time, size: 20.sp, color: Color(0xFF676767)),
         trailingIcon: controller.isLoadingSlots.value
             ? SizedBox(
           width: 16.sp,
           height: 16.sp,
-          child: const CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF6CA34D)),
+          child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF6CA34D)),
         )
-            : const Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
+            : Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
         onTap: () {
           if (noDate) {
-            Get.snackbar("Select date", "Please choose a date first.");
+            Get.snackbar("Select date".tr, "Please choose a date first.".tr);
             return;
           }
           if (controller.isLoadingSlots.value) return;
@@ -713,14 +713,14 @@ class CreateCustomOfferView extends StatelessWidget {
             Container(width: 40.w, height: 4.h, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2.r))),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-              child: Text("Available time slots", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
+              child: Text("Available time slots".tr, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
             ),
             Flexible(
               child: Obx(() {
                 if (controller.isLoadingSlots.value) {
                   return Padding(
                     padding: EdgeInsets.all(24.h),
-                    child: const Center(child: CircularProgressIndicator(color: Color(0xFF6CA34D))),
+                    child: Center(child: CircularProgressIndicator(color: Color(0xFF6CA34D))),
                   );
                 }
                 final slots = controller.availableSlots;
@@ -732,7 +732,7 @@ class CreateCustomOfferView extends StatelessWidget {
 
                       padding: EdgeInsets.all(24.h),
                       child: Text(
-                        "No available slots for this date.",
+                        "No available slots for this date.".tr,
                         style: TextStyle(fontSize: 14.sp, color: Colors.grey.shade600),
                       ),
                     ),
@@ -746,7 +746,7 @@ class CreateCustomOfferView extends StatelessWidget {
                     final isSelected = controller.selectedSlot.value?.slot == s.slot;
                     return ListTile(
                       title: Text(s.slot),
-                      trailing: isSelected ? const Icon(Icons.check, color: Color(0xFF6CA34D)) : null,
+                      trailing: isSelected ? Icon(Icons.check, color: Color(0xFF6CA34D)) : null,
                       onTap: () {
                         controller.selectSlot(s);
                         Get.back();

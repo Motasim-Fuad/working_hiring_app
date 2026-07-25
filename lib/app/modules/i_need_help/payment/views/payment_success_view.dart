@@ -8,7 +8,7 @@ import '../../../../core/widgets/custom_button.dart';
 import '../../../../routes/app_pages.dart';
 class PaymentSuccessView extends StatelessWidget {
   final bool cameFromChat;
-  const PaymentSuccessView({super.key, this.cameFromChat = false});
+  PaymentSuccessView({super.key, this.cameFromChat = false});
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +33,7 @@ class PaymentSuccessView extends StatelessWidget {
             Container(
               width: 120.w,
               height: 120.h,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: Color(0xFF64D864), // Bright Green
                 shape: BoxShape.circle,
               ),

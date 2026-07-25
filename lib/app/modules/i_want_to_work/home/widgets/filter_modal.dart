@@ -6,13 +6,13 @@ import '../../../../core/widgets/custom_button.dart';
 import '../controllers/worker_home_controller.dart';
 
 class FilterModal extends StatelessWidget {
-  const FilterModal({super.key});
+  FilterModal({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: const BoxDecoration(
+      padding: EdgeInsets.all(24),
+      decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -22,11 +22,11 @@ class FilterModal extends StatelessWidget {
         children: [
           Text(
             AppStrings.category.tr,
-            style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+            style: TextStyle(fontSize: 14, color: AppColors.textPrimary),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             decoration: BoxDecoration(
               border: Border.all(color: AppColors.border),
               borderRadius: BorderRadius.circular(12),
@@ -35,7 +35,7 @@ class FilterModal extends StatelessWidget {
               child: DropdownButton<String>(
                 value: 'Furniture assembly', // Mock value
                 isExpanded: true,
-                icon: const Icon(Icons.keyboard_arrow_down),
+                icon: Icon(Icons.keyboard_arrow_down),
                 items: ['Furniture assembly', 'Home assistance'].map((
                   String value,
                 ) {
@@ -43,12 +43,12 @@ class FilterModal extends StatelessWidget {
                     value: value,
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.home_work_outlined,
                           size: 20,
                           color: Colors.pinkAccent,
                         ), // Placeholder icon
-                        const SizedBox(width: 8),
+                        SizedBox(width: 8),
                         Text(value),
                       ],
                     ),
@@ -58,14 +58,14 @@ class FilterModal extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
-          const Text(
-            "Sort by Budget",
+          SizedBox(height: 16),
+          Text(
+            "Sort by Budget".tr,
             style: TextStyle(fontSize: 14, color: AppColors.textPrimary),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             decoration: BoxDecoration(
               border: Border.all(color: AppColors.border),
               borderRadius: BorderRadius.circular(12),
@@ -75,7 +75,7 @@ class FilterModal extends StatelessWidget {
                 () => DropdownButton<String>(
                   value: Get.find<WorkerHomeController>().filterBudget.value,
                   isExpanded: true,
-                  icon: const Icon(Icons.keyboard_arrow_down),
+                  icon: Icon(Icons.keyboard_arrow_down),
                   items: ['Highest to Lowest', 'Lowest to Highest'].map((
                     String value,
                   ) {
@@ -92,14 +92,14 @@ class FilterModal extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
-          const Text(
-            "Sort by Date",
+          SizedBox(height: 16),
+          Text(
+            "Sort by Date".tr,
             style: TextStyle(fontSize: 14, color: AppColors.textPrimary),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             decoration: BoxDecoration(
               border: Border.all(color: AppColors.border),
               borderRadius: BorderRadius.circular(12),
@@ -109,7 +109,7 @@ class FilterModal extends StatelessWidget {
                 () => DropdownButton<String>(
                   value: Get.find<WorkerHomeController>().filterDate.value,
                   isExpanded: true,
-                  icon: const Icon(Icons.keyboard_arrow_down),
+                  icon: Icon(Icons.keyboard_arrow_down),
                   items: ['Newest to Oldest', 'Oldest to Newest'].map((
                     String value,
                   ) {
@@ -126,7 +126,7 @@ class FilterModal extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 32),
+          SizedBox(height: 32),
           Row(
             children: [
               Expanded(
@@ -139,18 +139,18 @@ class FilterModal extends StatelessWidget {
                   textColor: AppColors.primary,
                 ),
               ),
-              const SizedBox(width: 16),
+              SizedBox(width: 16),
               Expanded(
                 child: CustomButton(
                   text: AppStrings.apply.tr,
                   onPressed: () =>
                       Get.find<WorkerHomeController>().applyFilter(),
-                  backgroundColor: const Color(0xFF7CB342),
+                  backgroundColor: Color(0xFF7CB342),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: 20),
         ],
       ),
     );

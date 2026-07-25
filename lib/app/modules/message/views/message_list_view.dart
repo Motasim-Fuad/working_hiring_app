@@ -10,7 +10,7 @@ import 'chat_view.dart';
 import '../../../core/widgets/responsive_layout.dart';
 
 class MessageListView extends GetView<MessageController> {
-  const MessageListView({super.key});
+  MessageListView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +33,7 @@ class MessageListView extends GetView<MessageController> {
         centerTitle: true,
         automaticallyImplyLeading: false,
         title: Text(
-          "Message",
+          "Message".tr,
           style: TextStyle(
             color: Colors.black,
             fontSize: 18.sp,
@@ -55,13 +55,13 @@ class MessageListView extends GetView<MessageController> {
           }
           if (controller.chats.isEmpty) {
             return  ListView(
-              children: [Center(child: Text("No conversations yet."))],
+              children: [Center(child: Text("No conversations yet.".tr))],
             );
           }
           return ListView.separated(
             padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8.h),
             itemCount: controller.chats.length,
-            separatorBuilder: (c, i) => const Divider(
+            separatorBuilder: (c, i) => Divider(
               height: 1,
               color: Color(0xFFF0F0F0),
             ),
@@ -82,7 +82,7 @@ class MessageListView extends GetView<MessageController> {
                           ? NetworkImage(chat.avatar)
                           : null,
                       child: chat.avatar.isEmpty
-                          ? const Icon(Icons.person, color: Colors.grey)
+                          ? Icon(Icons.person, color: Colors.grey)
                           : null,
                     ),
                     if (chat.avatar.isNotEmpty)
@@ -93,7 +93,7 @@ class MessageListView extends GetView<MessageController> {
                           width: AppResponsive.icon(16),
                           height: AppResponsive.icon(16),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF007AFF),
+                            color: Color(0xFF007AFF),
                             shape: BoxShape.circle,
                             border: Border.all(color: Colors.white, width: 2),
                           ),
@@ -123,7 +123,7 @@ class MessageListView extends GetView<MessageController> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     Flexible(
                       child: Text(
                         chat.timeAgo,

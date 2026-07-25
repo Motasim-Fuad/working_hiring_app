@@ -55,7 +55,7 @@ class SupportTicketDetailController extends GetxController {
   Future<void> sendReply() async {
     final message = replyController.text.trim();
     if (message.isEmpty) {
-      Get.snackbar('Error', 'Please enter a message.', snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Error'.tr, 'Please enter a message.'.tr, snackPosition: SnackPosition.BOTTOM);
       return;
     }
     isReplying.value = true;
@@ -90,12 +90,12 @@ class SupportTicketDetailController extends GetxController {
       replyController.clear();
       replyAttachmentPath.value = '';
       replyAttachmentName.value = '';
-      Get.snackbar('Success', 'Reply sent.', snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Success'.tr, 'Reply sent.'.tr, snackPosition: SnackPosition.BOTTOM);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message, snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
       debugPrint('sendReply error: $e');
-      Get.snackbar('Error', 'Failed to send reply.', snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Error'.tr, 'Failed to send reply.'.tr, snackPosition: SnackPosition.BOTTOM);
     } finally {
       isReplying.value = false;
     }
@@ -124,13 +124,13 @@ class SupportTicketDetailController extends GetxController {
         );
         ticket.value = updated;
       }
-      Get.snackbar('Success', 'Ticket closed.', snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Success'.tr, 'Ticket closed.'.tr, snackPosition: SnackPosition.BOTTOM);
       Get.back(result: true);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message, snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
       debugPrint('closeTicket error: $e');
-      Get.snackbar('Error', 'Failed to close ticket.', snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Error'.tr, 'Failed to close ticket.'.tr, snackPosition: SnackPosition.BOTTOM);
     }
   }
 
@@ -164,8 +164,8 @@ class SupportTicketDetailController extends GetxController {
   void showReplyAttachmentOptions() {
     Get.bottomSheet(
       Container(
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        decoration: const BoxDecoration(
+        padding: EdgeInsets.symmetric(vertical: 20),
+        decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(20),
@@ -176,21 +176,21 @@ class SupportTicketDetailController extends GetxController {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.camera_alt, color: Colors.black87),
-              title: const Text('Camera'),
+              leading: Icon(Icons.camera_alt, color: Colors.black87),
+              title: Text('Camera'.tr),
               onTap: () => pickReplyImage(ImageSource.camera),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library, color: Colors.black87),
-              title: const Text('Gallery'),
+              leading: Icon(Icons.photo_library, color: Colors.black87),
+              title: Text('Gallery'.tr),
               onTap: () => pickReplyImage(ImageSource.gallery),
             ),
             ListTile(
-              leading: const Icon(Icons.insert_drive_file, color: Colors.black87),
-              title: const Text('Document'),
+              leading: Icon(Icons.insert_drive_file, color: Colors.black87),
+              title: Text('Document'.tr),
               onTap: () => pickReplyDocument(),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
           ],
         ),
       ),

@@ -14,7 +14,7 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
   final String profileType; // 'CUSTOMER' or 'PROVIDER'
   final String? orderTitle; // optional order title to display
 
-  const SupportTicketFeedbackView({
+  SupportTicketFeedbackView({
     super.key,
     required this.ticketId,
     required this.profileType,
@@ -46,7 +46,7 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
           onPressed: () => Get.back(),
         ),
         title: Text(
-          'Support Ticket Feedback',
+          'Support Ticket Feedback'.tr,
           style: TextStyle(
             color: Colors.black,
             fontSize: 20.sp,
@@ -60,22 +60,22 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
               return TextButton(
                 onPressed: controller.closeTicket,
                 child: Text(
-                  'Close',
+                  'Close'.tr,
                   style: TextStyle(color: Colors.red, fontSize: 16.sp),
                 ),
               );
             }
-            return const SizedBox.shrink();
+            return SizedBox.shrink();
           }),
         ],
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child: CircularProgressIndicator());
         }
         final ticket = controller.ticket.value;
         if (ticket == null) {
-          return const Center(child: Text('Ticket not found.'));
+          return Center(child: Text('Ticket not found.'.tr));
         }
         return Column(
           children: [
@@ -88,19 +88,19 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
                     padding: EdgeInsets.symmetric(vertical: 24.h),
                     child: Row(
                       children: [
-                        Expanded(child: Divider(color: const Color(0xFFE5E5E5), thickness: 1)),
+                        Expanded(child: Divider(color: Color(0xFFE5E5E5), thickness: 1)),
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 12.w),
                           child: Text(
-                            'Support Responses',
+                            'Support Responses'.tr,
                             style: TextStyle(
-                              color: const Color(0xFF9E9E9E),
+                              color: Color(0xFF9E9E9E),
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
-                        Expanded(child: Divider(color: const Color(0xFFE5E5E5), thickness: 1)),
+                        Expanded(child: Divider(color: Color(0xFFE5E5E5), thickness: 1)),
                       ],
                     ),
                   ),
@@ -130,8 +130,8 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FBF9),
-        border: Border.all(color: const Color(0xFFE5E5E5)),
+        color: Color(0xFFF9FBF9),
+        border: Border.all(color: Color(0xFFE5E5E5)),
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: Column(
@@ -158,7 +158,7 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
                     ),
                     Text(
                       _formatDate(ticket.createdAt),
-                      style: TextStyle(color: const Color(0xFF9E9E9E), fontSize: 12.sp),
+                      style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12.sp),
                     ),
                   ],
                 ),
@@ -166,13 +166,13 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                 decoration: BoxDecoration(
-                  color: isOpen ? const Color(0xFFFFF4E5) : const Color(0xFFE8F5E9),
+                  color: isOpen ? Color(0xFFFFF4E5) : Color(0xFFE8F5E9),
                   borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: Text(
                   ticket.status,
                   style: TextStyle(
-                    color: isOpen ? const Color(0xFFFF9500) : const Color(0xFF4CAF50),
+                    color: isOpen ? Color(0xFFFF9500) : Color(0xFF4CAF50),
                     fontSize: 12.sp,
                     fontWeight: FontWeight.bold,
                   ),
@@ -189,7 +189,7 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
           // Display order title if provided, else fallback to ID
           Text(
             orderTitle ?? 'Order #${ticket.order ?? ''}',
-            style: TextStyle(color: const Color(0xFF6CA34D), fontSize: 13.sp, fontWeight: FontWeight.w600),
+            style: TextStyle(color: Color(0xFF6CA34D), fontSize: 13.sp, fontWeight: FontWeight.w600),
           ),
           SizedBox(height: 12.h),
           Text(
@@ -202,7 +202,7 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
               width: double.infinity, // prevents overflow
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
               decoration: BoxDecoration(
-                border: Border.all(color: const Color(0xFFE5E5E5)),
+                border: Border.all(color: Color(0xFFE5E5E5)),
                 borderRadius: BorderRadius.circular(8.r),
                 color: Colors.white,
               ),
@@ -218,7 +218,7 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Icon(Icons.remove_red_eye_outlined, color: const Color(0xFF6CA34D), size: 20.sp),
+                  Icon(Icons.remove_red_eye_outlined, color: Color(0xFF6CA34D), size: 20.sp),
                 ],
               ),
             ),
@@ -239,7 +239,7 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
       constraints: BoxConstraints(maxWidth: Get.width * 0.75),
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F7F7),
+        color: Color(0xFFF7F7F7),
         borderRadius: BorderRadius.circular(16.r),
       ),
       child: Column(
@@ -264,7 +264,7 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
               SizedBox(width: 8.w),
               Text(
                 time,
-                style: TextStyle(color: const Color(0xFF9E9E9E), fontSize: 12.sp),
+                style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12.sp),
               ),
             ],
           ),
@@ -280,14 +280,14 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
               width: double.infinity, // prevents overflow
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
               decoration: BoxDecoration(
-                border: Border.all(color: const Color(0xFFE5E5E5)),
+                border: Border.all(color: Color(0xFFE5E5E5)),
                 borderRadius: BorderRadius.circular(8.r),
               ),
               child: Row(
                 children: [
                   Icon(Icons.picture_as_pdf, color: Colors.black54, size: 20.sp),
-                  const Spacer(),
-                  Icon(Icons.download, color: const Color(0xFF6CA34D), size: 20.sp),
+                  Spacer(),
+                  Icon(Icons.download, color: Color(0xFF6CA34D), size: 20.sp),
                 ],
               ),
             ),
@@ -314,7 +314,7 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
   Widget _buildBottomInputArea(SupportTicketDetailController controller) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h).copyWith(bottom: 24.h),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: Colors.white,
         border: Border(top: BorderSide(color: Color(0xFFF0F0F0))),
       ),
@@ -350,7 +350,7 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
           Row(
             children: [
               IconButton(
-                icon: Icon(Icons.add, color: const Color(0xFF6CA34D), size: 28.sp),
+                icon: Icon(Icons.add, color: Color(0xFF6CA34D), size: 28.sp),
                 onPressed: controller.showReplyAttachmentOptions,
               ),
               SizedBox(width: 12.w),
@@ -358,14 +358,14 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
                 child: Container(
                   height: 48.h,
                   decoration: BoxDecoration(
-                    border: Border.all(color: const Color(0xFFE5E5E5)),
+                    border: Border.all(color: Color(0xFFE5E5E5)),
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                   child: TextField(
                     controller: controller.replyController,
                     decoration: InputDecoration(
-                      hintText: 'Write message',
-                      hintStyle: TextStyle(color: const Color(0xFF9E9E9E), fontSize: 14.sp),
+                      hintText: 'Write message'.tr,
+                      hintStyle: TextStyle(color: Color(0xFF9E9E9E), fontSize: 14.sp),
                       border: InputBorder.none,
                       contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
                     ),
@@ -381,7 +381,7 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
                     height: 20.sp,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                      : Icon(Icons.send_outlined, color: const Color(0xFF535763), size: 24.sp),
+                      : Icon(Icons.send_outlined, color: Color(0xFF535763), size: 24.sp),
                   onPressed: controller.isReplying.value ? null : controller.sendReply,
                 );
               }),

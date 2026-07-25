@@ -16,7 +16,7 @@ import 'job_otp_verification_view.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 
 class MyJobView extends GetView<MyJobController> {
-  const MyJobView({super.key});
+  MyJobView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +33,7 @@ class MyJobView extends GetView<MyJobController> {
             indicatorColor: AppColors.primary,
             indicatorWeight: 3,
             dividerHeight: 0,
-            labelStyle: const TextStyle(fontWeight: FontWeight.bold),
+            labelStyle: TextStyle(fontWeight: FontWeight.bold),
             tabs: [
               Tab(text: AppStrings.allJob.tr),
               Tab(text: AppStrings.accepted.tr),
@@ -61,7 +61,7 @@ class MyJobView extends GetView<MyJobController> {
       if (jobs.isEmpty) {
         return RefreshIndicator(
           onRefresh: () => controller.loadJobs(),
-          color: const Color(0xFF6CA34D),
+          color: Color(0xFF6CA34D),
           child: ListView(
             children: [
               SizedBox(
@@ -73,7 +73,7 @@ class MyJobView extends GetView<MyJobController> {
                       Icon(
                         Icons.volunteer_activism_outlined,
                         size: AppResponsive.icon(64),
-                        color: const Color(0xFF6CA34D).withValues(alpha: 0.5),
+                        color: Color(0xFF6CA34D).withValues(alpha: 0.5),
                       ),
                       SizedBox(height: 16.h),
                       Text(
@@ -101,7 +101,7 @@ class MyJobView extends GetView<MyJobController> {
 
       return RefreshIndicator(
         onRefresh: () => controller.loadJobs(),
-        color: const Color(0xFF6CA34D),
+        color: Color(0xFF6CA34D),
         child: ListView.builder(
           padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
           itemCount: jobs.length,
@@ -187,7 +187,7 @@ class MyJobView extends GetView<MyJobController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Cancellation requested',
+          Text('Cancellation requested'.tr,
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp)),
           if ((request.message ?? '').isNotEmpty) ...[
             SizedBox(height: 6.h),
@@ -202,8 +202,8 @@ class MyJobView extends GetView<MyJobController> {
                   onPressed: () => controller.cancelAcceptJob(
                       job.id, request.id, 'ACCEPT'),
                   style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6CA34D)),
-                  child: const Text('Accept',
+                      backgroundColor: Color(0xFF6CA34D)),
+                  child: Text('Accept'.tr,
                       style: TextStyle(color: Colors.white)),
                 ),
               ),
@@ -212,12 +212,12 @@ class MyJobView extends GetView<MyJobController> {
                 child: OutlinedButton(
                   onPressed: () => controller.cancelAcceptJob(
                       job.id, request.id, 'DECLINED'),
-                  child: const Text('Decline'),
+                  child: Text('Decline'.tr),
                 ),
               ),
             ])
           else
-            const Text('Waiting for customer approval.'),
+            Text('Waiting for customer approval.'.tr),
         ],
       ),
     );
@@ -255,11 +255,11 @@ class MyJobView extends GetView<MyJobController> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Counter Offer',
+                Text('Counter Offer'.tr,
                     style: TextStyle(
                         fontSize: 18.sp, fontWeight: FontWeight.bold)),
                 SizedBox(height: 6.h),
-                Text('Propose a different budget to the client.',
+                Text('Propose a different budget to the client.'.tr,
                     style: TextStyle(
                         color: AppColors.textSecondary, fontSize: 14.sp)),
                 SizedBox(height: 24.h),
@@ -272,7 +272,7 @@ class MyJobView extends GetView<MyJobController> {
                   decoration: InputDecoration(
                     prefixText: r'$ ',
                     filled: true,
-                    fillColor: const Color(0xFFF5F5F5),
+                    fillColor: Color(0xFFF5F5F5),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12.r),
                         borderSide: BorderSide.none),
@@ -287,7 +287,7 @@ class MyJobView extends GetView<MyJobController> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Platform Fee (20%):',
+                          Text('Platform Fee (20%):'.tr,
                               style: TextStyle(
                                   color: AppColors.textSecondary,
                                   fontSize: 13.sp)),
@@ -302,7 +302,7 @@ class MyJobView extends GetView<MyJobController> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Net Amount:',
+                          Text('Net Amount:'.tr,
                               style: TextStyle(
                                   color: AppColors.textPrimary,
                                   fontSize: 14.sp,
@@ -318,7 +318,7 @@ class MyJobView extends GetView<MyJobController> {
                   );
                 }),
                 SizedBox(height: 20.h),
-                Text('Message',
+                Text('Message'.tr,
                     style: TextStyle(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w600,
@@ -328,9 +328,9 @@ class MyJobView extends GetView<MyJobController> {
                   controller: msgCtrl,
                   maxLines: 4,
                   decoration: InputDecoration(
-                    hintText: 'Explain your counter offer...',
+                    hintText: 'Explain your counter offer...'.tr,
                     filled: true,
-                    fillColor: const Color(0xFFF5F5F5),
+                    fillColor: Color(0xFFF5F5F5),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12.r),
                         borderSide: BorderSide.none),
@@ -344,12 +344,12 @@ class MyJobView extends GetView<MyJobController> {
                       final price = double.tryParse(priceCtrl.text) ?? 0.0;
                       final msg = msgCtrl.text.trim();
                       if (price <= 0) {
-                        Get.snackbar('Error', 'Enter a valid price.',
+                        Get.snackbar('Error'.tr, 'Enter a valid price.'.tr,
                             backgroundColor: Colors.red.shade100);
                         return;
                       }
                       if (msg.isEmpty) {
-                        Get.snackbar('Error', 'Please enter a message.',
+                        Get.snackbar('Error'.tr, 'Please enter a message.'.tr,
                             backgroundColor: Colors.red.shade100);
                         return;
                       }
@@ -362,7 +362,7 @@ class MyJobView extends GetView<MyJobController> {
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.r)),
                     ),
-                    child: Text('Send Counter',
+                    child: Text('Send Counter'.tr,
                         style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -391,13 +391,13 @@ class MyJobView extends GetView<MyJobController> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Decline Request',
+              Text('Decline Request'.tr,
                   style: TextStyle(
                       fontSize: 18.sp,
                       fontWeight: FontWeight.bold,
                       color: Colors.redAccent)),
               SizedBox(height: 8.h),
-              Text('Are you sure you want to decline this job request?',
+              Text('Are you sure you want to decline this job request?'.tr,
                   style: TextStyle(
                       fontSize: 14.sp, color: AppColors.textSecondary)),
               SizedBox(height: 20.h),
@@ -405,7 +405,7 @@ class MyJobView extends GetView<MyJobController> {
                 controller: reasonCtrl,
                 maxLines: 3,
                 decoration: InputDecoration(
-                  hintText: 'Reason (optional)...',
+                  hintText: 'Reason (optional)...'.tr,
                   border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12.r)),
                   enabledBorder: OutlineInputBorder(
@@ -413,7 +413,7 @@ class MyJobView extends GetView<MyJobController> {
                       borderSide: BorderSide(color: Colors.grey.shade300)),
                   focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12.r),
-                      borderSide: const BorderSide(
+                      borderSide: BorderSide(
                           color: Colors.redAccent, width: 1.5)),
                 ),
               ),
@@ -423,7 +423,7 @@ class MyJobView extends GetView<MyJobController> {
                   Expanded(
                     child: TextButton(
                       onPressed: () => Get.back(),
-                      child: const Text('Back',
+                      child: Text('Back'.tr,
                           style:
                           TextStyle(color: AppColors.textSecondary)),
                     ),
@@ -446,7 +446,7 @@ class MyJobView extends GetView<MyJobController> {
                               borderRadius: BorderRadius.circular(12.r)),
                           elevation: 0,
                           padding: EdgeInsets.symmetric(vertical: 12.h)),
-                      child: const Text('Decline',
+                      child: Text('Decline'.tr,
                           style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold)),
@@ -515,20 +515,20 @@ class MyJobView extends GetView<MyJobController> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Propose New Time',
+                    Text('Propose New Time'.tr,
                         style: TextStyle(
                             fontSize: 20.sp,
                             fontWeight: FontWeight.bold,
                             color: Colors.black)),
                     SizedBox(height: 8.h),
                     Text(
-                        'Select one of your available slots. The client will Accept or Decline.',
+                        'Select one of your available slots. The client will Accept or Decline.'.tr,
                         style:
                         TextStyle(fontSize: 14.sp, color: Colors.grey)),
                     SizedBox(height: 24.h),
 
                     // Date picker
-                    Text('Select Date',
+                    Text('Select Date'.tr,
                         style: TextStyle(
                             fontSize: 14.sp, fontWeight: FontWeight.w600)),
                     SizedBox(height: 8.h),
@@ -539,10 +539,10 @@ class MyJobView extends GetView<MyJobController> {
                           initialDate: selectedDate ?? DateTime.now(),
                           firstDate: DateTime.now(),
                           lastDate:
-                          DateTime.now().add(const Duration(days: 365)),
+                          DateTime.now().add(Duration(days: 365)),
                           builder: (c, child) => Theme(
                             data: Theme.of(c).copyWith(
-                              colorScheme: const ColorScheme.light(
+                              colorScheme: ColorScheme.light(
                                   primary: Color(0xFF6CA34D),
                                   onPrimary: Colors.white,
                                   onSurface: Colors.black),
@@ -577,7 +577,7 @@ class MyJobView extends GetView<MyJobController> {
                             ),
                             Icon(Icons.calendar_today,
                                 size: 18.sp,
-                                color: const Color(0xFF6CA34D)),
+                                color: Color(0xFF6CA34D)),
                           ],
                         ),
                       ),
@@ -586,7 +586,7 @@ class MyJobView extends GetView<MyJobController> {
 
                     // Available time slots
                     if (selectedDate != null) ...[
-                      Text('Available Time Slots',
+                      Text('Available Time Slots'.tr,
                           style: TextStyle(
                               fontSize: 14.sp,
                               fontWeight: FontWeight.w600)),
@@ -596,7 +596,7 @@ class MyJobView extends GetView<MyJobController> {
                           return Center(
                             child: Padding(
                               padding: EdgeInsets.symmetric(vertical: 20.h),
-                              child: const CircularProgressIndicator(
+                              child: CircularProgressIndicator(
                                   color: Color(0xFF6CA34D)),
                             ),
                           );
@@ -627,7 +627,7 @@ class MyJobView extends GetView<MyJobController> {
                             ),
                           );
                         }
-                        if (slots.isEmpty) return const SizedBox.shrink();
+                        if (slots.isEmpty) return SizedBox.shrink();
 
                         return Wrap(
                           spacing: 8.w,
@@ -644,12 +644,12 @@ class MyJobView extends GetView<MyJobController> {
                                     horizontal: 14.w, vertical: 10.h),
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                      ? const Color(0xFF6CA34D)
+                                      ? Color(0xFF6CA34D)
                                       : Colors.grey.shade100,
                                   borderRadius: BorderRadius.circular(10.r),
                                   border: Border.all(
                                     color: isSelected
-                                        ? const Color(0xFF6CA34D)
+                                        ? Color(0xFF6CA34D)
                                         : Colors.grey.shade300,
                                     width: isSelected ? 1.5 : 1,
                                   ),
@@ -674,7 +674,7 @@ class MyJobView extends GetView<MyJobController> {
                       SizedBox(height: 16.h),
                     ],
 
-                    Text('Description / Reason',
+                    Text('Description / Reason'.tr,
                         style: TextStyle(
                             fontSize: 14.sp, fontWeight: FontWeight.w600)),
                     SizedBox(height: 8.h),
@@ -682,8 +682,8 @@ class MyJobView extends GetView<MyJobController> {
                       controller: descCtrl,
                       maxLines: 3,
                       decoration: InputDecoration(
-                        hintText: 'Enter your reason here...',
-                        hintStyle: const TextStyle(color: Colors.grey),
+                        hintText: 'Enter your reason here...'.tr,
+                        hintStyle: TextStyle(color: Colors.grey),
                         border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12.r),
                             borderSide:
@@ -694,7 +694,7 @@ class MyJobView extends GetView<MyJobController> {
                             BorderSide(color: Colors.grey.shade300)),
                         focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12.r),
-                            borderSide: const BorderSide(
+                            borderSide: BorderSide(
                                 color: Color(0xFF6CA34D), width: 1.5)),
                       ),
                     ),
@@ -713,7 +713,7 @@ class MyJobView extends GetView<MyJobController> {
                                   borderRadius:
                                   BorderRadius.circular(12.r)),
                             ),
-                            child: Text('Cancel',
+                            child: Text('Cancel'.tr,
                                 style: TextStyle(
                                     color: Colors.black87,
                                     fontSize: 16.sp,
@@ -725,22 +725,19 @@ class MyJobView extends GetView<MyJobController> {
                           child: ElevatedButton(
                             onPressed: () {
                               if (selectedDate == null) {
-                                Get.snackbar(
-                                    'Missing', 'Please select a date',
+                                Get.snackbar('Missing'.tr, 'Please select a date'.tr,
                                     backgroundColor: Colors.redAccent,
                                     colorText: Colors.white);
                                 return;
                               }
                               if (selectedSlot == null) {
-                                Get.snackbar('Missing',
-                                    'Please select an available time slot',
+                                Get.snackbar('Missing'.tr, 'Please select an available time slot'.tr,
                                     backgroundColor: Colors.redAccent,
                                     colorText: Colors.white);
                                 return;
                               }
                               if (descCtrl.text.trim().isEmpty) {
-                                Get.snackbar('Missing',
-                                    'Please provide a description',
+                                Get.snackbar('Missing'.tr, 'Please provide a description'.tr,
                                     backgroundColor: Colors.redAccent,
                                     colorText: Colors.white);
                                 return;
@@ -756,13 +753,13 @@ class MyJobView extends GetView<MyJobController> {
                             style: ElevatedButton.styleFrom(
                               padding:
                               EdgeInsets.symmetric(vertical: 14.h),
-                              backgroundColor: const Color(0xFF6CA34D),
+                              backgroundColor: Color(0xFF6CA34D),
                               shape: RoundedRectangleBorder(
                                   borderRadius:
                                   BorderRadius.circular(12.r)),
                               elevation: 0,
                             ),
-                            child: Text('Submit',
+                            child: Text('Submit'.tr,
                                 style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 16.sp,
@@ -838,7 +835,7 @@ class MyJobView extends GetView<MyJobController> {
                   controller: reasonCtrl,
                   maxLines: 4,
                   decoration: InputDecoration(
-                    hintText: 'Please write your reason here...',
+                    hintText: 'Please write your reason here...'.tr,
                     hintStyle:
                     TextStyle(color: Colors.grey, fontSize: 14.sp),
                     border: OutlineInputBorder(
@@ -851,7 +848,7 @@ class MyJobView extends GetView<MyJobController> {
                         BorderSide(color: Colors.grey.shade300)),
                     focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12.r),
-                        borderSide: const BorderSide(
+                        borderSide: BorderSide(
                             color: Colors.redAccent, width: 1.5)),
                   ),
                 ),
@@ -874,7 +871,7 @@ class MyJobView extends GetView<MyJobController> {
                     SizedBox(width: 12.w),
                     Expanded(
                       child: Text(
-                          'I acknowledge that canceling this job will result in 1 strike.',
+                          'I acknowledge that canceling this job will result in 1 strike.'.tr,
                           style: TextStyle(
                               fontSize: 14.sp,
                               color: AppColors.textSecondary,
@@ -888,7 +885,7 @@ class MyJobView extends GetView<MyJobController> {
                     Expanded(
                       child: TextButton(
                         onPressed: () => Get.back(),
-                        child: const Text('Cancel',
+                        child: Text('Cancel'.tr,
                             style: TextStyle(
                                 color: AppColors.textSecondary,
                                 fontWeight: FontWeight.bold)),
@@ -899,16 +896,14 @@ class MyJobView extends GetView<MyJobController> {
                       child: ElevatedButton(
                         onPressed: () {
                           if (reasonCtrl.text.trim().isEmpty) {
-                            Get.snackbar('Error', 'Please provide a reason',
+                            Get.snackbar('Error'.tr, 'Please provide a reason'.tr,
                                 backgroundColor: Colors.redAccent,
                                 colorText: Colors.white,
                                 snackPosition: SnackPosition.BOTTOM);
                             return;
                           }
                           if (!isPaid && !isAgreed.value) {
-                            Get.snackbar(
-                                'Error',
-                                'Please check the acknowledgment box',
+                            Get.snackbar('Error'.tr, 'Please check the acknowledgment box'.tr,
                                 backgroundColor: Colors.redAccent,
                                 colorText: Colors.white,
                                 snackPosition: SnackPosition.BOTTOM);
@@ -924,7 +919,7 @@ class MyJobView extends GetView<MyJobController> {
                             elevation: 0,
                             padding:
                             EdgeInsets.symmetric(vertical: 12.h)),
-                        child: const Text('OK',
+                        child: Text('OK'.tr,
                             style: TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold)),

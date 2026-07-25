@@ -45,7 +45,7 @@ class NotificationController extends GetxController {
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
-      Get.snackbar("Error", "Something went wrong.");
+      Get.snackbar("Error".tr, "Something went wrong.".tr);
     }
   }
 
@@ -66,7 +66,7 @@ class NotificationController extends GetxController {
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
-      Get.snackbar("Error", "Something went wrong.");
+      Get.snackbar("Error".tr, "Something went wrong.".tr);
     }
   }
 
@@ -77,7 +77,7 @@ class NotificationController extends GetxController {
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
-      Get.snackbar("Error", "Failed to delete notification.");
+      Get.snackbar("Error".tr, "Failed to delete notification.".tr);
     }
   }
 }

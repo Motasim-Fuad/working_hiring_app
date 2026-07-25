@@ -14,7 +14,7 @@ class TaskSuccessCoustomView extends StatelessWidget {
   final String buttonTitle;
   final bool isOrder;
   final VoidCallback onTap;
-  const TaskSuccessCoustomView({
+  TaskSuccessCoustomView({
     super.key,
     required this.imagePath,
     required this.title,
@@ -28,7 +28,7 @@ class TaskSuccessCoustomView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(
+      backgroundColor: Color(
         0xFFCBEFB6,
       ), // Light green background from design
       body: SafeArea(
@@ -49,7 +49,7 @@ class TaskSuccessCoustomView extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 32.sp,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF1B1C1E),
+                  color: Color(0xFF1B1C1E),
                 ),
               ),
               SizedBox(height: 10.h),
@@ -62,11 +62,11 @@ class TaskSuccessCoustomView extends StatelessWidget {
               ), // Assuming 'successful.png' contains the text "Let's Go" logic or similar. If not, text widget.
               // Design shows big "Let's Go" which looks like graphic text.
 
-              const Spacer(),
+              Spacer(),
               Text(
                 title.tr,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 18.sp, color: const Color(0xFF1B1C1E)),
+                style: TextStyle(fontSize: 18.sp, color: Color(0xFF1B1C1E)),
               ),
 
               SizedBox(height: viewport.maxHeight < 650 ? 16 : 32),
@@ -82,7 +82,7 @@ class TaskSuccessCoustomView extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: onTap,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1B1C1E), // Black button
+                    backgroundColor: Color(0xFF1B1C1E), // Black button
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12.r),
                     ),
@@ -132,7 +132,7 @@ class TaskSuccessCoustomView extends StatelessWidget {
           width: 24.w,
           height: 24.h,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: Color(0xFF1B1C1E),
             shape: BoxShape.circle,
           ),
@@ -152,7 +152,7 @@ class TaskSuccessCoustomView extends StatelessWidget {
             style: TextStyle(
               fontSize: AppResponsive.font(16),
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1B1C1E),
+              color: Color(0xFF1B1C1E),
             ),
           ),
         ),

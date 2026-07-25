@@ -26,17 +26,17 @@ class ChangePasswordController extends GetxController {
     final confirm = confirmPasswordController.text;
 
     if (newPwd != confirm) {
-      Get.snackbar("Error", "New passwords do not match");
+      Get.snackbar("Error".tr, "New passwords do not match".tr);
       return;
     }
     try {
       await _authRepo.changePassword(current, newPwd, confirm);
       Get.back();
-      Get.snackbar("Success", "Password changed successfully");
+      Get.snackbar("Success".tr, "Password changed successfully".tr);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
-      Get.snackbar("Error", "Something went wrong. Please try again.");
+      Get.snackbar("Error".tr, "Something went wrong. Please try again.".tr);
     }
   }
 

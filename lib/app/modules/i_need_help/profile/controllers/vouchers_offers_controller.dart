@@ -53,11 +53,11 @@ class VouchersOffersController extends GetxController {
         discountAmount: 150,
         merchantName: code.toUpperCase(),
         minSpend: 500,
-        expiryDate: DateTime.now().add(const Duration(days: 30)),
+        expiryDate: DateTime.now().add(Duration(days: 30)),
         type: 'Shops',
       );
       allVouchers.insert(0, newVoucher);
-      Get.snackbar('Success', 'Voucher added successfully!');
+      Get.snackbar('Success'.tr, 'Voucher added successfully!'.tr);
     }
   }
 

@@ -10,7 +10,7 @@ import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerAccountVerificationInstructionView
     extends GetView<WorkerAccountVerificationController> {
-  const WorkerAccountVerificationInstructionView({super.key});
+  WorkerAccountVerificationInstructionView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +21,7 @@ class WorkerAccountVerificationInstructionView
         showLeading: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.close, color: Colors.black, size: 24),
+            icon: Icon(Icons.close, color: Colors.black, size: 24),
             onPressed: () => Get.back(),
           ),
         ],
@@ -32,10 +32,10 @@ class WorkerAccountVerificationInstructionView
             ContextualWarningBanner(
               message:
                   "Your privacy is secured. We don't share your private information with others.",
-              backgroundColor: const Color(0xFFE3F2FD), // Light blue
-              textColor: const Color(0xFF1976D2), // Dark blue
+              backgroundColor: Color(0xFFE3F2FD), // Light blue
+              textColor: Color(0xFF1976D2), // Dark blue
               icon: Icons.security,
-              iconColor: const Color(0xFF1976D2),
+              iconColor: Color(0xFF1976D2),
             ),
             Expanded(
               child: SingleChildScrollView(
@@ -112,18 +112,18 @@ class WorkerAccountVerificationInstructionView
       width: 300.w.clamp(250.0, 360.0),
       height: 190.h.clamp(158.0, 228.0),
       decoration: BoxDecoration(
-        color: const Color(0xFF78A8B6), // Teal-ish background
+        color: Color(0xFF78A8B6), // Teal-ish background
         borderRadius: BorderRadius.circular(16.r),
       ),
       child: Stack(
         children: [
           // Header Text
-          const Positioned(
+          Positioned(
             top: 20,
             left: 0,
             right: 0,
             child: Text(
-              "ID CARD",
+              "ID CARD".tr,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Colors.white,
@@ -142,7 +142,7 @@ class WorkerAccountVerificationInstructionView
             bottom: 12,
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFFA6CED7), // Lighter teal
+                color: Color(0xFFA6CED7), // Lighter teal
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Stack(
@@ -154,7 +154,7 @@ class WorkerAccountVerificationInstructionView
                     bottom: 15,
                     width: 70,
                     child: Container(
-                      color: const Color(0xFFF2E7C9), // Beige skin tone bg
+                      color: Color(0xFFF2E7C9), // Beige skin tone bg
                       child: Stack(
                         alignment: Alignment.bottomCenter,
                         children: [
@@ -164,7 +164,7 @@ class WorkerAccountVerificationInstructionView
                             child: Container(
                               width: 70,
                               height: 30,
-                              color: const Color(0xFF1A3348), // Dark blue suit
+                              color: Color(0xFF1A3348), // Dark blue suit
                             ),
                           ),
                           // Head/Neck would be complex to draw with containers,
@@ -174,7 +174,7 @@ class WorkerAccountVerificationInstructionView
                             child: Container(
                               width: 35,
                               height: 45,
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 color: Color(0xFFF3C774), // Face color
                                 shape: BoxShape.circle,
                               ),
@@ -186,7 +186,7 @@ class WorkerAccountVerificationInstructionView
                             child: Container(
                               width: 40,
                               height: 25,
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 color: Color(0xFF333333), // Hair color
                                 borderRadius: BorderRadius.only(
                                   topLeft: Radius.circular(20),
@@ -210,49 +210,49 @@ class WorkerAccountVerificationInstructionView
                       children: [
                         Container(
                           height: 6,
-                          color: const Color(0xFF6B97A3),
+                          color: Color(0xFF6B97A3),
                           width: 140,
                         ), // Title line
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         Row(
                           children: [
                             Container(
                               height: 6,
-                              color: const Color(0xFF6B97A3),
+                              color: Color(0xFF6B97A3),
                               width: 60,
                             ),
-                            const SizedBox(width: 10),
+                            SizedBox(width: 10),
                             Container(
                               height: 6,
-                              color: const Color(0xFF6B97A3),
+                              color: Color(0xFF6B97A3),
                               width: 40,
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         Container(
                           height: 6,
-                          color: const Color(0xFF6B97A3),
+                          color: Color(0xFF6B97A3),
                           width: 100,
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         Container(
                           height: 6,
-                          color: const Color(0xFF6B97A3),
+                          color: Color(0xFF6B97A3),
                           width: 120,
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         Row(
                           children: [
                             Container(
                               height: 6,
-                              color: const Color(0xFF6B97A3),
+                              color: Color(0xFF6B97A3),
                               width: 50,
                             ),
-                            const SizedBox(width: 10),
+                            SizedBox(width: 10),
                             Container(
                               height: 6,
-                              color: const Color(0xFF6B97A3),
+                              color: Color(0xFF6B97A3),
                               width: 30,
                             ),
                           ],
@@ -273,7 +273,7 @@ class WorkerAccountVerificationInstructionView
                         15,
                         (index) => Container(
                           height: 2,
-                          color: const Color(0xFF455A64),
+                          color: Color(0xFF455A64),
                         ),
                       ),
                     ),

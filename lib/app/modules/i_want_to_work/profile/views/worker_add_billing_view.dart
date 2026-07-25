@@ -9,7 +9,7 @@ import '../../../../core/widgets/responsive_layout.dart';
 import '../controllers/worker_profile_controller.dart';
 
 class WorkerAddBillingView extends GetView<WorkerProfileController> {
-  const WorkerAddBillingView({super.key});
+  WorkerAddBillingView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +41,7 @@ class WorkerAddBillingView extends GetView<WorkerProfileController> {
               child: OutlinedButton(
                 onPressed: () => Get.back(),
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFF6A9B5D)),
+                  side: BorderSide(color: Color(0xFF6A9B5D)),
                   padding: EdgeInsets.symmetric(vertical: 16.h),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8.r),
@@ -50,7 +50,7 @@ class WorkerAddBillingView extends GetView<WorkerProfileController> {
                 child: Text(
                   AppStrings.cancel.tr
                       .toLowerCase(), // Design shows lowercase "cancel"
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Color(0xFF6A9B5D),
                     fontWeight: FontWeight.bold,
                   ),
@@ -62,8 +62,8 @@ class WorkerAddBillingView extends GetView<WorkerProfileController> {
             // Card Icons row if needed, or just Inputs
             // Design shows card logos above card number input right? No, standard input.
             CustomTextField(
-              hintText: "8340 3948 9303 2087", // AppStrings.cardNumber.tr,
-              prefixIcon: const Icon(
+              hintText: "8340 3948 9303 2087".tr, // AppStrings.cardNumber.tr,
+              prefixIcon: Icon(
                 Icons.credit_card,
                 color: AppColors.textSecondary,
               ), // Placeholder icon
@@ -93,10 +93,10 @@ class WorkerAddBillingView extends GetView<WorkerProfileController> {
               child: ElevatedButton(
                 onPressed: () {
                   Get.back();
-                  Get.snackbar("Success", "Billing method added");
+                  Get.snackbar("Success".tr, "Billing method added".tr);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6A9B5D),
+                  backgroundColor: Color(0xFF6A9B5D),
                   padding: EdgeInsets.symmetric(vertical: 16.h),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8.r),
@@ -104,7 +104,7 @@ class WorkerAddBillingView extends GetView<WorkerProfileController> {
                 ),
                 child: Text(
                   AppStrings.save.tr,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                   ),

@@ -8,7 +8,7 @@
 // import '../controllers/profile_controller.dart';
 //
 // class ProfileView extends GetView<ProfileController> {
-//   const ProfileView({super.key});
+//   ProfileView({super.key});
 //
 //   @override
 //   Widget build(BuildContext context) {
@@ -19,30 +19,30 @@
 //         showLeading: false,
 //         actions: [
 //           IconButton(
-//             icon: const Icon(Icons.menu, color: Colors.black87),
+//             icon: Icon(Icons.menu, color: Colors.black87),
 //             onPressed: () => Get.toNamed(Routes.SETTINGS),
 //           ),
 //         ],
 //       ),
 //       body: SingleChildScrollView(
-//         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+//         padding: EdgeInsets.symmetric(horizontal: 24, vertical: 20),
 //         child: Column(
 //           crossAxisAlignment: CrossAxisAlignment.start,
 //           children: [
 //             _buildProfileHeader(),
-//             const SizedBox(height: 32),
+//             SizedBox(height: 32),
 //             _buildBioSection(),
-//             const SizedBox(height: 32),
+//             SizedBox(height: 32),
 //             _buildPricingSection(),
-//             const SizedBox(height: 32),
+//             SizedBox(height: 32),
 //             _buildAvailabilitySection(),
-//             const SizedBox(height: 32),
+//             SizedBox(height: 32),
 //             _buildSkillsSection(),
-//             const SizedBox(height: 32),
+//             SizedBox(height: 32),
 //             _buildPortfolioSection(),
-//             const SizedBox(height: 32),
+//             SizedBox(height: 32),
 //             _buildReviewsSection(),
-//             const SizedBox(height: 40),
+//             SizedBox(height: 40),
 //           ],
 //         ),
 //       ),
@@ -55,10 +55,10 @@
 //       child: Column(
 //         children: [
 //           Container(
-//             padding: const EdgeInsets.all(4),
+//             padding: EdgeInsets.all(4),
 //             decoration: BoxDecoration(
 //               shape: BoxShape.circle,
-//               border: Border.all(color: const Color(0xFF6CA34D).withOpacity(0.3), width: 2),
+//               border: Border.all(color: Color(0xFF6CA34D).withOpacity(0.3), width: 2),
 //             ),
 //             child: Obx(
 //                   () => CircleAvatar(
@@ -67,10 +67,10 @@
 //               ),
 //             ),
 //           ),
-//           const SizedBox(height: 16),
+//           SizedBox(height: 16),
 //           Text(
 //             controller.nameController.text, // "Justin Leo"
-//             style: const TextStyle(
+//             style: TextStyle(
 //               fontSize: 22,
 //               fontWeight: FontWeight.bold,
 //               color: Colors.black,
@@ -85,11 +85,11 @@
 //     return Column(
 //       crossAxisAlignment: CrossAxisAlignment.start,
 //       children: [
-//         const Text(
+//         Text(
 //           "Bio",
 //           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
 //         ),
-//         const SizedBox(height: 12),
+//         SizedBox(height: 12),
 //         Text(
 //           "Hi, I'm Justin! I've been providing dedicated assistance for 5 years, specializing in home organizing and personal care. I love making life easier for people.",
 //           style: TextStyle(
@@ -106,15 +106,15 @@
 //     return Column(
 //       crossAxisAlignment: CrossAxisAlignment.start,
 //       children: [
-//         const Text(
+//         Text(
 //           "Pricing Details",
 //           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
 //         ),
-//         const SizedBox(height: 12),
+//         SizedBox(height: 12),
 //         Container(
-//           padding: const EdgeInsets.all(16),
+//           padding: EdgeInsets.all(16),
 //           decoration: BoxDecoration(
-//             color: const Color(0xFFF9F9F9),
+//             color: Color(0xFFF9F9F9),
 //             borderRadius: BorderRadius.circular(12),
 //             border: Border.all(color: Colors.grey.shade200),
 //           ),
@@ -135,11 +135,11 @@
 //   Widget _buildPriceItem(String title, String value, IconData icon) {
 //     return Column(
 //       children: [
-//         Icon(icon, color: const Color(0xFF6CA34D), size: 24),
-//         const SizedBox(height: 8),
+//         Icon(icon, color: Color(0xFF6CA34D), size: 24),
+//         SizedBox(height: 8),
 //         Text(title, style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
-//         const SizedBox(height: 4),
-//         Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black87)),
+//         SizedBox(height: 4),
+//         Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black87)),
 //       ],
 //     );
 //   }
@@ -149,11 +149,11 @@
 //     return Column(
 //       crossAxisAlignment: CrossAxisAlignment.start,
 //       children: [
-//         const Text(
+//         Text(
 //           "Availability",
 //           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
 //         ),
-//         const SizedBox(height: 16),
+//         SizedBox(height: 16),
 //         Row(
 //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
 //           children: days.map((day) {
@@ -167,13 +167,13 @@
 //               bgColor = Colors.red.shade50;
 //               textColor = Colors.red.shade400;
 //             } else {
-//               bgColor = const Color(0xFFE8F5E9);
-//               textColor = const Color(0xFF6CA34D);
+//               bgColor = Color(0xFFE8F5E9);
+//               textColor = Color(0xFF6CA34D);
 //             }
 //
 //             return Container(
 //               width: 42,
-//               padding: const EdgeInsets.symmetric(vertical: 12),
+//               padding: EdgeInsets.symmetric(vertical: 12),
 //               decoration: BoxDecoration(
 //                 color: bgColor,
 //                 borderRadius: BorderRadius.circular(12),
@@ -192,14 +192,14 @@
 //             );
 //           }).toList(),
 //         ),
-//         const SizedBox(height: 16),
+//         SizedBox(height: 16),
 //         Row(
 //           mainAxisAlignment: MainAxisAlignment.center,
 //           children: [
-//             _buildLegendItem(const Color(0xFF6CA34D), "Available"),
-//             const SizedBox(width: 16),
+//             _buildLegendItem(Color(0xFF6CA34D), "Available"),
+//             SizedBox(width: 16),
 //             _buildLegendItem(Colors.red.shade400, "Booked"),
-//             const SizedBox(width: 16),
+//             SizedBox(width: 16),
 //             _buildLegendItem(Colors.grey.shade400, "Unavailable"),
 //           ],
 //         )
@@ -215,7 +215,7 @@
 //           height: 10,
 //           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
 //         ),
-//         const SizedBox(width: 6),
+//         SizedBox(width: 6),
 //         Text(label, style: TextStyle(fontSize: 12, color: Colors.grey.shade700, fontWeight: FontWeight.w500)),
 //       ],
 //     );
@@ -232,25 +232,25 @@
 //     return Column(
 //       crossAxisAlignment: CrossAxisAlignment.start,
 //       children: [
-//         const Text(
+//         Text(
 //           "Skills",
 //           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
 //         ),
-//         const SizedBox(height: 12),
+//         SizedBox(height: 12),
 //         Wrap(
 //           spacing: 8,
 //           runSpacing: 8,
 //           children: skillsList.map((skill) {
 //             return Container(
-//               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+//               padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
 //               decoration: BoxDecoration(
 //                 color: Colors.white,
 //                 borderRadius: BorderRadius.circular(20),
-//                 border: Border.all(color: const Color(0xFF6CA34D).withOpacity(0.5)),
+//                 border: Border.all(color: Color(0xFF6CA34D).withOpacity(0.5)),
 //               ),
 //               child: Text(
 //                 skill,
-//                 style: const TextStyle(fontSize: 13, color: Color(0xFF6CA34D), fontWeight: FontWeight.w600),
+//                 style: TextStyle(fontSize: 13, color: Color(0xFF6CA34D), fontWeight: FontWeight.w600),
 //               ),
 //             );
 //           }).toList(),
@@ -266,20 +266,20 @@
 //         Row(
 //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
 //           children: [
-//             const Text(
+//             Text(
 //               "Portfolio",
 //               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
 //             ),
 //             GestureDetector(
 //               onTap: () {},
-//               child: const Text(
+//               child: Text(
 //                 "View all",
 //                 style: TextStyle(color: Color(0xFF6CA34D), fontWeight: FontWeight.bold),
 //               ),
 //             ),
 //           ],
 //         ),
-//         const SizedBox(height: 12),
+//         SizedBox(height: 12),
 //         SizedBox(
 //           height: 100,
 //           child: ListView.builder(
@@ -288,7 +288,7 @@
 //             itemBuilder: (context, index) {
 //               return Container(
 //                 width: 100,
-//                 margin: const EdgeInsets.only(right: 12),
+//                 margin: EdgeInsets.only(right: 12),
 //                 decoration: BoxDecoration(
 //                   color: Colors.grey.shade100,
 //                   borderRadius: BorderRadius.circular(12),
@@ -309,35 +309,35 @@
 //     return Column(
 //       crossAxisAlignment: CrossAxisAlignment.start,
 //       children: [
-//         const Text(
+//         Text(
 //           "Reviews",
 //           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
 //         ),
-//         const SizedBox(height: 16),
+//         SizedBox(height: 16),
 //         Row(
 //           crossAxisAlignment: CrossAxisAlignment.center,
 //           children: [
 //             Column(
 //               crossAxisAlignment: CrossAxisAlignment.center,
 //               children: [
-//                 const Text(
+//                 Text(
 //                   "4.8",
 //                   style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.black),
 //                 ),
 //                 Row(
 //                   children: List.generate(
 //                     5,
-//                         (index) => const Icon(Icons.star, color: Colors.amber, size: 14),
+//                         (index) => Icon(Icons.star, color: Colors.amber, size: 14),
 //                   ),
 //                 ),
-//                 const SizedBox(height: 4),
+//                 SizedBox(height: 4),
 //                 Text(
 //                   "35 Reviews",
 //                   style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
 //                 ),
 //               ],
 //             ),
-//             const SizedBox(width: 20),
+//             SizedBox(width: 20),
 //             Expanded(
 //               child: SizedBox(
 //                 height: 85,
@@ -347,8 +347,8 @@
 //                   itemBuilder: (context, index) {
 //                     return Container(
 //                       width: 220,
-//                       margin: const EdgeInsets.only(right: 12),
-//                       padding: const EdgeInsets.all(12),
+//                       margin: EdgeInsets.only(right: 12),
+//                       padding: EdgeInsets.all(12),
 //                       decoration: BoxDecoration(
 //                           color: Colors.white,
 //                           borderRadius: BorderRadius.circular(12),
@@ -357,7 +357,7 @@
 //                             BoxShadow(
 //                               color: Colors.black.withOpacity(0.02),
 //                               blurRadius: 5,
-//                               offset: const Offset(0, 2),
+//                               offset: Offset(0, 2),
 //                             )
 //                           ]
 //                       ),
@@ -365,9 +365,9 @@
 //                         crossAxisAlignment: CrossAxisAlignment.start,
 //                         children: [
 //                           Row(
-//                             children: List.generate(5, (index) => const Icon(Icons.star, color: Colors.amber, size: 12)),
+//                             children: List.generate(5, (index) => Icon(Icons.star, color: Colors.amber, size: 12)),
 //                           ),
-//                           const SizedBox(height: 6),
+//                           SizedBox(height: 6),
 //                           Text(
 //                             "\"Justin was amazing! He organized my kitchen in no time.\"",
 //                             maxLines: 2,
@@ -394,14 +394,14 @@
 //
 //   Widget _buildBottomButton() {
 //     return Container(
-//       padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+//       padding: EdgeInsets.fromLTRB(24, 16, 24, 24),
 //       decoration: BoxDecoration(
 //         color: Colors.white,
 //         boxShadow: [
 //           BoxShadow(
 //             color: Colors.black.withOpacity(0.04),
 //             blurRadius: 10,
-//             offset: const Offset(0, -4),
+//             offset: Offset(0, -4),
 //           ),
 //         ],
 //       ),
@@ -409,7 +409,7 @@
 //         child: ElevatedButton(
 //           onPressed: () {
 //             Get.to(
-//                   () => const CreateCustomOfferView(),
+//                   () => CreateCustomOfferView(),
 //               arguments: {
 //                 'workerID': 'w123', // Mock ID
 //                 'workerName': controller.nameController.text,
@@ -419,14 +419,14 @@
 //             );
 //           },
 //           style: ElevatedButton.styleFrom(
-//             backgroundColor: const Color(0xFF6CA34D),
-//             minimumSize: const Size(double.infinity, 56),
+//             backgroundColor: Color(0xFF6CA34D),
+//             minimumSize: Size(double.infinity, 56),
 //             shape: RoundedRectangleBorder(
 //               borderRadius: BorderRadius.circular(16),
 //             ),
 //             elevation: 0,
 //           ),
-//           child: const Text(
+//           child: Text(
 //             "Request this helper",
 //             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
 //           ),

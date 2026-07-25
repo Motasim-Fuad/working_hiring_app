@@ -14,7 +14,7 @@ import '../controllers/login_controller.dart';
 import 'email_entry_view.dart';
 
 class LoginView extends GetView<LoginController> {
-  const LoginView({super.key});
+  LoginView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +24,7 @@ class LoginView extends GetView<LoginController> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
       ),
@@ -56,7 +56,7 @@ class LoginView extends GetView<LoginController> {
                   runSpacing: 4,
                   children: [
                     Text(
-                      'or, ',
+                      'or, '.tr,
                       style: TextStyle(
                         fontSize: 16.sp,
                         color: AppColors.textSecondary,
@@ -82,7 +82,7 @@ class LoginView extends GetView<LoginController> {
                   hintText: "Email".tr,
                   keyboardType: TextInputType.emailAddress,
                   controller: controller.emailController,
-                  prefixIcon: const Icon(Icons.email_outlined, color: AppColors.primary),
+                  prefixIcon: Icon(Icons.email_outlined, color: AppColors.primary),
                   onChanged: controller.validateEmailRealTime,
                   validator: (value) {
                     if (value == null || value.isEmpty) return "Email is required";
@@ -90,7 +90,7 @@ class LoginView extends GetView<LoginController> {
                     return null;
                   },
                   suffixIcon: controller.isEmailValid.value 
-                    ? const Icon(Icons.check_circle, color: Colors.green)
+                    ? Icon(Icons.check_circle, color: Colors.green)
                     : null,
                 )),
                 SizedBox(height: 16.h),
@@ -103,7 +103,7 @@ class LoginView extends GetView<LoginController> {
                       hintText: "Password".tr,
                       controller: controller.passwordController,
                       obscureText: !controller.isPasswordVisible.value,
-                      prefixIcon: const Icon(Icons.lock_outline, color: AppColors.primary),
+                      prefixIcon: Icon(Icons.lock_outline, color: AppColors.primary),
                       validator: (value) => (value == null || value.isEmpty) ? "Password is required" : null,
                       onChanged: controller.updatePasswordStrength,
                       borderColor: controller.strengthColor.value,
@@ -111,7 +111,7 @@ class LoginView extends GetView<LoginController> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (controller.passwordStrength.value == 'Strong')
-                            const Icon(Icons.check_circle, color: Colors.green),
+                            Icon(Icons.check_circle, color: Colors.green),
                           IconButton(
                             icon: Icon(
                               controller.isPasswordVisible.value ? Icons.visibility_off : Icons.visibility,
@@ -146,18 +146,18 @@ class LoginView extends GetView<LoginController> {
                     TextButton(
                         onPressed: () {
                           // Navigate to ForgotPasswordView
-                          Get.to(() => const ForgotPasswordView());
+                          Get.to(() => ForgotPasswordView());
                         },
                         child: Text(
-                          "Forgot password?",
-                          style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w500),
+                          "Forgot password?".tr,
+                          style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w500),
                         ),
                     ),
                     TextButton(
-                        onPressed: () => Get.to(() => const EmailEntryView()),
+                        onPressed: () => Get.to(() => EmailEntryView()),
                         child: Text(
                           "Send OTP instead".tr,
-                          style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
                         ),
                     ),
                   ],
@@ -175,15 +175,15 @@ class LoginView extends GetView<LoginController> {
 
                 Row(
                   children: [
-                    const Expanded(child: Divider()),
+                    Expanded(child: Divider()),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16.w),
                       child: Text(
                         AppStrings.or.tr,
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ),
-                    const Expanded(child: Divider()),
+                    Expanded(child: Divider()),
                   ],
                 ),
 

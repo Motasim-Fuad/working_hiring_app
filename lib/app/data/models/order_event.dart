@@ -36,7 +36,7 @@ class OrderSnapshot {
   final String? endDatetime;
   final String? createdAt;
 
-  const OrderSnapshot({
+  OrderSnapshot({
     required this.id,
     this.title,
     this.description,
@@ -82,7 +82,7 @@ class OrderChangesRequest {
   final String? createdAt;
   final String? updatedAt;
 
-  const OrderChangesRequest({
+  OrderChangesRequest({
     required this.id,
     this.requestBy,
     this.status,
@@ -137,7 +137,7 @@ class OrderEvent {
   final String? timestamp;
   final String? roomUuid;
 
-  const OrderEvent({
+  OrderEvent({
     required this.id,
     required this.eventType,
     this.order,

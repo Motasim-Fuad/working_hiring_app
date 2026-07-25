@@ -5,7 +5,7 @@ import '../../../../../core/constants/app_strings.dart';
 import '../../controllers/home_controller.dart';
 
 class HomeBanner extends GetView<HomeController> {
-  const HomeBanner({super.key});
+  HomeBanner({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +23,7 @@ class HomeBanner extends GetView<HomeController> {
             Center(
               child: Container(
                 width: double.infinity,
-                constraints: const BoxConstraints(maxWidth: 900),
+                constraints: BoxConstraints(maxWidth: 900),
                 margin: EdgeInsets.fromLTRB(
                   horizontalMargin,
                   20,
@@ -58,7 +58,7 @@ class HomeBanner extends GetView<HomeController> {
                                 return Container(
                                   color: Colors.blueGrey.shade100,
                                   alignment: Alignment.center,
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.image_not_supported_outlined,
                                     color: Colors.grey,
                                   ),
@@ -106,7 +106,7 @@ class HomeBanner extends GetView<HomeController> {
                                   Text(
                                     AppStrings.you.tr,
                                     style: TextStyle(
-                                      color: const Color(0xFF6CA34D),
+                                      color: Color(0xFF6CA34D),
                                       fontSize: titleSize,
                                       fontWeight: FontWeight.bold,
                                       height: 1.2,
@@ -123,7 +123,7 @@ class HomeBanner extends GetView<HomeController> {
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             Obx(() {
               final currentIndex = controller.currentBannerIndex.value;
               return Row(
@@ -131,14 +131,14 @@ class HomeBanner extends GetView<HomeController> {
                 children: List.generate(
                   controller.bannerImages.length,
                   (index) => AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    duration: Duration(milliseconds: 300),
+                    margin: EdgeInsets.symmetric(horizontal: 3),
                     height: 5,
                     width: currentIndex == index ? 36 : 30,
                     decoration: BoxDecoration(
                       color: currentIndex == index
-                          ? const Color(0xFF6CA34D)
-                          : const Color(0xFFE5E5E5),
+                          ? Color(0xFF6CA34D)
+                          : Color(0xFFE5E5E5),
                       borderRadius: BorderRadius.circular(5),
                     ),
                   ),

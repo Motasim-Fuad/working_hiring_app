@@ -21,7 +21,7 @@ class HelperListModel {
   final List<String>? categories;
   final String? bio;
 
-  const HelperListModel({
+  HelperListModel({
     required this.id,
     this.companyName,
     this.photo,
@@ -88,7 +88,7 @@ class HelperDetailModel {
   final List<dynamic>? portfolio;
   final List<dynamic>? reviews;
 
-  const HelperDetailModel({
+  HelperDetailModel({
     required this.id,
     this.companyName,
     this.photo,
@@ -158,7 +158,7 @@ class HelperListResult {
   final List<HelperListModel> helpers;
   final String? nextUrl;
 
-  const HelperListResult({required this.helpers, this.nextUrl});
+  HelperListResult({required this.helpers, this.nextUrl});
 }
 
 

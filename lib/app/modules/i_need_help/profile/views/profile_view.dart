@@ -17,7 +17,7 @@ import 'support_ticket_history_view.dart';
 import 'worker_billing_list_view.dart';
 
 class ProfileView extends GetView<ProfileController> {
-  const ProfileView({super.key});
+  ProfileView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +28,7 @@ class ProfileView extends GetView<ProfileController> {
       body: RefreshIndicator(
         onRefresh: () => controller.loadProfile(),
         child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
+          physics: AlwaysScrollableScrollPhysics(),
           child: ResponsiveCenter(
             maxWidth: AppResponsive.contentMaxWidth,
             child: Column(
@@ -85,7 +85,7 @@ class ProfileView extends GetView<ProfileController> {
                 _buildMenuItem(
                   icon: AppImages.user,
                   title: AppStrings.account.tr,
-                  onTap: () => Get.to(() => const EditProfileView()),
+                  onTap: () => Get.to(() => EditProfileView()),
                 ),
 
                 Divider(height: 1.h, color: Color(0xFFF0F0F0)),
@@ -100,42 +100,42 @@ class ProfileView extends GetView<ProfileController> {
                 _buildMenuItem(
                   icon: AppImages.wallet,
                   title: AppStrings.payment.tr,
-                  onTap: () => Get.to(() => const WorkerBillingListView()),
+                  onTap: () => Get.to(() => WorkerBillingListView()),
                 ),
                 Divider(height: 1.h, color: Color(0xFFF0F0F0)),
 
                 _buildMenuItem(
                   icon: Icons.local_offer_outlined,
-                  title: 'Vouchers & offers',
+                  title: 'Vouchers & offers'.tr,
                   onTap: () => Get.toNamed(Routes.VOUCHERS_OFFERS),
                 ),
                 Divider(height: 1.h, color: Color(0xFFF0F0F0)),
 
                 _buildMenuItem(
                   icon: Icons.bookmark_border,
-                  title: 'Saved Helper',
-                  onTap: () => Get.to(() => const SavedHelpersView()),
+                  title: 'Saved Helper'.tr,
+                  onTap: () => Get.to(() => SavedHelpersView()),
                 ),
                 Divider(height: 1.h, color: Color(0xFFF0F0F0)),
 
                 _buildMenuItem(
                   icon: Icons.star_border,
-                  title: 'My Reviews',
-                  onTap: () => Get.to(() => const ClientReviewsView()),
+                  title: 'My Reviews'.tr,
+                  onTap: () => Get.to(() => ClientReviewsView()),
                 ),
                 Divider(height: 1.h, color: Color(0xFFF0F0F0)),
 
                 _buildMenuItem(
                   icon: Icons.support_agent,
                   title: AppStrings.supportTicket.tr,
-                  onTap: () => Get.to(() => const SupportTicketView()),
+                  onTap: () => Get.to(() => SupportTicketView()),
                 ),
                 Divider(height: 1.h, color: Color(0xFFF0F0F0)),
 
                 _buildMenuItem(
                   icon: Icons.history,
                   title: AppStrings.ticketHistory.tr,
-                  onTap: () => Get.to(() => const SupportTicketHistoryView()),
+                  onTap: () => Get.to(() => SupportTicketHistoryView()),
                 ),
                 Divider(height: 1.h, color: Color(0xFFF0F0F0)),
 
@@ -143,7 +143,7 @@ class ProfileView extends GetView<ProfileController> {
 
                 _buildMenuItem(
                   icon: Icons.person_add_outlined,
-                  title: "Invite a friend",
+                  title: "Invite a friend".tr,
                   onTap: () {
                     // If code not loaded yet, fetch it
                     if (controller.referralCode.value.isEmpty && !controller.isLoadingReferral.value) {
@@ -154,22 +154,22 @@ class ProfileView extends GetView<ProfileController> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16.r),
                         ),
-                        title: const Text("Invite a friend", textAlign: TextAlign.center),
+                        title: Text("Invite a friend".tr, textAlign: TextAlign.center),
                         content: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text("Share this code with your friends:", textAlign: TextAlign.center),
+                            Text("Share this code with your friends:".tr, textAlign: TextAlign.center),
                             SizedBox(height: 16.h),
                             Obx(() {
                               if (controller.isLoadingReferral.value) {
-                                return const CircularProgressIndicator();
+                                return CircularProgressIndicator();
                               }
                               return Container(
                                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF5F5F5),
+                                  color: Color(0xFFF5F5F5),
                                   borderRadius: BorderRadius.circular(8.r),
-                                  border: Border.all(color: const Color(0xFFE5E5E5)),
+                                  border: Border.all(color: Color(0xFFE5E5E5)),
                                 ),
                                 child: Text(
                                   controller.referralCode.value.isNotEmpty
@@ -188,7 +188,7 @@ class ProfileView extends GetView<ProfileController> {
                         actions: [
                           TextButton(
                             onPressed: () => Get.back(),
-                            child: const Text("Close", style: TextStyle(color: Color(0xFF6A9B5D))),
+                            child: Text("Close".tr, style: TextStyle(color: Color(0xFF6A9B5D))),
                           ),
                         ],
                       ),
@@ -218,9 +218,9 @@ class ProfileView extends GetView<ProfileController> {
                         elevation: 0,
                         backgroundColor: Colors.transparent,
                         child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 520),
+                          constraints: BoxConstraints(maxWidth: 520),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                            padding: EdgeInsets.symmetric(horizontal: 24, vertical: 24),
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(20.r),
@@ -229,8 +229,8 @@ class ProfileView extends GetView<ProfileController> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: const BoxDecoration(
+                                  padding: EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
                                     color: Color(0xFFFFE5E5),
                                     shape: BoxShape.circle,
                                   ),
@@ -266,16 +266,16 @@ class ProfileView extends GetView<ProfileController> {
                                       child: OutlinedButton(
                                         onPressed: () => Get.back(),
                                         style: OutlinedButton.styleFrom(
-                                          minimumSize: const Size.fromHeight(48),
+                                          minimumSize: Size.fromHeight(48),
                                           shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(12.r),
                                           ),
-                                          side: const BorderSide(
+                                          side: BorderSide(
                                             color: Color(0xFFE5E5E5),
                                           ),
                                         ),
                                         child: Text(
-                                          "Cancel",
+                                          "Cancel".tr,
                                           style: TextStyle(
                                             fontSize: 16.sp,
                                             fontWeight: FontWeight.bold,
@@ -292,15 +292,15 @@ class ProfileView extends GetView<ProfileController> {
                                           controller.signOut();
                                         },
                                         style: ElevatedButton.styleFrom(
-                                          minimumSize: const Size.fromHeight(48),
-                                          backgroundColor: const Color(0xFFFF3B30),
+                                          minimumSize: Size.fromHeight(48),
+                                          backgroundColor: Color(0xFFFF3B30),
                                           shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(12.r),
                                           ),
                                           elevation: 0,
                                         ),
                                         child: Text(
-                                          "Sign Out",
+                                          "Sign Out".tr,
                                           style: TextStyle(
                                             fontSize: 16.sp,
                                             fontWeight: FontWeight.bold,
@@ -338,7 +338,7 @@ class ProfileView extends GetView<ProfileController> {
   }) {
     final iconSize = AppResponsive.icon(24);
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       minLeadingWidth: 32,
       minVerticalPadding: 10,
       onTap: onTap,
@@ -352,7 +352,7 @@ class ProfileView extends GetView<ProfileController> {
             width: iconSize,
             height: iconSize,
             fit: BoxFit.contain,
-            colorFilter: const ColorFilter.mode(
+            colorFilter: ColorFilter.mode(
               Colors.black87,
               BlendMode.srcIn,
             ),

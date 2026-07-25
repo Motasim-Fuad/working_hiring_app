@@ -163,7 +163,7 @@ class MyJobController extends GetxController {
     try {
       await _orderRepo.acceptProviderOrder(id);
       await loadJobs();
-      Get.snackbar('Accepted', 'Job accepted successfully.',
+      Get.snackbar('Accepted'.tr, 'Job accepted successfully.'.tr,
           backgroundColor: Colors.green.shade100,
           colorText: Colors.green.shade900);
     } on ApiException catch (e) {
@@ -178,13 +178,13 @@ class MyJobController extends GetxController {
       await _orderRepo.sendProviderCounterOffer(id, budget, message);
       _counterSentIds.add(id);
       await loadJobs();
-      Get.snackbar('Sent', 'Counter offer sent to client.',
+      Get.snackbar('Sent'.tr, 'Counter offer sent to client.'.tr,
           backgroundColor: Colors.green.shade100,
           colorText: Colors.green.shade900);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (_) {
-      Get.snackbar('Error', 'Failed to send counter offer.');
+      Get.snackbar('Error'.tr, 'Failed to send counter offer.'.tr);
     }
   }
 
@@ -193,7 +193,7 @@ class MyJobController extends GetxController {
     try {
       await _orderRepo.cancelProviderOrder(id, reason);
       await loadJobs();
-      Get.snackbar('Declined', 'Job request declined.');
+      Get.snackbar('Declined'.tr, 'Job request declined.'.tr);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     }
@@ -247,9 +247,7 @@ class MyJobController extends GetxController {
     try {
       await _orderRepo.completeWork(jobId, otp);
       Get.back();
-      Get.snackbar(
-        "Success",
-        "Job completed successfully",
+      Get.snackbar("Success".tr, "Job completed successfully".tr,
         backgroundColor: Colors.green.shade100,
         colorText: Colors.green.shade900,
       );
@@ -282,7 +280,7 @@ class MyJobController extends GetxController {
     try {
       await _orderRepo.setWorkHour(id, hours, message: message);
       await loadJobs();
-      Get.snackbar('Success', '$hours hours set for the job.');
+      Get.snackbar('Success'.tr, '$hours hours set for the job.');
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     }
@@ -315,7 +313,7 @@ class MyJobController extends GetxController {
       );
       _proposeTimeSentIds.add(id);
       await loadJobs();
-      Get.snackbar('Sent', 'New time proposed to client.',
+      Get.snackbar('Sent'.tr, 'New time proposed to client.'.tr,
           backgroundColor: Colors.green.shade100,
           colorText: Colors.green.shade900);
     } on ApiException catch (e) {
@@ -329,12 +327,12 @@ class MyJobController extends GetxController {
             'Go to Profile → turn ON your availability, then try again.'
             : e.message,
         snackPosition: SnackPosition.TOP,
-        duration: const Duration(seconds: 7),
+        duration: Duration(seconds: 7),
         backgroundColor: Colors.orange.shade100,
         colorText: Colors.orange.shade900,
       );
     } catch (_) {
-      Get.snackbar('Error', 'Failed to propose new time. Please try again.');
+      Get.snackbar('Error'.tr, 'Failed to propose new time. Please try again.'.tr);
     }
   }
 

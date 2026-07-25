@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import '../../controllers/home_controller.dart';
 
 class LocationListBottomSheet extends GetView<HomeController> {
-  const LocationListBottomSheet({super.key});
+  LocationListBottomSheet({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -22,10 +22,10 @@ class LocationListBottomSheet extends GetView<HomeController> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Select Location',
+                'Select Location'.tr,
                 style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold),
               ),
-              IconButton(onPressed: () => Get.back(), icon: const Icon(Icons.close)),
+              IconButton(onPressed: () => Get.back(), icon: Icon(Icons.close)),
             ],
           ),
           SizedBox(height: 16.h),
@@ -35,10 +35,10 @@ class LocationListBottomSheet extends GetView<HomeController> {
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: () => controller.openAddNewAddressMap(),
-              icon: const Icon(Icons.add),
-              label: Text('Add New Address', style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
+              icon: Icon(Icons.add),
+              label: Text('Add New Address'.tr, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6CA34D),
+                backgroundColor: Color(0xFF6CA34D),
                 foregroundColor: Colors.white,
                 padding: EdgeInsets.symmetric(vertical: 16.h),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
@@ -56,15 +56,15 @@ class LocationListBottomSheet extends GetView<HomeController> {
       if (controller.userAddresses.isEmpty) {
         return Padding(
            padding: EdgeInsets.symmetric(vertical: 20.h),
-           child: const Text("No saved addresses.", style: TextStyle(color: Colors.grey)),
+           child: Text("No saved addresses.".tr, style: TextStyle(color: Colors.grey)),
         );
       }
 
       return ListView.separated(
         shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
+        physics: NeverScrollableScrollPhysics(),
         itemCount: controller.userAddresses.length,
-        separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFEEEEEE)),
+        separatorBuilder: (_, __) => Divider(height: 1, color: Color(0xFFEEEEEE)),
         itemBuilder: (context, index) {
           final address = controller.userAddresses[index];
           final addressText = address.addressLine ?? address.city ?? '';
@@ -73,7 +73,7 @@ class LocationListBottomSheet extends GetView<HomeController> {
             contentPadding: EdgeInsets.zero,
             leading: Icon(
               Icons.location_on,
-              color: isSelected ? const Color(0xFF6CA34D) : Colors.grey.shade400
+              color: isSelected ? Color(0xFF6CA34D) : Colors.grey.shade400
             ),
             title: Text(
               addressText,
@@ -85,7 +85,7 @@ class LocationListBottomSheet extends GetView<HomeController> {
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (isSelected) const Icon(Icons.check_circle, color: Color(0xFF6CA34D)),
+                if (isSelected) Icon(Icons.check_circle, color: Color(0xFF6CA34D)),
                 if (isSelected) SizedBox(width: 8.w),
                 IconButton(
                   icon: Icon(Icons.delete_outline, color: Colors.redAccent, size: 22.sp),

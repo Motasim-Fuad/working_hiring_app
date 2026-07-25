@@ -7,7 +7,7 @@ import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../controllers/request_controller.dart';
 
 class RequestListView extends GetView<RequestController> {
-  const RequestListView({super.key});
+  RequestListView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +16,7 @@ class RequestListView extends GetView<RequestController> {
       appBar: CustomAppBar(title: AppStrings.requestTitle.tr),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child: CircularProgressIndicator());
         }
         if (controller.candidates.isEmpty) {
           return Center(
@@ -24,7 +24,7 @@ class RequestListView extends GetView<RequestController> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.volunteer_activism_outlined,
-                    size: 64.sp, color: const Color(0xFF6CA34D).withValues(alpha: 0.5)),
+                    size: 64.sp, color: Color(0xFF6CA34D).withValues(alpha: 0.5)),
                 SizedBox(height: 16.h),
                 Text(
                   AppStrings.beFirstToHelp.tr,
@@ -59,7 +59,7 @@ class RequestListView extends GetView<RequestController> {
                 children: [
                   Center(
                     child: Text(
-                      "Assemble an IKEA Desk",
+                      "Assemble an IKEA Desk".tr,
                       style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w700),
                     ),
                   ),
@@ -158,7 +158,7 @@ class RequestListView extends GetView<RequestController> {
                       ),
                       SizedBox(width: 4.w),
                       Text(
-                        "12 Jan, 2026",
+                        "12 Jan, 2026".tr,
                         style: TextStyle(
                           fontSize: 12.sp,
                           color: AppColors.textSecondary,
@@ -172,13 +172,13 @@ class RequestListView extends GetView<RequestController> {
                       ),
                       SizedBox(width: 4.w),
                       Text(
-                        "10:00 AM",
+                        "10:00 AM".tr,
                         style: TextStyle(
                           fontSize: 12.sp,
                           color: AppColors.textSecondary,
                         ),
                       ),
-                      const Spacer(),
+                      Spacer(),
                       Text(
                         '\$${(tasker.hourlyRate ?? 0).toStringAsFixed(0)}',
                         style: TextStyle(
@@ -197,7 +197,7 @@ class RequestListView extends GetView<RequestController> {
                         child: OutlinedButton(
                           onPressed: () => controller.onMessage(tasker),
                           style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: AppColors.textPrimary),
+                            side: BorderSide(color: AppColors.textPrimary),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8.r),
                             ),

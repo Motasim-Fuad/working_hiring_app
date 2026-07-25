@@ -17,9 +17,9 @@ class MainView extends GetView<MainController> {
             return const SizedBox.shrink();
           }
           if (controller.activePhase.value == 2) {
-            return const WorkerDashboardView();
+            return  WorkerDashboardView();
           }
-          return const DashboardView();
+          return  DashboardView();
         }),
       ),
     );

@@ -48,6 +48,8 @@ class AppImages {
   static const String camera = '${imgbasepathIcon}camera.svg';
   static const String visa = '${imgbasepathIcon}icon_visa.svg';
 
+
+
   // Dashboard & Home
   static const String home = '${imgbasepathIcon}home1.svg';
   static const String order = '${imgbasepathIcon}file-list.svg';

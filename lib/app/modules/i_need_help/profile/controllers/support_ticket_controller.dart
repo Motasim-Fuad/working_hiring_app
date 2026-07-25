@@ -112,8 +112,8 @@ class SupportTicketController extends GetxController {
   void showAttachmentOptions() {
     Get.bottomSheet(
       Container(
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        decoration: const BoxDecoration(
+        padding: EdgeInsets.symmetric(vertical: 20),
+        decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(20),
@@ -124,21 +124,21 @@ class SupportTicketController extends GetxController {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.camera_alt, color: Colors.black87),
+              leading: Icon(Icons.camera_alt, color: Colors.black87),
               title: Text(AppStrings.camera.tr),
               onTap: () => pickImage(ImageSource.camera),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library, color: Colors.black87),
+              leading: Icon(Icons.photo_library, color: Colors.black87),
               title: Text(AppStrings.photoGallery.tr),
               onTap: () => pickImage(ImageSource.gallery),
             ),
             ListTile(
-              leading: const Icon(Icons.insert_drive_file, color: Colors.black87),
+              leading: Icon(Icons.insert_drive_file, color: Colors.black87),
               title: Text(AppStrings.document.tr),
               onTap: () => pickDocument(),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
           ],
         ),
       ),
@@ -167,15 +167,15 @@ class SupportTicketController extends GetxController {
     final order = selectedOrder.value;
 
     if (subject.isEmpty) {
-      Get.snackbar('Error', 'Please enter a subject.', snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Error'.tr, 'Please enter a subject.'.tr, snackPosition: SnackPosition.BOTTOM);
       return;
     }
     if (summary.isEmpty) {
-      Get.snackbar('Error', 'Please describe your issue.', snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Error'.tr, 'Please describe your issue.'.tr, snackPosition: SnackPosition.BOTTOM);
       return;
     }
     if (order == null) {
-      Get.snackbar('Error', 'Please select an order.', snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Error'.tr, 'Please select an order.'.tr, snackPosition: SnackPosition.BOTTOM);
       return;
     }
 
@@ -205,7 +205,7 @@ class SupportTicketController extends GetxController {
       Get.snackbar('Error', e.message, snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
       debugPrint('submitTicket error: $e');
-      Get.snackbar('Error', 'Failed to submit ticket.', snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Error'.tr, 'Failed to submit ticket.'.tr, snackPosition: SnackPosition.BOTTOM);
     } finally {
       isLoading.value = false;
     }

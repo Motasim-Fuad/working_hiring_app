@@ -11,7 +11,7 @@ import '../../../../routes/app_pages.dart';
 import '../controllers/login_controller.dart';
 
 class EmailEntryView extends GetView<LoginController> {
-  const EmailEntryView({super.key});
+  EmailEntryView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +21,7 @@ class EmailEntryView extends GetView<LoginController> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
       ),
@@ -46,7 +46,7 @@ class EmailEntryView extends GetView<LoginController> {
                 Row(
                   children: [
                     Text(
-                      'or, ',
+                      'or, '.tr,
                       style: TextStyle(
                         fontSize: 16.sp,
                         color: AppColors.textSecondary,
@@ -72,7 +72,7 @@ class EmailEntryView extends GetView<LoginController> {
                   hintText: "Email".tr,
                   keyboardType: TextInputType.emailAddress,
                   controller: controller.emailController,
-                  prefixIcon: const Icon(Icons.email_outlined, color: AppColors.primary),
+                  prefixIcon: Icon(Icons.email_outlined, color: AppColors.primary),
                   onChanged: controller.validateEmailRealTime,
                   validator: (value) {
                     if (value == null || value.isEmpty) return "Email is required";
@@ -80,7 +80,7 @@ class EmailEntryView extends GetView<LoginController> {
                     return null;
                   },
                   suffixIcon: controller.isEmailValid.value 
-                    ? const Icon(Icons.check_circle, color: Colors.green)
+                    ? Icon(Icons.check_circle, color: Colors.green)
                     : null,
                 )),
                 SizedBox(height: 40.h),
@@ -95,15 +95,15 @@ class EmailEntryView extends GetView<LoginController> {
 
                 Row(
                   children: [
-                    const Expanded(child: Divider()),
+                    Expanded(child: Divider()),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16.w),
                       child: Text(
                         AppStrings.or.tr,
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ),
-                    const Expanded(child: Divider()),
+                    Expanded(child: Divider()),
                   ],
                 ),
 

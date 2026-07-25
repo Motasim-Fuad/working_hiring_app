@@ -9,7 +9,7 @@ import '../../../../core/widgets/responsive_layout.dart';
 import '../controllers/worker_profile_controller.dart';
 
 class WorkerChangeEmailView extends GetView<WorkerProfileController> {
-  const WorkerChangeEmailView({super.key});
+  WorkerChangeEmailView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +21,7 @@ class WorkerChangeEmailView extends GetView<WorkerProfileController> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "Change email address", // Or AppStrings.changeEmail.tr if available, checking implementation plan... using hardcoded for now or adding to strings if rigorous
+              "Change email address".tr, // Or AppStrings.changeEmail.tr if available, checking implementation plan... using hardcoded for now or adding to strings if rigorous
               style: TextStyle(
                 fontSize: 20.sp,
                 fontWeight: FontWeight.bold,

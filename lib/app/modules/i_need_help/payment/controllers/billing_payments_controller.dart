@@ -131,7 +131,7 @@ class BillingPaymentsController extends GetxController {
 
   Future<void> applyNewVoucherCode(String code) async {
     if (code.trim().isEmpty) {
-      Get.snackbar("Error", "Please enter a voucher code",
+      Get.snackbar("Error".tr, "Please enter a voucher code".tr,
           snackPosition: SnackPosition.BOTTOM);
       return;
     }
@@ -146,14 +146,14 @@ class BillingPaymentsController extends GetxController {
       if (body is Map && body['status'] == true) {
         voucherCodeController.clear();
         await loadVouchers();
-        Get.snackbar("Success", "Voucher added to your account",
+        Get.snackbar("Success".tr, "Voucher added to your account".tr,
             snackPosition: SnackPosition.BOTTOM);
       } else {
         final msg = body is Map ? (body['message'] ?? 'Invalid voucher code.') : 'Invalid voucher code.';
         Get.snackbar("Error", msg.toString(), snackPosition: SnackPosition.BOTTOM);
       }
     } catch (_) {
-      Get.snackbar("Error", "Failed to add voucher. Please try again.",
+      Get.snackbar("Error".tr, "Failed to add voucher. Please try again.".tr,
           snackPosition: SnackPosition.BOTTOM);
     } finally {
       isApplyingVoucher.value = false;
@@ -185,14 +185,14 @@ class BillingPaymentsController extends GetxController {
       final respBody = response.body as Map?;
       if (respBody != null && respBody['status'] == true) {
         await loadPaymentMethods();
-        Get.snackbar("Success", "Payment method added.",
+        Get.snackbar("Success".tr, "Payment method added.".tr,
             snackPosition: SnackPosition.BOTTOM);
       } else {
         final msg = (respBody?['message'] ?? 'Failed to add payment method.').toString();
         Get.snackbar("Error", msg, snackPosition: SnackPosition.BOTTOM);
       }
     } catch (_) {
-      Get.snackbar("Error", "Failed to add payment method. Please try again.",
+      Get.snackbar("Error".tr, "Failed to add payment method. Please try again.".tr,
           snackPosition: SnackPosition.BOTTOM);
     }
   }
@@ -212,7 +212,7 @@ class BillingPaymentsController extends GetxController {
         Get.snackbar("Error", msg.toString(), snackPosition: SnackPosition.BOTTOM);
       }
     } catch (_) {
-      Get.snackbar("Error", "Failed to update payment method.",
+      Get.snackbar("Error".tr, "Failed to update payment method.".tr,
           snackPosition: SnackPosition.BOTTOM);
     }
   }
@@ -228,7 +228,7 @@ class BillingPaymentsController extends GetxController {
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message, snackPosition: SnackPosition.BOTTOM);
     } catch (_) {
-      Get.snackbar("Error", "Failed to set default payment method.",
+      Get.snackbar("Error".tr, "Failed to set default payment method.".tr,
           snackPosition: SnackPosition.BOTTOM);
     }
   }
@@ -252,7 +252,7 @@ class BillingPaymentsController extends GetxController {
         return null;
       }
     } catch (_) {
-      Get.snackbar("Error", "Failed to apply voucher.",
+      Get.snackbar("Error".tr, "Failed to apply voucher.".tr,
           snackPosition: SnackPosition.BOTTOM);
       return null;
     } finally {
@@ -266,7 +266,7 @@ class BillingPaymentsController extends GetxController {
       title: 'Edit Payment Method',
       content: Obx(
         () => CheckboxListTile(
-          title: const Text('Set as default'),
+          title: Text('Set as default'.tr),
           value: isDefaultCtrl.value,
           onChanged: (v) => isDefaultCtrl.value = v ?? false,
         ),

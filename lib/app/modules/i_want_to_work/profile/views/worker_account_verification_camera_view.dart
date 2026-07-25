@@ -8,12 +8,12 @@ import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerAccountVerificationCameraView
     extends GetView<WorkerAccountVerificationController> {
-  const WorkerAccountVerificationCameraView({super.key});
+  WorkerAccountVerificationCameraView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1E1E1E), // Dark background from image
+      backgroundColor: Color(0xFF1E1E1E), // Dark background from image
       body: LayoutBuilder(
         builder: (context, constraints) {
           final frameWidth = (constraints.maxWidth * 0.85).clamp(260.0, 720.0);
@@ -50,7 +50,7 @@ class WorkerAccountVerificationCameraView
                           controller.cameraController != null) {
                         return CameraPreview(controller.cameraController!);
                       } else {
-                        return const Center(
+                        return Center(
                           child: CircularProgressIndicator(color: Colors.white),
                         );
                       }
@@ -96,7 +96,7 @@ class WorkerAccountVerificationCameraView
                           child: Container(
                             width: 56.w,
                             height: 56.h,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               color: Colors.white,
                               shape: BoxShape.circle,
                             ),

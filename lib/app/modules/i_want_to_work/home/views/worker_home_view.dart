@@ -13,7 +13,7 @@ import '../../../../data/repositories/order_repository.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerHomeView extends StatefulWidget {
-  const WorkerHomeView({super.key});
+  WorkerHomeView({super.key});
 
   @override
   State<WorkerHomeView> createState() => _WorkerHomeViewState();
@@ -32,7 +32,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
 
     // Delay the worker data load to allow the address to be ready
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Future.delayed(const Duration(milliseconds: 300), () {
+      Future.delayed(Duration(milliseconds: 300), () {
         if (mounted) {
           controller.loadInitialData();
         }
@@ -74,13 +74,13 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
       body: SafeArea(
         child: Column(
           children: [
-            const HomeHeader(),
+            HomeHeader(),
             Expanded(
               child: RefreshIndicator(
-                color: const Color(0xFF6CA34D),
+                color: Color(0xFF6CA34D),
                 onRefresh: () => controller.loadInitialData(),
                 child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
+                  physics: AlwaysScrollableScrollPhysics(),
                   child: ResponsiveCenter(
                     maxWidth: AppResponsive.contentMaxWidth,
                     padding: EdgeInsets.zero,
@@ -91,7 +91,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                         Obx(() {
                           bool showBanner =
                               controller.isVerifyBannerVisible.value && !controller.isVerified.value;
-                          if (!showBanner) return const SizedBox.shrink();
+                          if (!showBanner) return SizedBox.shrink();
                           return Padding(
                             padding: EdgeInsets.symmetric(horizontal: 20.w),
                             child: Stack(
@@ -117,7 +117,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                         SizedBox(height: 20.h),
                         _buildCalendarSection(context),
                         SizedBox(height: 20.h),
-                        const NextJobsSection(),
+                        NextJobsSection(),
                         SizedBox(height: 20.h),
                       ],
                     ),
@@ -193,7 +193,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
               child: DropdownButtonFormField<String>(
                 isExpanded: true,
                 value: hour.isEmpty ? null : hour,
-                hint: Text('Hour', style: TextStyle(fontSize: 14.sp), overflow: TextOverflow.ellipsis),
+                hint: Text('Hour'.tr, style: TextStyle(fontSize: 14.sp), overflow: TextOverflow.ellipsis),
                 decoration: InputDecoration(
                   contentPadding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 8.h),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.r)),
@@ -202,7 +202,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                 dropdownColor: Colors.white,
                 style: TextStyle(fontSize: 14.sp, color: AppColors.textPrimary),
                 items: [
-                  const DropdownMenuItem(value: '', child: Text('All')),
+                  DropdownMenuItem(value: '', child: Text('All'.tr)),
                   ...controller.allTimeSlots.map((h) => DropdownMenuItem(
                       value: h,
                       child: Text(h.split(' - ')[0], overflow: TextOverflow.ellipsis)))
@@ -234,7 +234,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "Manage Availability",
+              "Manage Availability".tr,
               style: TextStyle(
                 fontSize: 22.sp,
                 fontWeight: FontWeight.bold,
@@ -243,7 +243,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
             ),
             SizedBox(height: 8.h),
             Text(
-              "Tap a date to open it. Use it to override a single day.",
+              "Tap a date to open it. Use it to override a single day.".tr,
               style: TextStyle(
                 fontSize: 14.sp,
                 color: AppColors.textSecondary,
@@ -260,7 +260,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                   BoxShadow(
                     color: Colors.black.withOpacity(0.04),
                     blurRadius: 10,
-                    offset: const Offset(0, 4),
+                    offset: Offset(0, 4),
                   ),
                 ],
                 border: Border.all(color: Colors.grey.shade200),
@@ -284,11 +284,11 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           spacing: 4,
                           children: [
-                            Icon(Icons.circle, size: 10.sp, color: const Color(0xFF6CA34D)),
-                            Text("Available", style: TextStyle(fontSize: 12.sp)),
+                            Icon(Icons.circle, size: 10.sp, color: Color(0xFF6CA34D)),
+                            Text("Available".tr, style: TextStyle(fontSize: 12.sp)),
                             SizedBox(width: 8.w),
-                            Icon(Icons.circle, size: 10.sp, color: const Color(0xFFEF5350)),
-                            Text("Not Available / Booked", style: TextStyle(fontSize: 12.sp)),
+                            Icon(Icons.circle, size: 10.sp, color: Color(0xFFEF5350)),
+                            Text("Not Available / Booked".tr, style: TextStyle(fontSize: 12.sp)),
                           ],
                         ),
                       ),
@@ -316,9 +316,9 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                   // Calendar Grid
                   GridView.builder(
                     shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
+                    physics: NeverScrollableScrollPhysics(),
                     itemCount: totalSlots,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 7,
                       mainAxisSpacing: 10,
                       crossAxisSpacing: 10,
@@ -326,7 +326,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                     ),
                     itemBuilder: (context, index) {
                       if (index < firstWeekDay - 1) {
-                        return const SizedBox(); // Empty slots before the 1st
+                        return SizedBox(); // Empty slots before the 1st
                       }
 
                       final dayNumber = index - (firstWeekDay - 1) + 1;
@@ -336,25 +336,25 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                         final dayColor = controller.colorForDate(currentDate);
                         final isSelected = controller.selectedDate.value == currentDate;
 
-                        Color bgColor = const Color(0xFFF5F5F5);
+                        Color bgColor = Color(0xFFF5F5F5);
                         Color borderColor = Colors.transparent;
                         Color textColor = Colors.black87;
 
                         if (dayColor == DayColor.available) {
-                          bgColor = const Color(0xFFE8F5E9);
-                          borderColor = const Color(0xFF6CA34D).withValues(alpha: 0.5);
-                          textColor = const Color(0xFF2E7D32);
+                          bgColor = Color(0xFFE8F5E9);
+                          borderColor = Color(0xFF6CA34D).withValues(alpha: 0.5);
+                          textColor = Color(0xFF2E7D32);
                         } else if (dayColor == DayColor.booked) {
-                          bgColor = const Color(0xFFFFEBEE);
-                          borderColor = const Color(0xFFEF5350).withValues(alpha: 0.5);
-                          textColor = const Color(0xFFEF5350);
+                          bgColor = Color(0xFFFFEBEE);
+                          borderColor = Color(0xFFEF5350).withValues(alpha: 0.5);
+                          textColor = Color(0xFFEF5350);
                         }
 
                         if (isSelected) {
                           borderColor = dayColor == DayColor.available
-                              ? const Color(0xFF2E7D32)
+                              ? Color(0xFF2E7D32)
                               : (dayColor == DayColor.booked
-                              ? const Color(0xFFC62828)
+                              ? Color(0xFFC62828)
                               : Colors.black87);
                         }
 
@@ -363,7 +363,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                         return GestureDetector(
                           onTap: () => controller.selectDate(currentDate),
                           child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
+                            duration: Duration(milliseconds: 200),
                             decoration: BoxDecoration(
                               color: bgColor,
                               borderRadius: BorderRadius.circular(10.r),
@@ -393,10 +393,10 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
 
             Obx(() {
               return AnimatedSize(
-                duration: const Duration(milliseconds: 300),
+                duration: Duration(milliseconds: 300),
                 curve: Curves.easeInOut,
                 child: controller.selectedDate.value == null
-                    ? const SizedBox(width: double.infinity)
+                    ? SizedBox(width: double.infinity)
                     : _buildTimeSlotPanel(),
               );
             }),
@@ -413,7 +413,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                 width: double.infinity,
                 padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     colors: [Color(0xFF6CA34D), Color(0xFF4B7B32)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -421,9 +421,9 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                   borderRadius: BorderRadius.circular(16.r),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF4B7B32).withValues(alpha: 0.3),
+                      color: Color(0xFF4B7B32).withValues(alpha: 0.3),
                       blurRadius: 15,
-                      offset: const Offset(0, 8),
+                      offset: Offset(0, 8),
                     ),
                   ],
                 ),
@@ -431,11 +431,11 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                   children: [
                     Container(
                       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(Icons.event_available, color: const Color(0xFF4B7B32), size: 32.sp),
+                      child: Icon(Icons.event_available, color: Color(0xFF4B7B32), size: 32.sp),
                     ),
                     SizedBox(width: 20.w),
                     Expanded(
@@ -443,7 +443,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Availability Summary",
+                            "Availability Summary".tr,
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.8),
                               fontSize: 13.sp,
@@ -487,7 +487,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFEBEE),
+        color: Color(0xFFFFEBEE),
         borderRadius: BorderRadius.circular(16.r),
       ),
       child: Column(
@@ -499,7 +499,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
           ),
           SizedBox(height: 12.h),
           Text(
-            "Your account isn't verified yet.\nTo send work requests and get hired, please\ncomplete your verification.",
+            "Your account isn't verified yet.\nTo send work requests and get hired, please\ncomplete your verification.".tr,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.textPrimary,
@@ -514,14 +514,14 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
             child: ElevatedButton(
               onPressed: () => controller.showVerificationUi(),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1E1E1E),
+                backgroundColor: Color(0xFF1E1E1E),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 elevation: 0,
               ),
               child: Text(
-                "Verify now",
+                "Verify now".tr,
                 style: TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -548,7 +548,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 10,
-            offset: const Offset(0, 4),
+            offset: Offset(0, 4),
           ),
         ],
         border: Border.all(color: Colors.grey.shade200),
@@ -586,19 +586,19 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
               final bool isBooked = slotState == SlotState.booked;
               final bool matchesFilter = controller.selectedHour.value == slot;
 
-              Color bgColor = const Color(0xFFF5F5F5);
+              Color bgColor = Color(0xFFF5F5F5);
               Color textColor = AppColors.textPrimary;
               Color borderColor = Colors.transparent;
               const TextDecoration textDecoration = TextDecoration.none;
 
               if (isAvailable) {
-                bgColor = const Color(0xFF6CA34D);
+                bgColor = Color(0xFF6CA34D);
                 textColor = Colors.white;
-                borderColor = const Color(0xFF6CA34D);
+                borderColor = Color(0xFF6CA34D);
               } else if (isBooked) {
-                bgColor = const Color(0xFFEF5350);
+                bgColor = Color(0xFFEF5350);
                 textColor = Colors.white;
-                borderColor = const Color(0xFFEF5350);
+                borderColor = Color(0xFFEF5350);
               }
 
               if (matchesFilter) {
@@ -608,7 +608,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
               return GestureDetector(
                 onTap: isBooked ? null : () => controller.toggleTimeSlot(slot),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
+                  duration: Duration(milliseconds: 200),
                   padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
                   decoration: BoxDecoration(
                     color: bgColor,
@@ -674,14 +674,14 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
               Icon(Icons.event, size: 18.sp, color: AppColors.textSecondary),
               SizedBox(width: 8.w),
               Text(
-                "Special Date",
+                "Special Date".tr,
                 style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
               ),
             ],
           ),
           SizedBox(height: 4.h),
           Text(
-            "Override just this date.To click Available fills your daily time range",
+            "Override just this date.To click Available fills your daily time range".tr,
             style: TextStyle(fontSize: 11.sp, color: AppColors.textSecondary, height: 1.3),
           ),
           SizedBox(height: 8.h),
@@ -692,7 +692,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
               _buildDateActionChip(
                 label: "Available",
                 icon: Icons.check_circle_outline,
-                color: const Color(0xFF6CA34D),
+                color: Color(0xFF6CA34D),
                 onTap: () => controller.setSpecialDate(
                   date,
                   isAvailable: true,
@@ -703,7 +703,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
             ],
           ),
           SizedBox(height: 8.h),
-          Text("NB: If you to clear Available any date do it manually by clicking selected time slot.",style: TextStyle(color:Colors.redAccent),)
+          Text("NB: If you to clear Available any date do it manually by clicking selected time slot.".tr,style: TextStyle(color:Colors.redAccent),)
         ],
       ),
     );
@@ -755,7 +755,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
             BoxShadow(
               color: Colors.black.withOpacity(0.04),
               blurRadius: 10,
-              offset: const Offset(0, 4),
+              offset: Offset(0, 4),
             ),
           ],
         ),
@@ -763,7 +763,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "Set Daily Available Time",
+              "Set Daily Available Time".tr,
               style: TextStyle(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.bold,
@@ -772,12 +772,12 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
             ),
             SizedBox(height: 4.h),
             Text(
-              "Applicable to each selected day of every week.",
+              "Applicable to each selected day of every week.".tr,
               style: TextStyle(fontSize: 12.sp, color: AppColors.textSecondary),
             ),
             SizedBox(height: 16.h),
             Text(
-              "Select Days",
+              "Select Days".tr,
               style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
             ),
             SizedBox(height: 8.h),
@@ -791,7 +791,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                   child: Container(
                     padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
                     decoration: BoxDecoration(
-                      color: isSelected ? const Color(0xFF6CA34D) : Colors.grey.shade200,
+                      color: isSelected ? Color(0xFF6CA34D) : Colors.grey.shade200,
                       borderRadius: BorderRadius.circular(20.r),
                     ),
                     child: Text(
@@ -813,7 +813,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                   child: Obx(() => DropdownButtonFormField<String>(
                     value: controller.startTime.value,
                     decoration: InputDecoration(
-                      labelText: 'Start Time',
+                      labelText: 'Start Time'.tr,
                       labelStyle: TextStyle(fontSize: 12.sp),
                       contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                       filled: true,
@@ -834,14 +834,14 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8.0.w),
-                  child: const Text("-",
+                  child: Text("-".tr,
                       style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
                 ),
                 Expanded(
                   child: Obx(() => DropdownButtonFormField<String>(
                     value: controller.endTime.value,
                     decoration: InputDecoration(
-                      labelText: 'Ending Time',
+                      labelText: 'Ending Time'.tr,
                       labelStyle: TextStyle(fontSize: 12.sp),
                       contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                       filled: true,
@@ -871,8 +871,8 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                 child: ElevatedButton(
                   onPressed: (synced || saving) ? null : controller.setDailyAvailableTime,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6CA34D),
-                    disabledBackgroundColor: const Color(0xFFE8F5E9),
+                    backgroundColor: Color(0xFF6CA34D),
+                    disabledBackgroundColor: Color(0xFFE8F5E9),
                     elevation: 0,
                     minimumSize: Size(double.infinity, 48.h),
                     padding: EdgeInsets.symmetric(vertical: 12.h),
@@ -882,12 +882,12 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                       ? SizedBox(
                     height: 20.h,
                     width: 20.h,
-                    child: const CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                   )
                       : Text(
                     synced ? "Already up to date ✓" : "Set Daily Available Time",
                     style: TextStyle(
-                      color: synced ? const Color(0xFF2E7D32) : Colors.white,
+                      color: synced ? Color(0xFF2E7D32) : Colors.white,
                       fontWeight: FontWeight.bold,
                       fontSize: 14.sp,
                     ),
@@ -906,7 +906,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
 // NextJobsSection (unchanged)
 // ------------------------------------------------------------------------
 class NextJobsSection extends StatelessWidget {
-  const NextJobsSection({super.key});
+  NextJobsSection({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -917,7 +917,7 @@ class NextJobsSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Next job",
+            "Next job".tr,
             style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 8.h),
@@ -926,14 +926,14 @@ class NextJobsSection extends StatelessWidget {
               return Padding(
                 padding: EdgeInsets.symmetric(vertical: 12.h),
                 child: Text(
-                  "No upcoming jobs",
+                  "No upcoming jobs".tr,
                   style: TextStyle(color: Colors.grey, fontSize: 14.sp),
                 ),
               );
             }
             return ListView.builder(
               shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
+              physics: NeverScrollableScrollPhysics(),
               itemCount: controller.nextJobs.length,
               itemBuilder: (context, index) {
                 final job = controller.nextJobs[index];

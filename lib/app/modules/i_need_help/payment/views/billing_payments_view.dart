@@ -10,7 +10,7 @@ import '../controllers/billing_payments_controller.dart';
 import 'add_billing_method_view.dart';
 
 class BillingPaymentsView extends GetView<BillingPaymentsController> {
-  const BillingPaymentsView({super.key});
+  BillingPaymentsView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +37,7 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
               ),
               SizedBox(height: 8.h),
               Text(
-                "Add, update or remove your billing method.",
+                "Add, update or remove your billing method.".tr,
                 style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 14.sp,
@@ -49,7 +49,7 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
               Obx(
                 () => ListView.separated(
                   shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
+                  physics: NeverScrollableScrollPhysics(),
                   itemCount: controller.paymentMethods.length,
                   separatorBuilder: (_, __) => SizedBox(height: 16.h),
                   itemBuilder: (context, index) {
@@ -105,7 +105,7 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
                           ),
                         ),
                         Text(
-                          "CAD",
+                          "CAD".tr,
                           style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 16.sp,
@@ -121,10 +121,10 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
 
               // Add Billing Method Button
               InkWell(
-                onTap: () => Get.to(() => const AddBillingMethodView()),
+                onTap: () => Get.to(() => AddBillingMethodView()),
                 child: Row(
                   children: [
-                    const Icon(Icons.add, color: Color(0xFF6A9B5D)),
+                    Icon(Icons.add, color: Color(0xFF6A9B5D)),
                     SizedBox(width: 8.w),
                     Text(
                       AppStrings.addBillingMethod.tr,
@@ -138,12 +138,12 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
                 ),
               ),
               SizedBox(height: 32.h),
-              const Divider(),
+              Divider(),
               SizedBox(height: 16.h),
 
               // New Select Voucher Section
               Text(
-                "Select Voucher",
+                "Select Voucher".tr,
                 style: TextStyle(
                   fontSize: 18.sp,
                   fontWeight: FontWeight.bold,
@@ -161,7 +161,7 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
                 child: TextField(
                   controller: controller.voucherCodeController,
                   decoration: InputDecoration(
-                    hintText: "Voucher code here",
+                    hintText: "Voucher code here".tr,
                     hintStyle: TextStyle(
                       color: Colors.grey.shade400,
                       fontSize: 14.sp,
@@ -178,7 +178,7 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
                           controller.voucherCodeController.text,
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF6A9B5D),
+                          backgroundColor: Color(0xFF6A9B5D),
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
@@ -186,8 +186,8 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
                           ),
                           padding: EdgeInsets.symmetric(horizontal: 20.w),
                         ),
-                        child: const Text(
-                          "Apply",
+                        child: Text(
+                          "Apply".tr,
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -201,7 +201,7 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
               Obx(
                 () => ListView.builder(
                   shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
+                  physics: NeverScrollableScrollPhysics(),
                   itemCount: controller.availableVouchers.length,
                   itemBuilder: (context, index) {
                     final voucher = controller.availableVouchers[index];
@@ -215,12 +215,12 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
                           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? const Color(0xFFE8F5E9)
+                                ? Color(0xFFE8F5E9)
                                 : Colors.white,
                             borderRadius: BorderRadius.circular(12.r),
                             border: Border.all(
                               color: isSelected
-                                  ? const Color(0xFF6A9B5D)
+                                  ? Color(0xFF6A9B5D)
                                   : Colors.grey.shade200,
                               width: isSelected ? 2 : 1,
                             ),
@@ -239,7 +239,7 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
                                     ),
                                   ),
                                   Text(
-                                    "Discount",
+                                    "Discount".tr,
                                     style: TextStyle(
                                       fontSize: 12.sp,
                                       color: AppColors.textSecondary,
@@ -279,7 +279,7 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
                                     ? Icons.check_circle
                                     : Icons.radio_button_unchecked,
                                 color: isSelected
-                                    ? const Color(0xFF6A9B5D)
+                                    ? Color(0xFF6A9B5D)
                                     : Colors.grey.shade400,
                                 size: 24.sp,
                               ),
@@ -305,7 +305,7 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
             BoxShadow(
               color: Colors.black.withOpacity(0.05),
               blurRadius: 10,
-              offset: const Offset(0, -5),
+              offset: Offset(0, -5),
             ),
           ],
         ),
@@ -319,7 +319,7 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Total price",
+                      "Total price".tr,
                       style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.bold,
@@ -328,7 +328,7 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
                     ),
                     SizedBox(height: 4.h),
                     Text(
-                      "Home assistant > Standard task > ...",
+                      "Home assistant > Standard task > ...".tr,
                       style: TextStyle(
                         fontSize: 12.sp,
                         color: Colors.grey.shade500,
@@ -352,16 +352,16 @@ class BillingPaymentsView extends GetView<BillingPaymentsController> {
                 // Post task logic
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6A9B5D),
+                backgroundColor: Color(0xFF6A9B5D),
                 foregroundColor: Colors.white,
-                minimumSize: const Size(double.infinity, 56),
+                minimumSize: Size(double.infinity, 56),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 elevation: 0,
               ),
               child: Text(
-                "Post task",
+                "Post task".tr,
                 style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
               ),
             ),

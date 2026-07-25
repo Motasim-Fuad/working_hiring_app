@@ -9,7 +9,7 @@ import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerAccountVerificationResultView
     extends GetView<WorkerAccountVerificationController> {
-  const WorkerAccountVerificationResultView({super.key});
+  WorkerAccountVerificationResultView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -40,8 +40,8 @@ class WorkerAccountVerificationResultView
                         padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
                         decoration: BoxDecoration(
                           color: isSuccess
-                              ? const Color(0xFF69F0AE).withValues(alpha: 0.2)
-                              : const Color(0xFFFFEBEE), // Light Green / Red
+                              ? Color(0xFF69F0AE).withValues(alpha: 0.2)
+                              : Color(0xFFFFEBEE), // Light Green / Red
                           shape: BoxShape.circle,
                         ),
                         // Actual design uses specific shapes/colors

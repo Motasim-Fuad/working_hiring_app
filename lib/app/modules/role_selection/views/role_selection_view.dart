@@ -6,7 +6,7 @@ import '../../../core/constants/app_strings.dart';
 import '../controllers/role_selection_controller.dart';
 
 class RoleSelectionView extends GetView<RoleSelectionController> {
-  const RoleSelectionView({super.key});
+  RoleSelectionView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +16,7 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
+          icon: Icon(Icons.arrow_back_ios, color: Colors.black),
           onPressed: () => Get.back(),
         ),
       ),
@@ -38,7 +38,7 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
                   height: 1.2,
                 ),
               ),
-              const Spacer(),
+              Spacer(),
 
               // Redesigned "I NEED HELP" Button
               GestureDetector(
@@ -49,7 +49,7 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
                   padding:
                       EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
+                    gradient: LinearGradient(
                       colors: [
                         Color(0xFFFDC830),
                         Color(0xFFF37335)
@@ -60,9 +60,9 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
                     borderRadius: BorderRadius.circular(16.r),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFF37335).withOpacity(0.3),
+                        color: Color(0xFFF37335).withOpacity(0.3),
                         blurRadius: 15,
-                        offset: const Offset(0, 8),
+                        offset: Offset(0, 8),
                       ),
                     ],
                   ),
@@ -118,7 +118,7 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
                   padding:
                       EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
+                    gradient: LinearGradient(
                       colors: [
                         Color(0xFF00C6FF),
                         Color(0xFF0072FF)
@@ -129,9 +129,9 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
                     borderRadius: BorderRadius.circular(16.r),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF0072FF).withOpacity(0.3),
+                        color: Color(0xFF0072FF).withOpacity(0.3),
                         blurRadius: 15,
-                        offset: const Offset(0, 8),
+                        offset: Offset(0, 8),
                       ),
                     ],
                   ),
@@ -176,7 +176,7 @@ class RoleSelectionView extends GetView<RoleSelectionController> {
                 ),
               ),
 
-              const Spacer(flex: 2), // More space at bottom
+              Spacer(flex: 2), // More space at bottom
             ],
           ),
         ),

@@ -14,7 +14,7 @@ import '../../../auth/sign_up/views/map_picker_view.dart';
 
 
 class CreateTaskView extends GetView<CreateTaskController> {
-  const CreateTaskView({super.key});
+  CreateTaskView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -25,9 +25,9 @@ class CreateTaskView extends GetView<CreateTaskController> {
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        leading: const SizedBox(),
+        leading: SizedBox(),
         title: Text(
-          "Find Helpers",
+          "Find Helpers".tr,
           style: TextStyle(
             color: Colors.black,
             fontSize: 18.sp,
@@ -36,7 +36,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.close, color: Colors.black),
+            icon: Icon(Icons.close, color: Colors.black),
             onPressed: () => Get.back(),
           ),
         ],
@@ -50,9 +50,9 @@ class CreateTaskView extends GetView<CreateTaskController> {
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
               margin: EdgeInsets.only(bottom: 20.h),
               decoration: BoxDecoration(
-                color: const Color(0xFFE8F5E9),
+                color: Color(0xFFE8F5E9),
                 borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: const Color(0xFFCBEFB6)),
+                border: Border.all(color: Color(0xFFCBEFB6)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,10 +60,10 @@ class CreateTaskView extends GetView<CreateTaskController> {
                   Row(
                     children: [
                       Icon(Icons.security,
-                          color: const Color(0xFF2E7D32), size: 20.sp),
+                          color: Color(0xFF2E7D32), size: 20.sp),
                       SizedBox(width: 8.w),
                       Text(AppStrings.securePayment.tr,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF2E7D32))),
                     ],
@@ -91,7 +91,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
                   value: controller.selectedSubCategory.value.isEmpty
                       ? null
                       : controller.selectedSubCategory.value,
-                  trailingIcon: const Icon(Icons.keyboard_arrow_down,
+                  trailingIcon: Icon(Icons.keyboard_arrow_down,
                       color: Color(0xFF9E9E9E)),
                   onTap: () => _showSubCategorySheet(context),
                 )),
@@ -114,7 +114,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
               hint: "Tap to pick location on map",
               readOnly: true,
               onTap: () async {
-                final result = await Get.to(() => const MapPickerView());
+                final result = await Get.to(() => MapPickerView());
                 if (result != null && result is LatLng) {
                   controller.setSelectedLocation(
                     result.latitude,
@@ -124,7 +124,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
                   );
                 }
               },
-              suffixIcon: const Icon(Icons.location_on, color: Colors.grey),
+              suffixIcon: Icon(Icons.location_on, color: Colors.grey),
             ),
 
             if (Get.find<MainController>().activePhase.value != 2) ...[
@@ -157,13 +157,13 @@ class CreateTaskView extends GetView<CreateTaskController> {
             _buildTextField(
               controller: controller.budgetController,
               hint: "80-100",
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: TextInputType.numberWithOptions(decimal: true),
               prefixText: '\$ ',
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}'))],
             ),
             SizedBox(height: 4.h),
             Text(
-              "+ service fee",
+              "+ service fee".tr,
               style: TextStyle(
                 color: Colors.grey,
                 fontSize: 12.sp,
@@ -175,7 +175,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
           ],
         ),
       ),
-      bottomNavigationBar: Get.find<MainController>().activePhase.value == 2 ? const SizedBox.shrink() : SafeArea(
+      bottomNavigationBar: Get.find<MainController>().activePhase.value == 2 ? SizedBox.shrink() : SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.h),
           child: SizedBox(
@@ -184,16 +184,16 @@ class CreateTaskView extends GetView<CreateTaskController> {
             child: Obx(() => ElevatedButton(
               onPressed: controller.isSubmitting.value ? null : controller.onPostTask,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6CA34D),
+                backgroundColor: Color(0xFF6CA34D),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 elevation: 0,
               ),
               child: controller.isSubmitting.value
-                  ? SizedBox(width: 24.w, height: 24.h, child: const CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                  ? SizedBox(width: 24.w, height: 24.h, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
                   : Text(
-                      "Find Helpers",
+                      "Find Helpers".tr,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 16.sp,
@@ -220,7 +220,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
       style: TextStyle(
         fontSize: 14.sp,
         fontWeight: FontWeight.w500,
-        color: const Color(0xFF535763),
+        color: Color(0xFF535763),
       ),
     );
   }
@@ -251,18 +251,18 @@ class CreateTaskView extends GetView<CreateTaskController> {
         prefixText: prefixText,
         prefixStyle: TextStyle(fontSize: 16.sp, color: Colors.black, fontWeight: FontWeight.bold),
         hintStyle: TextStyle(
-          color: const Color(0xFF9E9E9E),
+          color: Color(0xFF9E9E9E),
           fontSize: 16.sp,
           fontWeight: FontWeight.w400,
         ),
         contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
-          borderSide: const BorderSide(color: Color(0xFFE5E5E5)),
+          borderSide: BorderSide(color: Color(0xFFE5E5E5)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
-          borderSide: const BorderSide(color: Color(0xFF6CA34D)),
+          borderSide: BorderSide(color: Color(0xFF6CA34D)),
         ),
       ),
     );
@@ -281,7 +281,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         decoration: BoxDecoration(
-          border: Border.all(color: const Color(0xFFE5E5E5)),
+          border: Border.all(color: Color(0xFFE5E5E5)),
           borderRadius: BorderRadius.circular(12.r),
         ),
         child: Row(
@@ -295,7 +295,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
                 value ?? hint,
                 style: TextStyle(
                   fontSize: 16.sp,
-                  color: value == null ? const Color(0xFF9E9E9E) : AppColors.textPrimary,
+                  color: value == null ? Color(0xFF9E9E9E) : AppColors.textPrimary,
                 ),
               ),
             ),
@@ -326,7 +326,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
         hint: "Choose category",
         value: displayValue,
         leadingIcon: leadingIcon,
-        trailingIcon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
+        trailingIcon: Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
         onTap: () => _showCategorySheet(context),
       );
     });
@@ -345,12 +345,12 @@ class CreateTaskView extends GetView<CreateTaskController> {
         leadingIcon: SvgPicture.asset(
           AppImages.calendar,
           width: 20.sp,
-          colorFilter: const ColorFilter.mode(
+          colorFilter: ColorFilter.mode(
             Color(0xFF676767),
             BlendMode.srcIn,
           ),
         ),
-        trailingIcon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
+        trailingIcon: Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
         onTap: () async {
           final date = await showDatePicker(
             context: context,
@@ -377,12 +377,12 @@ class CreateTaskView extends GetView<CreateTaskController> {
         leadingIcon: SvgPicture.asset(
           AppImages.time,
           width: 20.sp,
-          colorFilter: const ColorFilter.mode(
+          colorFilter: ColorFilter.mode(
             Color(0xFF676767),
             BlendMode.srcIn,
           ),
         ),
-        trailingIcon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
+        trailingIcon: Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
         onTap: () async {
           final time = await showTimePicker(
             context: context,

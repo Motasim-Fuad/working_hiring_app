@@ -17,26 +17,26 @@ import '../../saved_tasks/views/saved_tasks_view.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerSettingsView extends GetView<WorkerProfileController> {
-  const WorkerSettingsView({super.key});
+  WorkerSettingsView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: const CustomAppBar(title: "Settings"),
+      appBar: CustomAppBar(title: "Settings".tr),
       body: ResponsiveCenter(
         maxWidth: AppResponsive.contentMaxWidth,
         padding: EdgeInsets.zero,
         child: ListView(
         children: [
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           _buildMenuItem(
             icon: AppImages.user,
             title: AppStrings.account.tr,
             //trailingText: 'alexsmith@gmail.com',
-            onTap: () => Get.to(() => const WorkerAccountView()),
+            onTap: () => Get.to(() => WorkerAccountView()),
           ),
-          const Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
+          Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
           
           _buildMenuItem(
             icon: Icons.verified_user_outlined,
@@ -68,53 +68,53 @@ class WorkerSettingsView extends GetView<WorkerProfileController> {
             ),
             onTap: () => Get.toNamed(Routes.WORKER_ACCOUNT_VERIFICATION),
           ),
-          const Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
+          Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
           
           // _buildMenuItem(
           //   icon: Icons.bookmark_border,
           //   isIconData: true,
           //   iconData: Icons.bookmark_border,
           //   title: "Saved Tasks",
-          //   onTap: () => Get.to(() => const SavedTasksView()),
+          //   onTap: () => Get.to(() => SavedTasksView()),
           // ),
-          const Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
+          Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
           
           _buildMenuItem(
             icon: Icons.monetization_on_outlined,
-            title: "Payout Methods",
+            title: "Payout Methods".tr,
             iconData: Icons.monetization_on_outlined,
             isIconData: true,
-            onTap: () => Get.to(() => const PayoutView()),
+            onTap: () => Get.to(() => PayoutView()),
           ),
-          const Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
+          Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
           
           _buildMenuItem(
             icon: Icons.bar_chart_outlined,
             isIconData: true,
             iconData: Icons.bar_chart_outlined,
-            title: "Earnings and Transactions",
-            onTap: () => Get.to(() => const WorkerReportView()),
+            title: "Earnings and Transactions".tr,
+            onTap: () => Get.to(() => WorkerReportView()),
           ),
-          const Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
+          Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
           
           _buildMenuItem(
             icon: Icons.support_agent,
             isIconData: true,
             iconData: Icons.support_agent,
             title: AppStrings.supportTicket.tr,
-            onTap: () => Get.to(() => const WorkerSupportTicketView()),
+            onTap: () => Get.to(() => WorkerSupportTicketView()),
           ),
-          const Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
+          Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
           
           _buildMenuItem(
             icon: Icons.history,
             isIconData: true,
             iconData: Icons.history,
             title: AppStrings.ticketHistory.tr,
-            onTap: () => Get.to(() => const WorkerSupportTicketHistoryView()),
+            onTap: () => Get.to(() => WorkerSupportTicketHistoryView()),
           ),
 
-          const Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
+          Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
           
           _buildMenuItem(
             icon: Icons.info_outline,
@@ -123,7 +123,7 @@ class WorkerSettingsView extends GetView<WorkerProfileController> {
             isIconData: true,
             onTap: () => Get.toNamed(Routes.ABOUT),
           ),
-          const Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
+          Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
           
           _buildMenuItem(
             icon: Icons.exit_to_app_outlined,
@@ -144,13 +144,13 @@ class WorkerSettingsView extends GetView<WorkerProfileController> {
                       children: [
                         Container(
                           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                          decoration: const BoxDecoration(color: Color(0xFFFFE5E5), shape: BoxShape.circle),
+                          decoration: BoxDecoration(color: Color(0xFFFFE5E5), shape: BoxShape.circle),
                           child: Icon(Icons.logout, color: Color(0xFFFF3B30), size: 32.sp),
                         ),
                         SizedBox(height: 20.h),
                         Text(AppStrings.signOut.tr, style: TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold, color: Colors.black)),
                         SizedBox(height: 12.h),
-                        Text(AppStrings.signOutConfirm.tr, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: Colors.black54, height: 1.5)),
+                        Text(AppStrings.signOutConfirm.tr, textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: Colors.black54, height: 1.5)),
                         SizedBox(height: 24.h),
                         Row(
                           children: [
@@ -160,9 +160,9 @@ class WorkerSettingsView extends GetView<WorkerProfileController> {
                                 style: OutlinedButton.styleFrom(
                                   padding: EdgeInsets.symmetric(vertical: 14.h),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                                  side: const BorderSide(color: Color(0xFFE5E5E5)),
+                                  side: BorderSide(color: Color(0xFFE5E5E5)),
                                 ),
-                                child: Text("Cancel", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.black87)),
+                                child: Text("Cancel".tr, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.black87)),
                               ),
                             ),
                             SizedBox(width: 12.w),
@@ -174,11 +174,11 @@ class WorkerSettingsView extends GetView<WorkerProfileController> {
                                 },
                                 style: ElevatedButton.styleFrom(
                                   padding: EdgeInsets.symmetric(vertical: 14.h),
-                                  backgroundColor: const Color(0xFFFF3B30),
+                                  backgroundColor: Color(0xFFFF3B30),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                                   elevation: 0,
                                 ),
-                                child: Text("Sign Out", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.white)),
+                                child: Text("Sign Out".tr, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.white)),
                               ),
                             ),
                           ],
@@ -190,7 +190,7 @@ class WorkerSettingsView extends GetView<WorkerProfileController> {
               );
             },
           ),
-          const Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
+          Divider(height: .5, indent: 16, endIndent: 16, color: AppColors.secondary),
         ],
         ),
       ),
@@ -209,7 +209,7 @@ class WorkerSettingsView extends GetView<WorkerProfileController> {
     return ListTile(
       leading: Container(
         padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
-        decoration: BoxDecoration(color: const Color(0xFFF5F5F5), borderRadius: BorderRadius.circular(8.r)),
+        decoration: BoxDecoration(color: Color(0xFFF5F5F5), borderRadius: BorderRadius.circular(8.r)),
         child: isIconData
             ? Icon(iconData, color: Colors.black54)
             : SvgPicture.asset(icon, width: 24.w, height: 24.h),

@@ -10,7 +10,7 @@ import '../../../../core/widgets/custom_text_field.dart';
 
 
 class AddBillingMethodView extends StatelessWidget {
-  const AddBillingMethodView({super.key});
+  AddBillingMethodView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +21,7 @@ class AddBillingMethodView extends StatelessWidget {
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
         title: Text(
@@ -56,14 +56,14 @@ class AddBillingMethodView extends StatelessWidget {
                   onPressed: () => Get.back(),
                   style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.symmetric(vertical: 12.h),
-                    side: const BorderSide(color: Color(0xFF6A9B5D)),
+                    side: BorderSide(color: Color(0xFF6A9B5D)),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8.r),
                     ),
                   ),
                   child: Text(
                     AppStrings.cancel.tr,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Color(0xFF6A9B5D),
                       fontWeight: FontWeight.bold,
                     ),
@@ -86,8 +86,8 @@ class AddBillingMethodView extends StatelessWidget {
 
               // Form
               CustomTextField(
-                hintText: "8340 3948 9303 2087", // Placeholder or Mask
-                prefixIcon: const Icon(
+                hintText: "8340 3948 9303 2087".tr, // Placeholder or Mask
+                prefixIcon: Icon(
                   Icons.payment,
                   color: AppColors.textSecondary,
                 ),
@@ -98,9 +98,9 @@ class AddBillingMethodView extends StatelessWidget {
               SizedBox(height: 16.h),
               Row(
                 children: [
-                  Expanded(child: CustomTextField(hintText: "MM")),
+                  Expanded(child: CustomTextField(hintText: "MM".tr)),
                   SizedBox(width: 16.w),
-                  Expanded(child: CustomTextField(hintText: "YY")),
+                  Expanded(child: CustomTextField(hintText: "YY".tr)),
                 ],
               ),
               SizedBox(height: 16.h),
@@ -119,10 +119,10 @@ class AddBillingMethodView extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () {
                     Get.back();
-                    Get.snackbar("Success", "Billing method added");
+                    Get.snackbar("Success".tr, "Billing method added".tr);
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6A9B5D),
+                    backgroundColor: Color(0xFF6A9B5D),
                     padding: EdgeInsets.symmetric(vertical: 16.h),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8.r),
@@ -130,7 +130,7 @@ class AddBillingMethodView extends StatelessWidget {
                   ),
                   child: Text(
                     AppStrings.save.tr,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
                     ),

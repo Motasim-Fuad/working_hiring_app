@@ -14,7 +14,7 @@ import '../../custom_offer/views/custom_offer_view.dart';
 import '../../../../data/repositories/availability_repository.dart';
 
 class HelperListView extends StatefulWidget {
-  const HelperListView({super.key});
+  HelperListView({super.key});
 
   @override
   State<HelperListView> createState() => _HelperListViewState();
@@ -77,7 +77,7 @@ class _HelperListViewState extends State<HelperListView> {
 
       Get.to(() => ChatView(chat: chat));
     } catch (e) {
-      Get.snackbar('Error', 'Could not start chat. Please try again.');
+      Get.snackbar('Error'.tr, 'Could not start chat. Please try again.'.tr);
     }
   }
 
@@ -93,11 +93,11 @@ class _HelperListViewState extends State<HelperListView> {
           Expanded(
             child: RefreshIndicator(
               onRefresh: controller.loadHelpers,
-              color: const Color(0xFF6CA34D),
+              color: Color(0xFF6CA34D),
               child: Obx(() {
                 if (controller.displayedHelpers.isEmpty) {
-                  return const Center(
-                      child: Text("No helpers match your filter criteria.",
+                  return Center(
+                      child: Text("No helpers match your filter criteria.".tr,
                           style: TextStyle(color: Colors.grey)));
                 }
                 return ListView.builder(
@@ -110,12 +110,12 @@ class _HelperListViewState extends State<HelperListView> {
                         if (controller.isLoadingMore.value) {
                           return Padding(
                             padding: EdgeInsets.symmetric(vertical: 20.h),
-                            child: const Center(
+                            child: Center(
                                 child: CircularProgressIndicator(
                                     color: Color(0xFF6CA34D))),
                           );
                         }
-                        return const SizedBox.shrink();
+                        return SizedBox.shrink();
                       });
                     }
                     final helper = controller.displayedHelpers[index];
@@ -148,18 +148,18 @@ class _HelperListViewState extends State<HelperListView> {
                 controller.loadHelpers();
               },
               decoration: InputDecoration(
-                hintText: "Search in this category...",
-                prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                hintText: "Search in this category...".tr,
+                prefixIcon: Icon(Icons.search, color: Colors.grey),
                 suffixIcon: Obx(() => controller.searchQuery.value.isNotEmpty
                     ? IconButton(
-                  icon: const Icon(Icons.clear, color: Colors.grey),
+                  icon: Icon(Icons.clear, color: Colors.grey),
                   onPressed: () {
                     controller.searchTextController.clear();
                     controller.searchQuery.value = '';
                     controller.loadHelpers();
                   },
                 )
-                    : const SizedBox.shrink()),
+                    : SizedBox.shrink()),
                 filled: true,
                 fillColor: Colors.grey.shade100,
                 border: OutlineInputBorder(
@@ -186,24 +186,24 @@ class _HelperListViewState extends State<HelperListView> {
                   controller.showAvailableOnly.value;
 
               Get.bottomSheet(
-                const ExtendedFilterBottomSheet(),
+                ExtendedFilterBottomSheet(),
                 backgroundColor: Colors.transparent,
                 isScrollControlled: true,
               );
             },
             icon: Icon(Icons.tune, size: 18.sp),
             label: Text(
-              'Filter',
+              'Filter'.tr,
               style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
             ),
             style: OutlinedButton.styleFrom(
-              backgroundColor: const Color(0xFFE8F8F5),
+              backgroundColor: Color(0xFFE8F8F5),
               foregroundColor: Colors.black87,
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12.r),
               ),
-              side: const BorderSide(color: Color(0xFFA3D5C0), width: 1.2),
+              side: BorderSide(color: Color(0xFFA3D5C0), width: 1.2),
               elevation: 0,
             ),
           ),
@@ -231,7 +231,7 @@ class _HelperListViewState extends State<HelperListView> {
               highlightColor: Colors.transparent,
             ),
             child: PopupMenuButton<String>(
-              offset: const Offset(0, 35),
+              offset: Offset(0, 35),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12.r)),
               elevation: 4,
@@ -257,13 +257,13 @@ class _HelperListViewState extends State<HelperListView> {
                     Obx(() => Text(
                       controller.selectedSort.value,
                       style: TextStyle(
-                          color: const Color(0xFF6CA34D),
+                          color: Color(0xFF6CA34D),
                           fontWeight: FontWeight.w600,
                           fontSize: 13.sp),
                     )),
                     SizedBox(width: 4.w),
                     Icon(Icons.keyboard_arrow_down_rounded,
-                        color: const Color(0xFF6CA34D), size: 20.sp),
+                        color: Color(0xFF6CA34D), size: 20.sp),
                   ],
                 ),
               ),
@@ -284,13 +284,13 @@ class _HelperListViewState extends State<HelperListView> {
             Icon(
                 icon,
                 size: 18.sp,
-                color: isSelected ? const Color(0xFF6CA34D) : Colors.grey.shade500),
+                color: isSelected ? Color(0xFF6CA34D) : Colors.grey.shade500),
             SizedBox(width: 10.w),
             Text(
                 value,
                 style: TextStyle(
                     fontSize: 14.sp,
-                    color: isSelected ? const Color(0xFF6CA34D) : Colors.black87,
+                    color: isSelected ? Color(0xFF6CA34D) : Colors.black87,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500)),
           ],
         );
@@ -312,7 +312,7 @@ class _HelperListViewState extends State<HelperListView> {
             BoxShadow(
               color: Colors.black.withOpacity(0.04),
               blurRadius: 10,
-              offset: const Offset(0, 4),
+              offset: Offset(0, 4),
             ),
           ],
         ),
@@ -335,12 +335,12 @@ class _HelperListViewState extends State<HelperListView> {
                   return IconButton(
                     icon: Icon(
                       isSaved ? Icons.bookmark : Icons.bookmark_border,
-                      color: isSaved ? const Color(0xFF6CA34D) : Colors.grey,
+                      color: isSaved ? Color(0xFF6CA34D) : Colors.grey,
                       size: 24.sp,
                     ),
                     onPressed: () => controller.toggleSaveHelper(helper),
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
+                    constraints: BoxConstraints(),
                   );
                 }),
               ],
@@ -449,7 +449,7 @@ class _HelperListViewState extends State<HelperListView> {
                             color: helper.isVerified == true
                                 ? Colors.green
                                 : Colors.grey.shade700)),
-                    const Spacer(),
+                    Spacer(),
                     Text(
                         helper.hourlyRate != null
                             ? "\$${helper.hourlyRate!.toInt()} /hr"
@@ -457,7 +457,7 @@ class _HelperListViewState extends State<HelperListView> {
                         style: TextStyle(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF6CA34D))),
+                            color: Color(0xFF6CA34D))),
                   ],
                 ),
                 SizedBox(height: 12.h),
@@ -474,10 +474,10 @@ class _HelperListViewState extends State<HelperListView> {
                 GestureDetector(
                   onTap: () {},
                   child: Text(
-                    "See more",
+                    "See more".tr,
                     style: TextStyle(
                         fontSize: 13.sp,
-                        color: const Color(0xFF6CA34D),
+                        color: Color(0xFF6CA34D),
                         fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -493,20 +493,20 @@ class _HelperListViewState extends State<HelperListView> {
                   child: Container(
                     padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8F5E9),
+                      color: Color(0xFFE8F5E9),
                       borderRadius: BorderRadius.circular(8.r),
-                      border: Border.all(color: const Color(0xFFCBEFB6)),
+                      border: Border.all(color: Color(0xFFCBEFB6)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.check_circle,
-                            color: const Color(0xFF2E7D32), size: 12.sp),
+                            color: Color(0xFF2E7D32), size: 12.sp),
                         SizedBox(width: 4.w),
                         Text(
-                          "Available on your date",
+                          "Available on your date".tr,
                           style: TextStyle(
-                              color: const Color(0xFF2E7D32),
+                              color: Color(0xFF2E7D32),
                               fontSize: 10.sp,
                               fontWeight: FontWeight.bold),
                         ),
@@ -515,7 +515,7 @@ class _HelperListViewState extends State<HelperListView> {
                   ),
                 );
               }
-              return const SizedBox.shrink();
+              return SizedBox.shrink();
             }),
 
             SizedBox(height: 4.h),
@@ -535,7 +535,7 @@ class _HelperListViewState extends State<HelperListView> {
                       padding: EdgeInsets.symmetric(vertical: 12.h),
                     ),
                     child: Text(
-                      'Send Message',
+                      'Send Message'.tr,
                       style:
                       TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
                     ),
@@ -546,7 +546,7 @@ class _HelperListViewState extends State<HelperListView> {
                   child: ElevatedButton(
                     onPressed: () {
                       Get.to(
-                            () => const CreateCustomOfferView(),
+                            () => CreateCustomOfferView(),
                         arguments: {
                           'workerID': helper.id.toString(),
                           'workerName': helper.name,
@@ -557,7 +557,7 @@ class _HelperListViewState extends State<HelperListView> {
                     },
                     style: ElevatedButton.styleFrom(
                       elevation: 0,
-                      backgroundColor: const Color(0xFF6CA34D),
+                      backgroundColor: Color(0xFF6CA34D),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.r)),
@@ -565,9 +565,9 @@ class _HelperListViewState extends State<HelperListView> {
                       padding: EdgeInsets.symmetric(vertical: 12.h),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
-                        'Send Request',
+                        'Send Request'.tr,
                         style: TextStyle(
                             fontWeight: FontWeight.w600, fontSize: 14.sp),
                       ),
@@ -587,7 +587,7 @@ class _HelperListViewState extends State<HelperListView> {
 // ✅ ExtendedFilterBottomSheet – reused from your original code
 // ============================================================
 class ExtendedFilterBottomSheet extends StatelessWidget {
-  const ExtendedFilterBottomSheet({super.key});
+  ExtendedFilterBottomSheet({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -610,19 +610,19 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  "Detailed Filters",
+                  "Detailed Filters".tr,
                   style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold),
                 ),
                 IconButton(
                   onPressed: () => Get.back(),
-                  icon: const Icon(Icons.close),
+                  icon: Icon(Icons.close),
                 )
               ],
             ),
             SizedBox(height: 24.h),
 
             // Category
-            Text("Category ",
+            Text("Category ".tr,
                 style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600)),
             SizedBox(height: 8.h),
             Obx(() => SizedBox(
@@ -637,7 +637,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                         controller.tempSelectedCategoryFilter.value ==
                             'All Categories';
                     return ChoiceChip(
-                      label: const Text('All Categories'),
+                      label: Text('All Categories'.tr),
                       selected: isSelected,
                       onSelected: (selected) {
                         if (selected) {
@@ -646,7 +646,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                           controller.applyFilters();
                         }
                       },
-                      selectedColor: const Color(0xFF6CA34D),
+                      selectedColor: Color(0xFF6CA34D),
                       labelStyle: TextStyle(
                         color: isSelected ? Colors.white : Colors.black87,
                         fontWeight:
@@ -657,7 +657,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20.r),
                         side: BorderSide(
                           color: isSelected
-                              ? const Color(0xFF6CA34D)
+                              ? Color(0xFF6CA34D)
                               : Colors.grey.shade300,
                         ),
                       ),
@@ -684,7 +684,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                           controller.applyFilters();
                         }
                       },
-                      selectedColor: const Color(0xFF6CA34D),
+                      selectedColor: Color(0xFF6CA34D),
                       labelStyle: TextStyle(
                         color: isSelected ? Colors.white : Colors.black87,
                         fontWeight:
@@ -695,7 +695,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20.r),
                         side: BorderSide(
                           color: isSelected
-                              ? const Color(0xFF6CA34D)
+                              ? Color(0xFF6CA34D)
                               : Colors.grey.shade300,
                         ),
                       ),
@@ -708,7 +708,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
 
             SizedBox(height: 24.h),
             // Date
-            Text("Date",
+            Text("Date".tr,
                 style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600)),
             SizedBox(height: 8.h),
             Obx(() => TextFormField(
@@ -735,11 +735,11 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                   initialDate: controller.tempSelectedDate.value ??
                       DateTime.now(),
                   firstDate: DateTime.now(),
-                  lastDate: DateTime.now().add(const Duration(days: 365)),
+                  lastDate: DateTime.now().add(Duration(days: 365)),
                   builder: (context, child) {
                     return Theme(
                       data: Theme.of(context).copyWith(
-                        colorScheme: const ColorScheme.light(
+                        colorScheme: ColorScheme.light(
                           primary: Color(0xFF6CA34D),
                           onPrimary: Colors.white,
                           onSurface: Colors.black,
@@ -757,7 +757,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
             SizedBox(height: 20.h),
 
             // Time
-            Text("Time",
+            Text("Time".tr,
                 style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600)),
             SizedBox(height: 8.h),
             Obx(() => TextFormField(
@@ -786,7 +786,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                   builder: (context, child) {
                     return Theme(
                       data: Theme.of(context).copyWith(
-                        colorScheme: const ColorScheme.light(
+                        colorScheme: ColorScheme.light(
                           primary: Color(0xFF6CA34D),
                           onPrimary: Colors.white,
                           onSurface: Colors.black,
@@ -804,7 +804,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
             SizedBox(height: 20.h),
 
             // Location
-            Text("Location",
+            Text("Location".tr,
                 style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600)),
             SizedBox(height: 8.h),
             Obx(() => TextFormField(
@@ -836,7 +836,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                   children: [
                     Icon(Icons.map_outlined, size: 40.sp, color: Colors.grey),
                     SizedBox(height: 4.h),
-                    Text("Interactive Map Area",
+                    Text("Interactive Map Area".tr,
                         style: TextStyle(color: Colors.grey, fontSize: 12.sp)),
                   ],
                 ),
@@ -848,12 +848,12 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text("Budget",
+                Text("Budget".tr,
                     style:
                     TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600)),
                 Obx(() => Text(
                     "\$${controller.tempMinBudget.value.toInt()} - \$${controller.tempMaxBudget.value.toInt()}+",
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: Color(0xFF6CA34D), fontWeight: FontWeight.bold))),
               ],
             ),
@@ -864,7 +864,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                   controller.tempMaxBudget.value),
               min: 10,
               max: 200,
-              activeColor: const Color(0xFF6CA34D),
+              activeColor: Color(0xFF6CA34D),
               inactiveColor: Colors.grey.shade200,
               onChanged: (values) {
                 controller.tempMinBudget.value = values.start;
@@ -877,12 +877,12 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text("Minimum Rating",
+                Text("Minimum Rating".tr,
                     style:
                     TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600)),
                 Obx(() => Text(
                     "${controller.tempMinRating.value.toStringAsFixed(1)} ⭐️",
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: Colors.amber, fontWeight: FontWeight.bold))),
               ],
             ),
@@ -902,7 +902,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text("Show Available Only",
+                Text("Show Available Only".tr,
                     style:
                     TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w600)),
                 Obx(() => Switch(
@@ -910,7 +910,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                   onChanged: (val) {
                     controller.tempShowAvailableOnly.value = val;
                   },
-                  activeColor: const Color(0xFF6CA34D),
+                  activeColor: Color(0xFF6CA34D),
                 )),
               ],
             ),
@@ -924,14 +924,14 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
                   controller.applyFilters();
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6CA34D),
+                  backgroundColor: Color(0xFF6CA34D),
                   foregroundColor: Colors.white,
                   padding: EdgeInsets.symmetric(vertical: 16.h),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12.r)),
                   elevation: 0,
                 ),
-                child: Text("Apply Filters",
+                child: Text("Apply Filters".tr,
                     style:
                     TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
               ),

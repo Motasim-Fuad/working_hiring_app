@@ -10,7 +10,7 @@ import '../../../../data/repositories/category_repository.dart';
 import '../../../../routes/app_pages.dart';
 
 class SavedHelpersView extends StatefulWidget {
-  const SavedHelpersView({super.key});
+  SavedHelpersView({super.key});
 
   @override
   State<SavedHelpersView> createState() => _SavedHelpersViewState();
@@ -50,23 +50,23 @@ class _SavedHelpersViewState extends State<SavedHelpersView> {
       appBar: CustomAppBar(title: "Saved Helpers"),
       body: Obx(() {
         if (controller.isLoadingSaved.value) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child: CircularProgressIndicator());
         }
 
         // Always wrap with RefreshIndicator so pull‑to‑refresh works even when empty.
         return RefreshIndicator(
           onRefresh: _onRefresh,
-          color: const Color(0xFF6CA34D),
+          color: Color(0xFF6CA34D),
           child: controller.savedHelpers.isEmpty
               ? ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            children: const [
+            physics: AlwaysScrollableScrollPhysics(),
+            children: [
               SizedBox(height: 200),
-              Center(child: Text('No saved helpers yet.')),
+              Center(child: Text('No saved helpers yet.'.tr)),
             ],
           )
               : ListView.builder(
-            physics: const AlwaysScrollableScrollPhysics(),
+            physics: AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
             itemCount: controller.savedHelpers.length,
             itemBuilder: (context, index) {
@@ -94,7 +94,7 @@ class _SavedHelpersViewState extends State<SavedHelpersView> {
             BoxShadow(
               color: Colors.black.withOpacity(0.04),
               blurRadius: 10,
-              offset: const Offset(0, 4),
+              offset: Offset(0, 4),
             ),
           ],
         ),
@@ -155,7 +155,7 @@ class _SavedHelpersViewState extends State<SavedHelpersView> {
                     _confirmRemove(entry);
                   },
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
+                  constraints: BoxConstraints(),
                 ),
               ],
             ),
@@ -167,8 +167,8 @@ class _SavedHelpersViewState extends State<SavedHelpersView> {
                 children: helper.categories!.map((cat) {
                   return Chip(
                     label: Text(cat, style: TextStyle(fontSize: 12.sp)),
-                    backgroundColor: const Color(0xFFE8F8F5),
-                    labelStyle: TextStyle(color: const Color(0xFF2E7D32), fontSize: 12.sp),
+                    backgroundColor: Color(0xFFE8F8F5),
+                    labelStyle: TextStyle(color: Color(0xFF2E7D32), fontSize: 12.sp),
                     padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 0),
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     visualDensity: VisualDensity.compact,
@@ -180,7 +180,7 @@ class _SavedHelpersViewState extends State<SavedHelpersView> {
                 padding: EdgeInsets.only(top: 8.h),
                 child: Text(
                   '\$${helper.hourlyRate!.toInt()} / hr',
-                  style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: const Color(0xFF6CA34D)),
+                  style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Color(0xFF6CA34D)),
                 ),
               ),
           ],
@@ -192,12 +192,12 @@ class _SavedHelpersViewState extends State<SavedHelpersView> {
   void _confirmRemove(SavedHelperEntry entry) {
     Get.dialog(
       AlertDialog(
-        title: const Text('Remove Helper'),
+        title: Text('Remove Helper'.tr),
         content: Text('Are you sure you want to remove ${entry.helper.name} from saved helpers?'),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: const Text('Cancel'),
+            child: Text('Cancel'.tr),
           ),
           TextButton(
             onPressed: () async {
@@ -205,12 +205,12 @@ class _SavedHelpersViewState extends State<SavedHelpersView> {
               try {
                 await Get.find<HelperRepository>().removeSavedHelper(entry.entryId, profileType: 'customer');
                 await controller.loadSavedHelpers();
-                Get.snackbar('Removed', '${entry.helper.name} removed from saved.', snackPosition: SnackPosition.BOTTOM);
+                Get.snackbar('Removed'.tr, '${entry.helper.name} removed from saved.', snackPosition: SnackPosition.BOTTOM);
               } catch (e) {
-                Get.snackbar('Error', 'Could not remove helper.', snackPosition: SnackPosition.BOTTOM);
+                Get.snackbar('Error'.tr, 'Could not remove helper.'.tr, snackPosition: SnackPosition.BOTTOM);
               }
             },
-            child: const Text('Remove', style: TextStyle(color: Colors.red)),
+            child: Text('Remove'.tr, style: TextStyle(color: Colors.red)),
           ),
         ],
       ),

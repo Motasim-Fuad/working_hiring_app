@@ -11,7 +11,7 @@ import '../../../../routes/app_pages.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerAccountView extends GetView<WorkerProfileController> {
-  const WorkerAccountView({super.key});
+  WorkerAccountView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +34,7 @@ class WorkerAccountView extends GetView<WorkerProfileController> {
 
               // ─── Name (editable) ───────────────────────────
               GestureDetector(
-                onTap: () => Get.to(() => const WorkerChangeNameView()),
+                onTap: () => Get.to(() => WorkerChangeNameView()),
                 child:
                 Obx(()=>
                    _buildEditableRow(
@@ -47,7 +47,7 @@ class WorkerAccountView extends GetView<WorkerProfileController> {
 
               // ─── Phone (editable) ──────────────────────────
               GestureDetector(
-                onTap: () => Get.to(() => const WorkerChangePhoneView()),
+                onTap: () => Get.to(() => WorkerChangePhoneView()),
                 child:
                 Obx(()=>
                    _buildEditableRow(

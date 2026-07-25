@@ -162,7 +162,7 @@ class SignupController extends GetxController {
     if (!signupFormKey.currentState!.validate()) return;
 
     if (lat.isEmpty || lng.isEmpty) {
-      Get.snackbar("Error", "Please select a location on map".tr);
+      Get.snackbar("Error".tr, "Please select a location on map".tr);
       return;
     }
 
@@ -196,7 +196,7 @@ class SignupController extends GetxController {
       Get.snackbar("Error", e.message,
           backgroundColor: Colors.red, colorText: Colors.white);
     } catch (e) {
-      Get.snackbar("Error", "Something went wrong. Please try again.",
+      Get.snackbar("Error".tr, "Something went wrong. Please try again.".tr,
           backgroundColor: Colors.red, colorText: Colors.white);
     } finally {
       isLoading.value = false;

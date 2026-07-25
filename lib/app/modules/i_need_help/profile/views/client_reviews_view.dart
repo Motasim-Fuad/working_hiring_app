@@ -6,7 +6,7 @@ import '../../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../controllers/profile_controller.dart';
 
 class ClientReviewsView extends StatelessWidget {
-  const ClientReviewsView({super.key});
+  ClientReviewsView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +14,7 @@ class ClientReviewsView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: const CustomAppBar(title: 'My Reviews'),
+      appBar: CustomAppBar(title: 'My Reviews'),
       body: RefreshIndicator(
         onRefresh: controller.loadMyReviews,
         child: LayoutBuilder(
@@ -39,7 +39,7 @@ class ClientReviewsView extends StatelessWidget {
                             ),
                             SizedBox(height: 16.h),
                             Text(
-                              "You haven't submitted any reviews yet.",
+                              "You haven't submitted any reviews yet.".tr,
                               style: TextStyle(
                                 fontSize: 16.sp,
                                 color: Colors.grey.shade600,
@@ -97,12 +97,12 @@ class ClientReviewsView extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: const Color(0xFFF0F0F0)),
+        border: Border.all(color: Color(0xFFF0F0F0)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 10,
-            offset: const Offset(0, 4),
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -116,7 +116,7 @@ class ClientReviewsView extends StatelessWidget {
                 CircleAvatar(
                   radius: 26.r,
                   backgroundColor: Colors.grey.shade200,
-                  child: const Icon(Icons.person, color: Colors.grey),
+                  child: Icon(Icons.person, color: Colors.grey),
                 ),
                 SizedBox(width: 12.w),
                 Expanded(
@@ -132,7 +132,7 @@ class ClientReviewsView extends StatelessWidget {
               ],
             ),
           ),
-          Divider(height: 1.h, color: const Color(0xFFF0F0F0)),
+          Divider(height: 1.h, color: Color(0xFFF0F0F0)),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
             child: Column(
@@ -147,7 +147,7 @@ class ClientReviewsView extends StatelessWidget {
                           i < rating.floor()
                               ? Icons.star
                               : (i < rating ? Icons.star_half : Icons.star_border),
-                          color: const Color(0xFF6CA34D),
+                          color: Color(0xFF6CA34D),
                           size: 18.sp,
                         );
                       }),

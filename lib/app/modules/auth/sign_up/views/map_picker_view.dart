@@ -7,7 +7,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_places_flutter/google_places_flutter.dart';
 
 class MapPickerView extends StatefulWidget {
-  const MapPickerView({super.key});
+  MapPickerView({super.key});
 
   @override
   State<MapPickerView> createState() => _MapPickerViewState();
@@ -21,7 +21,7 @@ class _MapPickerViewState extends State<MapPickerView> {
   final FocusNode _searchFocusNode = FocusNode(debugLabel: 'map-search');
 
   final Rx<LatLng> _selectedLocation =
-      const LatLng(23.758353, 90.374057).obs;
+      LatLng(23.758353, 90.374057).obs;
   final RxBool _isLoading = true.obs;
   final RxBool _canShowCurrentLocation = false.obs;
 
@@ -93,7 +93,7 @@ class _MapPickerViewState extends State<MapPickerView> {
         title: Text('Select Location'.tr),
         actions: [
           IconButton(
-            icon: const Icon(Icons.check),
+            icon: Icon(Icons.check),
             onPressed: _confirmLocation,
           ),
         ],
@@ -118,7 +118,7 @@ class _MapPickerViewState extends State<MapPickerView> {
               },
               markers: {
                 Marker(
-                  markerId: const MarkerId('selected_location'),
+                  markerId: MarkerId('selected_location'),
                   position: _selectedLocation.value,
                 ),
               },
@@ -151,7 +151,7 @@ class _MapPickerViewState extends State<MapPickerView> {
                   textInputAction: TextInputAction.search,
                   inputDecoration: InputDecoration(
                     hintText: 'Search location'.tr,
-                    prefixIcon: const Icon(Icons.search),
+                    prefixIcon: Icon(Icons.search),
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.symmetric(
                       horizontal: 12.w,
@@ -181,8 +181,8 @@ class _MapPickerViewState extends State<MapPickerView> {
 
           Obx(
             () => _isLoading.value
-                ? const Center(child: CircularProgressIndicator())
-                : const SizedBox.shrink(),
+                ? Center(child: CircularProgressIndicator())
+                : SizedBox.shrink(),
           ),
 
           Positioned(
@@ -194,7 +194,7 @@ class _MapPickerViewState extends State<MapPickerView> {
               child: ElevatedButton(
                 onPressed: _confirmLocation,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6CA34D),
+                  backgroundColor: Color(0xFF6CA34D),
                   padding: EdgeInsets.symmetric(vertical: 16.h),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r),

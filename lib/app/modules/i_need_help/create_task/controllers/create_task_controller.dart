@@ -109,15 +109,15 @@ class CreateTaskController extends GetxController {
 
   Future<void> onPostTask() async {
     if (taskTitleController.text.trim().isEmpty) {
-      Get.snackbar("Validation", "Please enter a task title");
+      Get.snackbar("Validation".tr, "Please enter a task title".tr);
       return;
     }
     if (selectedCategoryId.value == 0) {
-      Get.snackbar("Validation", "Please select a category");
+      Get.snackbar("Validation".tr, "Please select a category".tr);
       return;
     }
     if (addressController.text.trim().isEmpty) {
-      Get.snackbar("Validation", "Please enter an address");
+      Get.snackbar("Validation".tr, "Please enter an address".tr);
       return;
     }
 
@@ -174,7 +174,7 @@ class CreateTaskController extends GetxController {
 
       if (isEdit) {
         Get.back();
-        Get.snackbar("Success", "Task updated successfully");
+        Get.snackbar("Success".tr, "Task updated successfully".tr);
       } else {
         Get.offNamed('/helper-list', arguments: {
           'category': selectedCategory.value,
@@ -184,7 +184,7 @@ class CreateTaskController extends GetxController {
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
-      Get.snackbar("Error", "Could not create task. Please try again.");
+      Get.snackbar("Error".tr, "Could not create task. Please try again.".tr);
     }
     isSubmitting.value = false;
   }

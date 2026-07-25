@@ -8,7 +8,7 @@ import '../../../../core/widgets/responsive_layout.dart';
 import '../controllers/login_controller.dart';
 
 class OtpVerifyView extends GetView<LoginController> {
-  const OtpVerifyView({super.key});
+  OtpVerifyView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +22,7 @@ class OtpVerifyView extends GetView<LoginController> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
       ),
@@ -81,7 +81,7 @@ class OtpVerifyView extends GetView<LoginController> {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF7F7F7),
+                  color: Color(0xFFF7F7F7),
                   borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Row(
@@ -110,7 +110,7 @@ class OtpVerifyView extends GetView<LoginController> {
                   children: [
                     Text(
                       'haventGotCode'.tr,
-                      style: const TextStyle(color: AppColors.textSecondary),
+                      style: TextStyle(color: AppColors.textSecondary),
                     ),
                     SizedBox(width: 4.w),
                     GestureDetector(
@@ -128,7 +128,7 @@ class OtpVerifyView extends GetView<LoginController> {
                 ),
               ),
 
-              const Spacer(),
+              Spacer(),
 
               // Verify Action Button
               Obx(() => CustomButton(
@@ -171,7 +171,7 @@ class OtpVerifyView extends GetView<LoginController> {
             FocusScope.of(context).previousFocus();
           }
         },
-        decoration: const InputDecoration(counterText: "", border: InputBorder.none),
+        decoration: InputDecoration(counterText: "", border: InputBorder.none),
         style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.w600),
       ),
     );

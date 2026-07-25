@@ -10,7 +10,7 @@ class JobCard extends StatelessWidget {
   final VoidCallback onRequest;
   final VoidCallback onTapCard;
 
-  const JobCard({
+  JobCard({
     super.key,
     required this.job,
     required this.onRequest,
@@ -20,8 +20,8 @@ class JobCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
+      margin: EdgeInsets.only(bottom: 16),
+      padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -42,7 +42,7 @@ class JobCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         job['title'],
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
@@ -51,59 +51,59 @@ class JobCard extends StatelessWidget {
                     ),
                     Text(
                       job['duration'],
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         color: AppColors.textSecondary,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _buildIconText(
                   Icons.people_outline,
                   job['category'],
                   AppColors.textSecondary,
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 Row(
                   children: [
                     Text(
                       AppStrings.postedBy.tr,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    SizedBox(width: 4),
                     Text(
                       job['postedBy'] ?? AppStrings.nicolas.tr,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(width: 4),
-                    const Icon(
+                    SizedBox(width: 4),
+                    Icon(
                       Icons.verified,
                       color: Colors.blue,
                       size: 16,
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 Row(
                   children: [
                     Text(
                       "${AppStrings.distance.tr} ",
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         color: AppColors.textSecondary,
                       ),
                     ),
                     Text(
                       job['distance'] ?? '1.8 km',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                         color: AppColors.textPrimary,
@@ -111,40 +111,40 @@ class JobCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 _buildIconText(
                   Icons.location_on_outlined,
                   job['location'],
                   Colors.redAccent,
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.calendar_today_outlined,
                           size: 16,
                           color: AppColors.primary,
                         ),
-                        const SizedBox(width: 4),
+                        SizedBox(width: 4),
                         Text(
                           '${job['date']}  ',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: AppColors.textSecondary,
                           ),
                         ),
-                        const Icon(
+                        Icon(
                           Icons.access_time,
                           size: 16,
                           color: AppColors.primary,
                         ),
-                        const SizedBox(width: 4),
+                        SizedBox(width: 4),
                         Text(
                           job['time'],
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: AppColors.textSecondary,
                           ),
@@ -153,7 +153,7 @@ class JobCard extends StatelessWidget {
                     ),
                     Text(
                       '\$${job['price']}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
@@ -164,7 +164,7 @@ class JobCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           CustomButton(
             text: AppStrings.request.tr,
             onPressed: onRequest,
@@ -180,10 +180,10 @@ class JobCard extends StatelessWidget {
     return Row(
       children: [
         Icon(icon, size: 16, color: iconColor),
-        const SizedBox(width: 4),
+        SizedBox(width: 4),
         Text(
           text,
-          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
       ],
     );

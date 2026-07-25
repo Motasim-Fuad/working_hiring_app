@@ -9,7 +9,7 @@ import '../../../../core/widgets/responsive_layout.dart';
 import '../controllers/worker_profile_controller.dart';
 
 class WorkerChangeNameView extends GetView<WorkerProfileController> {
-  const WorkerChangeNameView({super.key});
+  WorkerChangeNameView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +46,7 @@ class WorkerChangeNameView extends GetView<WorkerProfileController> {
               hintText: AppStrings.lastName.tr,
               controller: controller.lastNameController,
             ),
-            const Spacer(),
+            Spacer(),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -54,7 +54,7 @@ class WorkerChangeNameView extends GetView<WorkerProfileController> {
                   controller.updateName();
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6A9B5D),
+                  backgroundColor: Color(0xFF6A9B5D),
                   padding: EdgeInsets.symmetric(vertical: 16.h),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8.r),
@@ -62,7 +62,7 @@ class WorkerChangeNameView extends GetView<WorkerProfileController> {
                 ),
                 child: Text(
                   AppStrings.save.tr,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                   ),

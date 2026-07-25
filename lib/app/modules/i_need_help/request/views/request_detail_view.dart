@@ -10,7 +10,7 @@ import '../../../../data/repositories/helper_repository.dart';
 
 class RequestDetailView extends StatelessWidget {
   final HelperListModel tasker;
-  const RequestDetailView({super.key, required this.tasker});
+  RequestDetailView({super.key, required this.tasker});
 
   @override
   Widget build(BuildContext context) {
@@ -48,12 +48,12 @@ class RequestDetailView extends StatelessWidget {
                     children: [
                       Text(
                         "${tasker.rating ?? 0}",
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       Icon(Icons.star, color: Colors.amber, size: 16.sp),
                       Text(
                         " (${tasker.totalTasks ?? 0} ${AppStrings.taskCompletedCount.tr})",
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ],
                   ),
@@ -86,7 +86,7 @@ class RequestDetailView extends StatelessWidget {
                         child: SvgPicture.asset(
                           AppImages.location,
                           width: 14.sp,
-                          colorFilter: const ColorFilter.mode(
+                          colorFilter: ColorFilter.mode(
                             Color(0xFFFF3366),
                             BlendMode.srcIn,
                           ),
@@ -106,7 +106,7 @@ class RequestDetailView extends StatelessWidget {
             ),
 
             SizedBox(height: 24.h),
-            const Divider(thickness: 1, color: Color(0xFFF0F0F0)),
+            Divider(thickness: 1, color: Color(0xFFF0F0F0)),
 
             if (tasker.categories != null && tasker.categories!.isNotEmpty)
               Padding(
@@ -152,7 +152,7 @@ class RequestDetailView extends StatelessWidget {
                 ),
               ),
 
-            const Divider(thickness: 1, color: Color(0xFFF0F0F0)),
+            Divider(thickness: 1, color: Color(0xFFF0F0F0)),
 
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
@@ -170,7 +170,7 @@ class RequestDetailView extends StatelessWidget {
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFAFAFA),
+                      color: Color(0xFFFAFAFA),
                       borderRadius: BorderRadius.circular(12.r),
                     ),
                     child: Row(

@@ -6,7 +6,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../controllers/profile_controller.dart';
 
 class ChangePhotoView extends GetView<ProfileController> {
-  const ChangePhotoView({super.key});
+  ChangePhotoView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +19,7 @@ class ChangePhotoView extends GetView<ProfileController> {
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
         title: Text(
@@ -71,7 +71,7 @@ class ChangePhotoView extends GetView<ProfileController> {
                                 padding: EdgeInsets.symmetric(
                                   vertical: 16.h,
                                 ),
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   border: Border(
                                     bottom: BorderSide(color: AppColors.border),
                                   ),
@@ -113,7 +113,7 @@ class ChangePhotoView extends GetView<ProfileController> {
                                 child: ElevatedButton(
                                   onPressed: () => Get.back(),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF6A9B5D),
+                                    backgroundColor: Color(0xFF6A9B5D),
                                     padding: EdgeInsets.symmetric(
                                       vertical: 16.h,
                                     ),
@@ -126,7 +126,7 @@ class ChangePhotoView extends GetView<ProfileController> {
                                         .update
                                         .tr, // Using 'Update' or just 'Cancel' in sheet?
                                     // Design image 2 shows "Update" button at bottom of sheet.
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -157,7 +157,7 @@ class ChangePhotoView extends GetView<ProfileController> {
             ),
           ),
 
-          const Spacer(),
+          Spacer(),
 
           // Save Button
           Padding(
@@ -170,7 +170,7 @@ class ChangePhotoView extends GetView<ProfileController> {
                       ? null
                       : controller.updatePhoto,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6A9B5D),
+                    backgroundColor: Color(0xFF6A9B5D),
                     padding: EdgeInsets.symmetric(vertical: 16.h),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8.r),
@@ -188,7 +188,7 @@ class ChangePhotoView extends GetView<ProfileController> {
                         )
                       : Text(
                           AppStrings.save.tr,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
                           ),

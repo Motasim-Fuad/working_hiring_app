@@ -266,7 +266,7 @@ class MessageModel {
     if ((type == MessageType.offer || type == MessageType.quote) &&
         offerStatus == 'pending') {
       this.quoteExpiryTime =
-          quoteExpiryTime ?? DateTime.now().add(const Duration(hours: 12));
+          quoteExpiryTime ?? DateTime.now().add(Duration(hours: 12));
     } else {
       this.quoteExpiryTime = quoteExpiryTime;
     }
@@ -359,7 +359,7 @@ class MessageController extends GetxController {
         return;
       } catch (e) {
         debugPrint('[MSG] loadMessages with UUID failed: $e');
-        Get.snackbar("Error", "Could not load message history.");
+        Get.snackbar("Error".tr, "Could not load message history.".tr);
       }
     } else {
       debugPrint('[MSG] Neither roomId nor UUID available for history.');
@@ -892,9 +892,7 @@ class MessageController extends GetxController {
     final wsConnected = wsService != null && wsService.isChatConnected.value;
 
     if (!wsConnected) {
-      Get.snackbar(
-        "Not Connected",
-        "Reconnecting… please try again in a moment.",
+      Get.snackbar("Not Connected".tr, "Reconnecting… please try again in a moment.".tr,
         snackPosition: SnackPosition.TOP,
       );
       return;
@@ -926,9 +924,7 @@ class MessageController extends GetxController {
       }) async {
     final ws = _findWsService();
     if (ws == null || !ws.isChatConnected.value) {
-      Get.snackbar(
-        'Not Connected',
-        'Reconnecting… please try again in a moment.',
+      Get.snackbar('Not Connected'.tr, 'Reconnecting… please try again in a moment.'.tr,
         snackPosition: SnackPosition.TOP,
       );
       return false;
@@ -939,9 +935,7 @@ class MessageController extends GetxController {
       caption: caption,
     );
     if (!ok) {
-      Get.snackbar(
-        'Upload Failed',
-        'File missing or exceeds the 25 MB limit.',
+      Get.snackbar('Upload Failed'.tr, 'File missing or exceeds the 25 MB limit.'.tr,
         snackPosition: SnackPosition.TOP,
       );
     }
@@ -1261,14 +1255,14 @@ class MessageController extends GetxController {
           'Notification',
           notifyText,
           snackPosition: SnackPosition.TOP,
-          duration: const Duration(seconds: 4),
+          duration: Duration(seconds: 4),
           mainButton: (entityType == 'order' && entityId is int)
               ? TextButton(
             onPressed: () {
               Get.closeAllSnackbars();
               _openOrderDeepLink(entityId);
             },
-            child: const Text('View'),
+            child: Text('View'.tr),
           )
               : null,
         );
@@ -1658,7 +1652,7 @@ class MessageController extends GetxController {
   Future<void> onAcceptQuote(MessageModel quote, ChatModel chat) async {
     final orderId = quote.orderId;
     if (orderId == null) {
-      Get.snackbar("Error", "Order information missing.");
+      Get.snackbar("Error".tr, "Order information missing.".tr);
       return;
     }
     try {
@@ -1670,16 +1664,14 @@ class MessageController extends GetxController {
       quote.offerStatus = 'accepted';
       isJobUnderNegotiation.value = false;
       chat.messages.refresh();
-      Get.snackbar(
-        "Accepted",
-        "Order accepted successfully!",
+      Get.snackbar("Accepted".tr, "Order accepted successfully!".tr,
         backgroundColor: Colors.green.shade100,
         colorText: Colors.green.shade900,
       );
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
-      Get.snackbar("Error", "Failed to accept. Please try again.");
+      Get.snackbar("Error".tr, "Failed to accept. Please try again.".tr);
     }
   }
 
@@ -1692,7 +1684,7 @@ class MessageController extends GetxController {
       ) async {
     final orderId = originalQuote.orderId;
     if (orderId == null) {
-      Get.snackbar("Error", "Order information missing.");
+      Get.snackbar("Error".tr, "Order information missing.".tr);
       return false;
     }
     try {
@@ -1707,13 +1699,13 @@ class MessageController extends GetxController {
       await loadMessages(chat);
       isJobUnderNegotiation.value = true;
       chat.messages.refresh();
-      Get.snackbar("Sent", "Counter offer sent.");
+      Get.snackbar("Sent".tr, "Counter offer sent.".tr);
       return true;
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
       return false;
     } catch (e) {
-      Get.snackbar("Error", "Failed to send counter offer.");
+      Get.snackbar("Error".tr, "Failed to send counter offer.".tr);
       return false;
     }
   }
@@ -1721,7 +1713,7 @@ class MessageController extends GetxController {
   Future<void> onDeclineQuote(MessageModel quote, ChatModel chat) async {
     final orderId = quote.orderId;
     if (orderId == null) {
-      Get.snackbar("Error", "Order information missing.");
+      Get.snackbar("Error".tr, "Order information missing.".tr);
       return;
     }
     try {
@@ -1735,12 +1727,12 @@ class MessageController extends GetxController {
       quote.offerStatus = 'declined';
       await loadMessages(chat);
       chat.messages.refresh();
-      Get.snackbar("Declined", "You have declined the offer.",
+      Get.snackbar("Declined".tr, "You have declined the offer.".tr,
           backgroundColor: Colors.red.shade100);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
-      Get.snackbar("Error", "Failed to decline. Please try again.");
+      Get.snackbar("Error".tr, "Failed to decline. Please try again.".tr);
     }
   }
 
@@ -1773,30 +1765,28 @@ class MessageController extends GetxController {
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
-      Get.snackbar("Error", "Failed to cancel. Please try again.");
+      Get.snackbar("Error".tr, "Failed to cancel. Please try again.".tr);
     }
   }
 
   Future<void> processPayment(MessageModel offerMessage, ChatModel chat) async {
     final orderId = offerMessage.orderId;
     if (orderId == null) {
-      Get.snackbar("Error", "Order information missing.");
+      Get.snackbar("Error".tr, "Order information missing.".tr);
       return;
     }
     try {
       await _orderRepo.payAndConfirm(orderId);
       offerMessage.offerStatus = 'paid';
       chat.messages.refresh();
-      Get.snackbar(
-        "Payment Confirmed",
-        "Your order has been paid and confirmed!",
+      Get.snackbar("Payment Confirmed".tr, "Your order has been paid and confirmed!".tr,
         backgroundColor: Colors.green.shade100,
         colorText: Colors.green.shade900,
       );
     } on ApiException catch (e) {
       Get.snackbar("Payment Error", e.message);
     } catch (e) {
-      Get.snackbar("Error", "Payment failed. Please try again.");
+      Get.snackbar("Error".tr, "Payment failed. Please try again.".tr);
     }
   }
 
@@ -1804,9 +1794,7 @@ class MessageController extends GetxController {
     try {
       await _orderRepo.setWorkHour(orderId, hours, message: message);
       _setOrderFlag(orderId, hoursSet: true);
-      Get.snackbar(
-        "Updated",
-        "Work hours set to $hours hour${hours == 1 ? '' : 's'}.",
+      Get.snackbar("Updated".tr, "Work hours set to $hours hour${hours == 1 ? '' : 's'}.",
         backgroundColor: Colors.green.shade100,
         colorText: Colors.green.shade900,
       );
@@ -1815,7 +1803,7 @@ class MessageController extends GetxController {
       Get.snackbar("Error", e.message);
       return false;
     } catch (e) {
-      Get.snackbar("Error", "Failed to set hours. Please try again.");
+      Get.snackbar("Error".tr, "Failed to set hours. Please try again.".tr);
       return false;
     }
   }
@@ -1855,7 +1843,7 @@ class MessageController extends GetxController {
     final orderId = msg.orderId;
     final requestId = msg.changesRequestId;
     if (orderId == null || requestId == null) {
-      Get.snackbar('Error', 'Cancellation reference missing.');
+      Get.snackbar('Error'.tr, 'Cancellation reference missing.'.tr);
       return;
     }
     try {
@@ -1874,7 +1862,7 @@ class MessageController extends GetxController {
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (e) {
-      Get.snackbar('Error', 'Failed to respond. Please try again.');
+      Get.snackbar('Error'.tr, 'Failed to respond. Please try again.'.tr);
     }
   }
 
@@ -1888,11 +1876,11 @@ class MessageController extends GetxController {
     final requestId = msg.changesRequestId;
 
     if (orderId == null) {
-      Get.snackbar('Error', 'Order reference missing.');
+      Get.snackbar('Error'.tr, 'Order reference missing.'.tr);
       return;
     }
     if (requestId == null) {
-      Get.snackbar('Error', 'Request ID missing. Please refresh the chat.');
+      Get.snackbar('Error'.tr, 'Request ID missing. Please refresh the chat.'.tr);
       return;
     }
 
@@ -1930,7 +1918,7 @@ class MessageController extends GetxController {
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (e) {
-      Get.snackbar('Error', 'Failed to respond. Please try again.');
+      Get.snackbar('Error'.tr, 'Failed to respond. Please try again.'.tr);
     }
   }
 
@@ -1944,11 +1932,11 @@ class MessageController extends GetxController {
     final requestId = msg.changesRequestId;
 
     if (orderId == null) {
-      Get.snackbar('Error', 'Order reference missing.');
+      Get.snackbar('Error'.tr, 'Order reference missing.'.tr);
       return;
     }
     if (requestId == null) {
-      Get.snackbar('Error', 'Request ID missing. Please refresh the chat.');
+      Get.snackbar('Error'.tr, 'Request ID missing. Please refresh the chat.'.tr);
       return;
     }
 
@@ -1974,7 +1962,7 @@ class MessageController extends GetxController {
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (e) {
-      Get.snackbar('Error', 'Failed to respond. Please try again.');
+      Get.snackbar('Error'.tr, 'Failed to respond. Please try again.'.tr);
     }
   }
 
@@ -2008,7 +1996,7 @@ class MessageController extends GetxController {
       String message,
       ) async {
     if (!_isProvider) {
-      Get.snackbar('Error', 'Only providers can propose a new time.');
+      Get.snackbar('Error'.tr, 'Only providers can propose a new time.'.tr);
       return false;
     }
     try {
@@ -2019,9 +2007,7 @@ class MessageController extends GetxController {
         time: time,
         message: message,
       );
-      Get.snackbar(
-        'Sent',
-        'New time proposed to client.',
+      Get.snackbar('Sent'.tr, 'New time proposed to client.'.tr,
         backgroundColor: Colors.green.shade100,
         colorText: Colors.green.shade900,
       );
@@ -2037,12 +2023,12 @@ class MessageController extends GetxController {
             ? 'Your availability is currently set to OFF.\nGo to Profile → turn ON your availability, then try again.'
             : msg,
         snackPosition: SnackPosition.TOP,
-        duration: const Duration(seconds: 7),
+        duration: Duration(seconds: 7),
         backgroundColor: Colors.orange.shade100,
       );
       return false;
     } catch (e) {
-      Get.snackbar('Error', 'Failed to propose new time. Please try again.');
+      Get.snackbar('Error'.tr, 'Failed to propose new time. Please try again.'.tr);
       return false;
     }
   }
@@ -2059,9 +2045,7 @@ class MessageController extends GetxController {
     try {
       await _orderRepo.completeWork(orderId, otp);
       _setOrderFlag(orderId, workCompleted: true);
-      Get.snackbar(
-        'Completed',
-        'Work marked complete.',
+      Get.snackbar('Completed'.tr, 'Work marked complete.'.tr,
         backgroundColor: Colors.green.shade100,
         colorText: Colors.green.shade900,
       );
@@ -2076,11 +2060,11 @@ class MessageController extends GetxController {
         e.message,
         backgroundColor: Colors.red.shade100,
         colorText: Colors.red.shade900,
-        duration: const Duration(seconds: 5),
+        duration: Duration(seconds: 5),
       );
       return false;
     } catch (e) {
-      Get.snackbar('Error', 'Failed to complete. Please try again.',
+      Get.snackbar('Error'.tr, 'Failed to complete. Please try again.'.tr,
           backgroundColor: Colors.red.shade100,
           colorText: Colors.red.shade900);
       return false;
@@ -2096,13 +2080,13 @@ class MessageController extends GetxController {
       }
       _setOrderFlag(orderId, feedbackGiven: true);
       ReviewedOrders.mark(orderId);
-      Get.snackbar('Thanks!', 'Your feedback has been submitted.');
+      Get.snackbar('Thanks!'.tr, 'Your feedback has been submitted.'.tr);
       return true;
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
       return false;
     } catch (e) {
-      Get.snackbar('Error', 'Failed to submit feedback. Please try again.');
+      Get.snackbar('Error'.tr, 'Failed to submit feedback. Please try again.'.tr);
       return false;
     }
   }

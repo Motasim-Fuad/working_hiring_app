@@ -34,7 +34,7 @@ class OtpVerificationController extends GetxController {
   void startTimer() {
     countdown.value = 60;
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
       if (countdown.value > 0) {
         countdown.value--;
       } else {
@@ -53,7 +53,7 @@ class OtpVerificationController extends GetxController {
   Future<void> verifyOtp() async {
     String otp = otpControllers.map((c) => c.text).join();
     if (otp.length != 6) {
-      Get.snackbar('Error', 'Please enter a valid 6-digit OTP',
+      Get.snackbar('Error'.tr, 'Please enter a valid 6-digit OTP'.tr,
           backgroundColor: Colors.red, colorText: Colors.white);
       return;
     }
@@ -75,7 +75,7 @@ class OtpVerificationController extends GetxController {
       Get.snackbar('Error', e.message,
           backgroundColor: Colors.red, colorText: Colors.white);
     } catch (e) {
-      Get.snackbar('Error', 'Something went wrong. Please try again.',
+      Get.snackbar('Error'.tr, 'Something went wrong. Please try again.'.tr,
           backgroundColor: Colors.red, colorText: Colors.white);
     } finally {
       isLoading.value = false;
@@ -92,9 +92,7 @@ class OtpVerificationController extends GetxController {
       } else {
         await _authRepo.resendSignUpOtp(email);
       }
-      Get.snackbar(
-        'Success',
-        'OTP resent successfully!',
+      Get.snackbar('Success'.tr, 'OTP resent successfully!'.tr,
         backgroundColor: Colors.green,
         colorText: Colors.white,
       );
@@ -103,7 +101,7 @@ class OtpVerificationController extends GetxController {
       Get.snackbar('Error', e.message,
           backgroundColor: Colors.red, colorText: Colors.white);
     } catch (e) {
-      Get.snackbar('Error', 'Something went wrong. Please try again.',
+      Get.snackbar('Error'.tr, 'Something went wrong. Please try again.'.tr,
           backgroundColor: Colors.red, colorText: Colors.white);
     } finally {
       isLoading.value = false;

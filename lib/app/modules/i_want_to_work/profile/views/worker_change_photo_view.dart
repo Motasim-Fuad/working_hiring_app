@@ -9,7 +9,7 @@ import '../../../../core/widgets/responsive_layout.dart';
 import '../controllers/worker_profile_controller.dart';
 
 class WorkerChangePhotoView extends GetView<WorkerProfileController> {
-  const WorkerChangePhotoView({super.key});
+  WorkerChangePhotoView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +53,7 @@ class WorkerChangePhotoView extends GetView<WorkerProfileController> {
                 ),
               ),
             ),
-            const Spacer(),
+            Spacer(),
             Obx(
               () => CustomButton(
                 text: controller.isUploadingPhoto.value
@@ -80,7 +80,7 @@ class WorkerChangePhotoView extends GetView<WorkerProfileController> {
       Align(
         alignment: Alignment.bottomCenter,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppResponsive.formMaxWidth),
+          constraints: BoxConstraints(maxWidth: AppResponsive.formMaxWidth),
           child: Container(
         color: Colors.white,
         child: SafeArea(
@@ -91,7 +91,7 @@ class WorkerChangePhotoView extends GetView<WorkerProfileController> {
                 title: Center(
                   child: Text(
                     AppStrings.takePhoto.tr,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
                 onTap: () => controller.pickImage(true), // Camera
@@ -101,16 +101,16 @@ class WorkerChangePhotoView extends GetView<WorkerProfileController> {
                 title: Center(
                   child: Text(
                     AppStrings.chooseFromLibrary.tr,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
                 onTap: () => controller.pickImage(false), // Gallery
               ),
               Divider(height: 1.h), // Add separator
               ListTile(
-                title: const Center(
+                title: Center(
                   child: Text(
-                    "Cancel", // Should use AppStrings.cancel.tr
+                    "Cancel".tr, // Should use AppStrings.cancel.tr
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Colors.red,

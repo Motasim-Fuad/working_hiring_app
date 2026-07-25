@@ -10,7 +10,7 @@ import '../../../../core/widgets/custom_button.dart';
 import '../../../../core/widgets/custom_text_field.dart';
 
 class AddBillingView extends StatelessWidget {
-  const AddBillingView({super.key});
+  AddBillingView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +40,7 @@ class AddBillingView extends StatelessWidget {
                   onPressed: () => Get.back(),
                   style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.symmetric(vertical: 12.h),
-                    side: const BorderSide(
+                    side: BorderSide(
                       color: Color(0xFF6A9B5D),
                     ), // Green border
                     shape: RoundedRectangleBorder(
@@ -74,8 +74,8 @@ class AddBillingView extends StatelessWidget {
               SizedBox(height: 10.h),
 
               CustomTextField(
-                hintText: '8340 3948 9303 2087',
-                prefixIcon: const Icon(
+                hintText: '8340 3948 9303 2087'.tr,
+                prefixIcon: Icon(
                   Icons.credit_card,
                   color: Colors.black54,
                 ),
@@ -123,10 +123,10 @@ class AddBillingView extends StatelessWidget {
 
               CustomButton(
                 text: AppStrings.save.tr,
-                backgroundColor: const Color(0xFF6A9B5D), // Green
+                backgroundColor: Color(0xFF6A9B5D), // Green
                 onPressed: () {
                   Get.back();
-                  Get.snackbar("Success", "Billing method added");
+                  Get.snackbar("Success".tr, "Billing method added".tr);
                 },
               ),
               SizedBox(height: 40.h),

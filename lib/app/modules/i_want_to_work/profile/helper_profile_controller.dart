@@ -62,9 +62,9 @@ class HelperProfileController extends GetxController {
       final categories = await _categoryRepo.getCategories();
       availableCategories.assignAll(categories);
     } on ApiException catch (e) {
-      Get.snackbar('Error', 'Failed to load categories: ${e.message}');
+      Get.snackbar('Error'.tr, 'Failed to load categories: ${e.message}');
     } catch (_) {
-      Get.snackbar('Error', 'Failed to load categories');
+      Get.snackbar('Error'.tr, 'Failed to load categories'.tr);
     }
   }
 
@@ -89,7 +89,7 @@ class HelperProfileController extends GetxController {
         logoFile.value = File(picked.path);
       }
     } catch (_) {
-      Get.snackbar('Error', 'Could not pick image.');
+      Get.snackbar('Error'.tr, 'Could not pick image.'.tr);
     }
   }
 
@@ -146,16 +146,16 @@ class HelperProfileController extends GetxController {
       if (permission == LocationPermission.denied) {
         final requested = await Geolocator.requestPermission();
         if (requested == LocationPermission.denied) {
-          Get.snackbar('Permission Denied', 'Location permission is required to auto-fill your address.');
+          Get.snackbar('Permission Denied'.tr, 'Location permission is required to auto-fill your address.'.tr);
           return;
         }
         if (requested == LocationPermission.deniedForever) {
-          Get.snackbar('Permission Denied', 'Location permission is permanently denied. Please enable it in Settings.');
+          Get.snackbar('Permission Denied'.tr, 'Location permission is permanently denied. Please enable it in Settings.'.tr);
           return;
         }
       }
       final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+        locationSettings: LocationSettings(accuracy: LocationAccuracy.high),
       );
       latController.text = position.latitude.toStringAsFixed(6);
       lngController.text = position.longitude.toStringAsFixed(6);
@@ -171,7 +171,7 @@ class HelperProfileController extends GetxController {
         }
       } catch (_) {}
     } catch (e) {
-      Get.snackbar('Error', 'Failed to get current location.');
+      Get.snackbar('Error'.tr, 'Failed to get current location.'.tr);
     } finally {
       isLocating.value = false;
     }
@@ -258,9 +258,7 @@ class HelperProfileController extends GetxController {
 
   Future<void> createProfile() async {
     if (profileData.value != null) {
-      Get.snackbar(
-        'Profile Exists',
-        'You already have a helper profile. Redirecting to dashboard.',
+      Get.snackbar('Profile Exists'.tr, 'You already have a helper profile. Redirecting to dashboard.'.tr,
         snackPosition: SnackPosition.BOTTOM,
       );
       Get.offAllNamed(Routes.MAIN);
@@ -273,13 +271,13 @@ class HelperProfileController extends GetxController {
       final lat = double.tryParse(latController.text.trim());
       final lng = double.tryParse(lngController.text.trim());
       if (lat == null || lng == null) {
-        Get.snackbar('Error', 'Office location is required.');
+        Get.snackbar('Error'.tr, 'Office location is required.'.tr);
         return;
       }
       final addressLine = addressLineController.text.trim();
       final city = cityController.text.trim();
       if (addressLine.isEmpty || city.isEmpty) {
-        Get.snackbar('Error', 'Address line and city are required.');
+        Get.snackbar('Error'.tr, 'Address line and city are required.'.tr);
         return;
       }
 
@@ -305,16 +303,16 @@ class HelperProfileController extends GetxController {
         final addressId = address['id'] as int;
         await _helperRepo.setOfficeLocation(addressId);
       } on ApiException catch (e) {
-        Get.snackbar('Warning', 'Profile created but office location failed: ${e.message}');
+        Get.snackbar('Warning'.tr, 'Profile created but office location failed: ${e.message}');
       } catch (_) {
-        Get.snackbar('Warning', 'Profile created but office location could not be saved.');
+        Get.snackbar('Warning'.tr, 'Profile created but office location could not be saved.'.tr);
       }
 
       Get.offAllNamed(Routes.WORKER_ACCOUNT_VERIFICATION);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (_) {
-      Get.snackbar('Error', 'An error occurred while creating profile.');
+      Get.snackbar('Error'.tr, 'An error occurred while creating profile.'.tr);
     } finally {
       isLoading.value = false;
     }
@@ -327,13 +325,13 @@ class HelperProfileController extends GetxController {
       final lat = double.tryParse(latController.text.trim());
       final lng = double.tryParse(lngController.text.trim());
       if (lat == null || lng == null) {
-        Get.snackbar('Error', 'Office location is required.');
+        Get.snackbar('Error'.tr, 'Office location is required.'.tr);
         return;
       }
       final addressLine = addressLineController.text.trim();
       final city = cityController.text.trim();
       if (addressLine.isEmpty || city.isEmpty) {
-        Get.snackbar('Error', 'Address line and city are required.');
+        Get.snackbar('Error'.tr, 'Address line and city are required.'.tr);
         return;
       }
 
@@ -359,17 +357,17 @@ class HelperProfileController extends GetxController {
         final addressId = address['id'] as int;
         await _helperRepo.setOfficeLocation(addressId);
       } on ApiException catch (e) {
-        Get.snackbar('Warning', 'Profile updated but office location failed: ${e.message}');
+        Get.snackbar('Warning'.tr, 'Profile updated but office location failed: ${e.message}');
       } catch (_) {
-        Get.snackbar('Warning', 'Profile updated but office location could not be saved.');
+        Get.snackbar('Warning'.tr, 'Profile updated but office location could not be saved.'.tr);
       }
 
       Get.back();
-      Get.snackbar('Success', 'Profile updated successfully');
+      Get.snackbar('Success'.tr, 'Profile updated successfully'.tr);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (_) {
-      Get.snackbar('Error', 'An error occurred while updating profile.');
+      Get.snackbar('Error'.tr, 'An error occurred while updating profile.'.tr);
     } finally {
       isLoading.value = false;
     }

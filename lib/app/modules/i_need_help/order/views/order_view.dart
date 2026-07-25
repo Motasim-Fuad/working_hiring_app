@@ -26,7 +26,7 @@ import '../../../../core/widgets/responsive_layout.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 
 class OrderView extends GetView<OrderController> {
-  const OrderView({super.key});
+  OrderView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -39,9 +39,9 @@ class OrderView extends GetView<OrderController> {
           backgroundColor: Colors.white,
           elevation: 0,
           bottom: TabBar(
-            labelColor: const Color(0xFF6CA34D),
-            unselectedLabelColor: const Color(0xFF999999),
-            indicatorColor: const Color(0xFF6CA34D),
+            labelColor: Color(0xFF6CA34D),
+            unselectedLabelColor: Color(0xFF999999),
+            indicatorColor: Color(0xFF6CA34D),
             indicatorWeight: 3,
             dividerHeight: 0,
             labelStyle:
@@ -89,7 +89,7 @@ class OrderView extends GetView<OrderController> {
     if (orders.isEmpty) {
       return RefreshIndicator(
         onRefresh: () => controller.loadOrders(),
-        color: const Color(0xFF6CA34D),
+        color: Color(0xFF6CA34D),
         child: ListView(
           children: [
             SizedBox(
@@ -100,7 +100,7 @@ class OrderView extends GetView<OrderController> {
                   children: [
                     Icon(Icons.volunteer_activism_outlined,
                         size: AppResponsive.icon(64),
-                        color: const Color(0xFF6CA34D).withValues(alpha: 0.5)),
+                        color: Color(0xFF6CA34D).withValues(alpha: 0.5)),
                     SizedBox(height: 16.h),
                     Text(AppStrings.beFirstToHelp.tr,
                         style: TextStyle(
@@ -121,11 +121,11 @@ class OrderView extends GetView<OrderController> {
     }
     return RefreshIndicator(
       onRefresh: () => controller.loadOrders(),
-      color: const Color(0xFF6CA34D),
+      color: Color(0xFF6CA34D),
       child: ListView.separated(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         itemCount: orders.length,
-        separatorBuilder: (context, index) => const Divider(
+        separatorBuilder: (context, index) => Divider(
             height: 32, color: Color(0xFFE5E5E5), thickness: 1),
         itemBuilder: (context, index) => cardBuilder(context, orders[index]),
       ),
@@ -147,42 +147,42 @@ class OrderView extends GetView<OrderController> {
 
   void _navigateToProfile(OrderModel order) {
     if (order.providerName == null) return;
-    Get.snackbar("Info", "Profile navigation");
+    Get.snackbar("Info".tr, "Profile navigation".tr);
   }
 
   // ── Countdown shown on CONFIRM cards ──────────────────────────────────────
   Widget _buildCountdownSection(OrderModel order) {
-    if (order.status != 'CONFIRM') return const SizedBox.shrink();
-    if (order.workingDate == null) return const SizedBox.shrink();
+    if (order.status != 'CONFIRM') return SizedBox.shrink();
+    if (order.workingDate == null) return SizedBox.shrink();
     try {
       final target = DateTime.parse(order.workingDate!);
       final diff = target.difference(DateTime.now());
-      if (diff.isNegative) return const SizedBox.shrink();
+      if (diff.isNegative) return SizedBox.shrink();
       return Container(
         margin: EdgeInsets.only(top: 12.h),
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
         decoration: BoxDecoration(
-          color: const Color(0xFFF0F7EB),
+          color: Color(0xFFF0F7EB),
           borderRadius: BorderRadius.circular(8.r),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.timer_outlined,
-                size: 16.sp, color: const Color(0xFF6CA34D)),
+                size: 16.sp, color: Color(0xFF6CA34D)),
             SizedBox(width: 8.w),
             Text(
               "Starts in: ${diff.inHours}h ${diff.inMinutes % 60}m",
               style: TextStyle(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF6CA34D)),
+                  color: Color(0xFF6CA34D)),
             ),
           ],
         ),
       );
     } catch (_) {
-      return const SizedBox.shrink();
+      return SizedBox.shrink();
     }
   }
 
@@ -219,13 +219,13 @@ class OrderView extends GetView<OrderController> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Counter Offer',
+                Text('Counter Offer'.tr,
                     style: TextStyle(
                         fontSize: 18.sp, fontWeight: FontWeight.bold)),
                 SizedBox(height: 6.h),
-                Text('Propose a new budget to the provider.',
+                Text('Propose a new budget to the provider.'.tr,
                     style: TextStyle(
-                        color: const Color(0xFF999999), fontSize: 14.sp)),
+                        color: Color(0xFF999999), fontSize: 14.sp)),
                 SizedBox(height: 24.h),
                 TextField(
                   controller: priceCtrl,
@@ -236,26 +236,26 @@ class OrderView extends GetView<OrderController> {
                   decoration: InputDecoration(
                     prefixText: r'$ ',
                     filled: true,
-                    fillColor: const Color(0xFFF5F5F5),
+                    fillColor: Color(0xFFF5F5F5),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12.r),
                         borderSide: BorderSide.none),
                   ),
                 ),
                 SizedBox(height: 20.h),
-                Text('Message',
+                Text('Message'.tr,
                     style: TextStyle(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF999999))),
+                        color: Color(0xFF999999))),
                 SizedBox(height: 8.h),
                 TextField(
                   controller: msgCtrl,
                   maxLines: 4,
                   decoration: InputDecoration(
-                    hintText: 'Explain your counter offer...',
+                    hintText: 'Explain your counter offer...'.tr,
                     filled: true,
-                    fillColor: const Color(0xFFF5F5F5),
+                    fillColor: Color(0xFFF5F5F5),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12.r),
                         borderSide: BorderSide.none),
@@ -270,12 +270,12 @@ class OrderView extends GetView<OrderController> {
                           double.tryParse(priceCtrl.text) ?? 0.0;
                       final msg = msgCtrl.text.trim();
                       if (price <= 0) {
-                        Get.snackbar('Error', 'Enter a valid price.',
+                        Get.snackbar('Error'.tr, 'Enter a valid price.'.tr,
                             backgroundColor: Colors.red.shade100);
                         return;
                       }
                       if (msg.isEmpty) {
-                        Get.snackbar('Error', 'Please enter a message.',
+                        Get.snackbar('Error'.tr, 'Please enter a message.'.tr,
                             backgroundColor: Colors.red.shade100);
                         return;
                       }
@@ -284,12 +284,12 @@ class OrderView extends GetView<OrderController> {
                           order.id, price, msg);
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6CA34D),
+                      backgroundColor: Color(0xFF6CA34D),
                       padding: EdgeInsets.symmetric(vertical: 14.h),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.r)),
                     ),
-                    child: Text('Send Counter',
+                    child: Text('Send Counter'.tr,
                         style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -316,14 +316,14 @@ class OrderView extends GetView<OrderController> {
         content: TextField(
           controller: reasonController,
           maxLines: 3,
-          decoration: const InputDecoration(
-              hintText: "Reason for cancellation",
+          decoration: InputDecoration(
+              hintText: "Reason for cancellation".tr,
               border: OutlineInputBorder()),
         ),
         actions: [
           TextButton(
               onPressed: () => Get.back(),
-              child: const Text("Back")),
+              child: Text("Back".tr)),
           ElevatedButton(
             onPressed: () {
               controller.cancelOrder(order.id, reasonController.text);
@@ -333,7 +333,7 @@ class OrderView extends GetView<OrderController> {
             style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.redAccent),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: 16),
               child: Text(isPaid ? "Send Request" : "Confirm Cancel",
                   style: TextStyle(color: Colors.white)),
             ),
@@ -345,7 +345,7 @@ class OrderView extends GetView<OrderController> {
 
   Widget _buildCancellationRequestPanel(OrderModel order) {
     final request = order.pendingCancellationRequest;
-    if (request == null) return const SizedBox.shrink();
+    if (request == null) return SizedBox.shrink();
     final requestedByProvider =
         (request.sender ?? '').toUpperCase() == 'PROVIDER';
     return Container(
@@ -360,7 +360,7 @@ class OrderView extends GetView<OrderController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Cancellation requested',
+          Text('Cancellation requested'.tr,
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp)),
           if ((request.message ?? '').isNotEmpty) ...[
             SizedBox(height: 6.h),
@@ -375,8 +375,8 @@ class OrderView extends GetView<OrderController> {
                   onPressed: () => controller.cancelAcceptOrder(
                       order.id, request.id, 'ACCEPT'),
                   style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6CA34D)),
-                  child: const Text('Accept',
+                      backgroundColor: Color(0xFF6CA34D)),
+                  child: Text('Accept'.tr,
                       style: TextStyle(color: Colors.white)),
                 ),
               ),
@@ -385,12 +385,12 @@ class OrderView extends GetView<OrderController> {
                 child: OutlinedButton(
                   onPressed: () => controller.cancelAcceptOrder(
                       order.id, request.id, 'DECLINED'),
-                  child: const Text('Decline'),
+                  child: Text('Decline'.tr),
                 ),
               ),
             ])
           else
-            const Text('Waiting for provider approval.'),
+            Text('Waiting for provider approval.'.tr),
         ],
       ),
     );
@@ -422,19 +422,19 @@ class OrderView extends GetView<OrderController> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("Report an Issue",
+                  Text("Report an Issue".tr,
                       style: TextStyle(
                           fontSize: 20.sp,
                           fontWeight: FontWeight.bold,
                           color: Colors.black)),
                   SizedBox(height: 24.h),
-                  Text("Select Issue Category",
+                  Text("Select Issue Category".tr,
                       style: TextStyle(
                           fontSize: 14.sp, fontWeight: FontWeight.w600)),
                   SizedBox(height: 8.h),
                   DropdownButtonFormField<String>(
                     value: selectedCategory,
-                    hint: Text("Select a category",
+                    hint: Text("Select a category".tr,
                         style: TextStyle(
                             color: Colors.grey, fontSize: 14.sp)),
                     items: [
@@ -462,20 +462,20 @@ class OrderView extends GetView<OrderController> {
                           BorderSide(color: Colors.grey.shade300)),
                       focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12.r),
-                          borderSide: const BorderSide(
+                          borderSide: BorderSide(
                               color: Color(0xFF6CA34D), width: 1.5)),
                     ),
                   ),
                   SizedBox(height: 20.h),
-                  Text("Issue Title",
+                  Text("Issue Title".tr,
                       style: TextStyle(
                           fontSize: 14.sp, fontWeight: FontWeight.w600)),
                   SizedBox(height: 8.h),
                   TextField(
                     controller: titleCtrl,
                     decoration: InputDecoration(
-                      hintText: "Enter issue title",
-                      hintStyle: const TextStyle(color: Colors.grey),
+                      hintText: "Enter issue title".tr,
+                      hintStyle: TextStyle(color: Colors.grey),
                       border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12.r)),
                       enabledBorder: OutlineInputBorder(
@@ -484,12 +484,12 @@ class OrderView extends GetView<OrderController> {
                           BorderSide(color: Colors.grey.shade300)),
                       focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12.r),
-                          borderSide: const BorderSide(
+                          borderSide: BorderSide(
                               color: Color(0xFF6CA34D), width: 1.5)),
                     ),
                   ),
                   SizedBox(height: 20.h),
-                  Text("Describe the issue",
+                  Text("Describe the issue".tr,
                       style: TextStyle(
                           fontSize: 14.sp, fontWeight: FontWeight.w600)),
                   SizedBox(height: 8.h),
@@ -497,8 +497,8 @@ class OrderView extends GetView<OrderController> {
                     controller: descCtrl,
                     maxLines: 4,
                     decoration: InputDecoration(
-                      hintText: "Describe the issue in detail",
-                      hintStyle: const TextStyle(color: Colors.grey),
+                      hintText: "Describe the issue in detail".tr,
+                      hintStyle: TextStyle(color: Colors.grey),
                       border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12.r)),
                       enabledBorder: OutlineInputBorder(
@@ -507,7 +507,7 @@ class OrderView extends GetView<OrderController> {
                           BorderSide(color: Colors.grey.shade300)),
                       focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12.r),
-                          borderSide: const BorderSide(
+                          borderSide: BorderSide(
                               color: Color(0xFF6CA34D), width: 1.5)),
                     ),
                   ),
@@ -517,16 +517,14 @@ class OrderView extends GetView<OrderController> {
                     child: ElevatedButton(
                       onPressed: () {
                         if (selectedCategory == null) {
-                          Get.snackbar("Error",
-                              "Please select an issue category",
+                          Get.snackbar("Error".tr, "Please select an issue category".tr,
                               backgroundColor: Colors.redAccent,
                               colorText: Colors.white);
                           return;
                         }
                         Navigator.pop(context);
-                        Get.snackbar("Report Submitted",
-                            "Issue for \"${order.title}\" has been reported.",
-                            backgroundColor: const Color(0xFF6CA34D),
+                        Get.snackbar("Report Submitted".tr, "Issue for \"${order.title}\" has been reported.",
+                            backgroundColor: Color(0xFF6CA34D),
                             colorText: Colors.white,
                             snackPosition: SnackPosition.BOTTOM);
                       },
@@ -536,7 +534,7 @@ class OrderView extends GetView<OrderController> {
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12.r)),
                           elevation: 0),
-                      child: Text("Submit Report",
+                      child: Text("Submit Report".tr,
                           style: TextStyle(
                               color: Colors.white,
                               fontSize: 16.sp,
@@ -560,7 +558,7 @@ class OrderView extends GetView<OrderController> {
         if (value == 'report') _showReportIssueSheet(context, order);
       },
       itemBuilder: (context) => [
-        const PopupMenuItem(value: 'report', child: Text("Report Issue")),
+        PopupMenuItem(value: 'report', child: Text("Report Issue".tr)),
       ],
     );
   }
@@ -603,11 +601,11 @@ class OrderView extends GetView<OrderController> {
         SizedBox(height: 8.h),
         Row(
           children: [
-            Text("Posted by You",
+            Text("Posted by You".tr,
                 style: TextStyle(fontSize: 14.sp, color: Colors.black87)),
             SizedBox(width: 4.w),
             Icon(Icons.verified,
-                color: const Color(0xFF007AFF), size: 16.sp),
+                color: Color(0xFF007AFF), size: 16.sp),
           ],
         ),
         SizedBox(height: 8.h),
@@ -616,7 +614,7 @@ class OrderView extends GetView<OrderController> {
             SvgPicture.asset(AppImages.location,
                 width: 14.sp,
                 height: 14.sp,
-                colorFilter: const ColorFilter.mode(
+                colorFilter: ColorFilter.mode(
                     Color(0xFFFF3B30), BlendMode.srcIn)),
             SizedBox(width: 6.w),
             Expanded(
@@ -638,7 +636,7 @@ class OrderView extends GetView<OrderController> {
   Widget _buildTimeChangeBanner(OrderModel order) {
     return Obx(() {
       final req = controller.pendingTimeChangeFor(order.id);
-      if (req == null) return const SizedBox.shrink();
+      if (req == null) return SizedBox.shrink();
 
       return Container(
         margin: EdgeInsets.only(top: 12.h),
@@ -656,7 +654,7 @@ class OrderView extends GetView<OrderController> {
                 Icon(Icons.schedule_outlined,
                     size: 18.sp, color: Colors.purple.shade700),
                 SizedBox(width: 8.w),
-                Text('Provider proposed a new time',
+                Text('Provider proposed a new time'.tr,
                     style: TextStyle(
                         fontSize: 13.sp,
                         fontWeight: FontWeight.bold,
@@ -688,12 +686,12 @@ class OrderView extends GetView<OrderController> {
                     onPressed: () =>
                         controller.respondToTimeChange(order.id, 'ACCEPT'),
                     style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF6CA34D),
+                        backgroundColor: Color(0xFF6CA34D),
                         padding: EdgeInsets.symmetric(vertical: 10.h),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10.r)),
                         elevation: 0),
-                    child: Text('Accept',
+                    child: Text('Accept'.tr,
                         style: TextStyle(
                             color: Colors.white,
                             fontSize: 14.sp,
@@ -707,10 +705,10 @@ class OrderView extends GetView<OrderController> {
                         controller.respondToTimeChange(order.id, 'DECLINED'),
                     style: OutlinedButton.styleFrom(
                         padding: EdgeInsets.symmetric(vertical: 10.h),
-                        side: const BorderSide(color: Colors.redAccent),
+                        side: BorderSide(color: Colors.redAccent),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10.r))),
-                    child: Text('Decline',
+                    child: Text('Decline'.tr,
                         style: TextStyle(
                             color: Colors.redAccent,
                             fontSize: 14.sp,
@@ -740,7 +738,7 @@ class OrderView extends GetView<OrderController> {
                     SvgPicture.asset(AppImages.calendar,
                         width: 14.sp,
                         height: 14.sp,
-                        colorFilter: const ColorFilter.mode(
+                        colorFilter: ColorFilter.mode(
                             Color(0xFF6CA34D), BlendMode.srcIn)),
                     SizedBox(width: 4.w),
                     Text(_formatDate(order.workingDate),
@@ -750,7 +748,7 @@ class OrderView extends GetView<OrderController> {
                     SvgPicture.asset(AppImages.time,
                         width: 14.sp,
                         height: 14.sp,
-                        colorFilter: const ColorFilter.mode(
+                        colorFilter: ColorFilter.mode(
                             Color(0xFF6CA34D), BlendMode.srcIn)),
                     SizedBox(width: 4.w),
                     Text(order.workingStartTime ?? '',
@@ -824,10 +822,10 @@ class OrderView extends GetView<OrderController> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () =>
-                    Get.to(() => const PaymentView(), arguments: order),
+                    Get.to(() => PaymentView(), arguments: order),
                 style: ElevatedButton.styleFrom(
                     padding: EdgeInsets.symmetric(vertical: 12.h),
-                    backgroundColor: const Color(0xFF6CA34D),
+                    backgroundColor: Color(0xFF6CA34D),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.r)),
                     elevation: 0),
@@ -844,10 +842,10 @@ class OrderView extends GetView<OrderController> {
               child: OutlinedButton(
                 onPressed: () => _showCancelOrderDialog(context, order),
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Colors.redAccent),
+                  side: BorderSide(color: Colors.redAccent),
                   padding: EdgeInsets.symmetric(vertical: 12.h),
                 ),
-                child: const Text('Cancel',
+                child: Text('Cancel'.tr,
                     style: TextStyle(color: Colors.redAccent)),
               ),
             ),
@@ -866,10 +864,10 @@ class OrderView extends GetView<OrderController> {
                       _showCancelOrderDialog(context, order),
                   style: OutlinedButton.styleFrom(
                       padding: EdgeInsets.symmetric(vertical: 12.h),
-                      side: const BorderSide(color: Colors.redAccent),
+                      side: BorderSide(color: Colors.redAccent),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.r))),
-                  child: Text("Cancel",
+                  child: Text("Cancel".tr,
                       style: TextStyle(
                           color: Colors.redAccent,
                           fontSize: 16.sp,
@@ -887,11 +885,11 @@ class OrderView extends GetView<OrderController> {
                     onPressed: () => _showCancelOrderDialog(context, order),
                     style: OutlinedButton.styleFrom(
                       padding: EdgeInsets.symmetric(vertical: 12.h),
-                      side: const BorderSide(color: Colors.redAccent),
+                      side: BorderSide(color: Colors.redAccent),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.r)),
                     ),
-                    child: Text('Cancel',
+                    child: Text('Cancel'.tr,
                         style: TextStyle(
                             color: Colors.redAccent,
                             fontSize: 16.sp,
@@ -924,10 +922,10 @@ class OrderView extends GetView<OrderController> {
           onPressed: () => _showCancelOrderDialog(context, order),
           style: OutlinedButton.styleFrom(
               padding: EdgeInsets.symmetric(vertical: 12.h),
-              side: const BorderSide(color: Colors.redAccent),
+              side: BorderSide(color: Colors.redAccent),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12.r))),
-          child: Text('Cancel',
+          child: Text('Cancel'.tr,
               style: TextStyle(
                   color: Colors.redAccent,
                   fontSize: 16.sp,
@@ -944,11 +942,11 @@ class OrderView extends GetView<OrderController> {
               onPressed: () => controller.acceptOrder(order.id),
               style: ElevatedButton.styleFrom(
                   padding: EdgeInsets.symmetric(vertical: 12.h),
-                  backgroundColor: const Color(0xFF6CA34D),
+                  backgroundColor: Color(0xFF6CA34D),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12.r)),
                   elevation: 0),
-              child: Text('Accept',
+              child: Text('Accept'.tr,
                   style: TextStyle(
                       color: Colors.white,
                       fontSize: 16.sp,
@@ -964,10 +962,10 @@ class OrderView extends GetView<OrderController> {
                       _showCancelOrderDialog(context, order),
                   style: OutlinedButton.styleFrom(
                       padding: EdgeInsets.symmetric(vertical: 12.h),
-                      side: const BorderSide(color: Colors.redAccent),
+                      side: BorderSide(color: Colors.redAccent),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.r))),
-                  child: Text('Cancel',
+                  child: Text('Cancel'.tr,
                       style: TextStyle(
                           color: Colors.redAccent,
                           fontSize: 15.sp,
@@ -982,13 +980,13 @@ class OrderView extends GetView<OrderController> {
                         _showClientCounterSheet(context, order),
                     style: OutlinedButton.styleFrom(
                         padding: EdgeInsets.symmetric(vertical: 12.h),
-                        side: const BorderSide(
+                        side: BorderSide(
                             color: Color(0xFF6CA34D)),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12.r))),
-                    child: Text('Counter',
+                    child: Text('Counter'.tr,
                         style: TextStyle(
-                            color: const Color(0xFF6CA34D),
+                            color: Color(0xFF6CA34D),
                             fontSize: 15.sp,
                             fontWeight: FontWeight.bold)),
                   ),
@@ -1007,11 +1005,11 @@ class OrderView extends GetView<OrderController> {
           onPressed: () => _showCancelOrderDialog(context, order),
           style: OutlinedButton.styleFrom(
             padding: EdgeInsets.symmetric(vertical: 12.h),
-            side: const BorderSide(color: Colors.redAccent),
+            side: BorderSide(color: Colors.redAccent),
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12.r)),
           ),
-          child: Text('Decline',
+          child: Text('Decline'.tr,
               style: TextStyle(
                   color: Colors.redAccent,
                   fontSize: 16.sp,
@@ -1046,10 +1044,10 @@ class OrderView extends GetView<OrderController> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () =>
-                    Get.to(() => const PaymentView(), arguments: order),
+                    Get.to(() => PaymentView(), arguments: order),
                 style: ElevatedButton.styleFrom(
                     padding: EdgeInsets.symmetric(vertical: 12.h),
-                    backgroundColor: const Color(0xFF6CA34D),
+                    backgroundColor: Color(0xFF6CA34D),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.r)),
                     elevation: 0),
@@ -1066,10 +1064,10 @@ class OrderView extends GetView<OrderController> {
               child: OutlinedButton(
                 onPressed: () => _showCancelOrderDialog(context, order),
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Colors.redAccent),
+                  side: BorderSide(color: Colors.redAccent),
                   padding: EdgeInsets.symmetric(vertical: 12.h),
                 ),
-                child: const Text('Cancel',
+                child: Text('Cancel'.tr,
                     style: TextStyle(color: Colors.redAccent)),
               ),
             ),
@@ -1088,10 +1086,10 @@ class OrderView extends GetView<OrderController> {
                     _showCancelOrderDialog(context, order),
                 style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.symmetric(vertical: 12.h),
-                    side: const BorderSide(color: Colors.redAccent),
+                    side: BorderSide(color: Colors.redAccent),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.r))),
-                child: Text("Cancel",
+                child: Text("Cancel".tr,
                     style: TextStyle(
                         color: Colors.redAccent,
                         fontSize: 16.sp,
@@ -1109,11 +1107,11 @@ class OrderView extends GetView<OrderController> {
                   onPressed: () => _showCancelOrderDialog(context, order),
                   style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.symmetric(vertical: 12.h),
-                    side: const BorderSide(color: Colors.redAccent),
+                    side: BorderSide(color: Colors.redAccent),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.r)),
                   ),
-                  child: Text('Cancel',
+                  child: Text('Cancel'.tr,
                       style: TextStyle(
                           color: Colors.redAccent,
                           fontSize: 16.sp,
@@ -1123,7 +1121,7 @@ class OrderView extends GetView<OrderController> {
             ],
           ]
           else
-            const SizedBox.shrink(),
+            SizedBox.shrink(),
         ],
       ),
     );
@@ -1158,19 +1156,19 @@ class OrderView extends GetView<OrderController> {
         width: double.infinity,
         padding: EdgeInsets.symmetric(vertical: 12.h),
         decoration: BoxDecoration(
-          color: const Color(0xFFF0F0F0),
+          color: Color(0xFFF0F0F0),
           borderRadius: BorderRadius.circular(12.r),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.check_circle,
-                color: const Color(0xFF6CA34D), size: 18.sp),
+                color: Color(0xFF6CA34D), size: 18.sp),
             SizedBox(width: 8.w),
             Text(
-              "Feedback submitted",
+              "Feedback submitted".tr,
               style: TextStyle(
-                  color: const Color(0xFF6CA34D),
+                  color: Color(0xFF6CA34D),
                   fontSize: 15.sp,
                   fontWeight: FontWeight.w600),
             ),
@@ -1188,7 +1186,7 @@ class OrderView extends GetView<OrderController> {
         },
         style: ElevatedButton.styleFrom(
             padding: EdgeInsets.symmetric(vertical: 12.h),
-            backgroundColor: const Color(0xFF6CA34D),
+            backgroundColor: Color(0xFF6CA34D),
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12.r)),
             elevation: 0),
@@ -1208,36 +1206,36 @@ class OrderView extends GetView<OrderController> {
 
     switch (status) {
       case 'PENDING':
-        bg = const Color(0xFFE5F0FF);
-        text = const Color(0xFF007AFF);
+        bg = Color(0xFFE5F0FF);
+        text = Color(0xFF007AFF);
         label = AppStrings.created.tr;
       case 'IN_PROGRESS':
-        bg = const Color(0xFFFFF4E5);
-        text = const Color(0xFFFF9500);
+        bg = Color(0xFFFFF4E5);
+        text = Color(0xFFFF9500);
         label = AppStrings.progress.tr;
       case 'COMPLETED':
-        bg = const Color(0xFFE8FCEC);
-        text = const Color(0xFF28A745);
+        bg = Color(0xFFE8FCEC);
+        text = Color(0xFF28A745);
         label = AppStrings.completed.tr;
       case 'CONFIRM':
-        bg = const Color(0xFFE8FCEC);
-        text = const Color(0xFF28A745);
+        bg = Color(0xFFE8FCEC);
+        text = Color(0xFF28A745);
         label = "Confirmed";
       case 'CANCELLATION_REQUEST':
-        bg = const Color(0xFFFFF4E5);
-        text = const Color(0xFFFF9500);
+        bg = Color(0xFFFFF4E5);
+        text = Color(0xFFFF9500);
         label = "Cancellation Pending";
       case 'ACCEPT':
-        bg = const Color(0xFFFFF4E5);
-        text = const Color(0xFFFF9500);
+        bg = Color(0xFFFFF4E5);
+        text = Color(0xFFFF9500);
         label = "Accepted";
       case 'CANCELLED':
-        bg = const Color(0xFFFFE5E5);
-        text = const Color(0xFFFF3B30);
+        bg = Color(0xFFFFE5E5);
+        text = Color(0xFFFF3B30);
         label = "Cancelled";
       default:
-        bg = const Color(0xFFE5F0FF);
-        text = const Color(0xFF007AFF);
+        bg = Color(0xFFE5F0FF);
+        text = Color(0xFF007AFF);
         label = status;
     }
 

@@ -10,7 +10,7 @@ import '../../../../core/widgets/responsive_layout.dart';
 import '../controllers/otp_verification_controller.dart';
 
 class OtpView extends GetView<OtpVerificationController> {
-  const OtpView({super.key});
+  OtpView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +19,7 @@ class OtpView extends GetView<OtpVerificationController> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: const CustomAppBar(),
+      appBar: CustomAppBar(),
       body: SafeArea(
         top: false,
         child: LayoutBuilder(
@@ -52,7 +52,7 @@ class OtpView extends GetView<OtpVerificationController> {
                         children: [
                           SizedBox(height: AppResponsive.spacing(10)),
                           Text(
-                            'Verify your account',
+                            'Verify your account'.tr,
                             style: TextStyle(
                               fontSize: AppResponsive.font(28),
                               fontWeight: FontWeight.bold,
@@ -84,12 +84,12 @@ class OtpView extends GetView<OtpVerificationController> {
                           SizedBox(height: AppResponsive.spacing(24)),
                           Container(
                             width: double.infinity,
-                            padding: const EdgeInsets.symmetric(
+                            padding: EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 12,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF7F7F7),
+                              color: Color(0xFFF7F7F7),
                               borderRadius: BorderRadius.circular(8.r),
                             ),
                             child: Row(
@@ -100,7 +100,7 @@ class OtpView extends GetView<OtpVerificationController> {
                                   size: AppResponsive.icon(20),
                                   color: Colors.black54,
                                 ),
-                                const SizedBox(width: 10),
+                                SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
                                     AppStrings.communitySafetyOtp.tr,
@@ -125,7 +125,7 @@ class OtpView extends GetView<OtpVerificationController> {
                               children: [
                                 Text(
                                   'haventGotCode'.tr,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                   ),
                                 ),
@@ -133,7 +133,7 @@ class OtpView extends GetView<OtpVerificationController> {
                                   onTap: controller.resendOtp,
                                   child: Text(
                                     'resendCode'.tr,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.primary,
                                       fontWeight: FontWeight.w600,
                                       decoration: TextDecoration.underline,
@@ -144,7 +144,7 @@ class OtpView extends GetView<OtpVerificationController> {
                             ),
                           ),
 
-                          const Spacer(),
+                          Spacer(),
                           SizedBox(height: AppResponsive.spacing(24)),
                           Obx(
                             () => CustomButton(
@@ -197,15 +197,15 @@ class OtpView extends GetView<OtpVerificationController> {
           fillColor: Colors.white,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12.r),
-            borderSide: const BorderSide(color: AppColors.border),
+            borderSide: BorderSide(color: AppColors.border),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12.r),
-            borderSide: const BorderSide(color: AppColors.border),
+            borderSide: BorderSide(color: AppColors.border),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12.r),
-            borderSide: const BorderSide(color: AppColors.primary),
+            borderSide: BorderSide(color: AppColors.primary),
           ),
         ),
         style: TextStyle(

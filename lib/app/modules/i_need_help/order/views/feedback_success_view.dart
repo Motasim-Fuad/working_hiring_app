@@ -7,12 +7,12 @@ import '../../../main/views/main_view.dart';
 import '../../../main/bindings/main_binding.dart';
 
 class FeedbackSuccessView extends StatelessWidget {
-  const FeedbackSuccessView({super.key});
+  FeedbackSuccessView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFD1E8C5), // Light pastel green background
+      backgroundColor: Color(0xFFD1E8C5), // Light pastel green background
       body: SafeArea(
         child: Column(
           children: [
@@ -29,7 +29,7 @@ class FeedbackSuccessView extends StatelessWidget {
                         Container(
                           width: 140.w,
                           height: 140.h,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             color: Color(0xFF32C759), // Vibrant green
                             shape: BoxShape.circle,
                           ),
@@ -70,7 +70,7 @@ class FeedbackSuccessView extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 24.sp,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFF1A1A1A), // Very dark grey/black
+                        color: Color(0xFF1A1A1A), // Very dark grey/black
                         height: 1.3,
                       ),
                     ),
@@ -86,7 +86,7 @@ class FeedbackSuccessView extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 15.sp,
-                        color: const Color(0xFF333333), // Standard dark grey
+                        color: Color(0xFF333333), // Standard dark grey
                         height: 1.5,
                       ),
                     ),
@@ -103,10 +103,10 @@ class FeedbackSuccessView extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () {
                     // Safe explicit routing that avoids triggering the root route and its SplashController
-                    Get.offAll(() => const MainView(), binding: MainBinding());
+                    Get.offAll(() => MainView(), binding: MainBinding());
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1A1A1A), // Very dark grey/black
+                    backgroundColor: Color(0xFF1A1A1A), // Very dark grey/black
                     padding: EdgeInsets.symmetric(vertical: 18.h),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(50.r), // Fully rounded / Stadium Border

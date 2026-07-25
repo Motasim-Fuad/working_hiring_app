@@ -14,13 +14,13 @@ import 'support_ticket_history_view.dart';
 import 'worker_billing_list_view.dart';
 
 class SettingsView extends GetView<ProfileController> {
-  const SettingsView({super.key});
+  SettingsView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: const CustomAppBar(title: "Settings"),
+      appBar: CustomAppBar(title:'Settings'.tr),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -30,7 +30,7 @@ class SettingsView extends GetView<ProfileController> {
               icon: AppImages.user,
               title: AppStrings.account.tr,
              // subtitle: "justinleo@gmail.com",
-              onTap: () => Get.to(() => const EditProfileView()),
+              onTap: () => Get.to(() => EditProfileView()),
             ),
             Divider(height: 1.h, color: Color(0xFFF0F0F0)),
             _buildMenuItem(
@@ -42,7 +42,7 @@ class SettingsView extends GetView<ProfileController> {
             _buildMenuItem(
               icon: AppImages.wallet,
               title: AppStrings.payment.tr,
-              onTap: () => Get.to(() => const WorkerBillingListView()),
+              onTap: () => Get.to(() => WorkerBillingListView()),
             ),
             Divider(height: 1.h, color: Color(0xFFF0F0F0)),
             _buildMenuItem(
@@ -54,13 +54,13 @@ class SettingsView extends GetView<ProfileController> {
             _buildMenuItem(
               icon: Icons.support_agent,
               title: AppStrings.supportTicket.tr,
-              onTap: () => Get.to(() => const SupportTicketView()),
+              onTap: () => Get.to(() => SupportTicketView()),
             ),
             Divider(height: 1.h, color: Color(0xFFF0F0F0)),
             _buildMenuItem(
               icon: Icons.history,
               title: AppStrings.ticketHistory.tr,
-              onTap: () => Get.to(() => const SupportTicketHistoryView()),
+              onTap: () => Get.to(() => SupportTicketHistoryView()),
             ),
 
             Divider(height: 1.h, color: Color(0xFFF0F0F0)),
@@ -92,7 +92,7 @@ class SettingsView extends GetView<ProfileController> {
                         children: [
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               color: Color(0xFFFFE5E5),
                               shape: BoxShape.circle,
                             ),
@@ -134,12 +134,12 @@ class SettingsView extends GetView<ProfileController> {
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12.r),
                                     ),
-                                    side: const BorderSide(
+                                    side: BorderSide(
                                       color: Color(0xFFE5E5E5),
                                     ),
                                   ),
                                   child: Text(
-                                    "Cancel",
+                                    "Cancel".tr,
                                     style: TextStyle(
                                       fontSize: 16.sp,
                                       fontWeight: FontWeight.bold,
@@ -159,14 +159,14 @@ class SettingsView extends GetView<ProfileController> {
                                     padding: EdgeInsets.symmetric(
                                       vertical: 14.h,
                                     ),
-                                    backgroundColor: const Color(0xFFFF3B30),
+                                    backgroundColor: Color(0xFFFF3B30),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12.r),
                                     ),
                                     elevation: 0,
                                   ),
                                   child: Text(
-                                    "Sign Out",
+                                    "Sign Out".tr,
                                     style: TextStyle(
                                       fontSize: 16.sp,
                                       fontWeight: FontWeight.bold,
@@ -205,7 +205,7 @@ class SettingsView extends GetView<ProfileController> {
           : SvgPicture.asset(
               icon,
               width: 24.w,
-              colorFilter: const ColorFilter.mode(
+              colorFilter: ColorFilter.mode(
                 Colors.black87,
                 BlendMode.srcIn,
               ),

@@ -28,10 +28,10 @@ class RequestController extends GetxController {
   }
 
   void onAccept(HelperListModel tasker) {
-    Get.snackbar("Accepted", "You accepted ${tasker.companyName ?? 'helper'}");
+    Get.snackbar("Accepted".tr, "You accepted ${tasker.companyName ?? 'helper'}");
   }
 
   void onMessage(HelperListModel tasker) {
-    Get.snackbar("Message", "Chat with ${tasker.companyName ?? 'helper'}");
+    Get.snackbar("Message".tr, "Chat with ${tasker.companyName ?? 'helper'}");
   }
 }

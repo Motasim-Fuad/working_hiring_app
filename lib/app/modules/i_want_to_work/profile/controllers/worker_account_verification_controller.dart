@@ -75,7 +75,7 @@ class WorkerAccountVerificationController extends GetxController {
   Future<void> pickDateOfBirth(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.now().subtract(const Duration(days: 365 * 18)),
+      initialDate: DateTime.now().subtract(Duration(days: 365 * 18)),
       firstDate: DateTime(1900),
       lastDate: DateTime.now(),
     );
@@ -101,14 +101,14 @@ class WorkerAccountVerificationController extends GetxController {
         idCardImagePath.value = image.path;
         _submitVerification(image.path);
       } catch (e) {
-        Get.snackbar('Error', 'Failed to capture image: $e');
+        Get.snackbar('Error'.tr, 'Failed to capture image: $e');
       }
     }
   }
 
   Future<void> _submitVerification(String imagePath) async {
     Get.dialog(
-      const Center(child: CircularProgressIndicator()),
+      Center(child: CircularProgressIndicator()),
       barrierDismissible: false,
     );
 
@@ -140,15 +140,15 @@ class WorkerAccountVerificationController extends GetxController {
         Get.back();
       }
       Get.snackbar('Verification Failed', e.message);
-      Get.off(() => const WorkerAccountVerificationResultView());
+      Get.off(() => WorkerAccountVerificationResultView());
       return;
     } catch (e) {
       isVerificationSuccess.value = false;
       if (Get.isDialogOpen == true) {
         Get.back();
       }
-      Get.snackbar('Error', 'Verification request failed. Please check your connection and try again.');
-      Get.off(() => const WorkerAccountVerificationResultView());
+      Get.snackbar('Error'.tr, 'Verification request failed. Please check your connection and try again.'.tr);
+      Get.off(() => WorkerAccountVerificationResultView());
       return;
     }
 
@@ -156,7 +156,7 @@ class WorkerAccountVerificationController extends GetxController {
       Get.back();
     }
 
-    Get.off(() => const WorkerAccountVerificationResultView());
+    Get.off(() => WorkerAccountVerificationResultView());
   }
 
   void finishVerification() {
@@ -176,10 +176,10 @@ class WorkerAccountVerificationController extends GetxController {
     if (nameController.text.isEmpty ||
         dobController.text.isEmpty ||
         idNumberController.text.isEmpty) {
-      Get.snackbar('Error', 'Please fill all fields');
+      Get.snackbar('Error'.tr, 'Please fill all fields'.tr);
       return;
     }
-    Get.to(() => const WorkerAccountVerificationInstructionView());
+    Get.to(() => WorkerAccountVerificationInstructionView());
   }
 
   Future<void> initializeCamera() async {
@@ -204,7 +204,7 @@ class WorkerAccountVerificationController extends GetxController {
   }
 
   void goToCamera() {
-    Get.to(() => const WorkerAccountVerificationCameraView());
+    Get.to(() => WorkerAccountVerificationCameraView());
     initializeCamera();
   }
 

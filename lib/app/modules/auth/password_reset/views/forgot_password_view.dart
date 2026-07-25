@@ -9,7 +9,7 @@ import '../../../../service/api_service.dart';
 import '../controllers/password_reset_controller.dart';
 
 class ForgotPasswordView extends GetView<PasswordResetController> {
-  const ForgotPasswordView({super.key});
+  ForgotPasswordView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +29,7 @@ class ForgotPasswordView extends GetView<PasswordResetController> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
       ),
@@ -43,7 +43,7 @@ class ForgotPasswordView extends GetView<PasswordResetController> {
               children: [
                 SizedBox(height: 10.h),
                 Text(
-                  "Forgot Password",
+                  "Forgot Password".tr,
                   style: TextStyle(
                     fontSize: 28.sp,
                     fontWeight: FontWeight.bold,
@@ -52,7 +52,7 @@ class ForgotPasswordView extends GetView<PasswordResetController> {
                 ),
                 SizedBox(height: 8.h),
                 Text(
-                  "Enter your email to receive a reset code",
+                  "Enter your email to receive a reset code".tr,
                   style: TextStyle(
                     fontSize: 16.sp,
                     color: AppColors.textSecondary,
@@ -62,10 +62,10 @@ class ForgotPasswordView extends GetView<PasswordResetController> {
 
                 // Email Field
                 Obx(() => CustomTextField(
-                  hintText: "Email",
+                  hintText: "Email".tr,
                   keyboardType: TextInputType.emailAddress,
                   controller: controller.emailController,
-                  prefixIcon: const Icon(Icons.email_outlined, color: AppColors.primary),
+                  prefixIcon: Icon(Icons.email_outlined, color: AppColors.primary),
                   onChanged: controller.validateEmailRealTime,
                   validator: (value) {
                     if (value == null || value.isEmpty) return "Email is required";
@@ -73,7 +73,7 @@ class ForgotPasswordView extends GetView<PasswordResetController> {
                     return null;
                   },
                   suffixIcon: controller.isEmailValid.value 
-                    ? const Icon(Icons.check_circle, color: Colors.green)
+                    ? Icon(Icons.check_circle, color: Colors.green)
                     : null,
                 )),
 

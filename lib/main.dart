@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 
 import 'app/core/constants/app_strings.dart';
@@ -24,6 +25,7 @@ double _responsiveFontSize(num fontSize, ScreenUtil instance) {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized(); // ✅ এটা লাগবে
+  await GetStorage.init();
   await dotenv.load(fileName: ".env");
   Get.put(OrderEventBus(), permanent: true);
   Get.put(WebSocketService(), permanent: true);
@@ -45,9 +47,9 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         translations: AppStrings(),
-        // locale: GetStorage().read('lang') == 'zh'
-        //     ? const Locale('zh', 'CN')
-        //     : const Locale('en', 'US'),
+        locale: GetStorage().read<String>('lang') == 'zh'
+            ? const Locale('zh', 'CN')
+            : const Locale('en', 'US'),
         fallbackLocale: const Locale('en', 'US'),
         initialRoute: AppPages.initial,
         getPages: AppPages.routes,

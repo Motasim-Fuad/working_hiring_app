@@ -7,7 +7,7 @@ import '../../../../../app/data/models/order_model.dart';
 
 class OrderDetailView extends StatefulWidget {
   final OrderModel order;
-  const OrderDetailView({super.key, required this.order});
+  OrderDetailView({super.key, required this.order});
 
   @override
   State<OrderDetailView> createState() => _OrderDetailViewState();
@@ -42,7 +42,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       if (controller.isDetailLoading.value) {
         return Scaffold(
           appBar: _buildAppBar(),
-          body: const Center(
+          body: Center(
             child: CircularProgressIndicator(color: Color(0xFF6CA34D)),
           ),
         );
@@ -57,9 +57,9 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         appBar: _buildAppBar(), // now includes refresh button
         body: RefreshIndicator(
           onRefresh: _refreshOrder,
-          color: const Color(0xFF6CA34D),
+          color: Color(0xFF6CA34D),
           child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
+            physics: AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,7 +119,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Amount',
+                      'Amount'.tr,
                       style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w600,
@@ -130,7 +130,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                       style: TextStyle(
                         fontSize: 18.sp,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFF6CA34D),
+                        color: Color(0xFF6CA34D),
                       ),
                     ),
                   ],
@@ -214,7 +214,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       backgroundColor: Colors.white,
       elevation: 0,
       title: Text(
-        'Order Detail',
+        'Order Detail'.tr,
         style: TextStyle(
           fontSize: 18.sp,
           fontWeight: FontWeight.w600,
@@ -222,12 +222,12 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         ),
       ),
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back, color: Colors.black),
+        icon: Icon(Icons.arrow_back, color: Colors.black),
         onPressed: () => Get.back(),
       ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.refresh, color: Colors.black),
+          icon: Icon(Icons.refresh, color: Colors.black),
           onPressed: _refreshOrder,
         ),
       ],
@@ -262,7 +262,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Confirmation OTP',
+          'Confirmation OTP'.tr,
           style: TextStyle(
             fontSize: 16.sp,
             fontWeight: FontWeight.w600,
@@ -295,7 +295,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Attachments',
+          'Attachments'.tr,
           style: TextStyle(
             fontSize: 16.sp,
             fontWeight: FontWeight.w600,
@@ -320,7 +320,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                     width: 100.w,
                     height: 100.h,
                     color: Colors.grey[200],
-                    child: const Icon(Icons.broken_image),
+                    child: Icon(Icons.broken_image),
                   ),
                 ),
               );
@@ -336,7 +336,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Change Requests',
+          'Change Requests'.tr,
           style: TextStyle(
             fontSize: 16.sp,
             fontWeight: FontWeight.w600,
@@ -400,7 +400,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Timeline',
+          'Timeline'.tr,
           style: TextStyle(
             fontSize: 16.sp,
             fontWeight: FontWeight.w600,
@@ -423,7 +423,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       padding: EdgeInsets.symmetric(vertical: 4.h),
       child: Row(
         children: [
-          Icon(Icons.circle, size: 10.w, color: const Color(0xFF6CA34D)),
+          Icon(Icons.circle, size: 10.w, color: Color(0xFF6CA34D)),
           SizedBox(width: 8.w),
           Text(
             '$label: ${_formatDate(dt)}',

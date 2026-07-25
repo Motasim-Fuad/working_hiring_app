@@ -16,7 +16,7 @@ import '../../custom_offer/views/custom_offer_view.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 
 class HomeView extends GetView<HomeController> {
-  const HomeView({super.key});
+  HomeView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -25,13 +25,13 @@ class HomeView extends GetView<HomeController> {
       body: SafeArea(
         child: Column(
           children: [
-            const HomeHeader(),
+            HomeHeader(),
             Expanded(
               child: RefreshIndicator(
-                color: const Color(0xFF6CA34D),
+                color: Color(0xFF6CA34D),
                 onRefresh: () => controller.loadInitialData(),
                 child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
+                  physics: AlwaysScrollableScrollPhysics(),
                   child: ResponsiveCenter(
                     maxWidth: AppResponsive.wideContentMaxWidth,
                     padding: EdgeInsets.zero,
@@ -39,11 +39,11 @@ class HomeView extends GetView<HomeController> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         HomeBanner(),
-                        const HomeSearchBar(),
-                        const HomeMyActivitySection(),
+                        HomeSearchBar(),
+                        HomeMyActivitySection(),
                         _buildServiceGrid(),
-                        const RecommendedHelpersSection(),
-                        const RecentActivitySection(),
+                        RecommendedHelpersSection(),
+                        RecentActivitySection(),
                         SizedBox(height: 120.h),
                       ],
                     ),
@@ -70,9 +70,9 @@ class HomeView extends GetView<HomeController> {
           SizedBox(height: 15.h),
           Obx(() => GridView.builder(
             shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
+            physics: NeverScrollableScrollPhysics(),
             itemCount: controller.servicesCategories.length,
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 280,
               mainAxisSpacing: 15,
               crossAxisSpacing: 15,
@@ -91,11 +91,11 @@ class HomeView extends GetView<HomeController> {
                 borderRadius: BorderRadius.circular(12.r),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF9F9F9),
+                    color: Color(0xFFF9F9F9),
                     borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(
                       color: isSelected
-                          ? const Color(0xFF6CA34D)
+                          ? Color(0xFF6CA34D)
                           : Colors.grey.shade200,
                       width: isSelected ? 2 : 1,
                     ),
@@ -132,7 +132,7 @@ class HomeView extends GetView<HomeController> {
                           child: Center(
                             child: Icon(
                               Icons.check_circle,
-                              color: const Color(0xFF6CA34D),
+                              color: Color(0xFF6CA34D),
                               size: 32.sp,
                             ),
                           ),
@@ -153,7 +153,7 @@ class HomeView extends GetView<HomeController> {
 // ✅ HomeMyActivitySection – অপরিবর্তিত
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 class HomeMyActivitySection extends GetView<HomeController> {
-  const HomeMyActivitySection({super.key});
+  HomeMyActivitySection({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -163,7 +163,7 @@ class HomeMyActivitySection extends GetView<HomeController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "My Activity",
+            "My Activity".tr,
             style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 15.h),
@@ -185,9 +185,9 @@ class HomeMyActivitySection extends GetView<HomeController> {
             ];
             return GridView.builder(
               shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
+              physics: NeverScrollableScrollPhysics(),
               itemCount: items.length,
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 340,
                 mainAxisSpacing: 15,
                 crossAxisSpacing: 15,
@@ -212,7 +212,7 @@ class HomeMyActivitySection extends GetView<HomeController> {
           BoxShadow(
             color: Colors.black.withOpacity(0.03),
             blurRadius: 8,
-            offset: const Offset(0, 4),
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -256,7 +256,7 @@ class HomeMyActivitySection extends GetView<HomeController> {
 // ✅ HomeSearchBar – অপরিবর্তিত
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 class HomeSearchBar extends StatefulWidget {
-  const HomeSearchBar({super.key});
+  HomeSearchBar({super.key});
 
   @override
   State<HomeSearchBar> createState() => _HomeSearchBarState();
@@ -284,11 +284,11 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
         controller: _controller,
         onSubmitted: _onSubmit,
         decoration: InputDecoration(
-          hintText: "Search for services, helpers...",
-          prefixIcon: const Icon(Icons.search, color: Colors.grey),
+          hintText: "Search for services, helpers...".tr,
+          prefixIcon: Icon(Icons.search, color: Colors.grey),
           suffixIcon: _controller.text.isNotEmpty
               ? IconButton(
-            icon: const Icon(Icons.clear, color: Colors.grey),
+            icon: Icon(Icons.clear, color: Colors.grey),
             onPressed: () {
               _controller.clear();
             },
@@ -310,7 +310,7 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
 // ✅ MoreCategoriesSection – কমেন্ট করা আছে, আপাতত রেখেছি
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 class MoreCategoriesSection extends GetView<HomeController> {
-  const MoreCategoriesSection({super.key});
+  MoreCategoriesSection({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -320,7 +320,7 @@ class MoreCategoriesSection extends GetView<HomeController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "More Categories",
+            "More Categories".tr,
             style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 15.h),
@@ -328,7 +328,7 @@ class MoreCategoriesSection extends GetView<HomeController> {
             if (controller.moreCategories.isEmpty) {
               return Padding(
                 padding: EdgeInsets.symmetric(vertical: 12.h),
-                child: Text("No sub-categories available",
+                child: Text("No sub-categories available".tr,
                     style: TextStyle(color: Colors.grey, fontSize: 14.sp)),
               );
             }
@@ -345,11 +345,11 @@ class MoreCategoriesSection extends GetView<HomeController> {
                       Container(
                         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF9F9F9),
+                          color: Color(0xFFF9F9F9),
                           borderRadius: BorderRadius.circular(12.r),
                           border: Border.all(color: Colors.grey.shade200),
                         ),
-                        child: const Icon(Icons.category, color: Color(0xFF6CA34D)),
+                        child: Icon(Icons.category, color: Color(0xFF6CA34D)),
                       ),
                       SizedBox(height: 5.h),
                       Text(
@@ -374,7 +374,7 @@ class MoreCategoriesSection extends GetView<HomeController> {
 // ✅ RecommendedHelpersSection – **ক্লিকেবল করা হয়েছে**
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 class RecommendedHelpersSection extends GetView<HomeController> {
-  const RecommendedHelpersSection({super.key});
+  RecommendedHelpersSection({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -384,7 +384,7 @@ class RecommendedHelpersSection extends GetView<HomeController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Recommended Helpers",
+            "Recommended Helpers".tr,
             style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 15.h),
@@ -393,20 +393,20 @@ class RecommendedHelpersSection extends GetView<HomeController> {
               return Center(
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                  child: const CircularProgressIndicator(),
+                  child: CircularProgressIndicator(),
                 ),
               );
             }
             if (controller.recommendedHelpers.isEmpty) {
               return Padding(
                 padding: EdgeInsets.symmetric(vertical: 12.h),
-                child: const Text("No recommendations yet",
+                child: Text("No recommendations yet".tr,
                     style: TextStyle(color: Colors.grey)),
               );
             }
             return ListView.separated(
               shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
+              physics: NeverScrollableScrollPhysics(),
               itemCount: controller.recommendedHelpers.length,
               separatorBuilder: (context, index) => SizedBox(height: 10.h),
               itemBuilder: (context, index) {
@@ -419,7 +419,7 @@ class RecommendedHelpersSection extends GetView<HomeController> {
                 return GestureDetector(
                   onTap: () {
                     Get.to(
-                          () => const CreateCustomOfferView(),
+                          () => CreateCustomOfferView(),
                       arguments: {
                         'workerID': helper.id.toString(),
                         'workerName': helper.companyName ?? helper.name ?? 'Helper',
@@ -438,17 +438,17 @@ class RecommendedHelpersSection extends GetView<HomeController> {
                         BoxShadow(
                           color: Colors.black.withOpacity(0.02),
                           blurRadius: 5,
-                          offset: const Offset(0, 2),
+                          offset: Offset(0, 2),
                         )
                       ],
                     ),
                     child: Row(
                       children: [
                         CircleAvatar(
-                          backgroundColor: const Color(0xFF6CA34D).withOpacity(0.2),
+                          backgroundColor: Color(0xFF6CA34D).withOpacity(0.2),
                           child: Text(
                             (helper.companyName ?? '?')[0],
-                            style: const TextStyle(
+                            style: TextStyle(
                                 color: Color(0xFF6CA34D), fontWeight: FontWeight.bold),
                           ),
                         ),
@@ -475,7 +475,7 @@ class RecommendedHelpersSection extends GetView<HomeController> {
                             ],
                           ),
                         ),
-                        const Icon(Icons.chevron_right, color: Colors.grey),
+                        Icon(Icons.chevron_right, color: Colors.grey),
                       ],
                     ),
                   ),
@@ -493,7 +493,7 @@ class RecommendedHelpersSection extends GetView<HomeController> {
 // ✅ RecentActivitySection – অপরিবর্তিত
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 class RecentActivitySection extends GetView<HomeController> {
-  const RecentActivitySection({super.key});
+  RecentActivitySection({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -503,7 +503,7 @@ class RecentActivitySection extends GetView<HomeController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Recent Activity",
+            "Recent Activity".tr,
             style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 15.h),
@@ -512,13 +512,13 @@ class RecentActivitySection extends GetView<HomeController> {
             if (activities.isEmpty) {
               return Padding(
                 padding: EdgeInsets.symmetric(vertical: 12.h),
-                child: Text("No recent activity",
+                child: Text("No recent activity".tr,
                     style: TextStyle(color: Colors.grey, fontSize: 14.sp)),
               );
             }
             return ListView.builder(
               shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
+              physics: NeverScrollableScrollPhysics(),
               itemCount: activities.length,
               itemBuilder: (context, index) {
                 final activity = activities[index];

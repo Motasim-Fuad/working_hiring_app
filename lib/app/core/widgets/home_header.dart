@@ -11,7 +11,7 @@ import 'language_selector.dart';
 import 'responsive_layout.dart';
 
 class HomeHeader extends GetView<MainController> {
-  const HomeHeader({super.key});
+  HomeHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +47,7 @@ class HomeHeader extends GetView<MainController> {
                   children: [
                     Icon(
                       Icons.location_on,
-                      color: const Color(0xFF7CB342),
+                      color: Color(0xFF7CB342),
                       size: 26.sp,
                     ),
                     SizedBox(width: 8.w),
@@ -72,7 +72,7 @@ class HomeHeader extends GetView<MainController> {
                                   ),
                                 )
                                     : Text(
-                                  'Your Location',
+                                  'Your Location'.tr,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 24.sp,
@@ -113,7 +113,7 @@ class HomeHeader extends GetView<MainController> {
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: 10),
           GestureDetector(
             onTap: () => Get.toNamed('/notification'),
             child: Stack(
@@ -122,7 +122,7 @@ class HomeHeader extends GetView<MainController> {
                   AppImages.bell,
                   width: 28.sp,
                   height: 28.sp,
-                  colorFilter: const ColorFilter.mode(Colors.grey, BlendMode.srcIn),
+                  colorFilter: ColorFilter.mode(Colors.grey, BlendMode.srcIn),
                 ),
                 Positioned(
                   right: 2.w,
@@ -130,7 +130,7 @@ class HomeHeader extends GetView<MainController> {
                   child: Container(
                     width: 10.w,
                     height: 10.h,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: Colors.red,
                       shape: BoxShape.circle,
                     ),
@@ -154,18 +154,18 @@ class HomeHeader extends GetView<MainController> {
         builder: (context, constraints) {
           final stack = constraints.maxWidth < 360;
           final toggle = _buildToggleContainer();
-          const language = LanguageSelector(isHomeView: true);
+          final language = LanguageSelector(isHomeView: true);
           if (stack) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [toggle, const SizedBox(height: 8), language],
+              children: [toggle, SizedBox(height: 8), language],
             );
           }
           return Row(
             children: [
               Expanded(child: toggle),
-              const SizedBox(width: 10),
-              const SizedBox(width: 140, child: language),
+              SizedBox(width: 10),
+              SizedBox(width: 140, child: language),
             ],
           );
         },
@@ -177,7 +177,7 @@ class HomeHeader extends GetView<MainController> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
       decoration: BoxDecoration(
-        color: const Color(0xFFF0F0F0),
+        color: Color(0xFFF0F0F0),
         borderRadius: BorderRadius.circular(25.r),
       ),
       child: Obx(

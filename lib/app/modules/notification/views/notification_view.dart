@@ -9,7 +9,7 @@ import '../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../controllers/notification_controller.dart';
 
 class NotificationView extends GetView<NotificationController> {
-  const NotificationView({super.key});
+  NotificationView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +18,7 @@ class NotificationView extends GetView<NotificationController> {
       appBar: CustomAppBar(title: AppStrings.notification.tr),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child: CircularProgressIndicator());
         }
         if (controller.notifications.isEmpty) {
           return Center(
@@ -27,14 +27,14 @@ class NotificationView extends GetView<NotificationController> {
               children: [
                 Icon(Icons.notifications_none, size: 64.sp, color: Colors.grey.shade400),
                 SizedBox(height: 16.h),
-                Text("No notifications yet", style: TextStyle(fontSize: 16.sp, color: Colors.grey)),
+                Text("No notifications yet".tr, style: TextStyle(fontSize: 16.sp, color: Colors.grey)),
               ],
             ),
           );
         }
         return ListView.separated(
           itemCount: controller.notifications.length,
-          separatorBuilder: (c, i) => const Divider(height: 1, color: AppColors.border),
+          separatorBuilder: (c, i) => Divider(height: 1, color: AppColors.border),
           itemBuilder: (context, index) {
             final notif = controller.notifications[index];
             final isSystem = (notif.type ?? '').startsWith('system');
@@ -52,7 +52,7 @@ class NotificationView extends GetView<NotificationController> {
                   children: [
                     if (isSystem)
                       CircleAvatar(
-                        backgroundColor: const Color(0xFF333333),
+                        backgroundColor: Color(0xFF333333),
                         radius: 24.r,
                         child: Icon(
                           notif.type == 'system_strike' ? Icons.warning_amber_rounded : Icons.notifications,

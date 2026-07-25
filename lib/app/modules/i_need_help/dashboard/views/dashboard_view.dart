@@ -12,7 +12,7 @@ import '../../home/views/home_view.dart';
 import '../../order/views/order_view.dart';
 
 class DashboardView extends GetView<DashboardController> {
-  const DashboardView({super.key});
+  DashboardView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -21,10 +21,10 @@ class DashboardView extends GetView<DashboardController> {
             () => IndexedStack(
           index: controller.tabIndex.value,
           children: [
-            const HomeView(key: PageStorageKey('Home')),
-            const OrderView(key: PageStorageKey('Order')),
-            const MessageListView(key: PageStorageKey('Message')),
-            const ProfileView(key: PageStorageKey('Profile')),
+            HomeView(key: PageStorageKey('Home')),
+            OrderView(key: PageStorageKey('Order')),
+            MessageListView(key: PageStorageKey('Message')),
+            ProfileView(key: PageStorageKey('Profile')),
           ],
         ),
       ),
@@ -65,7 +65,7 @@ class DashboardView extends GetView<DashboardController> {
           iconPath,
           width: 24.sp,
           height: 24.sp,
-          colorFilter: const ColorFilter.mode(
+          colorFilter: ColorFilter.mode(
             AppColors.textSecondary,
             BlendMode.srcIn,
           ),
@@ -77,7 +77,7 @@ class DashboardView extends GetView<DashboardController> {
           iconPath,
           width: 24.sp,
           height: 24.sp,
-          colorFilter: const ColorFilter.mode(
+          colorFilter: ColorFilter.mode(
             AppColors.primary,
             BlendMode.srcIn,
           ),

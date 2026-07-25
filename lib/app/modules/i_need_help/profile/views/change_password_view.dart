@@ -8,7 +8,7 @@ import '../../../../core/widgets/custom_text_field.dart';
 import '../controllers/change_password_controller.dart';
 
 class ChangePasswordView extends GetView<ChangePasswordController> {
-  const ChangePasswordView({super.key});
+  ChangePasswordView({super.key});
 
   @override
   Widget build(BuildContext context) {

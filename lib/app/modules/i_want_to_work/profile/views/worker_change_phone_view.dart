@@ -9,7 +9,7 @@ import '../../../../core/widgets/responsive_layout.dart';
 import '../controllers/worker_profile_controller.dart';
 
 class WorkerChangePhoneView extends GetView<WorkerProfileController> {
-  const WorkerChangePhoneView({super.key});
+  WorkerChangePhoneView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +41,7 @@ class WorkerChangePhoneView extends GetView<WorkerProfileController> {
               hintText: AppStrings.phoneNumber.tr,
               controller: controller.phoneController,
             ),
-            const Spacer(),
+            Spacer(),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -49,7 +49,7 @@ class WorkerChangePhoneView extends GetView<WorkerProfileController> {
                   controller.updatePhone();
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6A9B5D),
+                  backgroundColor: Color(0xFF6A9B5D),
                   padding: EdgeInsets.symmetric(vertical: 16.h),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8.r),
@@ -57,7 +57,7 @@ class WorkerChangePhoneView extends GetView<WorkerProfileController> {
                 ),
                 child: Text(
                   AppStrings.update.tr,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                   ),

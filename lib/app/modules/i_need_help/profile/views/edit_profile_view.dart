@@ -10,7 +10,7 @@ import 'change_name_view.dart';
 import 'change_phone_view.dart';
 
 class EditProfileView extends GetView<ProfileController> {
-  const EditProfileView({super.key});
+  EditProfileView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +21,7 @@ class EditProfileView extends GetView<ProfileController> {
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
         title: Text(
@@ -40,14 +40,14 @@ class EditProfileView extends GetView<ProfileController> {
             children: [
               // Photo row
               GestureDetector(
-                onTap: () => Get.to(() => const ChangePhotoView()),
+                onTap: () => Get.to(() => ChangePhotoView()),
                 child: _buildDetailRow(AppStrings.photo.tr, isPhoto: true),
               ),
               SizedBox(height: 24.h),
 
               // Name (editable)
               GestureDetector(
-                onTap: () => Get.to(() => const ChangeNameView()),
+                onTap: () => Get.to(() => ChangeNameView()),
                 child: _buildDetailRow(
                   AppStrings.name.tr,
                   obsValue: controller.displayName, // ← Observable পাঠানো হচ্ছে
@@ -57,7 +57,7 @@ class EditProfileView extends GetView<ProfileController> {
 
               // Phone (editable)
               GestureDetector(
-                onTap: () => Get.to(() => const ChangePhoneView()),
+                onTap: () => Get.to(() => ChangePhoneView()),
                 child: _buildDetailRow(
                   AppStrings.phoneNumber.tr,
                   obsValue: controller.displayPhone, // ← Observable

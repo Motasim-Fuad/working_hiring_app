@@ -15,7 +15,7 @@ import '../create_helper_profile_view.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 
 class WorkerProfileView extends GetView<WorkerProfileController> {
-  const WorkerProfileView({super.key});
+  WorkerProfileView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -28,18 +28,18 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
         showLeading: false,
         actions: [
           IconButton(
-            icon: const Icon(Icons.edit, color: Colors.black87),
-            onPressed: () => Get.to(() => const EditHelperProfileView()),
+            icon: Icon(Icons.edit, color: Colors.black87),
+            onPressed: () => Get.to(() => EditHelperProfileView()),
           ),
           IconButton(
-            icon: const Icon(Icons.menu, color: Colors.black87),
+            icon: Icon(Icons.menu, color: Colors.black87),
             onPressed: () => Get.toNamed(Routes.WORKER_SETTINGS),
           ),
         ],
       ),
       body: Obx(() {
         if (helperController.isLoading.value) {
-          return const Center(
+          return Center(
             child: CircularProgressIndicator(color: Color(0xFF4CAF50)),
           );
         }
@@ -52,25 +52,25 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                 Icon(Icons.account_circle_outlined,
                     size: 80.sp, color: Colors.grey),
                 SizedBox(height: 16.h),
-                Text('No Profile Set Up',
+                Text('No Profile Set Up'.tr,
                     style: TextStyle(
                         fontSize: 20.sp, fontWeight: FontWeight.bold)),
                 SizedBox(height: 8.h),
-                const Text(
-                  'Create your helper profile to start offering services.',
+                Text(
+                  'Create your helper profile to start offering services.'.tr,
                   style: TextStyle(color: Colors.grey),
                 ),
                 SizedBox(height: 24.h),
                 ElevatedButton(
-                  onPressed: () => Get.to(() => const CreateHelperProfileView()),
+                  onPressed: () => Get.to(() => CreateHelperProfileView()),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF4CAF50),
+                    backgroundColor: Color(0xFF4CAF50),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.r)),
                     padding: EdgeInsets.symmetric(
                         horizontal: 32.w, vertical: 12.h),
                   ),
-                  child: const Text('Create Profile',
+                  child: Text('Create Profile'.tr,
                       style: TextStyle(
                           color: Colors.white, fontWeight: FontWeight.bold)),
                 ),
@@ -80,14 +80,14 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
         }
 
         return RefreshIndicator(
-          color: const Color(0xFF6CA34D),
+          color: Color(0xFF6CA34D),
           onRefresh: () async {
             await helperController.fetchProfile();
             await controller.loadProfile();
             await controller.fetchWeeklyAvailability();
           },
           child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
+            physics: AlwaysScrollableScrollPhysics(),
             child: ResponsiveCenter(
               maxWidth: AppResponsive.contentMaxWidth,
               child: Column(
@@ -133,7 +133,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
             padding: EdgeInsets.all(4.w),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFF6CA34D), width: 1),
+              border: Border.all(color: Color(0xFF6CA34D), width: 1),
             ),
             child: CircleAvatar(
               radius: 50.r,
@@ -246,13 +246,13 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('About',
+        Text('About'.tr,
             style:
             TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
         SizedBox(height: 12.h),
         Text(
           details.isEmpty ? 'No description provided.' : details,
-          style: const TextStyle(
+          style: TextStyle(
               fontSize: 14, color: Colors.black87, height: 1.5),
         ),
       ],
@@ -265,7 +265,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Pricing Details',
+        Text('Pricing Details'.tr,
             style:
             TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
         SizedBox(height: 12.h),
@@ -284,9 +284,9 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                     child: Column(
                       children: [
                         Icon(Icons.account_balance_wallet_outlined,
-                            color: const Color(0xFF6CA34D), size: 24.sp),
+                            color: Color(0xFF6CA34D), size: 24.sp),
                         SizedBox(height: 8.h),
-                        Text('Hourly Rate',
+                        Text('Hourly Rate'.tr,
                             style: TextStyle(
                                 fontSize: 12.sp, color: Colors.grey)),
                         SizedBox(height: 4.h),
@@ -311,9 +311,9 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                     child: Column(
                       children: [
                         Icon(Icons.access_time,
-                            color: const Color(0xFF6CA34D), size: 24.sp),
+                            color: Color(0xFF6CA34D), size: 24.sp),
                         SizedBox(height: 8.h),
-                        Text('Min. Booking',
+                        Text('Min. Booking'.tr,
                             style: TextStyle(
                                 fontSize: 12.sp, color: Colors.grey)),
                         SizedBox(height: 4.h),
@@ -336,9 +336,9 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                     child: Column(
                       children: [
                         Icon(Icons.check_circle_outline,
-                            color: const Color(0xFF6CA34D), size: 24.sp),
+                            color: Color(0xFF6CA34D), size: 24.sp),
                         SizedBox(height: 8.h),
-                        Text('Complete Rate',
+                        Text('Complete Rate'.tr,
                             style: TextStyle(
                                 fontSize: 12.sp, color: Colors.grey)),
                         SizedBox(height: 4.h),
@@ -390,7 +390,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Account Status',
+        Text('Account Status'.tr,
             style:
             TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
         SizedBox(height: 12.h),
@@ -415,13 +415,13 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Identity Verification Required',
+                      Text('Identity Verification Required'.tr,
                           style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 14.sp)),
                       SizedBox(height: 4.h),
                       Text(
-                        'Verify your account to start receiving jobs.',
+                        'Verify your account to start receiving jobs.'.tr,
                         style:
                         TextStyle(fontSize: 12.sp, color: Colors.grey),
                       ),
@@ -436,7 +436,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8.r)),
                   ),
-                  child: Text('Verify',
+                  child: Text('Verify'.tr,
                       style: TextStyle(
                           color: Colors.white, fontSize: 12.sp)),
                 ),
@@ -462,7 +462,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Strike Count',
+                      Text('Strike Count'.tr,
                           style: TextStyle(
                               fontSize: 14.sp, color: Colors.grey)),
                       SizedBox(height: 4.h),
@@ -517,7 +517,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                         color: Colors.green, size: 18.sp),
                     SizedBox(width: 8.w),
                     Text(
-                      'No strikes — keep up the great work!',
+                      'No strikes — keep up the great work!'.tr,
                       style: TextStyle(
                           fontSize: 13.sp,
                           color: Colors.green.shade700,
@@ -553,11 +553,11 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                 borderRadius: BorderRadius.circular(10)
               ),
               child: Padding(
-                padding: const EdgeInsets.all(8.0),
+                padding: EdgeInsets.all(8.0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    Text("Availability Status  : ",style: TextStyle(
+                    Text("Availability Status  : ".tr,style: TextStyle(
                       fontSize: 18.sp,
                       fontWeight: FontWeight.bold,
                       color: Colors.black54
@@ -579,18 +579,18 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
           SizedBox(height: 16.h),
 
           if (isLoading)
-            const Center(child: CircularProgressIndicator())
+            Center(child: CircularProgressIndicator())
           else if (availabilityList.isEmpty)
-            const Text('No availability data', style: TextStyle(color: Colors.grey))
+            Text('No availability data'.tr, style: TextStyle(color: Colors.grey))
           else
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: availabilityList.map((day) {
                   final bool available = day.dayStatus == 'AVAILABLE';
-                  final Color bgColor = available ? const Color(0xFFF0F9EA) : Colors.grey.shade100;
-                  final Color borderColor = available ? const Color(0xFF6CA34D).withOpacity(0.3) : Colors.grey.shade200;
-                  final Color textColor = available ? const Color(0xFF6CA34D) : Colors.grey.shade400;
+                  final Color bgColor = available ? Color(0xFFF0F9EA) : Colors.grey.shade100;
+                  final Color borderColor = available ? Color(0xFF6CA34D).withOpacity(0.3) : Colors.grey.shade200;
+                  final Color textColor = available ? Color(0xFF6CA34D) : Colors.grey.shade400;
 
                   return Container(
                     margin: EdgeInsets.only(right: 8.w),
@@ -621,7 +621,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
           SizedBox(height: 16.h),
           Row(
             children: [
-              _buildLegendItem(const Color(0xFF6CA34D), 'Available'),
+              _buildLegendItem(Color(0xFF6CA34D), 'Available'),
               SizedBox(width: 16.w),
               _buildLegendItem(Colors.grey.shade400, 'Unavailable'),
             ],
@@ -648,12 +648,12 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Skills',
+        Text('Skills'.tr,
             style:
             TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
         SizedBox(height: 12.h),
         categories.isEmpty
-            ? const Text('No skills provided.',
+            ? Text('No skills provided.'.tr,
             style: TextStyle(color: Colors.grey))
             : Wrap(
           spacing: 8,
@@ -665,12 +665,12 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20.r),
                 border:
-                Border.all(color: const Color(0xFF6CA34D)),
+                Border.all(color: Color(0xFF6CA34D)),
               ),
               child: Text(
                 cat.title ?? 'Service',
                 style: TextStyle(
-                    color: const Color(0xFF6CA34D),
+                    color: Color(0xFF6CA34D),
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w500),
               ),
@@ -705,7 +705,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Reviews',
+        Text('Reviews'.tr,
             style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
         SizedBox(height: 16.h),
 
@@ -723,13 +723,13 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                 Icon(Icons.rate_review_outlined,
                     size: 40.sp, color: Colors.grey),
                 SizedBox(height: 8.h),
-                Text('No reviews yet',
+                Text('No reviews yet'.tr,
                     style: TextStyle(
                         color: Colors.grey,
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w500)),
                 SizedBox(height: 4.h),
-                Text('Complete jobs to receive your first review.',
+                Text('Complete jobs to receive your first review.'.tr,
                     style:
                     TextStyle(color: Colors.grey.shade400, fontSize: 12.sp)),
               ],
@@ -802,7 +802,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                                   minHeight: 6.h,
                                   backgroundColor: Colors.grey.shade200,
                                   valueColor:
-                                  const AlwaysStoppedAnimation<Color>(
+                                  AlwaysStoppedAnimation<Color>(
                                       Color(0xFF6CA34D)),
                                 ),
                               ),
@@ -829,7 +829,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
           // Review list
           ListView.separated(
             shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
+            physics: NeverScrollableScrollPhysics(),
             itemCount: reviews.length,
             separatorBuilder: (_, __) => Divider(
               color: Colors.grey.shade200,

@@ -11,7 +11,7 @@ class ChangesRequestModel {
   final int? proposedHour;
   final String? sender; // 'PROVIDER' or 'CUSTOMER'
 
-  const ChangesRequestModel({
+  ChangesRequestModel({
     required this.id,
     this.requestType,
     this.changesType,
@@ -110,7 +110,7 @@ class OrderModel {
   // ✅ NEW: latest action on the order from provider or customer
   final String? orderChangeAction;
 
-  const OrderModel({
+  OrderModel({
     required this.id,
     this.title,
     this.description,

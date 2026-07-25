@@ -9,7 +9,7 @@ import '../controllers/my_job_controller.dart';
 
 class JobOtpVerificationView extends StatefulWidget {
   final OrderModel job;
-  const JobOtpVerificationView({super.key, required this.job});
+  JobOtpVerificationView({super.key, required this.job});
 
   @override
   State<JobOtpVerificationView> createState() => _JobOtpVerificationViewState();
@@ -49,12 +49,12 @@ class _JobOtpVerificationViewState extends State<JobOtpVerificationView> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
         ),
         centerTitle: true,
         title: Text(
-          'Verify Job Completion',
+          'Verify Job Completion'.tr,
           style: TextStyle(color: AppColors.textPrimary, fontSize: 18.sp, fontWeight: FontWeight.bold),
         ),
       ),
@@ -64,7 +64,7 @@ class _JobOtpVerificationViewState extends State<JobOtpVerificationView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Please enter the OTP provided by the client to mark this job as completed.',
+              'Please enter the OTP provided by the client to mark this job as completed.'.tr,
               style: TextStyle(fontSize: 16.sp, color: AppColors.textSecondary, height: 1.5),
             ),
             SizedBox(height: 32.h),
@@ -85,9 +85,9 @@ class _JobOtpVerificationViewState extends State<JobOtpVerificationView> {
                     decoration: InputDecoration(
                       counterText: "",
                       contentPadding: EdgeInsets.zero,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: AppColors.border)),
-                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: AppColors.primary)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: const BorderSide(color: Color(0xFFE0E0E0))),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: AppColors.border)),
+                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: AppColors.primary)),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: Color(0xFFE0E0E0))),
                     ),
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   ),
@@ -98,20 +98,20 @@ class _JobOtpVerificationViewState extends State<JobOtpVerificationView> {
             Center(
               child: TextButton(
                 onPressed: () {
-                  Get.snackbar('OTP Sent', 'A fresh OTP has been sent to the client.',
+                  Get.snackbar('OTP Sent'.tr, 'A fresh OTP has been sent to the client.'.tr,
                       backgroundColor: Colors.blue.shade100, colorText: Colors.blue.shade900);
                 },
-                child: Text('Send OTP to Client', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 14.sp)),
+                child: Text('Send OTP to Client'.tr, style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 14.sp)),
               ),
             ),
-            const Spacer(),
+            Spacer(),
             CustomButton(
               text: 'Verify & Complete Job',
               onPressed: () {
                 controller.completeWork(widget.job.id, _otp);
               },
               height: 50.h,
-              backgroundColor: const Color(0xFF589C3E),
+              backgroundColor: Color(0xFF589C3E),
             ),
 
             SizedBox(height: 20.h),
