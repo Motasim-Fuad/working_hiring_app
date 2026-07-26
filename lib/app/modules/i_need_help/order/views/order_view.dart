@@ -56,24 +56,27 @@ class OrderView extends GetView<OrderController> {
         body: ResponsiveCenter(
           maxWidth: AppResponsive.contentMaxWidth,
           padding: EdgeInsets.zero,
-          child: TabBarView(
-            children: [
-            Obx(() => _buildOrderList(
-              context: context,
-              orders: controller.allOrders.toList(),
-              cardBuilder: _buildAllOrderCard,
-            )),
-            Obx(() => _buildOrderList(
-              context: context,
-              orders: controller.confirmOrders,
-              cardBuilder: _buildConfirmOrderCard,
-            )),
-            Obx(() => _buildOrderList(
-              context: context,
-              orders: controller.completedOrders,
-              cardBuilder: _buildCompletedOrderCard,
-            )),
-            ],
+          child: Padding(
+            padding:  EdgeInsets.symmetric(horizontal: 16.sp),
+            child: TabBarView(
+              children: [
+              Obx(() => _buildOrderList(
+                context: context,
+                orders: controller.allOrders.toList(),
+                cardBuilder: _buildAllOrderCard,
+              )),
+              Obx(() => _buildOrderList(
+                context: context,
+                orders: controller.confirmOrders,
+                cardBuilder: _buildConfirmOrderCard,
+              )),
+              Obx(() => _buildOrderList(
+                context: context,
+                orders: controller.completedOrders,
+                cardBuilder: _buildCompletedOrderCard,
+              )),
+              ],
+            ),
           ),
         ),
       ),
