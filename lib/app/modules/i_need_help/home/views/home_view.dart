@@ -188,10 +188,10 @@ class HomeMyActivitySection extends GetView<HomeController> {
               physics: NeverScrollableScrollPhysics(),
               itemCount: items.length,
               gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 340,
+                maxCrossAxisExtent: 305,
+                mainAxisExtent: 90, // বা 100
                 mainAxisSpacing: 15,
                 crossAxisSpacing: 15,
-                childAspectRatio: 2.2,
               ),
               itemBuilder: (context, index) => items[index],
             );
@@ -203,7 +203,7 @@ class HomeMyActivitySection extends GetView<HomeController> {
 
   Widget _activityItem(String title, String value, IconData icon, Color color) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12.r),
@@ -226,26 +226,37 @@ class HomeMyActivitySection extends GetView<HomeController> {
             ),
             child: Icon(icon, size: 20.sp, color: color),
           ),
-          SizedBox(width: 12.w),
+          SizedBox(width: 14.w),
           Expanded(
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(title,
-                    style: TextStyle(
-                        fontSize: 12.sp,
-                        color: Colors.grey.shade600,
-                        fontWeight: FontWeight.w500)),
-                SizedBox(height: 2.h),
-                Text(value,
-                    style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black)),
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10.sp,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                SizedBox(height: 2),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
               ],
             ),
-          ),
+          )
         ],
       ),
     );

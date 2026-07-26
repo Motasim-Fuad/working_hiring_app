@@ -118,7 +118,7 @@ class LoginController extends GetxController {
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
-      Get.snackbar("Error".tr, "Something went wrong. Please try again.".tr);
+      Get.snackbar("",e.toString());
     } finally {
       isPasswordLoginLoading.value = false;
     }
@@ -138,7 +138,7 @@ class LoginController extends GetxController {
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
-      Get.snackbar("Error".tr, "Something went wrong. Please try again.".tr);
+      Get.snackbar("",e.toString());
     } finally {
       isOtpRequestLoading.value = false;
     }
