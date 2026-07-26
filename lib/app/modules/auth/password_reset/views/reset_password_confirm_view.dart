@@ -71,7 +71,9 @@ class ResetPasswordConfirmView extends GetView<PasswordResetController> {
                       controller: controller.passwordController,
                       obscureText: !controller.isPasswordVisible.value,
                       prefixIcon: Icon(Icons.lock_outline, color: AppColors.primary),
-                      validator: (value) => (value == null || value.isEmpty) ? "Password is required" : null,
+                      validator: (value) => (value == null || value.isEmpty)
+                          ? "Password is required".tr
+                          : null,
                       onChanged: controller.updatePasswordStrength,
                       borderColor: controller.strengthColor.value,
                       suffixIcon: Row(

@@ -22,7 +22,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: CustomAppBar(
-        title: "Helper Profile",
+        title: "Helper Profile".tr,
       ),
       body: Obx(() {
         if (controller.isLoading.value && controller.helper == null) {

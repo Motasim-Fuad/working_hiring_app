@@ -20,7 +20,7 @@ class SettingsView extends GetView<ProfileController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: CustomAppBar(title:'Settings'.tr),
+      appBar: CustomAppBar(title: "Settings".tr),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -47,7 +47,7 @@ class SettingsView extends GetView<ProfileController> {
             Divider(height: 1.h, color: Color(0xFFF0F0F0)),
             _buildMenuItem(
               icon: Icons.local_offer_outlined,
-              title: 'Vouchers & offers',
+              title: 'Vouchers & offers'.tr,
               onTap: () => Get.toNamed(Routes.VOUCHERS_OFFERS),
             ),
             Divider(height: 1.h, color: Color(0xFFF0F0F0)),

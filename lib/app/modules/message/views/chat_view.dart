@@ -883,7 +883,9 @@ class _ChatViewState extends State<ChatView> {
           children: [
             ListTile(
               leading: Icon(Icons.visibility, color: AppColors.primary),
-              title: Text('Open ${isPdf ? 'PDF' : 'File'}'),
+              title: Text(
+                '${'Open'.tr} ${isPdf ? 'PDF' : 'File'.tr}',
+              ),
               onTap: () {
                 Get.back();
                 _downloadAndOpenFile(
@@ -1823,7 +1825,7 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 4.h),
                       child: Text(
-                        _isExpanded ? "See less" : "See more",
+                        _isExpanded ? "See less".tr : "See more".tr,
                         style: TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.bold,
@@ -2295,7 +2297,7 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 4.h),
                       child: Text(
-                        _isExpanded ? "See less" : "See more",
+                        _isExpanded ? "See less".tr : "See more".tr,
                         style: TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.bold,
@@ -2753,7 +2755,7 @@ class _PaymentCompletedCardWidgetState
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 4.h),
                     child: Text(
-                      _isExpanded ? "See less" : "See more",
+                      _isExpanded ? "See less".tr : "See more".tr,
                       style: TextStyle(
                         color: AppColors.primary,
                         fontWeight: FontWeight.bold,

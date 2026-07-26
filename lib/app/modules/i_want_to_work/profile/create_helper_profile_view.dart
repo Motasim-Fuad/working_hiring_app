@@ -334,7 +334,8 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
                       children: selected.map((id) {
                         final cat = c.availableCategories.firstWhere(
                               (cat) => cat.id == id,
-                          orElse: () => CategoryModel(id: id, title: 'Unknown'),
+                          orElse: () =>
+                              CategoryModel(id: id, title: 'Unknown'.tr),
                         );
                         return Chip(
                           label: Text(cat.title ?? ''),

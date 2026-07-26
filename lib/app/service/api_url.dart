@@ -111,5 +111,4 @@ class ApiUrl {
   static const savedHelpers = "/user/customer/save-helper/";
   static const signupSlides = "/signup-slide/";
   static const customerScreens = "/customer-screen/";
-
 }

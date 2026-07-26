@@ -20,7 +20,7 @@ class WorkerDashboardView extends GetView<WorkerDashboardController> {
       body: Obx(
             () => IndexedStack(
           index: controller.tabIndex.value,
-          children: [
+          children:  [
             // Added PageStorageKeys to maintain scroll states when switching tabs
             WorkerHomeView(key: PageStorageKey('WorkerHome')),
             MyJobView(key: PageStorageKey('WorkerMyJob')),

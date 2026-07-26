@@ -14,7 +14,7 @@ class ClientReviewsView extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: CustomAppBar(title: 'My Reviews'),
+      appBar: CustomAppBar(title: 'My Reviews'.tr),
       body: RefreshIndicator(
         onRefresh: controller.loadMyReviews,
         child: LayoutBuilder(

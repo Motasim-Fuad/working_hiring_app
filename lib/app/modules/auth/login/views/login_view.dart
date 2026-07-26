@@ -85,8 +85,12 @@ class LoginView extends GetView<LoginController> {
                   prefixIcon: Icon(Icons.email_outlined, color: AppColors.primary),
                   onChanged: controller.validateEmailRealTime,
                   validator: (value) {
-                    if (value == null || value.isEmpty) return "Email is required";
-                    if (!GetUtils.isEmail(value)) return "Enter a valid email";
+                    if (value == null || value.isEmpty) {
+                      return "Email is required".tr;
+                    }
+                    if (!GetUtils.isEmail(value)) {
+                      return "Enter a valid email".tr;
+                    }
                     return null;
                   },
                   suffixIcon: controller.isEmailValid.value 
@@ -104,7 +108,9 @@ class LoginView extends GetView<LoginController> {
                       controller: controller.passwordController,
                       obscureText: !controller.isPasswordVisible.value,
                       prefixIcon: Icon(Icons.lock_outline, color: AppColors.primary),
-                      validator: (value) => (value == null || value.isEmpty) ? "Password is required" : null,
+                      validator: (value) => (value == null || value.isEmpty)
+                          ? "Password is required".tr
+                          : null,
                       onChanged: controller.updatePasswordStrength,
                       borderColor: controller.strengthColor.value,
                       suffixIcon: Row(

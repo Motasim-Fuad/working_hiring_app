@@ -18,7 +18,7 @@ class WorkerReportView extends GetView<WorkerReportController> {
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: CustomAppBar(
-          title: 'Earnings and Transactions',
+          title: 'Earnings and Transactions'.tr,
           showLeading: true,
           bottom: TabBar(
             labelColor: Color(0xFF6A9B5D),
@@ -147,13 +147,13 @@ class WorkerReportView extends GetView<WorkerReportController> {
             children: [
               _buildSummaryItem(
                 icon: Icons.account_balance_wallet,
-                title: "Total\nPayouts",
+                title: "Total Payouts".tr,
                 amountObx: controller.totalPayoutsAmount,
               ),
               _buildSummaryVerticalDivider(),
               _buildSummaryItem(
                 icon: Icons.pending_actions,
-                title: "Upcoming\nPayouts",
+                title: "Upcoming Payouts".tr,
                 amountObx: controller.upcomingAmount,
               ),
             ],
@@ -170,13 +170,13 @@ class WorkerReportView extends GetView<WorkerReportController> {
             children: [
               _buildSummaryItem(
                 icon: Icons.check_circle_outline,
-                title: "Paid\nPayouts",
+                title: "Paid Payouts".tr,
                 amountObx: controller.paidAmount,
               ),
               _buildSummaryVerticalDivider(),
               _buildSummaryItem(
                 icon: Icons.account_balance_wallet_outlined,
-                title: "Available\nPayouts",
+                title: "Available Payouts".tr,
                 amountObx: controller.availableAmount,
               ),
             ],

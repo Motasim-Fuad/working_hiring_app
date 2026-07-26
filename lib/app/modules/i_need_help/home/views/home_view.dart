@@ -170,16 +170,16 @@ class HomeMyActivitySection extends GetView<HomeController> {
           Obx(() {
             final activity = controller.activityData.value;
             final items = [
-              _activityItem("Active Jobs".tr,
+              _activityItem("Active Jobs",
                   (activity?.activeOrders ?? 0).toString(), Icons.work_outline,
                   Colors.blue),
-              _activityItem("Completed".tr,
+              _activityItem("Completed",
                   (activity?.completedOrders ?? 0).toString(),
                   Icons.check_circle_outline, Colors.green),
-              _activityItem("Total Spent".tr,
+              _activityItem("Total Spent",
                   r'$' + (activity?.totalSpent ?? 0).toStringAsFixed(0),
                   Icons.account_balance_wallet_outlined, Colors.purple),
-              _activityItem("My Rating".tr,
+              _activityItem("My Rating",
                   (activity?.avgRating ?? 0.0).toStringAsFixed(1),
                   Icons.star_outline, Colors.orange),
             ];
@@ -188,10 +188,10 @@ class HomeMyActivitySection extends GetView<HomeController> {
               physics: NeverScrollableScrollPhysics(),
               itemCount: items.length,
               gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 305,
-                mainAxisExtent: 90, // বা 100
+                maxCrossAxisExtent: 340,
                 mainAxisSpacing: 15,
                 crossAxisSpacing: 15,
+                childAspectRatio: 2.2,
               ),
               itemBuilder: (context, index) => items[index],
             );
@@ -203,7 +203,7 @@ class HomeMyActivitySection extends GetView<HomeController> {
 
   Widget _activityItem(String title, String value, IconData icon, Color color) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12.r),
@@ -226,37 +226,26 @@ class HomeMyActivitySection extends GetView<HomeController> {
             ),
             child: Icon(icon, size: 20.sp, color: color),
           ),
-          SizedBox(width: 14.w),
+          SizedBox(width: 12.w),
           Expanded(
             child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    color: Colors.grey.shade600,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                SizedBox(height: 2),
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
-                  ),
-                ),
+                Text(title,
+                    style: TextStyle(
+                        fontSize: 12.sp,
+                        color: Colors.grey.shade600,
+                        fontWeight: FontWeight.w500)),
+                SizedBox(height: 2.h),
+                Text(value,
+                    style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black)),
               ],
             ),
-          )
+          ),
         ],
       ),
     );
@@ -477,7 +466,7 @@ class RecommendedHelpersSection extends GetView<HomeController> {
                                   Icon(Icons.star, size: 14.sp, color: Colors.amber),
                                   SizedBox(width: 4.w),
                                   Text(
-                                    "${(helper.rating ?? 0).toStringAsFixed(1)} & ${"Smart Score".tr}: ${score.toStringAsFixed(2)}",
+                                    "${(helper.rating ?? 0).toStringAsFixed(1)}  •  Smart Score: ${score.toStringAsFixed(2)}",
                                     style: TextStyle(
                                         fontSize: 12.sp, color: Colors.grey.shade600),
                                   ),

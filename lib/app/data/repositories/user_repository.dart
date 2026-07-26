@@ -107,17 +107,11 @@ class UserRepository {
   }
 
   /// Set user's preferred language.
-  Future<void> setLanguage(
-      String language, {
-        String? profileType,
-      }) async {
+  Future<void> setLanguage(String language, {String? profileType}) async {
     _client.profileType = profileType;
-
     await _client.post(
       url: _fullUrl(ApiUrl.userLanguage),
-      body: {
-        'language': language,
-      },
+      body: {'language': language},
     );
   }
 

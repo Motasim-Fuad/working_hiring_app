@@ -191,7 +191,7 @@ class MyJobView extends GetView<MyJobController> {
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp)),
           if ((request.message ?? '').isNotEmpty) ...[
             SizedBox(height: 6.h),
-            Text('Reason: ${request.message}',
+            Text('${'Reason'.tr}: ${request.message}',
                 style: TextStyle(fontSize: 13.sp)),
           ],
           SizedBox(height: 12.h),

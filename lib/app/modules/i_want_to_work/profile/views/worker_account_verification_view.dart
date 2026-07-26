@@ -48,7 +48,7 @@ class WorkerAccountVerificationView
               return _buildPendingState(
                 icon: Icons.hourglass_top,
                 iconColor: Colors.orange,
-                title: 'Verification Under Review',
+                title: 'Verification Under Review'.tr,
                 subtitle:
                     'Your documents are being reviewed. This usually takes 1-2 business days.',
               );

@@ -43,21 +43,21 @@ class WorkerReportController extends GetxController {
     latestReports.assignAll([
       ReportModel(
         id: '1',
-        title: 'Weekly Payout',
+        title: 'Weekly Payout'.tr,
         date: 'Oct 15, 2026',
         amount: '\$150.00',
         status: 'Available',
       ),
       ReportModel(
         id: '2',
-        title: 'Bonus Payout',
+        title: 'Bonus Payout'.tr,
         date: 'Oct 10, 2026',
         amount: '\$50.00',
         status: 'Paid',
       ),
       ReportModel(
         id: '3',
-        title: 'Weekly Payout',
+        title: 'Weekly Payout'.tr,
         date: 'Oct 03, 2026',
         amount: '\$145.50',
         status: 'Paid',

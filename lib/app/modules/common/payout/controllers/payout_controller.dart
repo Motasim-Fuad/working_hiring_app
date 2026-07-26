@@ -159,8 +159,8 @@ class PayoutController extends GetxController {
 
   Future<void> removePayoutMethod(int id) async {
     Get.defaultDialog(
-      title: 'Remove Payout Method',
-      middleText: 'Are you sure you want to remove this payout method?',
+      title: 'Remove Payout Method'.tr,
+      middleText: 'Are you sure you want to remove this payout method?'.tr,
       textCancel: 'Cancel',
       textConfirm: 'Remove',
       confirmTextColor: Colors.white,

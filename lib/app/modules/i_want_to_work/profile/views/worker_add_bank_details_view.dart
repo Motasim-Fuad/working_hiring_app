@@ -16,7 +16,7 @@ class WorkerAddBankDetailsView extends GetView<WorkerProfileController> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: CustomAppBar(
-        title: "Add Bank Details", // Add to AppStrings if needed
+        title: "Add Bank Details".tr,
         showLeading: true,
       ),
       body: SingleChildScrollView(

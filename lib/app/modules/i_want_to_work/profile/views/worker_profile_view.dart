@@ -220,7 +220,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
   }
 
   Widget _buildStatChip(IconData icon, String label,
-      {Color iconColor = const Color(0xFF6CA34D)}) {
+      {Color iconColor = Colors.green}) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
       decoration: BoxDecoration(

@@ -122,7 +122,7 @@ class _CategoryMultiSelectState extends State<CategoryMultiSelect> {
     return widget.selectedIds.map((id) {
       final cat = widget.categories.firstWhere(
             (c) => c.id == id,
-        orElse: () => CategoryModel(id: id, title: 'Unknown'),
+        orElse: () => CategoryModel(id: id, title: 'Unknown'.tr),
       );
       return Chip(
         label: Text(cat.title ?? ''),

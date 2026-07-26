@@ -47,7 +47,7 @@ class _SavedHelpersViewState extends State<SavedHelpersView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: CustomAppBar(title: "Saved Helpers"),
+      appBar: CustomAppBar(title: "Saved Helpers".tr),
       body: Obx(() {
         if (controller.isLoadingSaved.value) {
           return Center(child: CircularProgressIndicator());
@@ -193,7 +193,11 @@ class _SavedHelpersViewState extends State<SavedHelpersView> {
     Get.dialog(
       AlertDialog(
         title: Text('Remove Helper'.tr),
-        content: Text('Are you sure you want to remove ${entry.helper.name} from saved helpers?'),
+        content: Text(
+          'Remove saved helper confirmation'.trParams({
+            'name': entry.helper.name,
+          }),
+        ),
         actions: [
           TextButton(
             onPressed: () => Get.back(),

@@ -117,15 +117,15 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
 
                   _buildTextField(
                     controller: controller.companyNameController,
-                    label: 'Company / Individual Name'.tr,
-                    hint: 'Enter your name or company'.tr,
+                    label: 'Company / Individual Name',
+                    hint: 'Enter your name or company',
                   ),
                   SizedBox(height: 20),
 
                   _buildTextField(
                     controller: controller.detailsController,
-                    label: 'Profile Details / Description'.tr,
-                    hint: 'Write a brief description about your services'.tr,
+                    label: 'Profile Details / Description',
+                    hint: 'Write a brief description about your services',
                     maxLines: 3,
                   ),
                   SizedBox(height: 20),
@@ -135,8 +135,8 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                       Expanded(
                         child: _buildTextField(
                           controller: controller.hourlyRateController,
-                          label: 'Hourly Rate'.tr,
-                          hint: 'e.g. 25.00'.tr,
+                          label: 'Hourly Rate',
+                          hint: 'e.g. 25.00',
                           keyboardType:
                           TextInputType.numberWithOptions(decimal: true),
                         ),
@@ -145,8 +145,8 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                       Expanded(
                         child: _buildTextField(
                           controller: controller.minBookingHoursController,
-                          label: 'Min. Hours'.tr,
-                          hint: 'e.g. 2'.tr,
+                          label: 'Min. Hours',
+                          hint: 'e.g. 2',
                           keyboardType:
                           TextInputType.numberWithOptions(decimal: true),
                         ),
@@ -201,15 +201,15 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
                   // ---------- Address (read-only, auto-filled from map) ----------
                   _buildReadOnlyTextField(
                     controller: controller.addressLineController,
-                    label: 'Address Line'.tr,
-                    hint: 'Pick on map to fill address'.tr,
+                    label: 'Address Line',
+                    hint: 'Pick on map to fill address',
                   ),
                   SizedBox(height: 16),
 
                   _buildReadOnlyTextField(
                     controller: controller.cityController,
-                    label: 'City'.tr,
-                    hint: 'Pick on map to fill city'.tr,
+                    label: 'City',
+                    hint: 'Pick on map to fill city',
                   ),
                   SizedBox(height: 24),
 

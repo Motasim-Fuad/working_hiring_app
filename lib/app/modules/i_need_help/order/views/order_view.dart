@@ -56,27 +56,24 @@ class OrderView extends GetView<OrderController> {
         body: ResponsiveCenter(
           maxWidth: AppResponsive.contentMaxWidth,
           padding: EdgeInsets.zero,
-          child: Padding(
-            padding:  EdgeInsets.symmetric(horizontal: 16.sp),
-            child: TabBarView(
-              children: [
-              Obx(() => _buildOrderList(
-                context: context,
-                orders: controller.allOrders.toList(),
-                cardBuilder: _buildAllOrderCard,
-              )),
-              Obx(() => _buildOrderList(
-                context: context,
-                orders: controller.confirmOrders,
-                cardBuilder: _buildConfirmOrderCard,
-              )),
-              Obx(() => _buildOrderList(
-                context: context,
-                orders: controller.completedOrders,
-                cardBuilder: _buildCompletedOrderCard,
-              )),
-              ],
-            ),
+          child: TabBarView(
+            children: [
+            Obx(() => _buildOrderList(
+              context: context,
+              orders: controller.allOrders.toList(),
+              cardBuilder: _buildAllOrderCard,
+            )),
+            Obx(() => _buildOrderList(
+              context: context,
+              orders: controller.confirmOrders,
+              cardBuilder: _buildConfirmOrderCard,
+            )),
+            Obx(() => _buildOrderList(
+              context: context,
+              orders: controller.completedOrders,
+              cardBuilder: _buildCompletedOrderCard,
+            )),
+            ],
           ),
         ),
       ),
@@ -367,7 +364,7 @@ class OrderView extends GetView<OrderController> {
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp)),
           if ((request.message ?? '').isNotEmpty) ...[
             SizedBox(height: 6.h),
-            Text('Reason: ${request.message}',
+            Text('${'Reason'.tr}: ${request.message}',
                 style: TextStyle(fontSize: 13.sp)),
           ],
           SizedBox(height: 12.h),
@@ -666,16 +663,16 @@ class OrderView extends GetView<OrderController> {
             ),
             SizedBox(height: 8.h),
             if ((req.proposedDate ?? '').isNotEmpty)
-              Text('Date: ${req.proposedDate}',
+              Text('${'Date'.tr}: ${req.proposedDate}',
                   style: TextStyle(
                       fontSize: 13.sp, color: Colors.purple.shade800)),
             if ((req.proposedTime ?? '').isNotEmpty)
-              Text('Time: ${req.proposedTime}',
+              Text('${'Time'.tr}: ${req.proposedTime}',
                   style: TextStyle(
                       fontSize: 13.sp, color: Colors.purple.shade800)),
             if ((req.message ?? '').isNotEmpty) ...[
               SizedBox(height: 4.h),
-              Text('Reason: ${req.message}',
+              Text('${'Reason'.tr}: ${req.message}',
                   style: TextStyle(
                       fontSize: 12.sp,
                       color: Colors.purple.shade700,

@@ -66,47 +66,47 @@ class AppPages {
   static final routes = [
     GetPage(
       name: _Paths.SPLASH,
-      page: () => SplashView(),
+      page: () => const SplashView(),
       binding: SplashBinding(),
     ),
     GetPage(
       name: _Paths.ONBOARDING,
-      page: () => OnboardingView(),
+      page: () =>  OnboardingView(),
       binding: OnboardingBinding(),
     ),
     GetPage(
       name: _Paths.MAIN,
-      page: () => MainView(),
+      page: () =>  MainView(),
       binding: MainBinding(),
     ),
     GetPage(
       name: _Paths.SIGN_IN,
-      page: () => LoginView(),
+      page: () =>  LoginView(),
       binding: LoginBinding(),
     ),
     GetPage(
       name: _Paths.SIGN_UP,
-      page: () => SignUpView(),
+      page: () =>  SignUpView(),
       binding: SignupBinding(),
     ),
     GetPage(
       name: _Paths.OTP,
-      page: () => OtpView(),
+      page: () =>  OtpView(),
       binding: OtpVerificationBinding(),
     ),
     GetPage(
       name: _Paths.SERVICE_SELECTION,
-      page: () => ServiceSelectionView(),
+      page: () =>  ServiceSelectionView(),
       binding: ServiceSelectionBinding(),
     ),
     GetPage(
       name: _Paths.ROLE_SELECTION,
-      page: () => RoleSelectionView(),
+      page: () =>  RoleSelectionView(),
       binding: RoleSelectionBinding(),
     ),
     GetPage(
       name: _Paths.DASHBOARD,
-      page: () => DashboardView(),
+      page: () =>  DashboardView(),
       binding: DashboardBinding(),
     ),
     // GetPage(
@@ -116,79 +116,79 @@ class AppPages {
     // ),
     GetPage(
       name: _Paths.PAYMENT,
-      page: () => BillingPaymentsView(),
+      page: () =>  BillingPaymentsView(),
       binding: BillingPaymentsBinding(),
     ),
     GetPage(
       name: _Paths.ADD_PAYMENT,
-      page: () => AddBillingView(),
+      page: () =>  AddBillingView(),
       binding: BillingPaymentsBinding(),
     ),
     GetPage(
       name: _Paths.CHANGE_PASSWORD,
-      page: () => ChangePasswordView(),
+      page: () =>  ChangePasswordView(),
       binding: ChangePasswordBinding(),
     ),
     GetPage(
       name: _Paths.NOTIFICATION,
-      page: () => NotificationView(),
+      page: () =>  NotificationView(),
       binding: NotificationBinding(),
     ),
     // GetPage(
     //   name: _Paths.CREATE_TASK_SUCCESS,
     //   page: () => const TaskSuccessView(),
     // ),
-    GetPage(name: _Paths.ORDER_VIEW, page: () => OrderView()),
+    GetPage(name: _Paths.ORDER_VIEW, page: () =>  OrderView()),
     GetPage(
       name: _Paths.FEEDBACK_SUCCESS,
-      page: () => FeedbackSuccessView(),
+      page: () =>  FeedbackSuccessView(),
     ),
     GetPage(
       name: _Paths.WORKER_HOME,
-      page: () => WorkerHomeView(),
+      page: () =>  WorkerHomeView(),
       binding: WorkerHomeBinding(),
     ),
     GetPage(
       name: _Paths.TRANSACTION_HISTORY,
-      page: () => TransactionHistoryView(),
+      page: () =>  TransactionHistoryView(),
     ),
     GetPage(
       name: _Paths.WORKER_PROFILE,
-      page: () => WorkerProfileView(),
+      page: () =>  WorkerProfileView(),
       binding: WorkerProfileBinding(),
     ),
     GetPage(
       name: _Paths.WORKER_D,
-      page: () => WorkerDashboardView(),
+      page: () =>  WorkerDashboardView(),
       binding: WorkerDashboardBinding(),
     ),
     GetPage(
       name: _Paths.WORKER_ACCOUNT_VERIFICATION,
-      page: () => WorkerAccountVerificationView(),
+      page: () =>  WorkerAccountVerificationView(),
       binding: WorkerAccountVerificationBinding(),
     ),
     GetPage(
       name: _Paths.ABOUT,
-      page: () => AboutView(),
+      page: () =>  AboutView(),
       binding: AboutBinding(),
     ),
     GetPage(
       name: _Paths.WORKER_CHANGE_PHOTO,
-      page: () => WorkerChangePhotoView(),
+      page: () =>  WorkerChangePhotoView(),
     ),
     GetPage(
       name: _Paths.HELPER_LIST,
-      page: () => HelperListView(),
+      page: () =>  HelperListView(),
       binding: HelperListBinding(),
     ),
     GetPage(
       name: _Paths.HELPER_PROFILE,
-      page: () => HelperProfileView(),
+      page: () =>  HelperProfileView(),
       binding: HelperProfileBinding(),
     ),
     GetPage(
       name: _Paths.VOUCHERS_OFFERS,
-      page: () => VouchersOffersView(),
+      page: () =>  VouchersOffersView(),
       binding: VouchersOffersBinding(),
     ),
     // GetPage(
@@ -197,13 +197,13 @@ class AppPages {
     // ),
     GetPage(
       name: _Paths.WORKER_SETTINGS,
-      page: () => WorkerSettingsView(),
+      page: () =>  WorkerSettingsView(),
     ),
     GetPage(
       name: _Paths.CREATE_HELPER_PROFILE,
-      page: () => CreateHelperProfileView(),
+      page: () =>  CreateHelperProfileView(),
       binding: WorkerProfileBinding(),
     ),
-    GetPage(name: _Paths.CHECKOUT, page: () => PaymentView()),
+    GetPage(name: _Paths.CHECKOUT, page: () =>  PaymentView()),
   ];
 }

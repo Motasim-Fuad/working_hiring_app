@@ -527,7 +527,7 @@ class CreateCustomOfferView extends StatelessWidget {
         displayValue = DateFormat('d MMM, yyyy').format(controller.selectedDate.value!);
       }
       return _buildDropdownLikeField(
-        hint: "Select date",
+        hint: "Select date".tr,
         value: displayValue,
         leadingIcon: SvgPicture.asset(AppImages.calendar, width: 20.sp, colorFilter: ColorFilter.mode(Color(0xFF676767), BlendMode.srcIn)),
         trailingIcon: Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
@@ -725,15 +725,22 @@ class CreateCustomOfferView extends StatelessWidget {
                 }
                 final slots = controller.availableSlots;
                 if (slots.isEmpty) {
-                  return SizedBox(
-                    height: 700.h,
-                    width: double.infinity,
-                    child: Padding(
-
-                      padding: EdgeInsets.all(24.h),
-                      child: Text(
-                        "No available slots for this date.".tr,
-                        style: TextStyle(fontSize: 14.sp, color: Colors.grey.shade600),
+                  return ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: 96.h,
+                      maxHeight: Get.height * 0.35,
+                    ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Padding(
+                        padding: EdgeInsets.all(24.h),
+                        child: Text(
+                          "No available slots for this date.".tr,
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            color: Colors.grey.shade600,
+                          ),
+                        ),
                       ),
                     ),
                   );

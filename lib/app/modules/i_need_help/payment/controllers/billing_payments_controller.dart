@@ -263,7 +263,7 @@ class BillingPaymentsController extends GetxController {
   void showEditPaymentMethodDialog(PaymentMethod method) {
     final isDefaultCtrl = method.isDefault.obs;
     Get.defaultDialog(
-      title: 'Edit Payment Method',
+      title: 'Edit Payment Method'.tr,
       content: Obx(
         () => CheckboxListTile(
           title: Text('Set as default'.tr),
@@ -283,8 +283,8 @@ class BillingPaymentsController extends GetxController {
 
   void removePaymentMethod(String id) {
     Get.defaultDialog(
-      title: 'Remove Payment Method',
-      middleText: 'Are you sure you want to remove this payment method?',
+      title: 'Remove Payment Method'.tr,
+      middleText: 'Are you sure you want to remove this payment method?'.tr,
       textCancel: 'Cancel',
       textConfirm: 'Remove',
       confirmTextColor: Colors.white,

@@ -129,7 +129,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
 
             if (Get.find<MainController>().activePhase.value != 2) ...[
               SizedBox(height: 16.h),
-              _buildLabel("Select date"),
+              _buildLabel("Select date".tr),
               SizedBox(height: 8.h),
               _buildDateField(context),
 
@@ -340,7 +340,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
       }
 
       return _buildDropdownLikeField(
-        hint: "Select date",
+        hint: "Select date".tr,
         value: displayValue,
         leadingIcon: SvgPicture.asset(
           AppImages.calendar,
