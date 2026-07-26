@@ -16,6 +16,7 @@ class RoleSelectionController extends GetxController {
   void selectWorkerRole() {
     _storage.write('userRole', AppStrings.iWantToWork);
     // Navigate to Choose Your Service Category screen
-    Get.toNamed(Routes.SERVICE_SELECTION);
+    //Get.toNamed(Routes.SERVICE_SELECTION);
+    Get.toNamed(Routes.CREATE_HELPER_PROFILE);
   }
 }
