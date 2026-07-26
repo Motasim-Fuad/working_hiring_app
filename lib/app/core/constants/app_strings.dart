@@ -298,6 +298,19 @@ class AppStrings extends Translations {
       signOutConfirm = 'Sign Out Confirm';
   static const String settings = 'Settings';
 
+  static const String activeJobs = 'Active Jobs';
+  static const String Completed = 'Completed';
+  static const String totalSpent = 'Total Spent';
+  static const String myRating = 'My Rating';
+  static const String Smart_Score = 'Smart Score';
+  static const String Company = 'Company / Individual Name';
+
+  static const String profileDetailsDescription= 'Profile Details / Description';
+  static const String hourlyRate = 'Hourly Rate';
+  static const String minHours = 'Min. Hours';
+  static const String addressLine=  'Address Line';
+
+
   @override
   Map<String, Map<String, String>> get keys => {
     'en_US': {
@@ -408,6 +421,9 @@ class AppStrings extends Translations {
       'Download': 'Download',
       'Downloaded': 'Downloaded',
       'Edit Profile': 'Edit Profile',
+      'Enter your name or company': 'Enter your name or company',
+      'e.g. 2': 'e.g. 2',
+      'e.g. 25.00': 'e.g. 25.00',
       'Ending Time': 'Ending Time',
       'Enter Counteroffer': 'Enter Counteroffer',
       'Enter OTP': 'Enter OTP',
@@ -561,6 +577,8 @@ class AppStrings extends Translations {
       'Phone updated': 'Phone updated',
       'Pick an image first': 'Pick an image first',
       'Pick on Map': 'Pick on Map',
+      'Pick on map to fill address': 'Pick on map to fill address',
+      'Pick on map to fill city': 'Pick on map to fill city',
       'Pick your location on the map': 'Pick your location on the map',
       'Platform Fee (20%):': 'Platform Fee (20%):',
       'Please bring your own basic tools. A power drill will make the job much faster and easier.': 'Please bring your own basic tools. A power drill will make the job much faster and easier.',
@@ -708,6 +726,7 @@ class AppStrings extends Translations {
       'Timeline': 'Timeline',
       'Total price': 'Total price',
       'Update Information': 'Update Information',
+      'Unknown': 'Unknown',
       'Updated': 'Updated',
       'Upload Failed': 'Upload Failed',
       'Use now': 'Use now',
@@ -742,6 +761,7 @@ class AppStrings extends Translations {
       'Work started': 'Work started',
       'Worker not selected': 'Worker not selected',
       'Write message': 'Write message',
+      'Write a brief description about your services': 'Write a brief description about your services',
       'You already have a helper profile. Redirecting to dashboard.': 'You already have a helper profile. Redirecting to dashboard.',
       'You have already submitted feedback for this order.': 'You have already submitted feedback for this order.',
       'You have declined the offer.': 'You have declined the offer.',
@@ -1021,8 +1041,18 @@ class AppStrings extends Translations {
       AppStrings.successRate: 'Success Rate',
       AppStrings.communitySafetyOtp: 'To keep our community safe, we use OTP verification for logging in, signing up, and confirming completed jobs.',
       AppStrings.signOutConfirm: 'Are you sure you want to sign out?',
-      AppStrings.settings:"Settings"
-
+      AppStrings.settings:"Settings",
+      AppStrings.activeJobs: 'Active Jobs',
+      AppStrings.Completed: 'Completed',
+      AppStrings.totalSpent: 'Total Spent',
+      AppStrings.myRating: 'My Rating',
+      AppStrings.Smart_Score: "Smart Score",
+      AppStrings.Company:"Company / Individual Name",
+      AppStrings.profileDetailsDescription: 'Profile Details / Description',
+      AppStrings.hourlyRate: 'Hourly Rate',
+      AppStrings.minHours: 'Min. Hours',
+      AppStrings.addressLine: 'Address Line',
+      AppStrings.city: 'City',
     },
     'zh_CN': {
       AppStrings.strikeLateCancellation: '您因临时取消而收到一次违规记录。',
@@ -1134,6 +1164,9 @@ class AppStrings extends Translations {
       'Download': '下载',
       'Downloaded': '已下载',
       'Edit Profile': '编辑个人资料',
+      'Enter your name or company': '请输入您的姓名或公司名称',
+      'e.g. 2': '例如：2',
+      'e.g. 25.00': '例如：25.00',
       'Ending Time': '结束时间',
       'Enter Counteroffer': '输入还价',
       'Enter OTP': '输入验证码',
@@ -1287,6 +1320,8 @@ class AppStrings extends Translations {
       'Phone updated': '电话号码已更新',
       'Pick an image first': '请先选择图片',
       'Pick on Map': '在地图上选择',
+      'Pick on map to fill address': '请在地图上选择以填写地址',
+      'Pick on map to fill city': '请在地图上选择以填写城市',
       'Pick your location on the map': '请在地图上选择位置',
       'Platform Fee (20%):': '平台费（20%）：',
       'Please bring your own basic tools. A power drill will make the job much faster and easier.': '请自带基本工具。使用电钻可更快、更轻松地完成工作。',
@@ -1434,6 +1469,7 @@ class AppStrings extends Translations {
       'Timeline': '时间线',
       'Total price': '总价',
       'Update Information': '更新信息',
+      'Unknown': '未知',
       'Updated': '已更新',
       'Upload Failed': '上传失败',
       'Use now': '立即使用',
@@ -1468,6 +1504,7 @@ class AppStrings extends Translations {
       'Work started': '工作已开始',
       'Worker not selected': '未选择工作人员',
       'Write message': '输入消息',
+      'Write a brief description about your services': '请简要描述您提供的服务',
       'You already have a helper profile. Redirecting to dashboard.': '您已有帮手资料，正在跳转到控制面板。',
       'You have already submitted feedback for this order.': '您已为此订单提交过反馈。',
       'You have declined the offer.': '您已拒绝该请求。',
@@ -1746,6 +1783,17 @@ class AppStrings extends Translations {
       AppStrings.communitySafetyOtp: '为了维护社区安全，我们使用动态验证码（OTP）进行登录、注册及确认工作完成。',
       AppStrings.signOutConfirm: '您确定要退出吗？',
       AppStrings.settings: '设置',
+      AppStrings.activeJobs: '进行中的工作',
+      AppStrings.Completed: '已完成',
+      AppStrings.totalSpent: '总支出',
+      AppStrings.myRating: '我的评分',
+      AppStrings.Smart_Score: "智能评分",
+      AppStrings.Company: '公司 / 个人名称',
+      AppStrings.profileDetailsDescription: '个人资料详情 / 描述',
+      AppStrings.hourlyRate: '每小时收费',
+      AppStrings.minHours: '最少服务小时数',
+      AppStrings.addressLine: '地址',
+      AppStrings.city: '城市',
     },
   };
 }

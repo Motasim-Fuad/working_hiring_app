@@ -170,16 +170,16 @@ class HomeMyActivitySection extends GetView<HomeController> {
           Obx(() {
             final activity = controller.activityData.value;
             final items = [
-              _activityItem("Active Jobs",
+              _activityItem("Active Jobs".tr,
                   (activity?.activeOrders ?? 0).toString(), Icons.work_outline,
                   Colors.blue),
-              _activityItem("Completed",
+              _activityItem("Completed".tr,
                   (activity?.completedOrders ?? 0).toString(),
                   Icons.check_circle_outline, Colors.green),
-              _activityItem("Total Spent",
+              _activityItem("Total Spent".tr,
                   r'$' + (activity?.totalSpent ?? 0).toStringAsFixed(0),
                   Icons.account_balance_wallet_outlined, Colors.purple),
-              _activityItem("My Rating",
+              _activityItem("My Rating".tr,
                   (activity?.avgRating ?? 0.0).toStringAsFixed(1),
                   Icons.star_outline, Colors.orange),
             ];
@@ -466,7 +466,7 @@ class RecommendedHelpersSection extends GetView<HomeController> {
                                   Icon(Icons.star, size: 14.sp, color: Colors.amber),
                                   SizedBox(width: 4.w),
                                   Text(
-                                    "${(helper.rating ?? 0).toStringAsFixed(1)}  •  Smart Score: ${score.toStringAsFixed(2)}",
+                                    "${(helper.rating ?? 0).toStringAsFixed(1)} & ${"Smart Score".tr}: ${score.toStringAsFixed(2)}",
                                     style: TextStyle(
                                         fontSize: 12.sp, color: Colors.grey.shade600),
                                   ),
