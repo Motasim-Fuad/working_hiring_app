@@ -9,6 +9,8 @@ import 'package:working_hiring/app/service/shared_prefs_helper.dart';
 import '../../../../data/repositories/user_repository.dart';
 import '../../../../service/api_service.dart';
 import '../../../../routes/app_pages.dart';
+import '../../../main/controllers/main_controller.dart';
+import '../../dashboard/controllers/worker_dashboard_controller.dart';
 import '../views/worker_account_verification_camera_view.dart';
 import '../views/worker_account_verification_result_view.dart';
 import '../views/worker_account_verification_instruction_view.dart';
@@ -159,13 +161,29 @@ class WorkerAccountVerificationController extends GetxController {
     Get.off(() => WorkerAccountVerificationResultView());
   }
 
-  void finishVerification() {
-    // 1. Save the user’s default profile as PROVIDER
-    SharedPrefsHelper.setString(AppConstants.defaultProfile, 'PROVIDER');
+  void leaveVerification() {
+    Get.back();
+  }
 
-    // 2. Navigate to the main view – it will now show the provider dashboard
+  Future<void> finishVerification() async {
+    await SharedPrefsHelper.setString(
+      AppConstants.defaultProfile,
+      'PROVIDER',
+    );
+
+    // Preserve the existing Main route and controller whenever verification
+    // was opened from the provider gate. This prevents stale role-switch state.
+    if (Get.isRegistered<MainController>()) {
+      final mainController = Get.find<MainController>();
+      mainController.changePhase(2);
+      if (Get.isRegistered<WorkerDashboardController>()) {
+        await Get.find<WorkerDashboardController>().refreshAccess();
+      }
+      Get.until((route) => route.settings.name == Routes.MAIN);
+      return;
+    }
+
     Get.offAllNamed(Routes.MAIN);
-    // i want to work   is here ...........
   }
 
   void retryVerification() {

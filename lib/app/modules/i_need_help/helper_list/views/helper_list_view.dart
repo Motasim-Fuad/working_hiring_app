@@ -85,7 +85,7 @@ class _HelperListViewState extends State<HelperListView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: CustomAppBar(title: controller.categoryName.value),
+      appBar: CustomAppBar(title: controller.categoryName.value.tr),
       body: Column(
         children: [
           _buildFilterSection(),
@@ -216,15 +216,21 @@ class _HelperListViewState extends State<HelperListView> {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Obx(() => Text(
-            "${controller.displayedHelpers.length} Helpers Found",
-            style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 15.sp,
-                color: Colors.black87),
-          )),
+          Expanded(
+            child: Obx(() => Text(
+              'Helpers Found'.trParams({
+                'count': '${controller.displayedHelpers.length}',
+              }),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15.sp,
+                  color: Colors.black87),
+            )),
+          ),
+          SizedBox(width: 8.w),
           Theme(
             data: Theme.of(context).copyWith(
               splashColor: Colors.transparent,
@@ -255,7 +261,9 @@ class _HelperListViewState extends State<HelperListView> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Obx(() => Text(
-                      controller.selectedSort.value,
+                      controller.selectedSort.value.tr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           color: Color(0xFF6CA34D),
                           fontWeight: FontWeight.w600,
@@ -287,7 +295,7 @@ class _HelperListViewState extends State<HelperListView> {
                 color: isSelected ? Color(0xFF6CA34D) : Colors.grey.shade500),
             SizedBox(width: 10.w),
             Text(
-                value,
+                value.tr,
                 style: TextStyle(
                     fontSize: 14.sp,
                     color: isSelected ? Color(0xFF6CA34D) : Colors.black87,
@@ -324,7 +332,7 @@ class _HelperListViewState extends State<HelperListView> {
               children: [
                 Expanded(
                   child: Text(
-                    controller.categoryName.value,
+                    controller.categoryName.value.tr,
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -474,7 +482,7 @@ class _HelperListViewState extends State<HelperListView> {
                 GestureDetector(
                   onTap: () {},
                   child: Text(
-                    "See more".tr,
+                    "See More".tr,
                     style: TextStyle(
                         fontSize: 13.sp,
                         color: Color(0xFF6CA34D),

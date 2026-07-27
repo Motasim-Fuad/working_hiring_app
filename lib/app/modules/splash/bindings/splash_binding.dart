@@ -12,6 +12,6 @@ class SplashBinding extends Bindings {
     }
     Get.lazyPut<AuthRepository>(() => AuthRepository(Get.find()), fenix: true);
     Get.lazyPut<UserRepository>(() => UserRepository(Get.find()), fenix: true);
-    Get.put(SplashController(Get.find(), Get.find(), Get.find()));
+    Get.put(SplashController(Get.find(), Get.find()));
   }
 }

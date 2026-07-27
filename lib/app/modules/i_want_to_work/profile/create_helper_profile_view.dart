@@ -208,7 +208,7 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
+          label.tr,
           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87),
         ),
         SizedBox(height: 8),
@@ -216,7 +216,7 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
           controller: controller,
           keyboardType: keyboardType,
           decoration: InputDecoration(
-            hintText: hint,
+            hintText: hint.tr,
             hintStyle: TextStyle(color: Colors.grey.shade400),
             filled: true,
             fillColor: Colors.white,
@@ -249,7 +249,7 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
+          label.tr,
           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87),
         ),
         SizedBox(height: 8),
@@ -257,7 +257,7 @@ class CreateHelperProfileView extends GetView<HelperProfileController> {
           controller: controller,
           enabled: false, // ← makes it read-only
           decoration: InputDecoration(
-            hintText: hint,
+            hintText: hint.tr,
             hintStyle: TextStyle(color: Colors.grey.shade400),
             filled: true,
             fillColor: Colors.grey.shade50, // subtle background to indicate read-only
@@ -338,7 +338,7 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
                               CategoryModel(id: id, title: 'Unknown'.tr),
                         );
                         return Chip(
-                          label: Text(cat.title ?? ''),
+                          label: Text((cat.title ?? '').tr),
                           backgroundColor: Color(0xFF4CAF50).withOpacity(0.1),
                           labelStyle: TextStyle(fontSize: 12, color: Color(0xFF4CAF50)),
                           padding: EdgeInsets.zero,
@@ -401,7 +401,7 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
                     children: categories.map((cat) {
                       final isSelected = selectedIds.contains(cat.id);
                       return CheckboxListTile(
-                        title: Text(cat.title ?? ''),
+                        title: Text((cat.title ?? '').tr),
                         value: isSelected,
                         onChanged: (_) => c.toggleCategory(cat.id),
                         controlAffinity: ListTileControlAffinity.leading,

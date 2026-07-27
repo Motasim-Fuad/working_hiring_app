@@ -41,7 +41,7 @@ class HomeView extends GetView<HomeController> {
                         HomeBanner(),
                         HomeSearchBar(),
                         HomeMyActivitySection(),
-                        _buildServiceGrid(),
+                        _buildServiceGrid(context),
                         RecommendedHelpersSection(),
                         RecentActivitySection(),
                         SizedBox(height: 120.h),
@@ -57,7 +57,14 @@ class HomeView extends GetView<HomeController> {
     );
   }
 
-  Widget _buildServiceGrid() {
+  Widget _buildServiceGrid(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isSmallPhone = screenWidth < 360;
+    final serviceColumns = screenWidth >= 900
+        ? 4
+        : screenWidth >= 600
+            ? 3
+            : 2;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
       child: Column(
@@ -72,11 +79,11 @@ class HomeView extends GetView<HomeController> {
             shrinkWrap: true,
             physics: NeverScrollableScrollPhysics(),
             itemCount: controller.servicesCategories.length,
-            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 280,
-              mainAxisSpacing: 15,
-              crossAxisSpacing: 15,
-              childAspectRatio: 1.1,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: serviceColumns,
+              mainAxisSpacing: isSmallPhone ? 10 : 15,
+              crossAxisSpacing: isSmallPhone ? 10 : 15,
+              childAspectRatio: isSmallPhone ? 1.05 : 1.15,
             ),
             itemBuilder: (context, index) {
               final service = controller.servicesCategories[index];
@@ -114,6 +121,8 @@ class HomeView extends GetView<HomeController> {
                             SizedBox(height: 10.h),
                             Text(
                               service.title?.tr ?? '',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 14.sp,
                                 fontWeight: FontWeight.w500,
@@ -157,6 +166,13 @@ class HomeMyActivitySection extends GetView<HomeController> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isSmallPhone = screenWidth < 360;
+    final columnCount = screenWidth >= 900
+        ? 4
+        : screenWidth >= 600
+            ? 3
+            : 2;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
       child: Column(
@@ -170,16 +186,16 @@ class HomeMyActivitySection extends GetView<HomeController> {
           Obx(() {
             final activity = controller.activityData.value;
             final items = [
-              _activityItem("Active Jobs",
+              _activityItem("Active Jobs".tr,
                   (activity?.activeOrders ?? 0).toString(), Icons.work_outline,
                   Colors.blue),
-              _activityItem("Completed",
+              _activityItem("Completed".tr,
                   (activity?.completedOrders ?? 0).toString(),
                   Icons.check_circle_outline, Colors.green),
-              _activityItem("Total Spent",
+              _activityItem("Total Spent".tr,
                   r'$' + (activity?.totalSpent ?? 0).toStringAsFixed(0),
                   Icons.account_balance_wallet_outlined, Colors.purple),
-              _activityItem("My Rating",
+              _activityItem("My Rating".tr,
                   (activity?.avgRating ?? 0.0).toStringAsFixed(1),
                   Icons.star_outline, Colors.orange),
             ];
@@ -187,11 +203,11 @@ class HomeMyActivitySection extends GetView<HomeController> {
               shrinkWrap: true,
               physics: NeverScrollableScrollPhysics(),
               itemCount: items.length,
-              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 340,
-                mainAxisSpacing: 15,
-                crossAxisSpacing: 15,
-                childAspectRatio: 2.2,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columnCount,
+                mainAxisSpacing: isSmallPhone ? 10 : 15,
+                crossAxisSpacing: isSmallPhone ? 10 : 15,
+                childAspectRatio: isSmallPhone ? 1.75 : 2.05,
               ),
               itemBuilder: (context, index) => items[index],
             );
@@ -233,6 +249,8 @@ class HomeMyActivitySection extends GetView<HomeController> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         fontSize: 12.sp,
                         color: Colors.grey.shade600,

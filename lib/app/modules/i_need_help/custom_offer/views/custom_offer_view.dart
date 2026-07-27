@@ -189,7 +189,10 @@ class CreateCustomOfferView extends StatelessWidget {
                       Text("Your Budget".tr, style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold)),
                       Spacer(),
                       Obx(() => Text(
-                        "Min: \$${controller.minBudget.toStringAsFixed(0)}",
+                        'Minimum Budget'.trParams({
+                          'amount':
+                              '\$${controller.minBudget.toStringAsFixed(0)}',
+                        }),
                         style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600),
                       )),
                       SizedBox(width: 8.w),
@@ -429,7 +432,9 @@ class CreateCustomOfferView extends StatelessWidget {
                         final cat = cats[i];
                         final isSelected = cat.id == selected?.id;
                         return ListTile(
-                          title: Text(cat.title ?? 'Category ${cat.id}'),
+                          title: Text(
+                            (cat.title ?? 'Category ${cat.id}').tr,
+                          ),
                           trailing: isSelected ? Icon(Icons.check, color: Color(0xFF6CA34D)) : null,
                           onTap: () {
                             controller.selectedCategoryModel.value = cat;
@@ -452,7 +457,8 @@ class CreateCustomOfferView extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  selected?.title ?? (cats.isEmpty ? 'Loading...' : 'Select category'),
+                  selected?.title?.tr ??
+                      (cats.isEmpty ? 'Loading...'.tr : 'Select category'.tr),
                   style: TextStyle(fontSize: 16.sp, color: selected == null ? Color(0xFF9E9E9E) : AppColors.textPrimary),
                 ),
               ),
@@ -465,7 +471,7 @@ class CreateCustomOfferView extends StatelessWidget {
   }
 
   Widget _buildLabel(String text) {
-    return Text(text, style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500, color: Color(0xFF535763)));
+    return Text(text.tr, style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500, color: Color(0xFF535763)));
   }
 
   Widget _buildTextField({
@@ -484,7 +490,7 @@ class CreateCustomOfferView extends StatelessWidget {
       readOnly: readOnly,
       onTap: onTap,
       decoration: InputDecoration(
-        hintText: hint,
+        hintText: hint.tr,
         suffixIcon: suffixIcon,
         hintStyle: TextStyle(color: Color(0xFF9E9E9E), fontSize: 16.sp, fontWeight: FontWeight.w400),
         contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
@@ -547,8 +553,8 @@ class CreateCustomOfferView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildDropdownLikeField(
-            hint: "Select hours",
-            value: "$h hour${h == 1 ? '' : 's'}",
+            hint: "Select hours".tr,
+            value: 'Hours Count'.trParams({'count': '$h'}),
             leadingIcon: Icon(Icons.timelapse, size: 20.sp, color: Color(0xFF676767)),
             trailingIcon: Icon(Icons.keyboard_arrow_down, color: Color(0xFF9E9E9E)),
             onTap: () => _showHoursPicker(controller),
@@ -556,8 +562,15 @@ class CreateCustomOfferView extends StatelessWidget {
           SizedBox(height: 6.h),
           Text(
             controller.hourlyRate > 0
-                ? "Minimum ${controller.minBookingHours}h • Est. \$${est.toStringAsFixed(0)} ($h h × \$${controller.hourlyRate.toStringAsFixed(0)}/hr)"
-                : "Minimum ${controller.minBookingHours} hour${controller.minBookingHours == 1 ? '' : 's'}",
+                ? 'Minimum Estimate'.trParams({
+                    'minimum': '${controller.minBookingHours}',
+                    'estimate': est.toStringAsFixed(0),
+                    'hours': '$h',
+                    'rate': controller.hourlyRate.toStringAsFixed(0),
+                  })
+                : 'Minimum Hours'.trParams({
+                    'minimum': '${controller.minBookingHours}',
+                  }),
             style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600),
           ),
         ],
@@ -651,7 +664,9 @@ class CreateCustomOfferView extends StatelessWidget {
                 children: controller.hoursOptions.map((h) {
                   final isSelected = controller.workingHour.value == h;
                   return ListTile(
-                    title: Text("$h hour${h == 1 ? '' : 's'}"),
+                    title: Text(
+                      'Hours Count'.trParams({'count': '$h'}),
+                    ),
                     subtitle: controller.hourlyRate > 0
                         ? Text("\$${(controller.hourlyRate * h).toStringAsFixed(0)}")
                         : null,
@@ -676,7 +691,10 @@ class CreateCustomOfferView extends StatelessWidget {
       final slot = controller.selectedSlot.value;
       final noDate = controller.selectedDate.value == null;
       return _buildDropdownLikeField(
-        hint: noDate ? "Select a date first" : "Select an available time",
+        hint: (noDate
+                ? "Select a date first"
+                : "Select an available time")
+            .tr,
         value: slot?.slot,
         leadingIcon: Icon(Icons.access_time, size: 20.sp, color: Color(0xFF676767)),
         trailingIcon: controller.isLoadingSlots.value

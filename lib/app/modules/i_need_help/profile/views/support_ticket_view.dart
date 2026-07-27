@@ -50,7 +50,7 @@ class SupportTicketView extends StatelessWidget {
               // Subject
               _buildLabel(AppStrings.subject.tr),
               SizedBox(height: 8.h),
-              _buildTextField(controller.subjectController, hint: AppStrings.nameExample.tr),
+              _buildTextField(controller.subjectController, hint: AppStrings.subject.tr),
               SizedBox(height: 24.h),
 
               // Order

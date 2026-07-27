@@ -14,25 +14,14 @@ class WorkerAccountVerificationView
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) {
-          // If there's nowhere to go back to (e.g. arrived via splash),
-          // navigate to the main dashboard instead of doing nothing.
-          controller.finishVerification();
-        }
-      },
+      canPop: true,
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: CustomAppBar(
           title: AppStrings.accountVerification.tr,
 
           showLeading: true,
-          onPressed: () {
-            // Override the default Get.back() — if the stack is empty
-            // (arrived via splash), go to main instead.
-            controller.finishVerification();
-          },
+          onPressed: controller.leaveVerification,
 
         ),
         body: Obx(

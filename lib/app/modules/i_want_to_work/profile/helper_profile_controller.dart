@@ -100,7 +100,11 @@ class HelperProfileController extends GetxController {
       profileData.value = HelperProfileModel.fromJson(data);
       populateEditFields();
       if (Get.currentRoute == Routes.CREATE_HELPER_PROFILE) {
-        Get.offAllNamed(Routes.MAIN);
+        if (profileData.value?.isVerified == true) {
+          Get.back();
+        } else {
+          Get.offNamed(Routes.WORKER_ACCOUNT_VERIFICATION);
+        }
         return;
       }
     } on ApiException catch (_) {
@@ -261,7 +265,11 @@ class HelperProfileController extends GetxController {
       Get.snackbar('Profile Exists'.tr, 'You already have a helper profile. Redirecting to dashboard.'.tr,
         snackPosition: SnackPosition.BOTTOM,
       );
-      Get.offAllNamed(Routes.MAIN);
+      if (profileData.value?.isVerified == true) {
+        Get.back();
+      } else {
+        Get.offNamed(Routes.WORKER_ACCOUNT_VERIFICATION);
+      }
       return;
     }
 
@@ -308,7 +316,9 @@ class HelperProfileController extends GetxController {
         Get.snackbar('Warning'.tr, 'Profile created but office location could not be saved.'.tr);
       }
 
-      Get.offAllNamed(Routes.WORKER_ACCOUNT_VERIFICATION);
+      // Replace only the create-profile route. Main remains underneath, so
+      // Back from verification returns to the provider Verify Now gate.
+      Get.offNamed(Routes.WORKER_ACCOUNT_VERIFICATION);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (_) {

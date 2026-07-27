@@ -6,6 +6,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/widgets/custom_appBar/custom_app_bar.dart';
 import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/service_chip.dart';
+import '../../../core/widgets/responsive_layout.dart';
 import '../controllers/service_selection_controller.dart';
 
 class ServiceSelectionView extends GetView<ServiceSelectionController> {
@@ -17,8 +18,11 @@ class ServiceSelectionView extends GetView<ServiceSelectionController> {
       backgroundColor: Colors.white,
       appBar: CustomAppBar(),
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
+        child: ResponsiveCenter(
+          maxWidth: AppResponsive.formMaxWidth,
+          padding: EdgeInsets.symmetric(
+            horizontal: AppResponsive.horizontalPadding(context),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

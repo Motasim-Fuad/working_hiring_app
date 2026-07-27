@@ -293,7 +293,7 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
+          label.tr,
           style: TextStyle(
               fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87),
         ),
@@ -303,7 +303,7 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
           keyboardType: keyboardType,
           maxLines: maxLines,
           decoration: InputDecoration(
-            hintText: hint,
+            hintText: hint.tr,
             hintStyle: TextStyle(color: Colors.grey.shade400),
             filled: true,
             fillColor: Colors.white,
@@ -337,7 +337,7 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
+          label.tr,
           style: TextStyle(
               fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87),
         ),
@@ -346,7 +346,7 @@ class _EditHelperProfileViewState extends State<EditHelperProfileView> {
           controller: controller,
           enabled: false,
           decoration: InputDecoration(
-            hintText: hint,
+            hintText: hint.tr,
             hintStyle: TextStyle(color: Colors.grey.shade400),
             filled: true,
             fillColor: Colors.grey.shade50,
@@ -432,7 +432,7 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
                               CategoryModel(id: id, title: 'Unknown'.tr),
                         );
                         return Chip(
-                          label: Text(cat.title ?? ''),
+                          label: Text((cat.title ?? '').tr),
                           backgroundColor:
                           Color(0xFF4CAF50).withOpacity(0.1),
                           labelStyle: TextStyle(
@@ -499,7 +499,7 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
                     children: categories.map((cat) {
                       final isSelected = selectedIds.contains(cat.id);
                       return CheckboxListTile(
-                        title: Text(cat.title ?? ''),
+                        title: Text((cat.title ?? '').tr),
                         value: isSelected,
                         onChanged: (_) => c.toggleCategory(cat.id),
                         controlAffinity: ListTileControlAffinity.leading,

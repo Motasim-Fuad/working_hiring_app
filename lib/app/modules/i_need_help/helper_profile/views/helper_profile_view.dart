@@ -174,9 +174,17 @@ class HelperProfileView extends GetView<HelperDetailController> {
     final helper = controller.helper;
     final rate = helper?.hourlyRate;
     final minHours = helper?.minBookingHours;
-    final rateText = (rate != null && rate > 0) ? "\$${rate.toStringAsFixed(0)}/hr" : "—";
+    final rateText = (rate != null && rate > 0)
+        ? 'Rate Per Hour'.trParams({
+            'amount': '\$${rate.toStringAsFixed(0)}',
+          })
+        : "—";
     final minText = (minHours != null && minHours > 0)
-        ? "${minHours.toStringAsFixed(minHours.truncateToDouble() == minHours ? 0 : 1)} Hour${minHours == 1 ? '' : 's'}"
+        ? 'Hours Count'.trParams({
+            'count': minHours.toStringAsFixed(
+              minHours.truncateToDouble() == minHours ? 0 : 1,
+            ),
+          })
         : "—";
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,7 +219,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
       children: [
         Icon(icon, color: Color(0xFF6CA34D), size: 24.sp),
         SizedBox(height: 8.h),
-        Text(title, style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600)),
+        Text(title.tr, style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade600)),
         SizedBox(height: 4.h),
         Text(value, style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.black87)),
       ],
@@ -256,7 +264,9 @@ class HelperProfileView extends GetView<HelperDetailController> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          isToday ? "Today" : DateFormat('EEE').format(day),
+                          isToday
+                              ? "Today".tr
+                              : DateFormat('EEE').format(day).tr,
                           style: TextStyle(
                             fontSize: 11.sp,
                             fontWeight: FontWeight.w600,
@@ -359,7 +369,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         SizedBox(width: 6.w),
-        Text(label, style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade700, fontWeight: FontWeight.w500)),
+        Text(label.tr, style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade700, fontWeight: FontWeight.w500)),
       ],
     );
   }

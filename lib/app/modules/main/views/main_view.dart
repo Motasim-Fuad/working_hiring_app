@@ -12,15 +12,21 @@ class MainView extends GetView<MainController> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Obx(() {
-          if (!controller.isReady.value) {
-            return const SizedBox.shrink();
-          }
-          if (controller.activePhase.value == 2) {
-            return  WorkerDashboardView();
-          }
-          return  DashboardView();
-        }),
+        child: GetBuilder<MainController>(
+          id: 'main-phase',
+          builder: (mainController) => Obx(() {
+            if (!mainController.isReady.value) {
+              return const SizedBox.shrink();
+            }
+            final phase = mainController.activePhase.value;
+            return KeyedSubtree(
+              key: ValueKey<int>(phase),
+              child: phase == 2
+                  ? WorkerDashboardView()
+                  : DashboardView(),
+            );
+          }),
+        ),
       ),
     );
   }

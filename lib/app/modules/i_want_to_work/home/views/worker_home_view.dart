@@ -87,29 +87,6 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(height: 10.h),
-                        Obx(() {
-                          bool showBanner =
-                              controller.isVerifyBannerVisible.value && !controller.isVerified.value;
-                          if (!showBanner) return SizedBox.shrink();
-                          return Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 20.w),
-                            child: Stack(
-                              children: [
-                                _buildVerificationBanner(),
-                                Positioned(
-                                  top: 4.h,
-                                  right: 4.w,
-                                  child: IconButton(
-                                    icon: Icon(Icons.close, color: Colors.black54, size: 20.sp),
-                                    onPressed: () =>
-                                    controller.isVerifyBannerVisible.value = false,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }),
                         SizedBox(height: 20.h),
                         _buildDailyAvailableTime(),
                         SizedBox(height: 20.h),
@@ -180,7 +157,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                   final m = index + 1;
                   return DropdownMenuItem(
                     value: m,
-                    child: Text(DateFormat('MMMM').format(DateTime(2020, m)),
+                    child: Text(DateFormat('MMMM').format(DateTime(2020, m)).tr,
                         overflow: TextOverflow.ellipsis),
                   );
                 }),
@@ -272,7 +249,12 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        DateFormat('MMMM yyyy').format(firstDayOfMonth),
+                        'Month Year'.trParams({
+                          'month': DateFormat('MMMM')
+                              .format(firstDayOfMonth)
+                              .tr,
+                          'year': '$year',
+                        }),
                         style: TextStyle(
                           fontSize: 18.sp,
                           fontWeight: FontWeight.w600,
@@ -297,7 +279,15 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                   SizedBox(height: 20.h),
                   // Days of week header
                   Row(
-                    children: ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day) {
+                    children: [
+                      'Mon Short'.tr,
+                      'Tue Short'.tr,
+                      'Wed Short'.tr,
+                      'Thu Short'.tr,
+                      'Fri Short'.tr,
+                      'Sat Short'.tr,
+                      'Sun Short'.tr,
+                    ].map((day) {
                       return Expanded(
                         child: Center(
                           child: Text(
@@ -407,8 +397,6 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
             Obx(() {
               final daysCount = controller.totalAvailableDays;
               final slotsCount = controller.totalAvailableSlots;
-              final dayString = daysCount == 1 ? "day" : "days";
-
               return Container(
                 width: double.infinity,
                 padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
@@ -453,7 +441,9 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                           ),
                           SizedBox(height: 6.h),
                           Text(
-                            "Available on $daysCount $dayString",
+                            'Available Days Count'.trParams({
+                              'count': '$daysCount',
+                            }),
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 20.sp,
@@ -462,7 +452,9 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                           ),
                           SizedBox(height: 6.h),
                           Text(
-                            "Total $slotsCount open slots this month",
+                            'Open Slots This Month'.trParams({
+                              'count': '$slotsCount',
+                            }),
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.9),
                               fontSize: 14.sp,
@@ -729,7 +721,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
           children: [
             Icon(icon, size: 14.sp, color: color),
             SizedBox(width: 4.w),
-            Text(label, style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.w600, color: color)),
+            Text(label.tr, style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.w600, color: color)),
           ],
         ),
       ),
@@ -885,7 +877,10 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                   )
                       : Text(
-                    synced ? "Already up to date ✓" : "Set Daily Available Time",
+                    (synced
+                            ? "Already up to date ✓"
+                            : "Set Daily Available Time")
+                        .tr,
                     style: TextStyle(
                       color: synced ? Color(0xFF2E7D32) : Colors.white,
                       fontWeight: FontWeight.bold,

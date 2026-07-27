@@ -43,7 +43,7 @@ class MyApp extends StatelessWidget {
       splitScreenMode: true,
       fontSizeResolver: _responsiveFontSize,
       builder: (context, child) => GetMaterialApp(
-        title: 'Worker Hiring App',
+        onGenerateTitle: (_) => AppStrings.appName.tr,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         translations: AppStrings(),

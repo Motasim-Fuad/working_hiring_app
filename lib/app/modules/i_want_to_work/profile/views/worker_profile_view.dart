@@ -292,8 +292,12 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                         SizedBox(height: 4.h),
                         Text(
                           profile?.hourlyRate != null
-                              ? '\$${profile!.hourlyRate!}/hr'
-                              : '\$0.00/hr',
+                              ? 'Rate Per Hour'.trParams({
+                                  'amount': '\$${profile!.hourlyRate!}',
+                                })
+                              : 'Rate Per Hour'.trParams({
+                                  'amount': '\$0.00',
+                                }),
                           style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.bold),
@@ -318,7 +322,9 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                                 fontSize: 12.sp, color: Colors.grey)),
                         SizedBox(height: 4.h),
                         Text(
-                          '${profile?.minBookingHours ?? "1"} hrs',
+                          'Hours Count'.trParams({
+                            'count': '${profile?.minBookingHours ?? "1"}',
+                          }),
                           style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.bold),
@@ -562,13 +568,16 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                       fontWeight: FontWeight.bold,
                       color: Colors.black54
                     ),),
-                      Text('${
-                          anyAvailable == true  ? " Available":"Unavailable "
-                      }', style: TextStyle(
+                      Text(
+                        (anyAvailable == true ? "Available" : "Unavailable").tr,
+                        style: TextStyle(
                           fontSize: 18.sp,
                           fontWeight: FontWeight.bold,
-                          color: anyAvailable == true  ? Colors.green : Colors.redAccent
-                      )),
+                          color: anyAvailable == true
+                              ? Colors.green
+                              : Colors.redAccent,
+                        ),
+                      ),
 
                     SizedBox(width: 12.w),
                   ],
@@ -668,7 +677,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                 Border.all(color: Color(0xFF6CA34D)),
               ),
               child: Text(
-                cat.title ?? 'Service',
+                (cat.title ?? 'Service').tr,
                 style: TextStyle(
                     color: Color(0xFF6CA34D),
                     fontSize: 13.sp,
@@ -768,7 +777,9 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                       }),
                     ),
                     SizedBox(height: 4.h),
-                    Text('${reviews.length} reviews',
+                    Text('Review Count'.trParams({
+                      'count': '${reviews.length}',
+                    }),
                         style:
                         TextStyle(color: Colors.grey, fontSize: 12.sp)),
                   ],

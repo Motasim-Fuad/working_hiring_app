@@ -12,12 +12,19 @@ class LocationPickerDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final horizontalInset = (media.size.width * 0.05).clamp(12.0, 40.0);
+    final verticalInset = (media.size.height * 0.03).clamp(12.0, 32.0);
+    final mapHeight = (media.size.height * 0.32).clamp(180.0, 320.0);
     return Dialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
       backgroundColor: Colors.white,
-      insetPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: horizontalInset,
+        vertical: verticalInset,
+      ),
       child: Container(
         padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -33,12 +40,12 @@ class LocationPickerDialog extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 child: Image.network(
                   'http://googleusercontent.com/image_collection/image_retrieval/15724683379604930525_0',
-                  height: 280,
+                  height: mapHeight,
                   width: double.infinity,
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
                     return Container(
-                      height: 280,
+                      height: mapHeight,
                       width: double.infinity,
                       color: Color(0xFFEDF1F5),
                       child: Center(

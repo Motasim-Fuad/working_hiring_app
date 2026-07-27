@@ -95,15 +95,6 @@ class _JobOtpVerificationViewState extends State<JobOtpVerificationView> {
               }),
             ),
             SizedBox(height: 32.h),
-            Center(
-              child: TextButton(
-                onPressed: () {
-                  Get.snackbar('OTP Sent'.tr, 'A fresh OTP has been sent to the client.'.tr,
-                      backgroundColor: Colors.blue.shade100, colorText: Colors.blue.shade900);
-                },
-                child: Text('Send OTP to Client'.tr, style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 14.sp)),
-              ),
-            ),
             Spacer(),
             CustomButton(
               text: 'Verify & Complete Job',

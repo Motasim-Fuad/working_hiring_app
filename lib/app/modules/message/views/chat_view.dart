@@ -331,10 +331,10 @@ void showProposeTimeBottomSheet(
       slots.assignAll(available);
       if (slots.isEmpty) {
         slotsError.value =
-            'No available slots on this date.\nPlease choose another date or update your availability in Profile.';
+            'No available slots on this date.\nPlease choose another date or update your availability in Profile.'.tr;
       }
     } catch (e) {
-      slotsError.value = 'Could not load slots. Please try again.';
+      slotsError.value = 'Could not load slots. Please try again.'.tr;
     } finally {
       isLoadingSlots.value = false;
     }
@@ -435,7 +435,7 @@ void showProposeTimeBottomSheet(
                           Text(
                             selectedDate.value != null
                                 ? '${selectedDate.value!.year}-${selectedDate.value!.month.toString().padLeft(2, '0')}-${selectedDate.value!.day.toString().padLeft(2, '0')}'
-                                : 'Tap to select a date',
+                                : 'Tap to select a date'.tr,
                             style: TextStyle(
                               fontSize: 15.sp,
                               color: selectedDate.value != null
@@ -633,7 +633,11 @@ void showProposeTimeBottomSheet(
                           }
                         } catch (e) {
                           // এরর হলে ইউজারকে জানান
-                          Get.snackbar('Error'.tr, 'Propose failed: ${e.toString()}',
+                          Get.snackbar(
+                            'Error'.tr,
+                            'Propose failed'.trParams({
+                              'error': e.toString(),
+                            }),
                             backgroundColor: Colors.red.shade100,
                             colorText: Colors.red.shade900,
                           );
@@ -961,7 +965,7 @@ class _ChatViewState extends State<ChatView> {
         // ফাইল ওপেন
         final result = await OpenFilex.open(filePath, type: mime);
         if (result.type != ResultType.done) {
-          Get.snackbar("Error", result.message);
+          Get.snackbar("Error".tr, result.message);
         }
       } else {
         Get.snackbar("Downloaded".tr, "File saved to Downloads".tr,
@@ -974,7 +978,10 @@ class _ChatViewState extends State<ChatView> {
         }
       }
     } catch (e) {
-      Get.snackbar("Error".tr, "Failed to download file: $e");
+      Get.snackbar(
+        "Error".tr,
+        "Failed to download file".trParams({'error': e.toString()}),
+      );
     }
   }
 
@@ -1288,7 +1295,7 @@ class _ChatViewState extends State<ChatView> {
         ),
       );
     } else {
-      final name = msg.attachmentName ?? 'Attachment';
+      final name = msg.attachmentName ?? 'Attachment'.tr;
       final isPdf =
           name.toLowerCase().endsWith('.pdf') ||
           (msg.attachmentMime ?? '').contains('pdf');
@@ -1483,9 +1490,10 @@ class _ChatViewState extends State<ChatView> {
                         textInputAction: TextInputAction.send,
                         onSubmitted: (_) => _sendMessage(),
                         decoration: InputDecoration(
-                          hintText: isDeclinedState
-                              ? "Chat deactivated"
-                              : "Type a message...",
+                          hintText: (isDeclinedState
+                                  ? "Chat deactivated"
+                                  : "Type a message...")
+                              .tr,
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(
                             horizontal: 16.w,
@@ -1661,7 +1669,7 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                   SizedBox(width: 8.w),
                   Expanded(
                     child: Text(
-                      headerText,
+                      headerText.tr,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 12.sp,
@@ -1721,7 +1729,7 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              widget.msg.taskTitle ?? 'Task Details',
+                              widget.msg.taskTitle ?? 'Task Details'.tr,
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 16.sp,
@@ -1756,45 +1764,60 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                   if (isTimeChange) ...[
                     _infoRow(
                       Icons.history,
-                      "Old Time: ${widget.msg.timeSlot}",
+                      "Old Time".trParams({
+                        'time': widget.msg.timeSlot ?? '—',
+                      }),
                       strike: true,
                     ),
                     SizedBox(height: 6.h),
                     _infoRow(
                       Icons.update,
-                      "New Time: ${widget.msg.proposedTimeSlot}",
+                      "New Time".trParams({
+                        'time': widget.msg.proposedTimeSlot ?? '—',
+                      }),
                     ),
                   ] else ...[
                     _infoRow(
                       Icons.calendar_today_outlined,
-                      widget.msg.date?.toString().split(' ')[0] ?? 'Date',
+                      widget.msg.date?.toString().split(' ')[0] ?? 'Date'.tr,
                     ),
                     SizedBox(height: 6.h),
                     _infoRow(
                       Icons.play_circle_outline,
-                      "Start Time: ${_displayOrderTime(context, widget.msg.timeSlot)}",
+                      "Start Time Value".trParams({
+                        'time': _displayOrderTime(
+                          context,
+                          widget.msg.timeSlot,
+                        ),
+                      }),
                     ),
                     SizedBox(height: 6.h),
                     _infoRow(
                       Icons.stop_circle_outlined,
-                      "End Time: ${_displayOrderEndTime(context, widget.msg)}",
+                      "End Time Value".trParams({
+                        'time': _displayOrderEndTime(context, widget.msg),
+                      }),
                     ),
                   ],
 
                   SizedBox(height: 6.h),
                   _infoRow(
                     Icons.location_on_outlined,
-                    widget.msg.address ?? "Location",
+                    widget.msg.address ?? "Location".tr,
                   ),
                   SizedBox(height: 6.h),
                   _infoRow(
                     Icons.schedule_outlined,
-                    "Booking Duration: ${widget.msg.duration ?? '—'}",
+                    "Booking Duration".trParams({
+                      'duration': widget.msg.duration ?? '—',
+                    }),
                   ),
                   SizedBox(height: 6.h),
                   _infoRow(
                     Icons.payments_outlined,
-                    "Budget: \$${price.toStringAsFixed(0)}",
+                    "Budget Value".trParams({
+                      'amount': '\$${price.toStringAsFixed(0)}',
+                    }),
                     isBold: true,
                   ),
                   SizedBox(height: 16.h),
@@ -1809,7 +1832,7 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                   ),
                   SizedBox(height: 4.h),
                   Text(
-                    widget.msg.description ?? "Please review details.",
+                    widget.msg.description ?? "Please review details.".tr,
                     maxLines: _isExpanded ? null : 2,
                     overflow: _isExpanded
                         ? TextOverflow.visible
@@ -1913,9 +1936,10 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            isTimeChange
-                                ? "Reason for Time Change:"
-                                : "Message:",
+                            (isTimeChange
+                                    ? "Reason for Time Change:"
+                                    : "Message:")
+                                .tr,
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13.sp,
@@ -2017,7 +2041,7 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: Text(
-        text,
+        text.tr,
         textAlign: TextAlign.center,
         style: TextStyle(
           color: color,
@@ -2051,7 +2075,7 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
           ),
         ),
         child: Text(
-          label,
+          label.tr,
           style: TextStyle(
             color: isOutlined ? (textColor ?? Colors.black87) : Colors.white,
             fontWeight: FontWeight.bold,
@@ -2156,7 +2180,10 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                 borderRadius: BorderRadius.vertical(top: Radius.circular(15.r)),
               ),
               child: Text(
-                isPaid ? "STATUS: PAID SECURELY" : "STATUS: AWAITING PAYMENT",
+                (isPaid
+                        ? "STATUS: PAID SECURELY"
+                        : "STATUS: AWAITING PAYMENT")
+                    .tr,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Color(0xFF2E7D32),
@@ -2193,7 +2220,7 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              widget.msg.taskTitle ?? 'Task Details',
+                              widget.msg.taskTitle ?? 'Task Details'.tr,
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16.sp,
@@ -2247,13 +2274,13 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                       children: [
                         _summaryItem(
                           "Category:",
-                          widget.msg.category ?? "General",
+                          (widget.msg.category ?? "General").tr,
                         ),
                         SizedBox(height: 8.h),
                         _summaryItem(
                           "Date:",
                           widget.msg.date?.toString().split(' ')[0] ??
-                              "Date Not Set",
+                              "Date Not Set".tr,
                         ),
                         SizedBox(height: 8.h),
                         _summaryItem(
@@ -2281,7 +2308,7 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                   ),
                   SizedBox(height: 4.h),
                   Text(
-                    widget.msg.description ?? "No description provided.",
+                    widget.msg.description ?? "No description provided.".tr,
                     maxLines: _isExpanded ? null : 2,
                     overflow: _isExpanded
                         ? TextOverflow.visible
@@ -2325,7 +2352,9 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                     ),
                     child: Center(
                       child: Text(
-                        "Final Price: \$${total.toStringAsFixed(2)}",
+                        "Final Price".trParams({
+                          'amount': '\$${total.toStringAsFixed(2)}',
+                        }),
                         style: TextStyle(
                           fontSize: 22.sp,
                           fontWeight: FontWeight.bold,
@@ -2522,7 +2551,7 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
+          label.tr,
           style: TextStyle(
             fontSize: 14.sp,
             color: AppColors.textSecondary,
@@ -2627,7 +2656,7 @@ class _PaymentCompletedCardWidgetState
             ),
             child: Center(
               child: Text(
-                statusLabel,
+                statusLabel.tr,
                 style: TextStyle(
                   color: Color(0xFF2E7D32),
                   fontWeight: FontWeight.bold,
@@ -2664,7 +2693,7 @@ class _PaymentCompletedCardWidgetState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            widget.msg?.taskTitle ?? 'Task Details',
+                            widget.msg?.taskTitle ?? 'Task Details'.tr,
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 16.sp,
@@ -2708,22 +2737,36 @@ class _PaymentCompletedCardWidgetState
                       SizedBox(height: 8.h),
                       _summaryRow(
                         Icons.calendar_today_outlined,
-                        "Date: ${widget.msg?.date?.toString().split(' ')[0] ?? "—"}",
+                        "Date Value".trParams({
+                          'date':
+                              widget.msg?.date?.toString().split(' ')[0] ?? "—",
+                        }),
                       ),
                       SizedBox(height: 8.h),
                       _summaryRow(
                         Icons.play_circle_outline,
-                        "Start Time: ${_displayOrderTime(context, widget.msg?.timeSlot)}",
+                        "Start Time Value".trParams({
+                          'time': _displayOrderTime(
+                            context,
+                            widget.msg?.timeSlot,
+                          ),
+                        }),
                       ),
                       SizedBox(height: 8.h),
                       _summaryRow(
                         Icons.stop_circle_outlined,
-                        "End Time: ${widget.msg == null ? '—' : _displayOrderEndTime(context, widget.msg!)}",
+                        "End Time Value".trParams({
+                          'time': widget.msg == null
+                              ? '—'
+                              : _displayOrderEndTime(context, widget.msg!),
+                        }),
                       ),
                       SizedBox(height: 8.h),
                       _summaryRow(
                         Icons.access_time,
-                        "Duration: ${widget.msg?.duration ?? "—"}",
+                        "Duration Value".trParams({
+                          'duration': widget.msg?.duration ?? "—",
+                        }),
                       ),
                     ],
                   ),
@@ -2739,7 +2782,7 @@ class _PaymentCompletedCardWidgetState
                 ),
                 SizedBox(height: 4.h),
                 Text(
-                  widget.msg?.description ?? "No description provided.",
+                  widget.msg?.description ?? "No description provided.".tr,
                   maxLines: _isExpanded ? null : 2,
                   overflow: _isExpanded
                       ? TextOverflow.visible
@@ -2773,7 +2816,9 @@ class _PaymentCompletedCardWidgetState
                 SizedBox(height: 20.h),
                 Center(
                   child: Text(
-                    "Final Price: \$${total.toStringAsFixed(2)}",
+                    "Final Price".trParams({
+                      'amount': '\$${total.toStringAsFixed(2)}',
+                    }),
                     style: TextStyle(
                       fontSize: 22.sp,
                       fontWeight: FontWeight.bold,
@@ -2802,7 +2847,7 @@ class _PaymentCompletedCardWidgetState
                         ),
                         SizedBox(width: 8.w),
                         Text(
-                          stateBadge,
+                          stateBadge.tr,
                           style: TextStyle(
                             color: Color(0xFF2E7D32),
                             fontWeight: FontWeight.bold,
@@ -2953,7 +2998,7 @@ class _PaymentCompletedCardWidgetState
               Text(
                 msg.confirmationOtp?.isNotEmpty == true
                     ? msg.confirmationOtp!
-                    : 'Loading code…',
+                    : 'Loading code…'.tr,
                 style: TextStyle(
                   color: AppColors.primary,
                   fontWeight: FontWeight.bold,
@@ -2990,8 +3035,10 @@ class _PaymentCompletedCardWidgetState
         ),
         child: Text(
           msg.proposedHour == null
-              ? 'Estimated hours updated'
-              : 'Estimated hours updated to ${msg.proposedHour}',
+              ? 'Estimated hours updated'.tr
+              : 'Estimated hours updated to'.trParams({
+                  'hours': '${msg.proposedHour}',
+                }),
           style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w600),
         ),
       );
@@ -3013,7 +3060,7 @@ class _PaymentCompletedCardWidgetState
       return SizedBox(
         width: double.infinity,
         child: CustomButton(
-          text: "Rate & Review",
+          text: "Rate & Review".tr,
           onPressed: () => _openFeedbackDialog(msg.orderId!),
         ),
       );
@@ -3122,7 +3169,7 @@ void _showSetHoursDialog(
               autofocus: true,
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               decoration: InputDecoration(
-                suffixText: "hrs",
+                suffixText: "hrs".tr,
                 filled: true,
                 fillColor: Color(0xFFF5F5F5),
                 border: OutlineInputBorder(
@@ -3235,7 +3282,9 @@ void _showSetLogHoursBottomSheet(
                       .map(
                         (v) => DropdownMenuItem(
                           value: v,
-                          child: Text("$v hour${v == '1' ? '' : 's'}"),
+                          child: Text(
+                            "Hours Count".trParams({'count': v}),
+                          ),
                         ),
                       )
                       .toList(),
@@ -3367,7 +3416,7 @@ class SystemEventCardWidget extends StatelessWidget {
               borderRadius: BorderRadius.vertical(top: Radius.circular(15.r)),
             ),
             child: Text(
-              msg.taskTitle ?? 'Order update',
+              msg.taskTitle ?? 'Order update'.tr,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 15.sp,
@@ -3381,17 +3430,36 @@ class SystemEventCardWidget extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (msg.date != null)
-                  _sub('Date: ${msg.date?.toString().split(' ')[0] ?? '—'}'),
+                  _sub(
+                    'Date Value'.trParams({
+                      'date': msg.date?.toString().split(' ')[0] ?? '—',
+                    }),
+                  ),
                 if ((msg.timeSlot ?? '').isNotEmpty)
-                  _sub('Start Time: ${_displayOrderTime(context, msg.timeSlot)}'),
+                  _sub(
+                    'Start Time Value'.trParams({
+                      'time': _displayOrderTime(context, msg.timeSlot),
+                    }),
+                  ),
                 if ((msg.timeSlot ?? '').isNotEmpty ||
                     (msg.endTime ?? '').isNotEmpty)
-                  _sub('End Time: ${_displayOrderEndTime(context, msg)}'),
+                  _sub(
+                    'End Time Value'.trParams({
+                      'time': _displayOrderEndTime(context, msg),
+                    }),
+                  ),
                 if ((msg.address ?? '').isNotEmpty)
-                  _sub('Location: ${msg.address}'),
+                  _sub(
+                    'Location Value'.trParams({
+                      'location': msg.address ?? '',
+                    }),
+                  ),
                 if (msg.proposedBudget != null || msg.budget != null)
                   _sub(
-                    'Budget: \$${(msg.proposedBudget ?? msg.budget ?? 0).toStringAsFixed(0)}',
+                    'Budget Value'.trParams({
+                      'amount':
+                          '\$${(msg.proposedBudget ?? msg.budget ?? 0).toStringAsFixed(0)}',
+                    }),
                   ),
                 if ((msg.description ?? '').isNotEmpty) _sub(msg.description!),
                 Divider(height: 24),
@@ -3461,10 +3529,10 @@ class SystemEventCardWidget extends StatelessWidget {
                 size: 20,
               ),
               SizedBox(width: 8),
-              _title('Work completed'),
+              _title('Work completed'.tr),
             ],
           ),
-          _sub('This job has been marked complete.'),
+          _sub('This job has been marked complete.'.tr),
         ],
       );
     }
@@ -3473,9 +3541,9 @@ class SystemEventCardWidget extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _title('Work started'),
+          _title('Work started'.tr),
           _sub(
-            'Share this 6-digit code with the helper to confirm completion.',
+            'Share this 6-digit code with the helper to confirm completion.'.tr,
           ),
           SizedBox(height: 12),
           if (otp != null && otp.isNotEmpty)
@@ -3520,7 +3588,7 @@ class SystemEventCardWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _title('Work completed'),
+        _title('Work completed'.tr),
         if (_isClient && orderId != null) ...[
           if (msg.feedbackGiven) ...[
             SizedBox(height: 6),
@@ -3535,7 +3603,7 @@ class SystemEventCardWidget extends StatelessWidget {
               ],
             ),
           ] else ...[
-            _sub('How was your experience?'),
+            _sub('How was your experience?'.tr),
             SizedBox(height: 12),
             ElevatedButton(
               onPressed: () => _openFeedbackDialog(orderId),
@@ -3561,10 +3629,17 @@ class SystemEventCardWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _title(
-          status == 'cancelled' ? 'Order cancelled' : 'Cancellation requested',
+          (status == 'cancelled'
+                  ? 'Order cancelled'
+                  : 'Cancellation requested')
+              .tr,
         ),
         if ((msg.proposedMessage ?? '').isNotEmpty)
-          _sub('Reason: ${msg.proposedMessage}'),
+          _sub(
+            'Reason Value'.trParams({
+              'reason': msg.proposedMessage ?? '',
+            }),
+          ),
         if (isPending && !msg.isMe) ...[
           SizedBox(height: 12),
           _AcceptDeclineRow(
@@ -3603,13 +3678,19 @@ class SystemEventCardWidget extends StatelessWidget {
               color: Colors.purple.shade700,
             ),
             SizedBox(width: 8),
-            _title('New time proposed'),
+            _title('New time proposed'.tr),
           ],
         ),
-        if (date != null && date.isNotEmpty) _sub('Date: $date'),
-        if (time != null && time.isNotEmpty) _sub('Time: $time'),
+        if (date != null && date.isNotEmpty)
+          _sub('Date Value'.trParams({'date': date})),
+        if (time != null && time.isNotEmpty)
+          _sub('Time Value'.trParams({'time': time})),
         if ((msg.proposedMessage ?? '').isNotEmpty)
-          _sub('Reason: ${msg.proposedMessage}'),
+          _sub(
+            'Reason Value'.trParams({
+              'reason': msg.proposedMessage ?? '',
+            }),
+          ),
 
         if (responded) ...[
           SizedBox(height: 8),
@@ -3635,9 +3716,10 @@ class SystemEventCardWidget extends StatelessWidget {
                 ),
                 SizedBox(width: 6),
                 Text(
-                  msg.offerStatus == 'accepted'
-                      ? 'Time change accepted'
-                      : 'Time change declined',
+                  (msg.offerStatus == 'accepted'
+                          ? 'Time change accepted'
+                          : 'Time change declined')
+                      .tr,
                   style: TextStyle(
                     color: msg.offerStatus == 'accepted'
                         ? Colors.green.shade800
@@ -3661,16 +3743,17 @@ class SystemEventCardWidget extends StatelessWidget {
           ),
         ] else if (_isClient && !msg.isMe && !hasRequestId) ...[
           _sub(
-            '⚠ Cannot respond — request ID missing. Please pull to refresh.',
+            'Cannot respond — request ID missing. Please pull to refresh.'.tr,
           ),
         ] else ...[
           // Provider sees their own sent request, or it's pending on
           // the other side — just show the waiting state.
           SizedBox(height: 4),
           _sub(
-            _isClient
+            (_isClient
                 ? 'Waiting for your response — see above, or check your Orders tab.'
-                : 'Waiting for the client to respond.',
+                : 'Waiting for the client to respond.')
+                .tr,
           ),
         ],
       ],
@@ -3689,11 +3772,13 @@ class SystemEventCardWidget extends StatelessWidget {
           children: [
             Icon(Icons.access_time, size: 18, color: Color(0xFF6DA54B)),
             SizedBox(width: 8),
-            _title('Updated estimated hours'),
+            _title('Updated estimated hours'.tr),
           ],
         ),
         if (hour != null)
-          _sub('New estimate: $hour hour${hour == 1 ? '' : 's'}'),
+          _sub(
+            'New Estimate Hours'.trParams({'count': '$hour'}),
+          ),
         if ((msg.proposedMessage ?? '').isNotEmpty) _sub(msg.proposedMessage!),
         if (isPending && _isClient && hasRequestId) ...[
           SizedBox(height: 12),
@@ -3703,9 +3788,9 @@ class SystemEventCardWidget extends StatelessWidget {
                 controller.confirmHourChange(msg, chat, 'DECLINED'),
           ),
         ] else if (isPending && _isClient && !hasRequestId) ...[
-          _sub('⚠ Cannot respond — request ID missing. Please refresh.'),
+          _sub('Cannot respond — request ID missing. Please refresh.'.tr),
         ] else if (isPending && !_isClient) ...[
-          _sub('Waiting for client to confirm hours…'),
+          _sub('Waiting for client to confirm hours…'.tr),
         ],
       ],
     );
@@ -3855,7 +3940,7 @@ class _OtpEntryState extends State<_OtpEntry> {
   Future<void> _handleSubmit() async {
     final otp = _ctrl.text.trim();
     if (otp.length != 6) {
-      setState(() => _errorText = 'Enter the 6-digit code.');
+      setState(() => _errorText = 'Enter the 6-digit code.'.tr);
       return;
     }
     setState(() {
@@ -3879,7 +3964,7 @@ class _OtpEntryState extends State<_OtpEntry> {
     setState(() {
       _submitting = false;
       _errorText =
-          'Incorrect code. Please check with the customer and try again.';
+          'Incorrect code. Please check with the customer and try again.'.tr;
     });
   }
 
