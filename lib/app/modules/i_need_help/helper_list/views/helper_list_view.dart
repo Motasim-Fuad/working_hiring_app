@@ -68,7 +68,7 @@ class _HelperListViewState extends State<HelperListView> {
           name: helper.name,
           avatar: helper.avatarUrl,
           lastMessage: '',
-          timeAgo: 'Just now',
+          timeAgo: 'Just now'.tr,
           roomUuid: room.uuid,
           roomId: room.id,
         );
@@ -85,7 +85,7 @@ class _HelperListViewState extends State<HelperListView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: CustomAppBar(title: controller.categoryName.value.tr),
+      appBar: CustomAppBar(title: controller.categoryName.value),
       body: Column(
         children: [
           _buildFilterSection(),
@@ -332,7 +332,7 @@ class _HelperListViewState extends State<HelperListView> {
               children: [
                 Expanded(
                   child: Text(
-                    controller.categoryName.value.tr,
+                    controller.categoryName.value,
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -395,7 +395,9 @@ class _HelperListViewState extends State<HelperListView> {
                           ),
                           SizedBox(width: 4.w),
                           Text(
-                            "(${helper.totalTasks} tasks)",
+                            'Tasks Count Parenthesized'.trParams({
+                              'count': '${helper.totalTasks}',
+                            }),
                             style: TextStyle(
                                 fontSize: 12.sp, color: Colors.grey.shade500),
                           ),
@@ -409,7 +411,13 @@ class _HelperListViewState extends State<HelperListView> {
                           SizedBox(width: 4.w),
                           Expanded(
                             child: Text(
-                              "${helper.location ?? 'N/A'}${helper.distance != null ? ' • ${helper.distance} km' : ''}",
+                              helper.distance != null
+                                  ? 'Location With Distance'.trParams({
+                                      'location':
+                                          helper.location ?? 'N/A'.tr,
+                                      'distance': '${helper.distance}',
+                                    })
+                                  : helper.location ?? 'N/A'.tr,
                               style: TextStyle(
                                   fontSize: 12.sp, color: Colors.grey.shade600),
                               overflow: TextOverflow.ellipsis,
@@ -422,7 +430,9 @@ class _HelperListViewState extends State<HelperListView> {
                 ),
                 if (helper.distance != null)
                   Text(
-                    "${helper.distance!.toInt()} km",
+                    'Distance Kilometers'.trParams({
+                      'distance': '${helper.distance!.toInt()}',
+                    }),
                     style: TextStyle(
                         fontSize: 12.sp,
                         color: Colors.grey.shade400,
@@ -443,15 +453,20 @@ class _HelperListViewState extends State<HelperListView> {
                     SizedBox(width: 6.w),
                     Text(
                         helper.totalTasks != null
-                            ? "${helper.totalTasks} tasks"
-                            : "No tasks yet",
+                            ? 'Tasks Count'.trParams({
+                                'count': '${helper.totalTasks}',
+                              })
+                            : "No tasks yet".tr,
                         style: TextStyle(
                             fontSize: 12.sp, color: Colors.grey.shade700)),
                     SizedBox(width: 16.w),
                     Icon(Icons.verified, size: 16.sp, color: Colors.green),
                     SizedBox(width: 6.w),
                     Text(
-                        helper.isVerified == true ? "Verified" : "Unverified",
+                        (helper.isVerified == true
+                                ? "Verified"
+                                : "Unverified")
+                            .tr,
                         style: TextStyle(
                             fontSize: 12.sp,
                             color: helper.isVerified == true
@@ -460,8 +475,11 @@ class _HelperListViewState extends State<HelperListView> {
                     Spacer(),
                     Text(
                         helper.hourlyRate != null
-                            ? "\$${helper.hourlyRate!.toInt()} /hr"
-                            : "N/A",
+                            ? 'Rate Per Hour'.trParams({
+                                'amount':
+                                    '\$${helper.hourlyRate!.toInt()}',
+                              })
+                            : "N/A".tr,
                         style: TextStyle(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.bold,
@@ -472,7 +490,9 @@ class _HelperListViewState extends State<HelperListView> {
 
                 Text(
                   helper.bio ??
-                      "Service provider in ${controller.categoryName.value}",
+                      'Service Provider In'.trParams({
+                        'category': controller.categoryName.value,
+                      }),
                   style: TextStyle(
                       fontSize: 13.sp, color: Colors.grey.shade600, height: 1.4),
                   maxLines: 2,
@@ -482,7 +502,7 @@ class _HelperListViewState extends State<HelperListView> {
                 GestureDetector(
                   onTap: () {},
                   child: Text(
-                    "See More".tr,
+                    "See more".tr,
                     style: TextStyle(
                         fontSize: 13.sp,
                         color: Color(0xFF6CA34D),
@@ -723,7 +743,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: controller.tempSelectedDate.value != null
                     ? "${controller.tempSelectedDate.value!.year}-${controller.tempSelectedDate.value!.month.toString().padLeft(2, '0')}-${controller.tempSelectedDate.value!.day.toString().padLeft(2, '0')}"
-                    : "Select Date",
+                    : "Select Date".tr,
                 hintStyle: TextStyle(
                     color: controller.tempSelectedDate.value != null
                         ? Colors.black87
@@ -772,7 +792,7 @@ class ExtendedFilterBottomSheet extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: controller.tempSelectedTime.value != null
                     ? controller.tempSelectedTime.value!.format(context)
-                    : "Select Time",
+                    : "Select Time".tr,
                 hintStyle: TextStyle(
                     color: controller.tempSelectedTime.value != null
                         ? Colors.black87

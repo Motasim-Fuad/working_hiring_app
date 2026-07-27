@@ -92,10 +92,6 @@ class OtpVerificationController extends GetxController {
       } else {
         await _authRepo.resendSignUpOtp(email);
       }
-      Get.snackbar('Success'.tr, 'OTP resent successfully!'.tr,
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
-      );
       startTimer();
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message,

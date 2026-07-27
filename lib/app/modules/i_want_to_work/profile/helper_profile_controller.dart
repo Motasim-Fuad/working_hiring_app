@@ -143,21 +143,24 @@ class HelperProfileController extends GetxController {
   }
 
   Future<void> getCurrentLocation() async {
-    // (unchanged)
     try {
       isLocating.value = true;
-      final permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        final requested = await Geolocator.requestPermission();
-        if (requested == LocationPermission.denied) {
-          Get.snackbar('Permission Denied'.tr, 'Location permission is required to auto-fill your address.'.tr);
-          return;
-        }
-        if (requested == LocationPermission.deniedForever) {
-          Get.snackbar('Permission Denied'.tr, 'Location permission is permanently denied. Please enable it in Settings.'.tr);
-          return;
-        }
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        await Geolocator.openLocationSettings();
+        return;
       }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied) return;
+      if (permission == LocationPermission.deniedForever) {
+        await Geolocator.openAppSettings();
+        return;
+      }
+
       final position = await Geolocator.getCurrentPosition(
         locationSettings: LocationSettings(accuracy: LocationAccuracy.high),
       );
@@ -175,7 +178,7 @@ class HelperProfileController extends GetxController {
         }
       } catch (_) {}
     } catch (e) {
-      Get.snackbar('Error'.tr, 'Failed to get current location.'.tr);
+      debugPrint('getCurrentLocation error: $e');
     } finally {
       isLocating.value = false;
     }
@@ -262,9 +265,6 @@ class HelperProfileController extends GetxController {
 
   Future<void> createProfile() async {
     if (profileData.value != null) {
-      Get.snackbar('Profile Exists'.tr, 'You already have a helper profile. Redirecting to dashboard.'.tr,
-        snackPosition: SnackPosition.BOTTOM,
-      );
       if (profileData.value?.isVerified == true) {
         Get.back();
       } else {
@@ -373,7 +373,6 @@ class HelperProfileController extends GetxController {
       }
 
       Get.back();
-      Get.snackbar('Success'.tr, 'Profile updated successfully'.tr);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (_) {

@@ -119,7 +119,6 @@ class WorkerBillingListView extends GetView<WorkerProfileController> {
                 SizedBox(width: 8.w),
                 ElevatedButton(
                   onPressed: () {
-                    Get.snackbar("Success".tr, "Voucher applied successfully".tr);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Color(0xFF6A9B5D),
@@ -175,7 +174,10 @@ class WorkerBillingListView extends GetView<WorkerProfileController> {
               ),
               SizedBox(width: 12.w),
               Text(
-                "$cardType ending in $last4",
+                                  'Card Ending In'.trParams({
+                                    'type': '$cardType',
+                                    'last4': '$last4',
+                                  }),
                 style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 16.sp,

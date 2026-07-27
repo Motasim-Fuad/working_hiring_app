@@ -61,7 +61,7 @@ class OtpView extends GetView<OtpVerificationController> {
                           ),
                           SizedBox(height: AppResponsive.spacing(8)),
                           Text(
-                            '${'Code sent to '} $email',
+                            'Code Sent To Address'.trParams({'email': email}),
                             style: TextStyle(
                               fontSize: AppResponsive.font(14),
                               color: AppColors.textSecondary,
@@ -124,7 +124,7 @@ class OtpView extends GetView<OtpVerificationController> {
                               runSpacing: 4,
                               children: [
                                 Text(
-                                  'haventGotCode'.tr,
+                                  AppStrings.haventGotCode.tr,
                                   style: TextStyle(
                                     color: AppColors.textSecondary,
                                   ),
@@ -132,7 +132,7 @@ class OtpView extends GetView<OtpVerificationController> {
                                 GestureDetector(
                                   onTap: controller.resendOtp,
                                   child: Text(
-                                    'resendCode'.tr,
+                                    AppStrings.resendCode.tr,
                                     style: TextStyle(
                                       color: AppColors.primary,
                                       fontWeight: FontWeight.w600,

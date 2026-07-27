@@ -93,7 +93,6 @@ class WorkerAddBillingView extends GetView<WorkerProfileController> {
               child: ElevatedButton(
                 onPressed: () {
                   Get.back();
-                  Get.snackbar("Success".tr, "Billing method added".tr);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Color(0xFF6A9B5D),

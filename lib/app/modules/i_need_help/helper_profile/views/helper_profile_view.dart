@@ -129,7 +129,11 @@ class HelperProfileView extends GetView<HelperDetailController> {
               SizedBox(width: 4.w),
               Flexible(
                 child: Text(
-                  "${helper.location ?? 'San Francisco'} • ${(helper.distance ?? 0).toStringAsFixed(1)} km away",
+                      'Location Distance Away'.trParams({
+                        'location': helper.location ?? 'San Francisco',
+                        'distance':
+                            (helper.distance ?? 0).toStringAsFixed(1),
+                      }),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -465,7 +469,9 @@ class HelperProfileView extends GetView<HelperDetailController> {
                     _buildStars(avg, 15.sp),
                     SizedBox(height: 6.h),
                     Text(
-                      "${reviews.length} review${reviews.length == 1 ? '' : 's'}",
+                      'Reviews Count'.trParams({
+                        'count': '${reviews.length}',
+                      }),
                       style: TextStyle(
                         fontSize: 11.sp,
                         color: Colors.grey.shade600,
@@ -648,7 +654,7 @@ class HelperProfileView extends GetView<HelperDetailController> {
           ),
           SizedBox(height: 12.h),
           Text(
-            text.isNotEmpty ? text : "No written feedback.",
+            text.isNotEmpty ? text : "No written feedback.".tr,
             style: TextStyle(
               fontSize: 13.sp,
               color: Colors.grey.shade800,

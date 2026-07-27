@@ -968,9 +968,6 @@ class _ChatViewState extends State<ChatView> {
           Get.snackbar("Error".tr, result.message);
         }
       } else {
-        Get.snackbar("Downloaded".tr, "File saved to Downloads".tr,
-          duration: Duration(seconds: 2),
-        );
         // ডাউনলোড শেষে সাথে সাথে ওপেনও করে দাও
         final openResult = await OpenFilex.open(filePath, type: mime);
         if (openResult.type != ResultType.done) {
@@ -2274,7 +2271,7 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
                       children: [
                         _summaryItem(
                           "Category:",
-                          (widget.msg.category ?? "General").tr,
+                          widget.msg.category ?? "General",
                         ),
                         SizedBox(height: 8.h),
                         _summaryItem(

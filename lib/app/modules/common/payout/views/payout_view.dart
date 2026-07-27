@@ -32,8 +32,8 @@ class PayoutView extends GetView<PayoutController> {
             unselectedLabelColor: Colors.grey,
             indicatorColor: AppColors.primary,
             tabs: [
-              Tab(text: "Payout Settings"),
-              Tab(text: "Tax Documents"),
+              Tab(text: "Payout Settings".tr),
+              Tab(text: "Tax Documents".tr),
             ],
           ),
         ),

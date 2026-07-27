@@ -109,12 +109,6 @@ class _ReviewViewState extends State<ReviewView> {
         colorText: Colors.white,
       );
     } else {
-      Get.snackbar("Review Submitted".tr, "Your review is saved but hidden.\nUnder the Double-Blind policy, it will only become public once the other party reviews you, or 14 days pass.".tr,
-        duration: Duration(seconds: 6),
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.blueGrey.shade800,
-        colorText: Colors.white,
-      );
     }
   }
 

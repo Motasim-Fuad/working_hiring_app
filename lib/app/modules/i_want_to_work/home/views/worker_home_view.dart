@@ -552,7 +552,7 @@ class _WorkerHomeViewState extends State<WorkerHomeView> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "Slots for $dateStr",
+                'Slots For Date'.trParams({'date': dateStr}),
                 style: TextStyle(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.bold,

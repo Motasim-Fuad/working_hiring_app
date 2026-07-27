@@ -47,7 +47,7 @@ class ServiceSelectionView extends GetView<ServiceSelectionController> {
                           padding: EdgeInsets.only(bottom: 16.h),
                           child: ServiceChip(
                             iconPath: service.icon ?? '',
-                            label: (service.title ?? '').tr,
+                            label: service.title ?? '',
                             isSelected: controller.selectedServiceIds.contains(service.id),
                             onTap: () => controller.toggleService(service.id),
                           ),

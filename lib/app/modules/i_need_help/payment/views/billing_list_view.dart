@@ -93,14 +93,17 @@ class BillingListView extends GetView<BillingPaymentsController> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  '${method.type} ending in ${method.last4}',
+                                  'Card Ending In'.trParams({
+                                    'type': '${method.type}',
+                                    'last4': '${method.last4}',
+                                  }),
                                   style: TextStyle(
                                     fontSize: 16.sp,
                                     color: AppColors.textPrimary,
                                   ),
                                 ),
                                 Text(
-                                  'CAD'.tr,
+                                  'CAD',
                                   style: TextStyle(
                                     fontSize: 16.sp,
                                     color: AppColors.textPrimary,

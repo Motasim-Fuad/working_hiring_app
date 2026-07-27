@@ -113,11 +113,6 @@ class HomeController extends GetxController {
       await _userRepo.getCurrentUser(profileType: 'customer');
     } catch (_) {}
     await loadAddresses();
-    if (userAddresses.isEmpty) {
-      Get.snackbar('Location needed'.tr, 'Add your location to discover helpers near you.'.tr,
-        duration: Duration(seconds: 4),
-      );
-    }
     await Future.wait([
       loadCategories(),
       loadActivity(),
@@ -290,42 +285,41 @@ class HomeController extends GetxController {
   }
 
   Future<void> fetchCurrentLocation() async {
-    bool serviceEnabled;
-    LocationPermission permission;
-
-    serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      Get.snackbar('Error'.tr, 'Location services are disabled.'.tr);
-      return;
-    }
-
-    permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        Get.snackbar('Error'.tr, 'Location permissions are denied'.tr);
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        await Geolocator.openLocationSettings();
         return;
       }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+
+      if (permission == LocationPermission.denied) return;
+      if (permission == LocationPermission.deniedForever) {
+        await Geolocator.openAppSettings();
+        return;
+      }
+
+
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+
+      final currentLatLng = LatLng(position.latitude, position.longitude);
+      selectedMapLocation.value = currentLatLng;
+
+      final GoogleMapController controller = await mapController.future;
+      controller.animateCamera(
+        CameraUpdate.newCameraPosition(
+          CameraPosition(target: currentLatLng, zoom: 16),
+        ),
+      );
+    } catch (e) {
+      debugPrint('fetchCurrentLocation error: $e');
     }
-
-    if (permission == LocationPermission.deniedForever) {
-      Get.snackbar('Error'.tr, 'Location permissions are permanently denied.'.tr);
-      return;
-    }
-
-    Get.snackbar('Loading'.tr, 'Fetching GPS location...'.tr, snackPosition: SnackPosition.TOP);
-
-    Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high
-    );
-
-    LatLng currentLatLng = LatLng(position.latitude, position.longitude);
-    selectedMapLocation.value = currentLatLng;
-
-    final GoogleMapController controller = await mapController.future;
-    controller.animateCamera(CameraUpdate.newCameraPosition(
-      CameraPosition(target: currentLatLng, zoom: 16),
-    ));
   }
 
   Future<void> confirmNewLocation() async {
@@ -371,7 +365,6 @@ class HomeController extends GetxController {
         }
 
         Get.back(); // close the map bottom sheet
-        Get.snackbar("Success".tr, "New address saved!".tr);
       } else {
         Get.snackbar("Error".tr, "Could not fetch address for this location.".tr);
       }
@@ -388,7 +381,6 @@ class HomeController extends GetxController {
       _setCurrentAddress(fallbackAddr);
 
       Get.back();
-      Get.snackbar("Notice".tr, "Geocoding failed. Location saved as raw coordinate point.".tr);
     }
   }
 

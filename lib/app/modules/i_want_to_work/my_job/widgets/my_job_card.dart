@@ -73,12 +73,12 @@ class MyJobCard extends StatelessWidget {
   String _getStatusText() {
     switch (status) {
       case 'PENDING':
-        return 'New Request';
+        return 'New Request'.tr;
       case 'ACCEPT':
       case 'CONFIRM':
         return AppStrings.confirmed.tr;
       case 'IN_PROGRESS':
-        return 'In Progress';
+        return 'In Progress'.tr;
       case 'COMPLETED':
         return AppStrings.completed.tr;
       default:
@@ -599,7 +599,7 @@ class MyJobCard extends StatelessWidget {
   String _customerLabel() {
     final name = job.customerName;
     if (name != null && name.trim().isNotEmpty) return name;
-    return 'Customer';
+    return 'Customer'.tr;
   }
 
   Widget _buildFeedbackButton() {

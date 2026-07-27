@@ -244,9 +244,6 @@ class OrderController extends GetxController {
     try {
       await _orderRepo.acceptOrder(id);
       await _reloadOrdersWithDedup();
-      Get.snackbar('Accepted'.tr, 'Order accepted!'.tr,
-          backgroundColor: Colors.green.shade100,
-          colorText: Colors.green.shade900);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     }
@@ -260,9 +257,6 @@ class OrderController extends GetxController {
       // Mark immediately so Counter button hides right away
       _clientCounterSentIds.add(id);
       await _reloadOrdersWithDedup();
-      Get.snackbar('Sent'.tr, 'Counter offer sent to provider.'.tr,
-          backgroundColor: Colors.green.shade100,
-          colorText: Colors.green.shade900);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (_) {
@@ -309,9 +303,6 @@ class OrderController extends GetxController {
         message: message,
       );
       await _reloadOrdersWithDedup();
-      Get.snackbar('Success'.tr, 'New time proposed successfully!'.tr,
-          backgroundColor: Color(0xFF6CA34D),
-          colorText: Colors.white);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     }
@@ -348,15 +339,6 @@ class OrderController extends GetxController {
       );
       _liveTimeChangeRequests.remove(orderId);
       await _reloadOrdersWithDedup();
-      Get.snackbar(
-        'Done',
-        action.toUpperCase() == 'ACCEPT'
-            ? 'New time accepted.'
-            : 'New time declined.',
-        backgroundColor: action.toUpperCase() == 'ACCEPT'
-            ? Colors.green.shade100
-            : Colors.orange.shade100,
-      );
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (_) {

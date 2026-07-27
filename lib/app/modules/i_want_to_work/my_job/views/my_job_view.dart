@@ -797,7 +797,8 @@ class MyJobView extends GetView<MyJobController> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(isPaid ? 'Request Cancellation' : 'Cancel Job',
+                Text(
+                  (isPaid ? 'Request Cancellation' : 'Cancel Job').tr,
                     style: TextStyle(
                         fontSize: 20.sp,
                         fontWeight: FontWeight.bold,

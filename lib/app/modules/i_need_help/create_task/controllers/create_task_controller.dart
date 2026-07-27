@@ -174,7 +174,6 @@ class CreateTaskController extends GetxController {
 
       if (isEdit) {
         Get.back();
-        Get.snackbar("Success".tr, "Task updated successfully".tr);
       } else {
         Get.offNamed('/helper-list', arguments: {
           'category': selectedCategory.value,

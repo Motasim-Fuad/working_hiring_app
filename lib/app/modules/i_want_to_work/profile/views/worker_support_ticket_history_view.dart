@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:working_hiring/app/service/api_service.dart';
-import '../../../../core/constants/app_images.dart';
 import '../../../../data/models/ticket_model.dart';
 import '../../../../data/repositories/ticket_repository.dart';
 import '../controllers/worker_support_ticket_controller.dart';
 import '../../../i_need_help/profile/views/support_ticket_feedback_view.dart';
 import '../../../../core/widgets/responsive_layout.dart';
+import '../../../../core/widgets/ticket_attachment_viewer.dart';
 
 class WorkerSupportTicketHistoryView extends GetView<WorkerSupportTicketController> {
   WorkerSupportTicketHistoryView({super.key});
@@ -56,9 +56,9 @@ class WorkerSupportTicketHistoryView extends GetView<WorkerSupportTicketControll
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
           itemCount: controller.ticketHistory.length,
           separatorBuilder: (_, __) => SizedBox(height: 12.h),
-          itemBuilder: (_, index) {
+          itemBuilder: (context, index) {
             final ticket = controller.ticketHistory[index];
-            return _buildTicketCard(ticket, controller);
+            return _buildTicketCard(context, ticket, controller);
           },
         );
         }),
@@ -66,7 +66,11 @@ class WorkerSupportTicketHistoryView extends GetView<WorkerSupportTicketControll
     );
   }
 
-  Widget _buildTicketCard(TicketModel ticket, WorkerSupportTicketController controller) {
+  Widget _buildTicketCard(
+    BuildContext context,
+    TicketModel ticket,
+    WorkerSupportTicketController controller,
+  ) {
     final isOpen = ticket.status == 'open';
     final statusColor = isOpen ? Color(0xFFFF9500) : Color(0xFF4CAF50);
     final statusBg = isOpen ? Color(0xFFFFF4E5) : Color(0xFFE8F5E9);
@@ -96,12 +100,13 @@ class WorkerSupportTicketHistoryView extends GetView<WorkerSupportTicketControll
           children: [
             Row(
               children: [
-                ClipOval(
-                  child: Image.asset(
-                    AppImages.alexSmith,
-                    width: 36.w,
-                    height: 36.h,
-                    fit: BoxFit.cover,
+                CircleAvatar(
+                  radius: 18.r,
+                  backgroundColor: Color(0xFFEAF4E5),
+                  child: Icon(
+                    Icons.person_outline,
+                    color: Color(0xFF6CA34D),
+                    size: 21.sp,
                   ),
                 ),
                 SizedBox(width: 12.w),
@@ -127,18 +132,23 @@ class WorkerSupportTicketHistoryView extends GetView<WorkerSupportTicketControll
                     ],
                   ),
                 ),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                  decoration: BoxDecoration(
-                    color: statusBg,
-                    borderRadius: BorderRadius.circular(20.r),
-                  ),
-                  child: Text(
-                    ticket.status,
-                    style: TextStyle(
-                      color: statusColor,
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.bold,
+                SizedBox(width: 8.w),
+                Flexible(
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                    decoration: BoxDecoration(
+                      color: statusBg,
+                      borderRadius: BorderRadius.circular(20.r),
+                    ),
+                    child: Text(
+                      ticket.status,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: statusColor,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -146,7 +156,9 @@ class WorkerSupportTicketHistoryView extends GetView<WorkerSupportTicketControll
             ),
             SizedBox(height: 16.h),
             Text(
-              'Subject: ${ticket.subject}',
+                              'Subject Value'.trParams({
+                                'subject': ticket.subject ?? '',
+                              }),
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 16.sp,
@@ -171,27 +183,31 @@ class WorkerSupportTicketHistoryView extends GetView<WorkerSupportTicketControll
             ),
             if (ticket.attachment != null) ...[
               SizedBox(height: 16.h),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-                decoration: BoxDecoration(
-                  border: Border.all(color: Color(0xFFE5E5E5)),
-                  borderRadius: BorderRadius.circular(8.r),
-                  color: Color(0xFFF9FBF9),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.image_outlined, color: Colors.blue, size: 24.sp),
-                    SizedBox(width: 10.w),
-                    Expanded(
-                      child: Text(
-                        ticket.attachment!.split('/').last,
-                        style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w500),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+              InkWell(
+                borderRadius: BorderRadius.circular(8.r),
+                onTap: () => showTicketAttachment(context, ticket.attachment!),
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Color(0xFFE5E5E5)),
+                    borderRadius: BorderRadius.circular(8.r),
+                    color: Color(0xFFF9FBF9),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.image_outlined, color: Colors.blue, size: 24.sp),
+                      SizedBox(width: 10.w),
+                      Expanded(
+                        child: Text(
+                          ticket.attachment!.split('/').last,
+                          style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w500),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                    Icon(Icons.remove_red_eye_outlined, color: Color(0xFF6CA34D), size: 20.sp),
-                  ],
+                      Icon(Icons.remove_red_eye_outlined, color: Color(0xFF6CA34D), size: 20.sp),
+                    ],
+                  ),
                 ),
               ),
             ],

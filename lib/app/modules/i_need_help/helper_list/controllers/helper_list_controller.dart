@@ -311,14 +311,12 @@ class HelperListController extends GetxController {
         savedHelperMap.remove(helper.id);
         // Also update savedHelpers list if it contains this entry
         savedHelpers.removeWhere((e) => e.helper.id == helper.id);
-        Get.snackbar('Removed'.tr, '${helper.name} removed from saved.', snackPosition: SnackPosition.BOTTOM);
       } else {
         await _helperRepo.saveHelper(helper.id, profileType: 'customer');
         // refresh map to get new entry id
         await fetchSavedHelperMap();
         // also refresh savedHelpers list if open
         await loadSavedHelpers();
-        Get.snackbar('Saved'.tr, '${helper.name} saved successfully.', snackPosition: SnackPosition.BOTTOM);
       }
     } catch (e) {
       Get.snackbar('Error'.tr, 'Could not save/unsave helper.'.tr, snackPosition: SnackPosition.BOTTOM);

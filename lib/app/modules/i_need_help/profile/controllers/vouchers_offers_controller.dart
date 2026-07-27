@@ -57,7 +57,6 @@ class VouchersOffersController extends GetxController {
         type: 'Shops',
       );
       allVouchers.insert(0, newVoucher);
-      Get.snackbar('Success'.tr, 'Voucher added successfully!'.tr);
     }
   }
 

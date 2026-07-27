@@ -433,7 +433,7 @@ class CreateCustomOfferView extends StatelessWidget {
                         final isSelected = cat.id == selected?.id;
                         return ListTile(
                           title: Text(
-                            (cat.title ?? 'Category ${cat.id}').tr,
+                            cat.title ?? 'Category ${cat.id}',
                           ),
                           trailing: isSelected ? Icon(Icons.check, color: Color(0xFF6CA34D)) : null,
                           onTap: () {
@@ -457,7 +457,7 @@ class CreateCustomOfferView extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  selected?.title?.tr ??
+                  selected?.title ??
                       (cats.isEmpty ? 'Loading...'.tr : 'Select category'.tr),
                   style: TextStyle(fontSize: 16.sp, color: selected == null ? Color(0xFF9E9E9E) : AppColors.textPrimary),
                 ),
@@ -603,8 +603,12 @@ class CreateCustomOfferView extends StatelessWidget {
             SizedBox(width: 8.w),
             Expanded(child: Text(
                 check.slot != null && check.slot!.isNotEmpty
-                    ? "Available: ${check.slot}"
-                    : (check.message.isNotEmpty ? check.message : "Slot available"),
+                    ? "Available Slot".trParams({
+                        'slot': check.slot!,
+                      })
+                    : (check.message.isNotEmpty
+                        ? check.message
+                        : "Slot available".tr),
                 style: TextStyle(fontSize: 13.sp, color: Color(0xFF2E7D32), fontWeight: FontWeight.w600))),
           ]),
         );
@@ -619,7 +623,9 @@ class CreateCustomOfferView extends StatelessWidget {
             Icon(Icons.error_outline, color: Colors.red.shade600, size: 18.sp),
             SizedBox(width: 8.w),
             Expanded(child: Text(
-                check.message.isNotEmpty ? check.message : "Not available for these hours",
+                check.message.isNotEmpty
+                    ? check.message
+                    : "Not available for these hours".tr,
                 style: TextStyle(fontSize: 13.sp, color: Colors.red.shade700, fontWeight: FontWeight.w600))),
           ]),
           if (check.alternatives.isNotEmpty) ...[

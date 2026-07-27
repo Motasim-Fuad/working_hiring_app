@@ -49,7 +49,7 @@ class OtpVerifyView extends GetView<LoginController> {
             children: [
               SizedBox(height: 10.h),
               Text(
-                'enterVerificationCode'.tr,
+                AppStrings.enterVerificationCode.tr,
                 style: TextStyle(
                   fontSize: 28.sp,
                   fontWeight: FontWeight.bold,
@@ -58,7 +58,7 @@ class OtpVerifyView extends GetView<LoginController> {
               ),
               SizedBox(height: 8.h),
               Text(
-                '${'codeSentTo'.tr} $email',
+                'Code Sent To Address'.trParams({'email': email}),
                 style: TextStyle(
                   fontSize: 14.sp,
                   color: AppColors.textSecondary,
@@ -109,14 +109,16 @@ class OtpVerifyView extends GetView<LoginController> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      'haventGotCode'.tr,
+                      AppStrings.haventGotCode.tr,
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
                     SizedBox(width: 4.w),
                     GestureDetector(
                       onTap: controller.isOtpRequestLoading.value ? null : controller.requestLoginOtp,
                       child: Obx(() => Text(
-                        controller.isOtpRequestLoading.value ? 'Sending...'.tr : 'resendCode'.tr,
+                        controller.isOtpRequestLoading.value
+                            ? 'Sending...'.tr
+                            : AppStrings.resendCode.tr,
                         style: TextStyle(
                           color: controller.isOtpRequestLoading.value ? Colors.grey : AppColors.primary,
                           fontWeight: FontWeight.w600,

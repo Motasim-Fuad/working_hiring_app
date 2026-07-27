@@ -96,7 +96,9 @@ class _OrderDetailViewState extends State<OrderDetailView> {
 
                 // ----- Created At -----
                 Text(
-                  'Placed on ${_formatDate(createdAt)}',
+                  'Placed On Date'.trParams({
+                    'date': _formatDate(createdAt),
+                  }),
                   style: TextStyle(
                     fontSize: 13.sp,
                     color: Colors.grey[600],
@@ -358,32 +360,44 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                 children: [
                   if (req.requestType != null)
                     Text(
-                      'Type: ${req.requestType}',
+                      'Type Value'.trParams({
+                        'type': '${req.requestType}',
+                      }),
                       style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
                     ),
                   if (req.status != null)
                     Text(
-                      'Status: ${req.status}',
+                      'Status Value'.trParams({
+                        'status': req.status!.tr,
+                      }),
                       style: TextStyle(fontSize: 13.sp, color: _getStatusColor(req.status!)),
                     ),
                   if (req.message != null)
                     Text(
-                      'Message: ${req.message}',
+                      'Message Value'.trParams({
+                        'message': '${req.message}',
+                      }),
                       style: TextStyle(fontSize: 13.sp, color: Colors.grey[700]),
                     ),
                   if (req.proposedDate != null)
                     Text(
-                      'Proposed Date: ${req.proposedDate}',
+                      'Proposed Date Value'.trParams({
+                        'date': '${req.proposedDate}',
+                      }),
                       style: TextStyle(fontSize: 13.sp, color: Colors.grey[700]),
                     ),
                   if (req.proposedTime != null)
                     Text(
-                      'Proposed Time: ${req.proposedTime}',
+                      'Proposed Time Value'.trParams({
+                        'time': '${req.proposedTime}',
+                      }),
                       style: TextStyle(fontSize: 13.sp, color: Colors.grey[700]),
                     ),
                   if (req.proposedAmount != null)
                     Text(
-                      'Proposed Amount: ${_formatCurrency(req.proposedAmount!)}',
+                      'Proposed Amount Value'.trParams({
+                        'amount': _formatCurrency(req.proposedAmount!),
+                      }),
                       style: TextStyle(fontSize: 13.sp, color: Colors.grey[700]),
                     ),
                 ],
@@ -426,7 +440,10 @@ class _OrderDetailViewState extends State<OrderDetailView> {
           Icon(Icons.circle, size: 10.w, color: Color(0xFF6CA34D)),
           SizedBox(width: 8.w),
           Text(
-            '$label: ${_formatDate(dt)}',
+            'Label Date Value'.trParams({
+              'label': label.tr,
+              'date': _formatDate(dt),
+            }),
             style: TextStyle(fontSize: 13.sp, color: Colors.grey[700]),
           ),
         ],
@@ -452,10 +469,18 @@ class _OrderDetailViewState extends State<OrderDetailView> {
 
   String _formatWorkingSchedule(String? date, String? start, String? end, int? hours) {
     final parts = <String>[];
-    if (date != null) parts.add('Date: $date');
-    if (start != null) parts.add('Start: $start');
-    if (end != null) parts.add('End: $end');
-    if (hours != null) parts.add('Duration: ${hours}h');
+    if (date != null) {
+      parts.add('Date Value'.trParams({'date': date}));
+    }
+    if (start != null) {
+      parts.add('Start Value'.trParams({'time': start}));
+    }
+    if (end != null) {
+      parts.add('End Value'.trParams({'time': end}));
+    }
+    if (hours != null) {
+      parts.add('Duration Hours'.trParams({'hours': '$hours'}));
+    }
     return parts.join('\n');
   }
 

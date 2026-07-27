@@ -133,7 +133,6 @@ class WorkerProfileController extends GetxController {
       displayName.value =
           '${firstNameController.text} ${lastNameController.text}'.trim();
       Get.back();
-      Get.snackbar("Success".tr, "Name updated".tr);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
@@ -148,7 +147,6 @@ class WorkerProfileController extends GetxController {
       }, profileType: 'provider');
       displayPhone.value = phoneController.text.trim();
       Get.back();
-      Get.snackbar("Success".tr, "Phone updated".tr);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
@@ -185,7 +183,6 @@ class WorkerProfileController extends GetxController {
       networkPhotoUrl.value = updated.photo ?? networkPhotoUrl.value;
       pickedPhoto.value = null;
       Get.back();
-      Get.snackbar('Success'.tr, 'Profile photo updated'.tr);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (_) {

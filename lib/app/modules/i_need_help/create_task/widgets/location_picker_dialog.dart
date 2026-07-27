@@ -101,7 +101,6 @@ class LocationPickerDialog extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () {
                     // Mock GPS detection
-                    Get.snackbar("GPS".tr, "Location detected successfully.".tr);
                     onLocationSelected();
                   },
                   style: ElevatedButton.styleFrom(

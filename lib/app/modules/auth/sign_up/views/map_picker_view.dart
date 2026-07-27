@@ -42,15 +42,19 @@ class _MapPickerViewState extends State<MapPickerView> {
   Future<void> _getCurrentLocation() async {
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) return;
+      if (!serviceEnabled) {
+        await Geolocator.openLocationSettings();
+        return;
+      }
 
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
 
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
+      if (permission == LocationPermission.denied) return;
+      if (permission == LocationPermission.deniedForever) {
+        await Geolocator.openAppSettings();
         return;
       }
 

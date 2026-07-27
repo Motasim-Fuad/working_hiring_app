@@ -83,7 +83,9 @@ class SignupController extends GetxController {
   }
 
   String? validateRequired(String? value, String fieldName) {
-    if (value == null || value.isEmpty) return '$fieldName is required'.tr;
+    if (value == null || value.isEmpty) {
+      return 'Field is required'.trParams({'field': fieldName.tr});
+    }
     return null;
   }
 

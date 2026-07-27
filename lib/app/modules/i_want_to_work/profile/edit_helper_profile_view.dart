@@ -432,7 +432,7 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
                               CategoryModel(id: id, title: 'Unknown'.tr),
                         );
                         return Chip(
-                          label: Text((cat.title ?? '').tr),
+                          label: Text(cat.title ?? ''),
                           backgroundColor:
                           Color(0xFF4CAF50).withOpacity(0.1),
                           labelStyle: TextStyle(
@@ -499,7 +499,7 @@ class _CategoryDropdownState extends State<_CategoryDropdown> {
                     children: categories.map((cat) {
                       final isSelected = selectedIds.contains(cat.id);
                       return CheckboxListTile(
-                        title: Text((cat.title ?? '').tr),
+                        title: Text(cat.title ?? ''),
                         value: isSelected,
                         onChanged: (_) => c.toggleCategory(cat.id),
                         controlAffinity: ListTileControlAffinity.leading,

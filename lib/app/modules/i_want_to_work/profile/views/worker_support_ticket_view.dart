@@ -1,5 +1,4 @@
 // lib/modules/worker/profile/support_ticket/views/worker_support_ticket_view.dart
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -103,7 +102,6 @@ class WorkerSupportTicketView extends StatelessWidget {
         );
         }),
       ),
-
     );
   }
 
@@ -268,4 +266,5 @@ class WorkerSupportTicketView extends StatelessWidget {
       ),
     );
   }
+
 }

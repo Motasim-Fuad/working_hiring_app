@@ -275,19 +275,19 @@ class SignUpView extends GetView<SignupController> {
                       ),
                       children: [
                         TextSpan(
-                          text: 'By signing up, you agree to our ',
+                          text: 'By signing up, you agree to our '.tr,
                         ),
                         TextSpan(
-                          text: 'Terms of Service',
+                          text: 'Terms of Service'.tr,
                           style: TextStyle(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w600,
                           ),
                           recognizer: TapGestureRecognizer()..onTap = () {},
                         ),
-                        TextSpan(text: ' and '),
+                        TextSpan(text: ' and '.tr),
                         TextSpan(
-                          text: 'Privacy Policy',
+                          text: 'Privacy Policy'.tr,
                           style: TextStyle(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w600,

@@ -316,7 +316,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
           (e) => (e.title ?? '') == controller.selectedCategory.value,
           orElse: () => controller.categories.first,
         );
-        displayValue = (cat.title ?? '').tr;
+        displayValue = cat.title ?? '';
         if (cat.icon != null && cat.icon!.isNotEmpty) {
           leadingIcon = SvgPicture.asset(cat.icon!, width: 20.sp, height: 20.sp);
         }
@@ -410,7 +410,7 @@ class CreateTaskView extends GetView<CreateTaskController> {
                   leading: cat.icon != null && cat.icon!.isNotEmpty
                       ? SvgPicture.asset(cat.icon!, width: 24.sp)
                       : null,
-                  title: Text((cat.title ?? '').tr),
+                  title: Text(cat.title ?? ''),
                   onTap: () => controller.selectCategory(cat.title ?? '', cat.id),
                 ),
               )

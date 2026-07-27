@@ -1246,27 +1246,8 @@ class MessageController extends GetxController {
     final ws = _findWsService();
     if (ws == null) return;
     _notifyUnsub = NotificationDispatcher.instance.addListener((data) {
-      final notifyText = data['notify_text'] as String?;
       final entityType = (data['entity_type'] as String?)?.toLowerCase();
       final entityId = data['entity'];
-
-      if (notifyText != null && notifyText.isNotEmpty) {
-        Get.snackbar(
-          'Notification',
-          notifyText,
-          snackPosition: SnackPosition.TOP,
-          duration: Duration(seconds: 4),
-          mainButton: (entityType == 'order' && entityId is int)
-              ? TextButton(
-            onPressed: () {
-              Get.closeAllSnackbars();
-              _openOrderDeepLink(entityId);
-            },
-            child: Text('View'.tr),
-          )
-              : null,
-        );
-      }
 
       if (entityType == 'order' && entityId is int) {
         _enrichAndEmitOrderEvent(entityId);
@@ -1486,28 +1467,30 @@ class MessageController extends GetxController {
   String _summaryFor(String eventType, OrderChangesRequest? ref) {
     switch (eventType) {
       case OrderEventType.orderCreated:
-        return 'Order requested';
+        return 'Order requested'.tr;
       case OrderEventType.orderCounter:
         final budget = ref?.proposedBudget;
         return budget != null
-            ? 'Counter offer: \$${budget.toStringAsFixed(2)}'
-            : 'Counter offer';
+            ? 'Counter Offer Value'.trParams({
+                'amount': '\$${budget.toStringAsFixed(2)}',
+              })
+            : 'Counter offer'.tr;
       case OrderEventType.orderStatus:
-        return 'Order status updated';
+        return 'Order status updated'.tr;
       case OrderEventType.orderCancel:
-        return 'Cancellation request';
+        return 'Cancellation request'.tr;
       case OrderEventType.orderChangeRequest:
-        return 'New time proposed';
+        return 'New time proposed'.tr;
       case OrderEventType.orderHourSet:
-        return 'Updated estimated hours';
+        return 'Updated estimated hours'.tr;
       case OrderEventType.orderWorkStart:
-        return 'Work started';
+        return 'Work started'.tr;
       case OrderEventType.orderCompleted:
-        return 'Work completed';
+        return 'Work completed'.tr;
       case OrderEventType.orderUpdated:
-        return 'Order updated';
+        return 'Order updated'.tr;
       default:
-        return 'Order event';
+        return 'Order event'.tr;
     }
   }
 
@@ -1664,10 +1647,6 @@ class MessageController extends GetxController {
       quote.offerStatus = 'accepted';
       isJobUnderNegotiation.value = false;
       chat.messages.refresh();
-      Get.snackbar("Accepted".tr, "Order accepted successfully!".tr,
-        backgroundColor: Colors.green.shade100,
-        colorText: Colors.green.shade900,
-      );
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
@@ -1699,7 +1678,6 @@ class MessageController extends GetxController {
       await loadMessages(chat);
       isJobUnderNegotiation.value = true;
       chat.messages.refresh();
-      Get.snackbar("Sent".tr, "Counter offer sent.".tr);
       return true;
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
@@ -1727,8 +1705,6 @@ class MessageController extends GetxController {
       quote.offerStatus = 'declined';
       await loadMessages(chat);
       chat.messages.refresh();
-      Get.snackbar("Declined".tr, "You have declined the offer.".tr,
-          backgroundColor: Colors.red.shade100);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
@@ -1757,11 +1733,6 @@ class MessageController extends GetxController {
         await _orderRepo.cancelOrder(orderId, reason);
       }
       await loadMessages(chat);
-      Get.snackbar(wasPaid ? "Request Sent" : "Cancelled",
-          wasPaid
-              ? "Cancellation request sent for approval."
-              : "Order cancelled successfully.",
-          backgroundColor: Colors.grey.shade200);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
@@ -1779,10 +1750,6 @@ class MessageController extends GetxController {
       await _orderRepo.payAndConfirm(orderId);
       offerMessage.offerStatus = 'paid';
       chat.messages.refresh();
-      Get.snackbar("Payment Confirmed".tr, "Your order has been paid and confirmed!".tr,
-        backgroundColor: Colors.green.shade100,
-        colorText: Colors.green.shade900,
-      );
     } on ApiException catch (e) {
       Get.snackbar("Payment Error", e.message);
     } catch (e) {
@@ -1794,10 +1761,6 @@ class MessageController extends GetxController {
     try {
       await _orderRepo.setWorkHour(orderId, hours, message: message);
       _setOrderFlag(orderId, hoursSet: true);
-      Get.snackbar("Updated".tr, "Work hours set to $hours hour${hours == 1 ? '' : 's'}.",
-        backgroundColor: Colors.green.shade100,
-        colorText: Colors.green.shade900,
-      );
       return true;
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
@@ -1853,12 +1816,6 @@ class MessageController extends GetxController {
         await _orderRepo.cancelAcceptCustomer(orderId, requestId, action);
       }
       await loadMessages(chat);
-      Get.snackbar(
-        'Submitted',
-        action == 'ACCEPT'
-            ? 'Cancellation accepted. Refund initiated.'
-            : 'Cancellation declined.',
-      );
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (e) {
@@ -1906,15 +1863,6 @@ class MessageController extends GetxController {
       msg.offerStatus = action.toUpperCase() == 'ACCEPT' ? 'accepted' : 'declined';
       chat.messages.refresh();
 
-      Get.snackbar(
-        'Done',
-        action.toUpperCase() == 'ACCEPT'
-            ? 'Time change accepted.'
-            : 'Time change declined.',
-        backgroundColor: action.toUpperCase() == 'ACCEPT'
-            ? Colors.green.shade100
-            : Colors.orange.shade100,
-      );
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (e) {
@@ -1953,12 +1901,6 @@ class MessageController extends GetxController {
       msg.offerStatus = action.toUpperCase() == 'ACCEPT' ? 'accepted' : 'declined';
       chat.messages.refresh();
 
-      Get.snackbar(
-        'Done',
-        action.toUpperCase() == 'ACCEPT'
-            ? 'Hours confirmed.'
-            : 'Hours declined.',
-      );
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (e) {
@@ -2007,10 +1949,6 @@ class MessageController extends GetxController {
         time: time,
         message: message,
       );
-      Get.snackbar('Sent'.tr, 'New time proposed to client.'.tr,
-        backgroundColor: Colors.green.shade100,
-        colorText: Colors.green.shade900,
-      );
       // WebSocket will push ORDER_CHANGE_REQUEST event to chat automatically.
       return true;
     } on ApiException catch (e) {
@@ -2045,10 +1983,6 @@ class MessageController extends GetxController {
     try {
       await _orderRepo.completeWork(orderId, otp);
       _setOrderFlag(orderId, workCompleted: true);
-      Get.snackbar('Completed'.tr, 'Work marked complete.'.tr,
-        backgroundColor: Colors.green.shade100,
-        colorText: Colors.green.shade900,
-      );
       return true;
     } on ApiException catch (e) {
       // Backend returns 400 + status:false for a wrong OTP — this is
@@ -2080,7 +2014,6 @@ class MessageController extends GetxController {
       }
       _setOrderFlag(orderId, feedbackGiven: true);
       ReviewedOrders.mark(orderId);
-      Get.snackbar('Thanks!'.tr, 'Your feedback has been submitted.'.tr);
       return true;
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);

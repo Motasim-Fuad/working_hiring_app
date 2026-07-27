@@ -93,7 +93,7 @@ class HomeView extends GetView<HomeController> {
                 onTap: () {
                   controller.selectCategory(service.title ?? '');
                   Get.toNamed(Routes.HELPER_LIST,
-                      arguments: service.title?.tr ?? '');
+                      arguments: service.title ?? '');
                 },
                 borderRadius: BorderRadius.circular(12.r),
                 child: Container(
@@ -120,7 +120,7 @@ class HomeView extends GetView<HomeController> {
                             ),
                             SizedBox(height: 10.h),
                             Text(
-                              service.title?.tr ?? '',
+                              service.title ?? '',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -484,7 +484,11 @@ class RecommendedHelpersSection extends GetView<HomeController> {
                                   Icon(Icons.star, size: 14.sp, color: Colors.amber),
                                   SizedBox(width: 4.w),
                                   Text(
-                                    "${(helper.rating ?? 0).toStringAsFixed(1)}  •  Smart Score: ${score.toStringAsFixed(2)}",
+                          'Rating Smart Score'.trParams({
+                            'rating':
+                                (helper.rating ?? 0).toStringAsFixed(1),
+                            'score': score.toStringAsFixed(2),
+                          }),
                                     style: TextStyle(
                                         fontSize: 12.sp, color: Colors.grey.shade600),
                                   ),

@@ -174,7 +174,6 @@ class LoginController extends GetxController {
     isGoogleLoginLoading.value = true;
     try {
       // TODO: Integrate with google_sign_in package to get the real accessToken
-      Get.snackbar("Info".tr, "Google Sign-In requires the google_sign_in package".tr);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
@@ -185,7 +184,6 @@ class LoginController extends GetxController {
   }
 
   void onAppleSignIn() {
-    Get.snackbar("Info".tr, "Apple Sign in clicked".tr);
   }
 
   @override

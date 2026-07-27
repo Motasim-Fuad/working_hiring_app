@@ -108,7 +108,6 @@ class ProfileController extends GetxController {
       displayPhone.value = phoneController.text.trim();
 
       Get.back();
-      Get.snackbar("Success".tr, "Profile updated".tr);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (_) {
@@ -146,7 +145,6 @@ class ProfileController extends GetxController {
       networkPhotoUrl.value = updated.photo ?? networkPhotoUrl.value;
       pickedPhoto.value = null;
       Get.back();
-      Get.snackbar('Success'.tr, 'Profile photo updated'.tr);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (_) {

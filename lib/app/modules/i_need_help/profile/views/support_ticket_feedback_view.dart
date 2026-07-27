@@ -4,9 +4,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:working_hiring/app/modules/i_need_help/profile/controllers/SupportTicketDetailController.dart';
 import 'package:working_hiring/app/service/api_service.dart';
-import '../../../../core/constants/app_images.dart';
 import '../../../../data/models/ticket_model.dart';
 import '../../../../data/repositories/ticket_repository.dart';
+import '../../../../core/widgets/responsive_layout.dart';
+import '../../../../core/widgets/ticket_attachment_viewer.dart';
 
 
 class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
@@ -69,21 +70,24 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
           }),
         ],
       ),
-      body: Obx(() {
-        if (controller.isLoading.value) {
-          return Center(child: CircularProgressIndicator());
-        }
-        final ticket = controller.ticket.value;
-        if (ticket == null) {
-          return Center(child: Text('Ticket not found.'.tr));
-        }
-        return Column(
-          children: [
+      body: ResponsiveCenter(
+        maxWidth: AppResponsive.contentMaxWidth,
+        padding: EdgeInsets.zero,
+        child: Obx(() {
+          if (controller.isLoading.value) {
+            return Center(child: CircularProgressIndicator());
+          }
+          final ticket = controller.ticket.value;
+          if (ticket == null) {
+            return Center(child: Text('Ticket not found.'.tr));
+          }
+          return Column(
+            children: [
             Expanded(
               child: ListView(
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
                 children: [
-                  _buildTicketSummary(ticket),
+                  _buildTicketSummary(context, ticket),
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 24.h),
                     child: Row(
@@ -107,8 +111,10 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
                   ...ticket.replies.map((reply) {
                     final isAdmin = reply.senderType == 'ADMIN';
                     return _buildMessageRow(
+                      context: context,
                       isAdmin: isAdmin,
-                      name: reply.replySenderName ?? (isAdmin ? 'Admin' : 'User'),
+                      name: reply.replySenderName ??
+                          (isAdmin ? 'Admin'.tr : 'User'.tr),
                       time: _formatTime(reply.createdAt),
                       text: reply.message,
                       attachment: reply.attachment,
@@ -119,13 +125,14 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
               ),
             ),
             if (ticket.status != 'closed') _buildBottomInputArea(controller),
-          ],
-        );
-      }),
+            ],
+          );
+        }),
+      ),
     );
   }
 
-  Widget _buildTicketSummary(TicketModel ticket) {
+  Widget _buildTicketSummary(BuildContext context, TicketModel ticket) {
     final isOpen = ticket.status == 'open';
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
@@ -139,12 +146,13 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
         children: [
           Row(
             children: [
-              ClipOval(
-                child: Image.asset(
-                  AppImages.alexSmith,
-                  width: 36.w,
-                  height: 36.h,
-                  fit: BoxFit.cover,
+              CircleAvatar(
+                radius: 18.r,
+                backgroundColor: Color(0xFFEAF4E5),
+                child: Icon(
+                  Icons.person_outline,
+                  color: Color(0xFF6CA34D),
+                  size: 21.sp,
                 ),
               ),
               SizedBox(width: 12.w),
@@ -163,18 +171,23 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
                   ],
                 ),
               ),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                decoration: BoxDecoration(
-                  color: isOpen ? Color(0xFFFFF4E5) : Color(0xFFE8F5E9),
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
-                child: Text(
-                  ticket.status,
-                  style: TextStyle(
-                    color: isOpen ? Color(0xFFFF9500) : Color(0xFF4CAF50),
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.bold,
+              SizedBox(width: 8.w),
+              Flexible(
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    color: isOpen ? Color(0xFFFFF4E5) : Color(0xFFE8F5E9),
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                  child: Text(
+                    ticket.status,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: isOpen ? Color(0xFFFF9500) : Color(0xFF4CAF50),
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
@@ -182,7 +195,9 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
           ),
           SizedBox(height: 16.h),
           Text(
-            'Subject: ${ticket.subject}',
+                  'Subject Value'.trParams({
+                    'subject': ticket.subject ?? '',
+                  }),
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp, color: Colors.black87),
           ),
           SizedBox(height: 6.h),
@@ -198,28 +213,32 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
           ),
           if (ticket.attachment != null) ...[
             SizedBox(height: 16.h),
-            Container(
-              width: double.infinity, // prevents overflow
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-              decoration: BoxDecoration(
-                border: Border.all(color: Color(0xFFE5E5E5)),
-                borderRadius: BorderRadius.circular(8.r),
-                color: Colors.white,
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.image_outlined, color: Colors.blue, size: 24.sp),
-                  SizedBox(width: 10.w),
-                  Expanded(
-                    child: Text(
-                      ticket.attachment!.split('/').last,
-                      style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w500),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+            InkWell(
+              borderRadius: BorderRadius.circular(8.r),
+              onTap: () => showTicketAttachment(context, ticket.attachment!),
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Color(0xFFE5E5E5)),
+                  borderRadius: BorderRadius.circular(8.r),
+                  color: Colors.white,
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.image_outlined, color: Colors.blue, size: 24.sp),
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: Text(
+                        ticket.attachment!.split('/').last,
+                        style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w500),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                  Icon(Icons.remove_red_eye_outlined, color: Color(0xFF6CA34D), size: 20.sp),
-                ],
+                    Icon(Icons.remove_red_eye_outlined, color: Color(0xFF6CA34D), size: 20.sp),
+                  ],
+                ),
               ),
             ),
           ],
@@ -229,6 +248,7 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
   }
 
   Widget _buildMessageRow({
+    required BuildContext context,
     required bool isAdmin,
     required String name,
     required String time,
@@ -248,23 +268,32 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ClipOval(
-                child: Image.asset(
-                  AppImages.alexSmith,
-                  width: 24.w,
-                  height: 24.h,
-                  fit: BoxFit.cover,
+              CircleAvatar(
+                radius: 12.r,
+                backgroundColor: Color(0xFFEAF4E5),
+                child: Icon(
+                  isAdmin ? Icons.support_agent : Icons.person_outline,
+                  color: Color(0xFF6CA34D),
+                  size: 15.sp,
                 ),
               ),
               SizedBox(width: 8.w),
-              Text(
-                name,
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
+              Flexible(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
+                ),
               ),
               SizedBox(width: 8.w),
-              Text(
-                time,
-                style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12.sp),
+              Flexible(
+                child: Text(
+                  time,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12.sp),
+                ),
               ),
             ],
           ),
@@ -276,19 +305,40 @@ class SupportTicketFeedbackView extends GetView<SupportTicketDetailController> {
           ),
           if (attachment != null) ...[
             SizedBox(height: 12.h),
-            Container(
-              width: double.infinity, // prevents overflow
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-              decoration: BoxDecoration(
-                border: Border.all(color: Color(0xFFE5E5E5)),
-                borderRadius: BorderRadius.circular(8.r),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.picture_as_pdf, color: Colors.black54, size: 20.sp),
-                  Spacer(),
-                  Icon(Icons.download, color: Color(0xFF6CA34D), size: 20.sp),
-                ],
+            InkWell(
+              borderRadius: BorderRadius.circular(8.r),
+              onTap: () => showTicketAttachment(context, attachment),
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Color(0xFFE5E5E5)),
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      isTicketImageAttachment(attachment)
+                          ? Icons.image_outlined
+                          : Icons.insert_drive_file_outlined,
+                      color: Colors.black54,
+                      size: 20.sp,
+                    ),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: Text(
+                        attachment.split('/').last,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Icon(
+                      Icons.remove_red_eye_outlined,
+                      color: Color(0xFF6CA34D),
+                      size: 20.sp,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

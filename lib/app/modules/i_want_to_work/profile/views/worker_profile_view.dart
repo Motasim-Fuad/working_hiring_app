@@ -506,7 +506,9 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                     SizedBox(width: 8.w),
                     Expanded(
                       child: Text(
-                        '$strikeCount strike(s) recorded — more may reduce your visibility.',
+              'Strike Count Warning'.trParams({
+                'count': '$strikeCount',
+              }),
                         style: TextStyle(
                             fontSize: 13.sp,
                             color: Colors.orange.shade900,
@@ -677,7 +679,7 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                 Border.all(color: Color(0xFF6CA34D)),
               ),
               child: Text(
-                (cat.title ?? 'Service').tr,
+                cat.title ?? 'Service',
                 style: TextStyle(
                     color: Color(0xFF6CA34D),
                     fontSize: 13.sp,

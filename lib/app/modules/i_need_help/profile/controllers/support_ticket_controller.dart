@@ -16,7 +16,6 @@ class SupportTicketController extends GetxController {
 
   SupportTicketController(this._ticketRepo);
 
-  final RxBool isTermsAccepted = false.obs;
   final RxBool isLoading = false.obs;
   final RxList<TicketModel> ticketHistory = <TicketModel>[].obs;
   final RxList<OrderModel> orders = <OrderModel>[].obs;
@@ -147,21 +146,8 @@ class SupportTicketController extends GetxController {
     );
   }
 
-  void toggleTermsAccepted() {
-    isTermsAccepted.value = !isTermsAccepted.value;
-  }
-
   // ----- Submit -----
   Future<void> submitTicket() async {
-    if (!isTermsAccepted.value) {
-      Get.snackbar(
-        AppStrings.attention.tr,
-        AppStrings.acceptTermsWarning.tr,
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return;
-    }
-
     final subject = subjectController.text.trim();
     final summary = summaryController.text.trim();
     final order = selectedOrder.value;
@@ -193,13 +179,7 @@ class SupportTicketController extends GetxController {
       attachedFileName.value = '';
       attachedFilePath.value = '';
       selectedOrder.value = null;
-      isTermsAccepted.value = false;
       Get.back();
-      Get.snackbar(
-        AppStrings.success.tr,
-        AppStrings.ticketSubmitted.tr,
-        snackPosition: SnackPosition.BOTTOM,
-      );
       await loadTickets();
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message, snackPosition: SnackPosition.BOTTOM);

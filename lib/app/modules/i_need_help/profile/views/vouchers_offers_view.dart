@@ -287,7 +287,11 @@ class VoucherCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${voucher.code} : ${voucher.discountAmount.toInt()} TK OFF ON ${voucher.minSpend.toInt()}',
+                        'Voucher Summary'.trParams({
+                          'code': voucher.code,
+                          'discount': '${voucher.discountAmount.toInt()}',
+                          'minimum': '${voucher.minSpend.toInt()}',
+                        }),
                         style: TextStyle(
                           fontSize: 14.sp,
                           color: Colors.black87,
@@ -357,11 +361,17 @@ class VoucherCard extends StatelessWidget {
                           style: TextStyle(fontSize: 12.sp, color: Colors.black87),
                           children: [
                             TextSpan(
-                              text: 'Min. spend Tk ${voucher.minSpend.toInt()} • ',
+                              text: 'Minimum Spend'.trParams({
+                                'amount': '${voucher.minSpend.toInt()}',
+                              }),
                               style: TextStyle(color: Colors.black54),
                             ),
                             TextSpan(
-                              text: 'Expires on ${DateFormat('d MMM yyyy').format(voucher.expiryDate)}',
+                              text: 'Expires On'.trParams({
+                                'date': DateFormat(
+                                  'd MMM yyyy',
+                                ).format(voucher.expiryDate),
+                              }),
                               style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
                             ),
                           ],

@@ -321,7 +321,7 @@ class WorkerAccountVerificationView
         SizedBox(height: 8.h),
         _buildTextField(
           controller: controller.nameController,
-          hintText: "Alex Smith".tr,
+          hintText: "Alex Smith",
         ),
 
         SizedBox(height: 20.h),

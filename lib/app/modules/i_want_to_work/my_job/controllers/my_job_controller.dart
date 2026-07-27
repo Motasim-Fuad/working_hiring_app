@@ -163,9 +163,6 @@ class MyJobController extends GetxController {
     try {
       await _orderRepo.acceptProviderOrder(id);
       await loadJobs();
-      Get.snackbar('Accepted'.tr, 'Job accepted successfully.'.tr,
-          backgroundColor: Colors.green.shade100,
-          colorText: Colors.green.shade900);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     }
@@ -178,9 +175,6 @@ class MyJobController extends GetxController {
       await _orderRepo.sendProviderCounterOffer(id, budget, message);
       _counterSentIds.add(id);
       await loadJobs();
-      Get.snackbar('Sent'.tr, 'Counter offer sent to client.'.tr,
-          backgroundColor: Colors.green.shade100,
-          colorText: Colors.green.shade900);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (_) {
@@ -193,7 +187,6 @@ class MyJobController extends GetxController {
     try {
       await _orderRepo.cancelProviderOrder(id, reason);
       await loadJobs();
-      Get.snackbar('Declined'.tr, 'Job request declined.'.tr);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     }
@@ -212,6 +205,22 @@ class MyJobController extends GetxController {
   // ── Start work ─────────────────────────────────────────────────────────
   Future<void> startWork(int id) async {
     try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        await Geolocator.openLocationSettings();
+        return;
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied) return;
+      if (permission == LocationPermission.deniedForever) {
+        await Geolocator.openAppSettings();
+        return;
+      }
+
       final position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
       );
@@ -234,7 +243,6 @@ class MyJobController extends GetxController {
 
       await loadJobs();
 
-      Get.snackbar('Success', message);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     } catch (e) {
@@ -243,24 +251,21 @@ class MyJobController extends GetxController {
   }
 
   // ── Complete work ──────────────────────────────────────────────────────
-  Future<void> completeWork(int jobId, String otp) async {
+  Future<bool> completeWork(int jobId, String otp) async {
     try {
       await _orderRepo.completeWork(jobId, otp);
-      Get.back();
-      Get.snackbar("Success".tr, "Job completed successfully".tr,
-        backgroundColor: Colors.green.shade100,
-        colorText: Colors.green.shade900,
-      );
-      Get.back(result: true);
       await loadJobs();
+      return true;
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message,
           backgroundColor: Colors.redAccent,
           colorText: Colors.white);
+      return false;
     } catch (e) {
       Get.snackbar("Error", e.toString(),
           backgroundColor: Colors.redAccent,
           colorText: Colors.white);
+      return false;
     }
   }
 
@@ -280,7 +285,6 @@ class MyJobController extends GetxController {
     try {
       await _orderRepo.setWorkHour(id, hours, message: message);
       await loadJobs();
-      Get.snackbar('Success'.tr, '$hours hours set for the job.');
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
     }
@@ -313,9 +317,6 @@ class MyJobController extends GetxController {
       );
       _proposeTimeSentIds.add(id);
       await loadJobs();
-      Get.snackbar('Sent'.tr, 'New time proposed to client.'.tr,
-          backgroundColor: Colors.green.shade100,
-          colorText: Colors.green.shade900);
     } on ApiException catch (e) {
       final isAvailabilityError =
           e.message.toLowerCase().contains('unavailable') ||

@@ -99,7 +99,6 @@ class PasswordResetController extends GetxController {
         otp,
         passwordController.text,
       );
-      Get.snackbar("Success".tr, "Password reset successfully. You can now login.".tr);
       emailController.clear();
       passwordController.clear();
       for (var c in otpControllers) {

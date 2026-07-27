@@ -109,7 +109,6 @@ class PayoutController extends GetxController {
         _clearForm();
         await loadPayoutMethods();
         Get.back();
-        Get.snackbar("Success".tr, "Bank account added successfully.".tr);
       } else {
         final msg = body is Map ? (body['message'] ?? 'Failed to add account.') : 'Failed to add account.';
         Get.snackbar("Error", msg.toString());
@@ -145,7 +144,6 @@ class PayoutController extends GetxController {
       final body = response.body;
       if (body is Map && body['status'] == true) {
         await loadPayoutMethods();
-        Get.snackbar("Success".tr, "Payout method updated.".tr);
       } else {
         final msg = body is Map ? (body['message'] ?? 'Failed to update.') : 'Failed to update.';
         Get.snackbar("Error", msg.toString());

@@ -74,7 +74,9 @@ class ProposalModal extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "You receive (80%): \$${revenue.toStringAsFixed(2)}",
+                  'Provider Receives'.trParams({
+                    'amount': '\$${revenue.toStringAsFixed(2)}',
+                  }),
                       style: TextStyle(
                         color: Color(0xFF7CB342),
                         fontSize: 12,
@@ -83,7 +85,9 @@ class ProposalModal extends StatelessWidget {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      "Platform Fee (20%): \$${fee.toStringAsFixed(2)}",
+                  'Platform Fee Value'.trParams({
+                    'amount': '\$${fee.toStringAsFixed(2)}',
+                  }),
                       style: TextStyle(
                         color: Colors.redAccent,
                         fontSize: 12,
@@ -92,7 +96,9 @@ class ProposalModal extends StatelessWidget {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      "Client Pays (Total): \$${budget.toStringAsFixed(2)}",
+                  'Client Pays Total'.trParams({
+                    'amount': '\$${budget.toStringAsFixed(2)}',
+                  }),
                       style: TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 12,

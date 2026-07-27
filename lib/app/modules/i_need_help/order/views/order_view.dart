@@ -147,7 +147,6 @@ class OrderView extends GetView<OrderController> {
 
   void _navigateToProfile(OrderModel order) {
     if (order.providerName == null) return;
-    Get.snackbar("Info".tr, "Profile navigation".tr);
   }
 
   // ── Countdown shown on CONFIRM cards ──────────────────────────────────────
@@ -172,7 +171,10 @@ class OrderView extends GetView<OrderController> {
                 size: 16.sp, color: Color(0xFF6CA34D)),
             SizedBox(width: 8.w),
             Text(
-              "Starts in: ${diff.inHours}h ${diff.inMinutes % 60}m",
+              'Starts In'.trParams({
+                'hours': '${diff.inHours}',
+                'minutes': '${diff.inMinutes % 60}',
+              }),
               style: TextStyle(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
@@ -312,7 +314,9 @@ class OrderView extends GetView<OrderController> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(isPaid ? "Request Cancellation" : "Cancel Order"),
+        title: Text(
+          (isPaid ? "Request Cancellation" : "Cancel Order").tr,
+        ),
         content: TextField(
           controller: reasonController,
           maxLines: 3,
@@ -334,7 +338,8 @@ class OrderView extends GetView<OrderController> {
                 backgroundColor: Colors.redAccent),
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text(isPaid ? "Send Request" : "Confirm Cancel",
+              child: Text(
+                (isPaid ? "Send Request" : "Confirm Cancel").tr,
                   style: TextStyle(color: Colors.white)),
             ),
           ),
@@ -523,10 +528,6 @@ class OrderView extends GetView<OrderController> {
                           return;
                         }
                         Navigator.pop(context);
-                        Get.snackbar("Report Submitted".tr, "Issue for \"${order.title}\" has been reported.",
-                            backgroundColor: Color(0xFF6CA34D),
-                            colorText: Colors.white,
-                            snackPosition: SnackPosition.BOTTOM);
                       },
                       style: ElevatedButton.styleFrom(
                           padding: EdgeInsets.symmetric(vertical: 14.h),

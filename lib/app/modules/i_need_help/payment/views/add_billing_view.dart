@@ -126,7 +126,6 @@ class AddBillingView extends StatelessWidget {
                 backgroundColor: Color(0xFF6A9B5D), // Green
                 onPressed: () {
                   Get.back();
-                  Get.snackbar("Success".tr, "Billing method added".tr);
                 },
               ),
               SizedBox(height: 40.h),

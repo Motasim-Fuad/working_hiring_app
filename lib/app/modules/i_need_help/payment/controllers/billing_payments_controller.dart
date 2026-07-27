@@ -146,8 +146,6 @@ class BillingPaymentsController extends GetxController {
       if (body is Map && body['status'] == true) {
         voucherCodeController.clear();
         await loadVouchers();
-        Get.snackbar("Success".tr, "Voucher added to your account".tr,
-            snackPosition: SnackPosition.BOTTOM);
       } else {
         final msg = body is Map ? (body['message'] ?? 'Invalid voucher code.') : 'Invalid voucher code.';
         Get.snackbar("Error", msg.toString(), snackPosition: SnackPosition.BOTTOM);
@@ -185,8 +183,6 @@ class BillingPaymentsController extends GetxController {
       final respBody = response.body as Map?;
       if (respBody != null && respBody['status'] == true) {
         await loadPaymentMethods();
-        Get.snackbar("Success".tr, "Payment method added.".tr,
-            snackPosition: SnackPosition.BOTTOM);
       } else {
         final msg = (respBody?['message'] ?? 'Failed to add payment method.').toString();
         Get.snackbar("Error", msg, snackPosition: SnackPosition.BOTTOM);

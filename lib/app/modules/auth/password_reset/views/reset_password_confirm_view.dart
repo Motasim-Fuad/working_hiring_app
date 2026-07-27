@@ -43,7 +43,7 @@ class ResetPasswordConfirmView extends GetView<PasswordResetController> {
                 ),
                 SizedBox(height: 8.h),
                 Text(
-                  'Code sent to $email',
+                  'Code Sent To Address'.trParams({'email': email}),
                   style: TextStyle(
                     fontSize: 14.sp,
                     color: AppColors.textSecondary,
@@ -110,7 +110,7 @@ class ResetPasswordConfirmView extends GetView<PasswordResetController> {
 
                 // Reset Action Button
                 Obx(() => CustomButton(
-                  text: "Reset Password",
+                  text: "Reset Password".tr,
                   onPressed: controller.isResettingPassword.value ? () {} : controller.resetPasswordConfirm,
                   isLoading: controller.isResettingPassword.value,
                 )),

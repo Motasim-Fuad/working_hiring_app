@@ -72,7 +72,6 @@ class WorkerAddBankDetailsView extends GetView<WorkerProfileController> {
               child: ElevatedButton(
                 onPressed: () {
                   Get.back();
-                  Get.snackbar("Success".tr, "Bank details added".tr);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Color(0xFF6A9B5D),

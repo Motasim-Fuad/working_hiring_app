@@ -84,7 +84,7 @@ class ForgotPasswordView extends GetView<PasswordResetController> {
                 SizedBox(height: 40.h),
 
                 Obx(() => CustomButton(
-                  text: "Send Reset OTP",
+                  text: "Send Reset OTP".tr,
                   onPressed: controller.isRequestingOtp.value ? () {} : controller.requestResetOtp,
                   isLoading: controller.isRequestingOtp.value,
                 )),

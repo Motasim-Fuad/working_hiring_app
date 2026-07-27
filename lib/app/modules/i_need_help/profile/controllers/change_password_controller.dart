@@ -32,7 +32,6 @@ class ChangePasswordController extends GetxController {
     try {
       await _authRepo.changePassword(current, newPwd, confirm);
       Get.back();
-      Get.snackbar("Success".tr, "Password changed successfully".tr);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {

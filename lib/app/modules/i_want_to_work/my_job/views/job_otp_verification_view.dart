@@ -19,6 +19,7 @@ class _JobOtpVerificationViewState extends State<JobOtpVerificationView> {
   final MyJobController controller = Get.find<MyJobController>();
   final List<TextEditingController> _controllers = List.generate(6, (_) => TextEditingController());
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
+  bool _isSubmitting = false;
 
   @override
   void dispose() {
@@ -95,11 +96,39 @@ class _JobOtpVerificationViewState extends State<JobOtpVerificationView> {
               }),
             ),
             SizedBox(height: 32.h),
+            Center(
+              child: TextButton(
+                onPressed: () {
+                },
+                child: Text('Send OTP to Client'.tr, style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 14.sp)),
+              ),
+            ),
             Spacer(),
             CustomButton(
-              text: 'Verify & Complete Job',
-              onPressed: () {
-                controller.completeWork(widget.job.id, _otp);
+              text: _isSubmitting
+                  ? 'Completing...'.tr
+                  : 'Verify & Complete Job'.tr,
+              onPressed: () async {
+                if (_isSubmitting) return;
+                if (_otp.length != 6) {
+                  Get.snackbar(
+                    'Invalid Code'.tr,
+                    'Enter the 6-digit code.'.tr,
+                    backgroundColor: Colors.red.shade100,
+                    colorText: Colors.red.shade900,
+                  );
+                  return;
+                }
+
+                FocusScope.of(context).unfocus();
+                setState(() => _isSubmitting = true);
+                final completed =
+                    await controller.completeWork(widget.job.id, _otp);
+                if (!mounted) return;
+                setState(() => _isSubmitting = false);
+                if (completed) {
+                  Navigator.of(context).pop(true);
+                }
               },
               height: 50.h,
               backgroundColor: Color(0xFF589C3E),

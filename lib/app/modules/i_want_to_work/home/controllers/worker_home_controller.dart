@@ -360,12 +360,6 @@ class WorkerHomeController extends GetxController {
         await loadSlotsForDate(selectedDate.value!);
       }
 
-      Get.snackbar("Saved".tr, "Availability updated.".tr,
-          snackPosition: SnackPosition.TOP,
-          backgroundColor: Color(0xFF6CA34D),
-          colorText: Colors.white,
-          margin: EdgeInsets.all(16),
-          borderRadius: 12);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {
@@ -617,8 +611,6 @@ class WorkerHomeController extends GetxController {
     try {
       await _orderRepo.sendProviderCounterOffer(job.id, budget, shortBio);
       Get.back();
-      Get.snackbar("Success".tr, "Your proposal has been submitted.".tr,
-          snackPosition: SnackPosition.TOP);
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     }

@@ -98,9 +98,9 @@ class AddBillingMethodView extends StatelessWidget {
               SizedBox(height: 16.h),
               Row(
                 children: [
-                  Expanded(child: CustomTextField(hintText: "MM".tr)),
+                  Expanded(child: CustomTextField(hintText: "MM")),
                   SizedBox(width: 16.w),
-                  Expanded(child: CustomTextField(hintText: "YY".tr)),
+                  Expanded(child: CustomTextField(hintText: "YY")),
                 ],
               ),
               SizedBox(height: 16.h),
@@ -119,7 +119,6 @@ class AddBillingMethodView extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () {
                     Get.back();
-                    Get.snackbar("Success".tr, "Billing method added".tr);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Color(0xFF6A9B5D),

@@ -134,7 +134,9 @@ class _SavedHelpersViewState extends State<SavedHelpersView> {
                           ),
                           SizedBox(width: 8.w),
                           Text(
-                            '(${helper.totalTasks ?? 0} tasks)',
+                              'Tasks Count Parenthesized'.trParams({
+                                'count': '${helper.totalTasks ?? 0}',
+                              }),
                             style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade500),
                           ),
                         ],
@@ -179,7 +181,9 @@ class _SavedHelpersViewState extends State<SavedHelpersView> {
               Padding(
                 padding: EdgeInsets.only(top: 8.h),
                 child: Text(
-                  '\$${helper.hourlyRate!.toInt()} / hr',
+                              'Rate Per Hour'.trParams({
+                                'amount': '\$${helper.hourlyRate!.toInt()}',
+                              }),
                   style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Color(0xFF6CA34D)),
                 ),
               ),
@@ -209,7 +213,6 @@ class _SavedHelpersViewState extends State<SavedHelpersView> {
               try {
                 await Get.find<HelperRepository>().removeSavedHelper(entry.entryId, profileType: 'customer');
                 await controller.loadSavedHelpers();
-                Get.snackbar('Removed'.tr, '${entry.helper.name} removed from saved.', snackPosition: SnackPosition.BOTTOM);
               } catch (e) {
                 Get.snackbar('Error'.tr, 'Could not remove helper.'.tr, snackPosition: SnackPosition.BOTTOM);
               }

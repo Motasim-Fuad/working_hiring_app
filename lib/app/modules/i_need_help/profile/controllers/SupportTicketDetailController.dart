@@ -90,7 +90,6 @@ class SupportTicketDetailController extends GetxController {
       replyController.clear();
       replyAttachmentPath.value = '';
       replyAttachmentName.value = '';
-      Get.snackbar('Success'.tr, 'Reply sent.'.tr, snackPosition: SnackPosition.BOTTOM);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message, snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
@@ -124,7 +123,6 @@ class SupportTicketDetailController extends GetxController {
         );
         ticket.value = updated;
       }
-      Get.snackbar('Success'.tr, 'Ticket closed.'.tr, snackPosition: SnackPosition.BOTTOM);
       Get.back(result: true);
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message, snackPosition: SnackPosition.BOTTOM);
