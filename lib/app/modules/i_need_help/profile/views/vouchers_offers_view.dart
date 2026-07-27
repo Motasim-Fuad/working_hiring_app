@@ -340,24 +340,37 @@ class VoucherCard extends StatelessWidget {
           // Bottom section
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-            child: Row(
+            child:
+            Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                RichText(
-                  text: TextSpan(
-                    style: TextStyle(fontSize: 12.sp, color: Colors.black87),
+                Expanded(  // <-- Add this
+                  child: Wrap(
+                    alignment: WrapAlignment.start,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
-                      TextSpan(
-                        text: 'Min. spend Tk ${voucher.minSpend.toInt()} • ',
-                        style: TextStyle(color: Colors.black54),
-                      ),
-                      TextSpan(
-                        text: 'Expires on ${DateFormat('d MMM yyyy').format(voucher.expiryDate)}',
-                        style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                      RichText(
+                        text: TextSpan(
+                          style: TextStyle(fontSize: 12.sp, color: Colors.black87),
+                          children: [
+                            TextSpan(
+                              text: 'Min. spend Tk ${voucher.minSpend.toInt()} • ',
+                              style: TextStyle(color: Colors.black54),
+                            ),
+                            TextSpan(
+                              text: 'Expires on ${DateFormat('d MMM yyyy').format(voucher.expiryDate)}',
+                              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
+                SizedBox(width: 8.w),  // small gap before "Use now"
                 GestureDetector(
                   onTap: () {},
                   child: Text(
