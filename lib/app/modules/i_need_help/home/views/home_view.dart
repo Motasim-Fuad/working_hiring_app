@@ -271,7 +271,7 @@ class HomeMyActivitySection extends GetView<HomeController> {
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// ✅ HomeSearchBar – অপরিবর্তিত
+// ✅ HomeSearchBar –
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 class HomeSearchBar extends StatefulWidget {
   HomeSearchBar({super.key});

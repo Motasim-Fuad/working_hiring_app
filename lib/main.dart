@@ -24,7 +24,7 @@ double _responsiveFontSize(num fontSize, ScreenUtil instance) {
 }
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized(); // ✅ এটা লাগবে
+  WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init();
   await dotenv.load(fileName: ".env");
   Get.put(OrderEventBus(), permanent: true);
