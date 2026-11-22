@@ -138,7 +138,17 @@ class Review {
   String? review;
   String? createdAt;
 
-  Review({this.id, this.customer, this.rating, this.review, this.createdAt});
+  /// Image uploaded by the reviewer (returned as `image` / `attachment`).
+  String? image;
+
+  Review({
+    this.id,
+    this.customer,
+    this.rating,
+    this.review,
+    this.createdAt,
+    this.image,
+  });
 
   factory Review.fromJson(Map<String, dynamic> json) {
     return Review(
@@ -147,7 +157,16 @@ class Review {
       rating: json['rating'],
       review: json['review'],
       createdAt: json['created_at'],
+      image: _firstNonEmpty([json['image'], json['attachment'], json['photo']]),
     );
+  }
+
+  static String? _firstNonEmpty(List<dynamic> values) {
+    for (final v in values) {
+      final t = v?.toString().trim();
+      if (t != null && t.isNotEmpty) return t;
+    }
+    return null;
   }
 }
 

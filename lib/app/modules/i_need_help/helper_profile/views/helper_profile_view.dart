@@ -129,11 +129,11 @@ class HelperProfileView extends GetView<HelperDetailController> {
               SizedBox(width: 4.w),
               Flexible(
                 child: Text(
-                      'Location Distance Away'.trParams({
-                        'location': helper.location ?? 'San Francisco',
-                        'distance':
-                            (helper.distance ?? 0).toStringAsFixed(1),
-                      }),
+                  'Location Distance Away'.trParams({
+                    'location': helper.location ?? 'San Francisco',
+                    'distance':
+                    (helper.distance ?? 0).toStringAsFixed(1),
+                  }),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -180,15 +180,15 @@ class HelperProfileView extends GetView<HelperDetailController> {
     final minHours = helper?.minBookingHours;
     final rateText = (rate != null && rate > 0)
         ? 'Rate Per Hour'.trParams({
-            'amount': '\$${rate.toStringAsFixed(0)}',
-          })
+      'amount': '\$${rate.toStringAsFixed(0)}',
+    })
         : "—";
     final minText = (minHours != null && minHours > 0)
         ? 'Hours Count'.trParams({
-            'count': minHours.toStringAsFixed(
-              minHours.truncateToDouble() == minHours ? 0 : 1,
-            ),
-          })
+      'count': minHours.toStringAsFixed(
+        minHours.truncateToDouble() == minHours ? 0 : 1,
+      ),
+    })
         : "—";
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -575,6 +575,16 @@ class HelperProfileView extends GetView<HelperDetailController> {
     final text = _reviewText(review);
     final rating = _reviewRating(review) ?? 0;
     final date = _reviewDate(review);
+    String? reviewImage;
+    if (review is Map) {
+      for (final k in const ['image', 'attachment', 'photo']) {
+        final t = review[k]?.toString().trim();
+        if (t != null && t.isNotEmpty) {
+          reviewImage = t;
+          break;
+        }
+      }
+    }
 
     return Container(
       width: double.infinity,
@@ -661,6 +671,10 @@ class HelperProfileView extends GetView<HelperDetailController> {
               height: 1.5,
             ),
           ),
+          if (reviewImage != null) ...[
+            SizedBox(height: 12.h),
+            _reviewImage(reviewImage),
+          ],
           SizedBox(height: 12.h),
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -682,6 +696,63 @@ class HelperProfileView extends GetView<HelperDetailController> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  void _openImage(String url) {
+    Get.dialog(
+      Dialog(
+        backgroundColor: Colors.black,
+        insetPadding: EdgeInsets.zero,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: InteractiveViewer(
+                child: Image.network(
+                  url,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Center(
+                    child: Icon(Icons.broken_image, color: Colors.white54),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IconButton(
+                icon: const Icon(Icons.close, color: Colors.white),
+                onPressed: () => Get.back(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _reviewImage(String url) {
+    return GestureDetector(
+      onTap: () => _openImage(url),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10.r),
+        child: Image.network(
+          url,
+          width: 110.w,
+          height: 110.w,
+          fit: BoxFit.cover,
+          loadingBuilder: (c, child, p) => p == null
+              ? child
+              : SizedBox(
+            width: 110.w,
+            height: 110.w,
+            child: const Center(
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          ),
+          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+        ),
       ),
     );
   }

@@ -309,6 +309,9 @@ class MessageController extends GetxController {
 
   bool get _isProvider => _mainCtrl.activePhase.value == 2;
 
+  /// True when the logged-in side is the worker/provider.
+  bool get isProviderRole => _isProvider;
+
   String get _currentRole => _isProvider ? 'provider' : 'client';
 
   String get _profileType => _isProvider ? 'provider' : 'customer';

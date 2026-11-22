@@ -46,9 +46,9 @@ class MyJobView extends GetView<MyJobController> {
           padding: EdgeInsets.zero,
           child: TabBarView(
             children: [
-            _buildJobList(controller.pendingJobs),
-            _buildJobList(controller.acceptedJobs),
-            _buildJobList(controller.completedJobs),
+              _buildJobList(controller.allJobs),
+              _buildJobList(controller.acceptedJobs),
+              _buildJobList(controller.completedJobs),
             ],
           ),
         ),
@@ -115,51 +115,51 @@ class MyJobView extends GetView<MyJobController> {
             return Column(
               children: [
                 MyJobCard(
-              job: job,
-              status: status,
-              clientCountered: clientCountered,
-              onTap: () {},
+                  job: job,
+                  status: status,
+                  clientCountered: clientCountered,
+                  onTap: () {},
 
-              // PENDING → Accept / Counter / Decline logic controlled inside card
-              onAccept: status == 'PENDING'
-                  ? () => controller.acceptJob(job.id)
-                  : null,
+                  // PENDING → Accept / Counter / Decline logic controlled inside card
+                  onAccept: status == 'PENDING'
+                      ? () => controller.acceptJob(job.id)
+                      : null,
 
-              onCounter: (status == 'PENDING' && !controller.hasCountered(job.id))
-                  ? () => _showCounterOfferSheet(context, job)
-                  : null,
+                  onCounter: (status == 'PENDING' && !controller.hasCountered(job.id))
+                      ? () => _showCounterOfferSheet(context, job)
+                      : null,
 
-              onDecline: status == 'PENDING'
-                  ? () => _showDeclineDialog(context, job)
-                  : null,
+                  onDecline: status == 'PENDING'
+                      ? () => _showDeclineDialog(context, job)
+                      : null,
 
-              // CONFIRM only → Start Work (client paid)
-              onStartWork: status == 'CONFIRM' &&
+                  // CONFIRM only → Start Work (client paid)
+                  onStartWork: status == 'CONFIRM' &&
                       job.pendingCancellationRequest == null
-                  ? () => controller.startWork(job.id)
-                  : null,
+                      ? () => controller.startWork(job.id)
+                      : null,
 
-              // IN_PROGRESS → Complete Work
-              onCompleteWork: status == 'IN_PROGRESS'
-                  ? () => Get.to(() => JobOtpVerificationView(job: job))
-                  : null,
+                  // IN_PROGRESS → Complete Work
+                  onCompleteWork: status == 'IN_PROGRESS'
+                      ? () => Get.to(() => JobOtpVerificationView(job: job))
+                      : null,
 
-              // Cancel: ACCEPT or CONFIRM only
-              onCancel: (status == 'ACCEPT' || status == 'CONFIRM' ||
+                  // Cancel: ACCEPT or CONFIRM only
+                  onCancel: (status == 'ACCEPT' || status == 'CONFIRM' ||
                       status == 'CANCELLATION_REQUEST' ||
                       status == 'IN_PROGRESS') &&
                       job.pendingCancellationRequest == null
-                  ? () => _showCancelJobDialog(context, job)
-                  : null,
+                      ? () => _showCancelJobDialog(context, job)
+                      : null,
 
-              // Propose Time: CONFIRM only, once per order
-              // onProposeTime: (status == 'CONFIRM' &&
-              //     !controller.hasProposedTime(job.id))
-              //     ? () => _showProposeNewTimeSheet(context, job)
-              //     : null,
+                  // Propose Time: CONFIRM only, once per order
+                  // onProposeTime: (status == 'CONFIRM' &&
+                  //     !controller.hasProposedTime(job.id))
+                  //     ? () => _showProposeNewTimeSheet(context, job)
+                  //     : null,
 
-              // proposeTimeAlreadySent:
-              // status == 'CONFIRM' && controller.hasProposedTime(job.id),
+                  // proposeTimeAlreadySent:
+                  // status == 'CONFIRM' && controller.hasProposedTime(job.id),
                 ),
                 if (job.pendingCancellationRequest != null)
                   _buildCancellationRequestPanel(job),
@@ -798,7 +798,7 @@ class MyJobView extends GetView<MyJobController> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  (isPaid ? 'Request Cancellation' : 'Cancel Job').tr,
+                    (isPaid ? 'Request Cancellation' : 'Cancel Job').tr,
                     style: TextStyle(
                         fontSize: 20.sp,
                         fontWeight: FontWeight.bold,
@@ -856,30 +856,30 @@ class MyJobView extends GetView<MyJobController> {
                 SizedBox(height: 16.h),
                 if (!isPaid)
                   Obx(() => Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      height: 24.h,
-                      width: 24.w,
-                      child: Checkbox(
-                        value: isAgreed.value,
-                        activeColor: Colors.redAccent,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(4.r)),
-                        onChanged: (v) => isAgreed.value = v ?? false,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        height: 24.h,
+                        width: 24.w,
+                        child: Checkbox(
+                          value: isAgreed.value,
+                          activeColor: Colors.redAccent,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(4.r)),
+                          onChanged: (v) => isAgreed.value = v ?? false,
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      child: Text(
-                          'I acknowledge that canceling this job will result in 1 strike.'.tr,
-                          style: TextStyle(
-                              fontSize: 14.sp,
-                              color: AppColors.textSecondary,
-                              height: 1.4)),
-                    ),
-                  ],
-                )),
+                      SizedBox(width: 12.w),
+                      Expanded(
+                        child: Text(
+                            'I acknowledge that canceling this job will result in 1 strike.'.tr,
+                            style: TextStyle(
+                                fontSize: 14.sp,
+                                color: AppColors.textSecondary,
+                                height: 1.4)),
+                      ),
+                    ],
+                  )),
                 SizedBox(height: 24.h),
                 Row(
                   children: [

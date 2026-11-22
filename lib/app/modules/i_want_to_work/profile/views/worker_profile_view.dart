@@ -91,23 +91,23 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
             child: ResponsiveCenter(
               maxWidth: AppResponsive.contentMaxWidth,
               child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildProfileHeader(helperController),
-                SizedBox(height: 32.h),
-                _buildAboutSection(helperController),
-                SizedBox(height: 32.h),
-                _buildPricingSection(helperController),
-                SizedBox(height: 32.h),
-                _buildAccountStatusSection(helperController),
-                SizedBox(height: 32.h),
-                _buildAvailabilitySection(helperController),
-                SizedBox(height: 32.h),
-                _buildSkillsSection(helperController),
-                SizedBox(height: 32.h),
-                _buildReviewsSection(helperController),
-                SizedBox(height: 100.h),
-              ],
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildProfileHeader(helperController),
+                  SizedBox(height: 32.h),
+                  _buildAboutSection(helperController),
+                  SizedBox(height: 32.h),
+                  _buildPricingSection(helperController),
+                  SizedBox(height: 32.h),
+                  _buildAccountStatusSection(helperController),
+                  SizedBox(height: 32.h),
+                  _buildAvailabilitySection(helperController),
+                  SizedBox(height: 32.h),
+                  _buildSkillsSection(helperController),
+                  SizedBox(height: 32.h),
+                  _buildReviewsSection(helperController),
+                  SizedBox(height: 100.h),
+                ],
               ),
             ),
           ),
@@ -293,11 +293,11 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                         Text(
                           profile?.hourlyRate != null
                               ? 'Rate Per Hour'.trParams({
-                                  'amount': '\$${profile!.hourlyRate!}',
-                                })
+                            'amount': '\$${profile!.hourlyRate!}',
+                          })
                               : 'Rate Per Hour'.trParams({
-                                  'amount': '\$0.00',
-                                }),
+                            'amount': '\$0.00',
+                          }),
                           style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.bold),
@@ -506,9 +506,9 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                     SizedBox(width: 8.w),
                     Expanded(
                       child: Text(
-              'Strike Count Warning'.trParams({
-                'count': '$strikeCount',
-              }),
+                        'Strike Count Warning'.trParams({
+                          'count': '$strikeCount',
+                        }),
                         style: TextStyle(
                             fontSize: 13.sp,
                             color: Colors.orange.shade900,
@@ -555,37 +555,37 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
 
-             Container(
-              decoration: BoxDecoration(
+          Container(
+            decoration: BoxDecoration(
                 border: Border.all(color: Colors.grey,width: 1),
                 borderRadius: BorderRadius.circular(10)
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(8.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    Text("Availability Status  : ".tr,style: TextStyle(
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Text("Availability Status  : ".tr,style: TextStyle(
                       fontSize: 18.sp,
                       fontWeight: FontWeight.bold,
                       color: Colors.black54
-                    ),),
-                      Text(
-                        (anyAvailable == true ? "Available" : "Unavailable").tr,
-                        style: TextStyle(
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.bold,
-                          color: anyAvailable == true
-                              ? Colors.green
-                              : Colors.redAccent,
-                        ),
-                      ),
+                  ),),
+                  Text(
+                    (anyAvailable == true ? "Available" : "Unavailable").tr,
+                    style: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.bold,
+                      color: anyAvailable == true
+                          ? Colors.green
+                          : Colors.redAccent,
+                    ),
+                  ),
 
-                    SizedBox(width: 12.w),
-                  ],
-                ),
+                  SizedBox(width: 12.w),
+                ],
               ),
             ),
+          ),
 
           SizedBox(height: 16.h),
 
@@ -924,12 +924,73 @@ class WorkerProfileView extends GetView<WorkerProfileController> {
                         color: Colors.black87,
                         height: 1.5),
                   ),
+                  if (review.image != null) ...[
+                    SizedBox(height: 10.h),
+                    _reviewImage(review.image!),
+                  ],
                 ],
               );
             },
           ),
         ],
       ],
+    );
+  }
+
+  void _openImage(String url) {
+    Get.dialog(
+      Dialog(
+        backgroundColor: Colors.black,
+        insetPadding: EdgeInsets.zero,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: InteractiveViewer(
+                child: Image.network(
+                  url,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Center(
+                    child: Icon(Icons.broken_image, color: Colors.white54),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IconButton(
+                icon: const Icon(Icons.close, color: Colors.white),
+                onPressed: () => Get.back(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _reviewImage(String url) {
+    return GestureDetector(
+      onTap: () => _openImage(url),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10.r),
+        child: Image.network(
+          url,
+          width: 110.w,
+          height: 110.w,
+          fit: BoxFit.cover,
+          loadingBuilder: (c, child, p) => p == null
+              ? child
+              : SizedBox(
+            width: 110.w,
+            height: 110.w,
+            child: const Center(
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          ),
+          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+        ),
+      ),
     );
   }
 

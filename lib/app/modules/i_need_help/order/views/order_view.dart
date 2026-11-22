@@ -48,7 +48,7 @@ class OrderView extends GetView<OrderController> {
             TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp),
             tabs: [
               Tab(text: AppStrings.allOrder.tr),
-              Tab(text: AppStrings.confirm.tr),
+              Tab(text: AppStrings.confirmed.tr),
               Tab(text: AppStrings.completed.tr),
             ],
           ),

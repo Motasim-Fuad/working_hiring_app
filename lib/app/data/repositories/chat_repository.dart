@@ -46,22 +46,44 @@ class ChatRoomModel {
   /// "other" user in the room is the customer.  False means we are the
   /// customer and the other user is the provider.
   factory ChatRoomModel.fromJson(
-    Map<String, dynamic> json, {
-    required bool isProviderView,
-  }) {
+      Map<String, dynamic> json, {
+        required bool isProviderView,
+      }) {
     String? name;
     String? photo;
 
     // Preferred (and observed) shape: backend returns an `other_user` object
     // regardless of role.
     final otherUser = json['other_user'] as Map<String, dynamic>?;
-    if (otherUser != null) {
+
+    String? nonEmpty(dynamic v) {
+      final t = v?.toString().trim();
+      return (t == null || t.isEmpty) ? null : t;
+    }
+
+    if (!isProviderView) {
+      // Client side: the other party is a provider, so show the COMPANY
+      // name + logo (not the worker's personal name/photo). Look in the
+      // top-level `provider` object first, then in `other_user`.
+      final providerObj = json['provider'] is Map
+          ? Map<String, dynamic>.from(json['provider'] as Map)
+          : null;
+      final sources = <Map<String, dynamic>?>[providerObj, otherUser, json];
+      for (final src in sources) {
+        if (src == null) continue;
+        name ??= nonEmpty(src['company_name']);
+        photo ??= nonEmpty(src['company_logo']) ?? nonEmpty(src['logo']);
+      }
+      // Customers must only ever see the provider's company, never the
+      // provider's personal name. The room list does not include it, so
+      // ChatRepository resolves it later via the room's order.
+    } else if (otherUser != null) {
       final firstName = (otherUser['first_name'] as String?) ?? '';
       final lastName = (otherUser['last_name'] as String?) ?? '';
       final full = [firstName, lastName].where((s) => s.isNotEmpty).join(' ');
       name = full.isNotEmpty ? full : null;
       photo = otherUser['photo'] as String?;
-    } else if (isProviderView) {
+    } else {
       // Fallback to the documented split shape.
       final customer = json['customer'] as Map<String, dynamic>?;
       final firstName = (customer?['first_name'] as String?) ?? '';
@@ -69,10 +91,6 @@ class ChatRoomModel {
       final full = [firstName, lastName].where((s) => s.isNotEmpty).join(' ');
       name = full.isNotEmpty ? full : null;
       photo = customer?['photo'] as String?;
-    } else {
-      final provider = json['provider'] as Map<String, dynamic>?;
-      name = provider?['company_name'] as String?;
-      photo = provider?['logo'] as String?;
     }
 
     final lastMessageObj = json['last_message'] as Map<String, dynamic>?;
@@ -91,6 +109,17 @@ class ChatRoomModel {
       unreadCount: json['unread_count'] as int?,
     );
   }
+
+  ChatRoomModel copyWith({String? name, String? photo}) => ChatRoomModel(
+        id: id,
+        uuid: uuid,
+        name: name ?? this.name,
+        photo: photo ?? this.photo,
+        lastMessage: lastMessage,
+        lastMessageTime: lastMessageTime,
+        isOnline: isOnline,
+        unreadCount: unreadCount,
+      );
 }
 
 class ChatMessageModel {
@@ -213,8 +242,8 @@ class ChatRepository {
     }
     final msg = body is Map
         ? (body['message'] is String
-              ? body['message'] as String
-              : 'Failed to start chat')
+        ? body['message'] as String
+        : 'Failed to start chat')
         : 'Failed to start chat';
     throw ApiException(msg, body);
   }
@@ -232,14 +261,72 @@ class ChatRepository {
         '[ROOM] first room id="${first['id']}" uuid="${first['uuid']}" room_id="${first['room_id']}"',
       );
     }
-    return list
+    final rooms = list
         .map(
           (e) => ChatRoomModel.fromJson(
-            e as Map<String, dynamic>,
-            isProviderView: false,
-          ),
-        )
+        e as Map<String, dynamic>,
+        isProviderView: false,
+      ),
+    )
         .toList();
+
+    return Future.wait(rooms.map((room) async {
+      if (room.name != null) return room;
+      final company = await _resolveRoomCompany(room.uuid);
+      return room.copyWith(
+        name: company?.name ?? 'Helper',
+        photo: company?.logo,
+      );
+    }));
+  }
+
+  final Map<String, ({String? name, String? logo})> _roomCompanyCache = {};
+  final Map<int, ({String? name, String? logo})> _orderCompanyCache = {};
+
+  static String? _nonEmptyStr(dynamic v) {
+    final t = v?.toString().trim();
+    return (t == null || t.isEmpty) ? null : t;
+  }
+
+  /// The customer room list only exposes the provider's personal name, so the
+  /// company is looked up through an order referenced in the room's history.
+  Future<({String? name, String? logo})?> _resolveRoomCompany(
+    String uuid,
+  ) async {
+    final cached = _roomCompanyCache[uuid];
+    if (cached != null) return cached;
+    try {
+      final messages = await getMessagesByUuid(uuid, profileType: 'customer');
+      final orderId = messages
+          .map((m) => m.eventData?['id'])
+          .whereType<int>()
+          .firstOrNull;
+      if (orderId == null) return null;
+
+      var company = _orderCompanyCache[orderId];
+      if (company == null) {
+        _client.profileType = 'customer';
+        final response = await _client.get(
+          url: _fullUrl(ApiUrl.customerOrderDetail(orderId)),
+        );
+        final data = parseApiResponse(response);
+        final provider = data is Map ? data['provider'] : null;
+        if (provider is! Map) return null;
+        company = (
+          name: _nonEmptyStr(provider['company_name']),
+          logo:
+              _nonEmptyStr(provider['logo']) ??
+              _nonEmptyStr(provider['company_logo']) ??
+              _nonEmptyStr(provider['photo']),
+        );
+        _orderCompanyCache[orderId] = company;
+      }
+      if (company.name != null) _roomCompanyCache[uuid] = company;
+      return company;
+    } catch (e) {
+      debugPrint('[ROOM] resolve company failed for $uuid: $e');
+      return null;
+    }
   }
 
   Future<List<ChatRoomModel>> getProviderRooms() async {
@@ -258,18 +345,18 @@ class ChatRepository {
     return list
         .map(
           (e) => ChatRoomModel.fromJson(
-            e as Map<String, dynamic>,
-            isProviderView: true,
-          ),
-        )
+        e as Map<String, dynamic>,
+        isProviderView: true,
+      ),
+    )
         .toList();
   }
 
   // Optional: If backend supports history by UUID
   Future<List<ChatMessageModel>> getMessagesByUuid(
-    String uuid, {
-    required String profileType, // 'provider' বা 'customer'
-  }) async {
+      String uuid, {
+        required String profileType, // 'provider' বা 'customer'
+      }) async {
     _client.profileType = profileType;
     final response = await _client.get(
       url: _fullUrl('${ApiUrl.roomMessagesByUuid(profileType)}?uuid=$uuid'),
@@ -283,9 +370,9 @@ class ChatRepository {
 
   /// Fetches paginated message history for [roomPk] (integer ChatRoom id).
   Future<List<ChatMessageModel>> getMessages(
-    int roomPk, {
-    String profileType = 'customer',
-  }) async {
+      int roomPk, {
+        String profileType = 'customer',
+      }) async {
     _client.profileType = profileType;
     final response = await _client.get(
       url: _fullUrl(ApiUrl.roomMessages(roomPk)),

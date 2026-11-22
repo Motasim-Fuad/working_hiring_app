@@ -107,7 +107,7 @@ class AppStrings extends Translations {
       gardenCleaning = 'Garden Cleaning';
 
   // Orders & Reviews
-  static const String allOrder = 'All Order',
+  static const String allOrder = 'All Orders',
       confirm = 'Confirm',
       completed = 'Completed',
       viewOrder = 'View Order',
@@ -186,7 +186,7 @@ class AppStrings extends Translations {
       orderLabel = 'Order ',
       attachment = 'Attachment',
       yourMessage = 'Your Message',
-      // nameExample = 'Enter Subject',
+  // nameExample = 'Enter Subject',
       selectYourOrder = 'Select Your Order',
       addAttachment = 'Add Attachment',
       termsConfirmText1 = 'Terms Confirm Text 1',
@@ -243,7 +243,7 @@ class AppStrings extends Translations {
       reset = 'Reset',
       apply = 'Apply',
       myJob = 'My Job',
-      allJob = 'All Job',
+      allJob = 'All Jobs',
       accepted = 'Accepted',
       pending = 'Pending',
       viewTask = 'View Task',
@@ -505,13 +505,13 @@ class AppStrings extends Translations {
       'Please wait a moment...': 'Please wait a moment...',
       'Create your provider profile': 'Create your provider profile',
       'Create your profile before offering services and starting work.':
-          'Create your profile before offering services and starting work.',
+      'Create your profile before offering services and starting work.',
       'Verify your provider profile': 'Verify your provider profile',
       'Your provider profile is ready. Complete verification to start receiving work.':
-          'Your provider profile is ready. Complete verification to start receiving work.',
+      'Your provider profile is ready. Complete verification to start receiving work.',
       'Could not check provider profile': 'Could not check provider profile',
       'Please check your connection and try again.':
-          'Please check your connection and try again.',
+      'Please check your connection and try again.',
       'Task title': 'Task title',
       'e.g. Assemble an IKEA Desk': 'e.g. Assemble an IKEA Desk',
       'Description': 'Description',
@@ -525,7 +525,7 @@ class AppStrings extends Translations {
       'Select category': 'Select category',
       'Hours Count': '@count hours',
       'Minimum Estimate':
-          'Minimum @minimum h • Est. \$@estimate (@hours h × \$@rate/hr)',
+      'Minimum @minimum h • Est. \$@estimate (@hours h × \$@rate/hr)',
       'Minimum Hours': 'Minimum @minimum hours',
       'Minimum Budget': 'Min: @amount',
       'Rate Per Hour': '@amount/hr',
@@ -533,13 +533,13 @@ class AppStrings extends Translations {
       'Enter your name or company': 'Enter your name or company',
       'Profile Details / Description': 'Profile Details / Description',
       'Write a brief description about your services':
-          'Write a brief description about your services',
+      'Write a brief description about your services',
       'Min. Hours': 'Min. Hours',
       'e.g. 25.00': 'e.g. 25.00',
       'e.g. 2': 'e.g. 2',
       'Address Line': 'Address Line',
       'Address will be auto-filled from current location':
-          'Address will be auto-filled from current location',
+      'Address will be auto-filled from current location',
       'Pick on map to fill address': 'Pick on map to fill address',
       'Pick on map to fill city': 'Pick on map to fill city',
       'Already up to date ✓': 'Already up to date ✓',
@@ -564,9 +564,9 @@ class AppStrings extends Translations {
       'Sat Short': 'S',
       'Sun Short': 'S',
       'No available slots on this date.\nPlease choose another date or update your availability in Profile.':
-          'No available slots on this date.\nPlease choose another date or update your availability in Profile.',
+      'No available slots on this date.\nPlease choose another date or update your availability in Profile.',
       'Could not load slots. Please try again.':
-          'Could not load slots. Please try again.',
+      'Could not load slots. Please try again.',
       'Tap to select a date': 'Tap to select a date',
       'Propose failed': 'Propose failed: @error',
       'Failed to download file': 'Failed to download file: @error',
@@ -598,21 +598,21 @@ class AppStrings extends Translations {
       'Order update': 'Order update',
       'Work completed': 'Work completed',
       'This job has been marked complete.':
-          'This job has been marked complete.',
+      'This job has been marked complete.',
       'Share this 6-digit code with the helper to confirm completion.':
-          'Share this 6-digit code with the helper to confirm completion.',
+      'Share this 6-digit code with the helper to confirm completion.',
       'How was your experience?': 'How was your experience?',
       'New time proposed': 'New time proposed',
       'Cannot respond — request ID missing. Please pull to refresh.':
-          '⚠ Cannot respond — request ID missing. Please pull to refresh.',
+      '⚠ Cannot respond — request ID missing. Please pull to refresh.',
       'Cannot respond — request ID missing. Please refresh.':
-          '⚠ Cannot respond — request ID missing. Please refresh.',
+      '⚠ Cannot respond — request ID missing. Please refresh.',
       'Updated estimated hours': 'Updated estimated hours',
       'Waiting for client to confirm hours…':
-          'Waiting for client to confirm hours…',
+      'Waiting for client to confirm hours…',
       'Enter the 6-digit code.': 'Enter the 6-digit code.',
       'Incorrect code. Please check with the customer and try again.':
-          'Incorrect code. Please check with the customer and try again.',
+      'Incorrect code. Please check with the customer and try again.',
       'Completing...': 'Completing...',
       'Verify & Complete Job': 'Verify & Complete Job',
       'Invalid Code': 'Invalid Code',
@@ -648,9 +648,9 @@ class AppStrings extends Translations {
       'Time change accepted': 'Time change accepted',
       'Time change declined': 'Time change declined',
       'Waiting for your response — see above, or check your Orders tab.':
-          'Waiting for your response — see above, or check your Orders tab.',
+      'Waiting for your response — see above, or check your Orders tab.',
       'Waiting for the client to respond.':
-          'Waiting for the client to respond.',
+      'Waiting for the client to respond.',
       'Confirm Location': 'Confirm Location',
       'Field is required': '@field is required',
       'Code Sent To Address': 'Code sent to @email',
@@ -665,9 +665,9 @@ class AppStrings extends Translations {
       'Skills': 'Skills',
       'Available': 'Available',
       "Your account isn't verified yet.\nTo send work requests and get hired, please\ncomplete your verification.":
-          "Your account isn't verified yet.\nTo send work requests and get hired, please\ncomplete your verification.",
+      "Your account isn't verified yet.\nTo send work requests and get hired, please\ncomplete your verification.",
       "Your account isn't verified yet.\nTo send work requests and get hired,\nplease complete your verification.":
-          "Your account isn't verified yet.\nTo send work requests and get hired,\nplease complete your verification.",
+      "Your account isn't verified yet.\nTo send work requests and get hired,\nplease complete your verification.",
       'Details': 'Details',
       'Offer Help': 'Offer Help',
       'Remove': 'Remove',
@@ -694,7 +694,7 @@ class AppStrings extends Translations {
       'Select Time': 'Select Time',
       'Subject Value': 'Subject: @subject',
       'Strike Count Warning':
-          '@count strike(s) recorded — more may reduce your visibility.',
+      '@count strike(s) recorded — more may reduce your visibility.',
       'Slots For Date': 'Slots for @date',
       'Provider Receives': 'You receive (80%): @amount',
       'Platform Fee Value': 'Platform Fee (20%): @amount',
@@ -714,7 +714,7 @@ class AppStrings extends Translations {
       'Rating Smart Score': '@rating • Smart Score: @score',
       'Voucher Summary': '@code: @discount TK OFF ON @minimum',
       'By signing up, you agree to our ':
-          'By signing up, you agree to our ',
+      'By signing up, you agree to our ',
       'Terms of Service': 'Terms of Service',
       ' and ': ' and ',
       'Privacy Policy': 'Privacy Policy',
@@ -1096,7 +1096,7 @@ class AppStrings extends Translations {
       AppStrings.taskerRequestOffer: 'Tasker request offer',
       AppStrings.chatAndGetItDone: 'Chat and get it done!',
       AppStrings.goToMyTask: 'Go to my task',
-      AppStrings.allOrder: 'All order',
+      AppStrings.allOrder: 'All Orders',
       AppStrings.confirm: 'Confirm',
       AppStrings.completed: 'Completed',
       AppStrings.viewOrder: 'View order',
@@ -1218,7 +1218,7 @@ class AppStrings extends Translations {
       AppStrings.reset: 'Reset',
       AppStrings.apply: 'Apply',
       AppStrings.myJob: 'My Job',
-      AppStrings.allJob: 'All Job',
+      AppStrings.allJob: 'All Jobs',
       AppStrings.accepted: 'Accepted',
       AppStrings.pending: 'Pending',
       AppStrings.viewTask: 'View task',
@@ -1290,27 +1290,27 @@ class AppStrings extends Translations {
       'Available Payouts': 'Available Payouts',
       'Remove Payout Method': 'Remove Payout Method',
       'Are you sure you want to remove this payout method?':
-          'Are you sure you want to remove this payout method?',
+      'Are you sure you want to remove this payout method?',
       'Edit Payment Method': 'Edit Payment Method',
       'Remove Payment Method': 'Remove Payment Method',
       'Are you sure you want to remove this payment method?':
-          'Are you sure you want to remove this payment method?',
+      'Are you sure you want to remove this payment method?',
       'Helper Profile': 'Helper Profile',
       'Unknown': 'Unknown',
       'Open': 'Open',
       'File': 'File',
       'Remove saved helper confirmation':
-          'Are you sure you want to remove @name from saved helpers?',
+      'Are you sure you want to remove @name from saved helpers?',
       'Email is required': 'Email is required',
       'Enter a valid email': 'Enter a valid email',
       'Password is required': 'Password is required',
       'Password must be at least 8 characters':
-          'Password must be at least 8 characters',
+      'Password must be at least 8 characters',
       'Search location': 'Search location',
       'Send OTP instead': 'Send OTP instead',
       'Sending...': 'Sending...',
       "You haven't submitted any reviews yet.":
-          "You haven't submitted any reviews yet.",
+      "You haven't submitted any reviews yet.",
       'See less': 'See less',
     },
     'zh_CN': {
@@ -1521,13 +1521,13 @@ class AppStrings extends Translations {
       'Please wait a moment...': '请稍候…',
       'Create your provider profile': '创建您的服务者资料',
       'Create your profile before offering services and starting work.':
-          '请先创建资料，然后才能提供服务并开始工作。',
+      '请先创建资料，然后才能提供服务并开始工作。',
       'Verify your provider profile': '验证您的服务者资料',
       'Your provider profile is ready. Complete verification to start receiving work.':
-          '您的服务者资料已创建。完成验证后即可开始接收工作。',
+      '您的服务者资料已创建。完成验证后即可开始接收工作。',
       'Could not check provider profile': '无法检查服务者资料',
       'Please check your connection and try again.':
-          '请检查网络连接后重试。',
+      '请检查网络连接后重试。',
       'Task title': '任务标题',
       'e.g. Assemble an IKEA Desk': '例如：组装一张宜家书桌',
       'Description': '描述',
@@ -1541,7 +1541,7 @@ class AppStrings extends Translations {
       'Select category': '选择类别',
       'Hours Count': '@count 小时',
       'Minimum Estimate':
-          '最少 @minimum 小时 · 预计 \$@estimate（@hours 小时 × \$@rate/小时）',
+      '最少 @minimum 小时 · 预计 \$@estimate（@hours 小时 × \$@rate/小时）',
       'Minimum Hours': '最少 @minimum 小时',
       'Minimum Budget': '最低：@amount',
       'Rate Per Hour': '@amount/小时',
@@ -1578,7 +1578,7 @@ class AppStrings extends Translations {
       'Sat Short': '六',
       'Sun Short': '日',
       'No available slots on this date.\nPlease choose another date or update your availability in Profile.':
-          '此日期没有可用时段。\n请选择其他日期，或在个人资料中更新您的可用时间。',
+      '此日期没有可用时段。\n请选择其他日期，或在个人资料中更新您的可用时间。',
       'Could not load slots. Please try again.': '无法加载时段，请重试。',
       'Tap to select a date': '点击选择日期',
       'Propose failed': '提交建议失败：@error',
@@ -1612,18 +1612,18 @@ class AppStrings extends Translations {
       'Work completed': '工作已完成',
       'This job has been marked complete.': '此工作已标记为完成。',
       'Share this 6-digit code with the helper to confirm completion.':
-          '将此6位验证码提供给帮手以确认完成。',
+      '将此6位验证码提供给帮手以确认完成。',
       'How was your experience?': '您的体验如何？',
       'New time proposed': '已建议新时间',
       'Cannot respond — request ID missing. Please pull to refresh.':
-          '⚠ 无法响应——缺少请求ID。请下拉刷新。',
+      '⚠ 无法响应——缺少请求ID。请下拉刷新。',
       'Cannot respond — request ID missing. Please refresh.':
-          '⚠ 无法响应——缺少请求ID。请刷新。',
+      '⚠ 无法响应——缺少请求ID。请刷新。',
       'Updated estimated hours': '预计工时已更新',
       'Waiting for client to confirm hours…': '等待客户确认工时…',
       'Enter the 6-digit code.': '请输入6位验证码。',
       'Incorrect code. Please check with the customer and try again.':
-          '验证码错误。请向客户核实后重试。',
+      '验证码错误。请向客户核实后重试。',
       'Completing...': '正在完成…',
       'Verify & Complete Job': '验证并完成工作',
       'Invalid Code': '验证码无效',
@@ -1659,7 +1659,7 @@ class AppStrings extends Translations {
       'Time change accepted': '已接受时间变更',
       'Time change declined': '已拒绝时间变更',
       'Waiting for your response — see above, or check your Orders tab.':
-          '等待您的回复——请查看上方内容或订单页面。',
+      '等待您的回复——请查看上方内容或订单页面。',
       'Waiting for the client to respond.': '等待客户回复。',
       'Confirm Location': '确认位置',
       'Field is required': '@field为必填项',
@@ -1675,9 +1675,9 @@ class AppStrings extends Translations {
       'Skills': '技能',
       'Available': '可用',
       "Your account isn't verified yet.\nTo send work requests and get hired, please\ncomplete your verification.":
-          '您的账户尚未验证。\n要发送工作请求并接受雇佣，\n请完成验证。',
+      '您的账户尚未验证。\n要发送工作请求并接受雇佣，\n请完成验证。',
       "Your account isn't verified yet.\nTo send work requests and get hired,\nplease complete your verification.":
-          '您的账户尚未验证。\n要发送工作请求并接受雇佣，\n请完成验证。',
+      '您的账户尚未验证。\n要发送工作请求并接受雇佣，\n请完成验证。',
       'Details': '详情',
       'Offer Help': '提供帮助',
       'Remove': '移除',
@@ -2296,11 +2296,11 @@ class AppStrings extends Translations {
       'Available Payouts': '可用款项',
       'Remove Payout Method': '移除收款方式',
       'Are you sure you want to remove this payout method?':
-          '您确定要移除此收款方式吗？',
+      '您确定要移除此收款方式吗？',
       'Edit Payment Method': '编辑付款方式',
       'Remove Payment Method': '移除付款方式',
       'Are you sure you want to remove this payment method?':
-          '您确定要移除此付款方式吗？',
+      '您确定要移除此付款方式吗？',
       'Helper Profile': '帮手资料',
       'Unknown': '未知',
       'Open': '打开',

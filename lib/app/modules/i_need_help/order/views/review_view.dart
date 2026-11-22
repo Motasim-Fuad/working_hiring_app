@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -22,6 +25,23 @@ class _ReviewViewState extends State<ReviewView> {
   int _selectedRating = 0;
   final TextEditingController _feedbackController = TextEditingController();
   bool _isSubmitting = false;
+  final ImagePicker _picker = ImagePicker();
+  File? _photo;
+
+  Future<void> _pickPhoto() async {
+    try {
+      final picked = await _picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+        maxWidth: 1600,
+      );
+      if (picked != null && mounted) {
+        setState(() => _photo = File(picked.path));
+      }
+    } catch (_) {
+      Get.snackbar('Error', 'Could not pick image. Please try again.');
+    }
+  }
 
   @override
   void dispose() {
@@ -58,9 +78,11 @@ class _ReviewViewState extends State<ReviewView> {
     try {
       final repo = Get.find<OrderRepository>();
       if (isProvider) {
-        await repo.giveProviderFeedback(orderId, rating, review);
+        await repo.giveProviderFeedback(orderId, rating, review,
+            photos: _photo != null ? [_photo!] : null);
       } else {
-        await repo.giveFeedback(orderId, rating, review);
+        await repo.giveFeedback(orderId, rating, review,
+            photos: _photo != null ? [_photo!] : null);
       }
       success = true;
     } on ApiException catch (e) {
@@ -110,6 +132,69 @@ class _ReviewViewState extends State<ReviewView> {
       );
     } else {
     }
+  }
+
+  Widget _buildPhotoPicker() {
+    if (_photo == null) {
+      return GestureDetector(
+        onTap: _isSubmitting ? null : _pickPhoto,
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(vertical: 18.h),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.add_photo_alternate_outlined,
+                  color: AppColors.textSecondary, size: 22.sp),
+              SizedBox(width: 8.w),
+              Text(
+                'Add a photo (optional)'.tr,
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 14.sp,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12.r),
+            child: Image.file(
+              _photo!,
+              width: 110.w,
+              height: 110.w,
+              fit: BoxFit.cover,
+            ),
+          ),
+          Positioned(
+            top: -8.h,
+            right: -8.w,
+            child: GestureDetector(
+              onTap: _isSubmitting ? null : () => setState(() => _photo = null),
+              child: Container(
+                padding: EdgeInsets.all(4.r),
+                decoration: const BoxDecoration(
+                  color: Colors.black87,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.close, color: Colors.white, size: 14.sp),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -211,6 +296,8 @@ class _ReviewViewState extends State<ReviewView> {
                 ),
               ),
             ),
+            SizedBox(height: 16.h),
+            _buildPhotoPicker(),
             SizedBox(height: 40.h),
             SizedBox(
               width: double.infinity,

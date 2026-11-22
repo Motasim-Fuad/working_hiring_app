@@ -3642,6 +3642,8 @@ class SystemEventCardWidget extends StatelessWidget {
           _AcceptDeclineRow(
             onAccept: () =>
                 controller.respondToCancellation(msg, chat, 'ACCEPT'),
+            // A worker/provider cannot decline a client's cancellation.
+            showDecline: !controller.isProviderRole,
             onDecline: () =>
                 controller.respondToCancellation(msg, chat, 'DECLINED'),
           ),
@@ -3863,8 +3865,13 @@ class SystemEventCardWidget extends StatelessWidget {
 class _AcceptDeclineRow extends StatelessWidget {
   final VoidCallback onAccept;
   final VoidCallback onDecline;
+  final bool showDecline;
 
-  const _AcceptDeclineRow({required this.onAccept, required this.onDecline});
+  const _AcceptDeclineRow({
+    required this.onAccept,
+    required this.onDecline,
+    this.showDecline = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -3883,19 +3890,21 @@ class _AcceptDeclineRow extends StatelessWidget {
             child: Text('Accept'.tr),
           ),
         ),
-        SizedBox(width: 8),
-        Expanded(
-          child: OutlinedButton(
-            onPressed: onDecline,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.red,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+        if (showDecline) ...[
+          SizedBox(width: 8),
+          Expanded(
+            child: OutlinedButton(
+              onPressed: onDecline,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.red,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
+              child: Text('Decline'.tr),
             ),
-            child: Text('Decline'.tr),
           ),
-        ),
+        ],
       ],
     );
   }

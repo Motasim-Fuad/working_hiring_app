@@ -59,8 +59,22 @@ class ClientReviewsView extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final r = reviews[index];
                   final provider = r['provider'] as Map<String, dynamic>? ?? {};
-                  final providerName =
-                      provider['company_name'] as String? ?? 'Helper';
+                  final providerName = (r['company_name'] as String?) ??
+                      (provider['company_name'] as String?) ??
+                      'Helper';
+                  String? clean(dynamic v) {
+                    final t = v?.toString().trim();
+                    return (t == null || t.isEmpty) ? null : t;
+                  }
+
+                  // Company logo (top-level first, then nested provider)
+                  final logoUrl = clean(r['company_logo']) ??
+                      clean(r['logo']) ??
+                      clean(provider['company_logo']) ??
+                      clean(provider['logo']);
+                  // Image uploaded with the review (sent as `photo`)
+                  final reviewImage =
+                      clean(r['image']) ?? clean(r['attachment']);
                   final rating = (r['rating'] as num?)?.toDouble() ?? 0.0;
                   final reviewText = r['review'] as String? ?? '';
                   final createdAt = r['created_at'] as String?;
@@ -73,6 +87,8 @@ class ClientReviewsView extends StatelessWidget {
 
                   return _buildReviewCard(
                     providerName: providerName,
+                    logoUrl: logoUrl,
+                    reviewImage: reviewImage,
                     rating: rating,
                     reviewText: reviewText,
                     date: date,
@@ -88,6 +104,8 @@ class ClientReviewsView extends StatelessWidget {
 
   Widget _buildReviewCard({
     required String providerName,
+    String? logoUrl,
+    String? reviewImage,
     required double rating,
     required String reviewText,
     DateTime? date,
@@ -116,7 +134,13 @@ class ClientReviewsView extends StatelessWidget {
                 CircleAvatar(
                   radius: 26.r,
                   backgroundColor: Colors.grey.shade200,
-                  child: Icon(Icons.person, color: Colors.grey),
+                  backgroundImage:
+                      logoUrl != null ? NetworkImage(logoUrl) : null,
+                  onBackgroundImageError:
+                      logoUrl != null ? (_, __) {} : null,
+                  child: logoUrl == null
+                      ? Icon(Icons.person, color: Colors.grey)
+                      : null,
                 ),
                 SizedBox(width: 12.w),
                 Expanded(
@@ -172,6 +196,27 @@ class ClientReviewsView extends StatelessWidget {
                       color: Colors.grey.shade800,
                       height: 1.5,
                       fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ],
+                if (reviewImage != null) ...[
+                  SizedBox(height: 12.h),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12.r),
+                    child: Image.network(
+                      reviewImage,
+                      width: double.infinity,
+                      height: 160.h,
+                      fit: BoxFit.cover,
+                      loadingBuilder: (c, child, p) => p == null
+                          ? child
+                          : SizedBox(
+                              height: 160.h,
+                              child: const Center(
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                            ),
+                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                     ),
                   ),
                 ],

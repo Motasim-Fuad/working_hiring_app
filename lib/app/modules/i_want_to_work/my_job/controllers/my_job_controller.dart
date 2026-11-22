@@ -22,6 +22,8 @@ class MyJobController extends GetxController {
 
   MyJobController(this._orderRepo, this._availabilityRepo);
 
+  /// Every job regardless of status (powers the All Jobs tab).
+  final RxList<OrderModel> allJobs = <OrderModel>[].obs;
   final RxList<OrderModel> pendingJobs = <OrderModel>[].obs;
   final RxList<OrderModel> acceptedJobs = <OrderModel>[].obs;
   final RxList<OrderModel> completedJobs = <OrderModel>[].obs;
@@ -124,11 +126,12 @@ class MyJobController extends GetxController {
     isLoading.value = true;
     try {
       final orders = await _orderRepo.getProviderOrders();
+      allJobs.value = List<OrderModel>.from(orders);
       pendingJobs.value =
           orders.where((o) => o.effectiveStatus == 'PENDING').toList();
       acceptedJobs.value = orders
           .where((o) =>
-          o.effectiveStatus == 'ACCEPT' ||
+      o.effectiveStatus == 'ACCEPT' ||
           o.effectiveStatus == 'CONFIRM' ||
           o.effectiveStatus == 'CANCELLATION_REQUEST' ||
           o.effectiveStatus == 'IN_PROGRESS')
