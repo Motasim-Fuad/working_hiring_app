@@ -201,7 +201,7 @@ class MessageModel {
       changesRequestId: changesRequestId ?? this.changesRequestId,
       changesType: changesType ?? this.changesType,
       changesRequestStatus:
-          changesRequestStatus ?? this.changesRequestStatus,
+      changesRequestStatus ?? this.changesRequestStatus,
       proposedHour: proposedHour ?? this.proposedHour,
       proposedDateStr: proposedDateStr ?? this.proposedDateStr,
       proposedTime: proposedTime ?? this.proposedTime,
@@ -534,10 +534,10 @@ class MessageController extends GetxController {
   /// older non-null presentation data is kept when a compact WebSocket event
   /// omits it.
   MessageModel _mergeOrderCard(
-    MessageModel? previous,
-    MessageModel incoming, {
-    int? counterCount,
-  }) {
+      MessageModel? previous,
+      MessageModel incoming, {
+        int? counterCount,
+      }) {
     final cachedAttachments = incoming.orderId == null
         ? const <String>[]
         : (_orderAttachmentCache[incoming.orderId!] ?? const <String>[]);
@@ -561,7 +561,7 @@ class MessageController extends GetxController {
       proposedBudget: incoming.proposedBudget ?? previous.proposedBudget,
       proposedDate: incoming.proposedDate ?? previous.proposedDate,
       proposedTimeSlot:
-          incoming.proposedTimeSlot ?? previous.proposedTimeSlot,
+      incoming.proposedTimeSlot ?? previous.proposedTimeSlot,
       laborCost: incoming.laborCost ?? previous.laborCost,
       materialsCost: incoming.materialsCost ?? previous.materialsCost,
       duration: incoming.duration ?? previous.duration,
@@ -569,21 +569,21 @@ class MessageController extends GetxController {
       photoUrl: incoming.photoUrl ?? previous.photoUrl,
       clientRating: incoming.clientRating ?? previous.clientRating,
       cancellationReason:
-          incoming.cancellationReason ?? previous.cancellationReason,
+      incoming.cancellationReason ?? previous.cancellationReason,
       counterMessage: incoming.counterMessage ?? previous.counterMessage,
       orderAttachments: incoming.orderAttachments.isNotEmpty
           ? incoming.orderAttachments
           : previous.orderAttachments.isNotEmpty
-              ? previous.orderAttachments
-              : cachedAttachments,
+          ? previous.orderAttachments
+          : cachedAttachments,
       changesRequestId:
-          incoming.changesRequestId ?? previous.changesRequestId,
+      incoming.changesRequestId ?? previous.changesRequestId,
       changesType: incoming.changesType ?? previous.changesType,
       changesRequestStatus:
-          incoming.changesRequestStatus ?? previous.changesRequestStatus,
+      incoming.changesRequestStatus ?? previous.changesRequestStatus,
       proposedHour: incoming.proposedHour ?? previous.proposedHour,
       proposedDateStr:
-          incoming.proposedDateStr ?? previous.proposedDateStr,
+      incoming.proposedDateStr ?? previous.proposedDateStr,
       proposedTime: incoming.proposedTime ?? previous.proposedTime,
       proposedMessage: incoming.proposedMessage ?? previous.proposedMessage,
       confirmationOtp: incoming.confirmationOtp ?? previous.confirmationOtp,
@@ -601,10 +601,10 @@ class MessageController extends GetxController {
   /// inserting the merged card with the newest event timestamp naturally
   /// moves it behind every normal message that happened before that event.
   void _upsertOrderCard(
-    List<MessageModel> target,
-    MessageModel incoming, {
-    int? counterCount,
-  }) {
+      List<MessageModel> target,
+      MessageModel incoming, {
+        int? counterCount,
+      }) {
     final orderId = incoming.orderId;
     if (orderId == null) {
       target.add(incoming);
@@ -625,8 +625,8 @@ class MessageController extends GetxController {
       final incomingIsOlder = previous.time == 'Now' && !previous.isTemporary
           ? incoming.time != 'Now'
           : previousTime != null &&
-              incomingTime != null &&
-              incomingTime.isBefore(previousTime);
+          incomingTime != null &&
+          incomingTime.isBefore(previousTime);
       if (incomingIsOlder) {
         if (counterCount != null && counterCount > previous.counterCount) {
           previous.counterCount = counterCount;
@@ -658,7 +658,7 @@ class MessageController extends GetxController {
     for (final raw in orderedMessages) {
       final orderId = (raw.eventData?['id'] as num?)?.toInt();
       if ((raw.eventType ?? '').toUpperCase() ==
-              OrderEventType.orderCounter &&
+          OrderEventType.orderCounter &&
           orderId != null) {
         counterByOrder[orderId] = (counterByOrder[orderId] ?? 0) + 1;
       }
@@ -764,8 +764,8 @@ class MessageController extends GetxController {
     final historyIds = history.map((m) => m.id).whereType<int>().toSet();
     final liveOnly = chat.messages
         .where((m) =>
-            m.isTemporary ||
-            (m.id != null && !historyIds.contains(m.id)))
+    m.isTemporary ||
+        (m.id != null && !historyIds.contains(m.id)))
         .toList();
 
     final allMsgs = <MessageModel>[...history];
@@ -799,9 +799,9 @@ class MessageController extends GetxController {
   /// role-specific flag after rebuilding the canonical card. This also heals
   /// local storage after reinstall/login on another device.
   Future<void> _restoreFeedbackStateFromOrderDetail(
-    ChatModel chat,
-    List<MessageModel> messages,
-  ) async {
+      ChatModel chat,
+      List<MessageModel> messages,
+      ) async {
     final orderIds = messages
         .where((m) => m.orderId != null && m.workCompleted)
         .map((m) => m.orderId!)
@@ -841,36 +841,36 @@ class MessageController extends GetxController {
   /// Shared by the controller and ChatView's defensive render snapshot so a
   /// reactive rebuild can never fall back to WebSocket arrival order.
   int compareMessageTimeline(MessageModel a, MessageModel b) {
-      // A WebSocket frame can arrive out of order and some frames omit a
-      // usable timestamp. Positive chat-message ids are assigned by the
-      // backend in creation order, so they are the most reliable chronology
-      // for persisted messages. This keeps ORDER_CREATED before messages sent
-      // after it even when that event reaches one participant late. A later
-      // counter/status event has a newer id, so the canonical card still moves
-      // to the bottom on every real order update.
-      final idA = a.id;
-      final idB = b.id;
-      final hasServerIdA = idA != null && idA > 0;
-      final hasServerIdB = idB != null && idB > 0;
-      if (hasServerIdA && hasServerIdB && idA != idB) {
-        return idA.compareTo(idB);
-      }
+    // A WebSocket frame can arrive out of order and some frames omit a
+    // usable timestamp. Positive chat-message ids are assigned by the
+    // backend in creation order, so they are the most reliable chronology
+    // for persisted messages. This keeps ORDER_CREATED before messages sent
+    // after it even when that event reaches one participant late. A later
+    // counter/status event has a newer id, so the canonical card still moves
+    // to the bottom on every real order update.
+    final idA = a.id;
+    final idB = b.id;
+    final hasServerIdA = idA != null && idA > 0;
+    final hasServerIdB = idB != null && idB > 0;
+    if (hasServerIdA && hasServerIdB && idA != idB) {
+      return idA.compareTo(idB);
+    }
 
-      // Optimistic local messages use negative ids. Until their server echo
-      // replaces them with a positive id, they must remain the latest item.
-      if (!hasServerIdA && hasServerIdB && (a.isTemporary || (idA ?? 0) < 0)) {
-        return 1;
-      }
-      if (hasServerIdA && !hasServerIdB && (b.isTemporary || (idB ?? 0) < 0)) {
-        return -1;
-      }
+    // Optimistic local messages use negative ids. Until their server echo
+    // replaces them with a positive id, they must remain the latest item.
+    if (!hasServerIdA && hasServerIdB && (a.isTemporary || (idA ?? 0) < 0)) {
+      return 1;
+    }
+    if (hasServerIdA && !hasServerIdB && (b.isTemporary || (idB ?? 0) < 0)) {
+      return -1;
+    }
 
-      final DateTime? timeA = _parseTime(a.time);
-      final DateTime? timeB = _parseTime(b.time);
-      if (timeA == null && timeB == null) return 0;
-      if (timeA == null) return 1;
-      if (timeB == null) return -1;
-      return timeA.compareTo(timeB);
+    final DateTime? timeA = _parseTime(a.time);
+    final DateTime? timeB = _parseTime(b.time);
+    if (timeA == null && timeB == null) return 0;
+    if (timeA == null) return 1;
+    if (timeB == null) return -1;
+    return timeA.compareTo(timeB);
   }
 
   void sortChatMessages(ChatModel chat) {
@@ -1067,7 +1067,7 @@ class MessageController extends GetxController {
     final isMe = senderUpper == _profileType.toUpperCase();
     final senderRole = isMe ? _currentRole : (_isProvider ? 'client' : 'provider');
     final timestamp =
-        _orderTimelineTimestamp(event, event.timestamp ?? 'Now');
+    _orderTimelineTimestamp(event, event.timestamp ?? 'Now');
     final chatMessageId = event.chatMessageId;
     final orderId = event.order?.id;
     final eventType = event.eventType;
@@ -1165,9 +1165,9 @@ class MessageController extends GetxController {
       // _upsertOrderCard merges into a new canonical object. Enrich that
       // visible object, not the incoming object that may already be removed.
       final visibleCard = _lastMessageForOrder(
-            chat.messages,
-            event.order!.id,
-          ) ??
+        chat.messages,
+        event.order!.id,
+      ) ??
           msg;
       _enrichWorkStartWithOtp(chat, visibleCard, event.order!.id);
     }
@@ -1407,9 +1407,9 @@ class MessageController extends GetxController {
         offerStatus = _mapOrderStatus(backendStatus, isMe);
         if (offerStatus == 'pending' || offerStatus == 'sent') {
           offerStatus =
-              (order?.paymentStatus ?? '').toUpperCase() == 'PAID'
-                  ? 'paid'
-                  : 'pending';
+          (order?.paymentStatus ?? '').toUpperCase() == 'PAID'
+              ? 'paid'
+              : 'pending';
         }
       } else if (cancelStatus.isEmpty ||
           cancelStatus == 'PENDING' ||
@@ -1475,8 +1475,8 @@ class MessageController extends GetxController {
         final budget = ref?.proposedBudget;
         return budget != null
             ? 'Counter Offer Value'.trParams({
-                'amount': '\$${budget.toStringAsFixed(2)}',
-              })
+          'amount': '\$${budget.toStringAsFixed(2)}',
+        })
             : 'Counter offer'.tr;
       case OrderEventType.orderStatus:
         return 'Order status updated'.tr;
@@ -1571,10 +1571,10 @@ class MessageController extends GetxController {
   }
 
   void _applyOrderAttachments(
-    int orderId,
-    List<String> urls, {
-    MessageModel? fallback,
-  }) {
+      int orderId,
+      List<String> urls, {
+        MessageModel? fallback,
+      }) {
     var updatedCurrentCard = false;
     for (final c in chats) {
       var chatChanged = false;
@@ -2008,12 +2008,20 @@ class MessageController extends GetxController {
     }
   }
 
-  Future<bool> submitFeedback(int orderId, int rating, String review) async {
+  Future<bool> submitFeedback(
+      int orderId,
+      int rating,
+      String review, {
+        File? photo,
+      }) async {
     try {
+      final photos = photo != null ? [photo] : null;
       if (_isProvider) {
-        await _orderRepo.giveProviderFeedback(orderId, rating, review);
+        await _orderRepo.giveProviderFeedback(orderId, rating, review,
+            photos: photos);
       } else {
-        await _orderRepo.giveFeedback(orderId, rating, review);
+        await _orderRepo.giveFeedback(orderId, rating, review,
+            photos: photos);
       }
       _setOrderFlag(orderId, feedbackGiven: true);
       ReviewedOrders.mark(orderId);

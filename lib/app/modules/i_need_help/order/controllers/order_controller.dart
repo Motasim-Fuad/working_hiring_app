@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -91,9 +92,9 @@ class OrderController extends GetxController {
   List<OrderModel> get confirmOrders =>
       allOrders
           .where((o) =>
-              o.effectiveStatus == 'CONFIRM' ||
-              o.effectiveStatus == 'CANCELLATION_REQUEST' ||
-              o.effectiveStatus == 'ACCEPT')
+      o.effectiveStatus == 'CONFIRM' ||
+          o.effectiveStatus == 'CANCELLATION_REQUEST' ||
+          o.effectiveStatus == 'ACCEPT')
           .toList();
 
   final Rx<OrderModel?> selectedOrder = Rx<OrderModel?>(null);
@@ -282,9 +283,11 @@ class OrderController extends GetxController {
     }
   }
 
-  Future<void> giveFeedback(int id, int rating, String review) async {
+  Future<void> giveFeedback(int id, int rating, String review,
+      {File? photo}) async {
     try {
-      await _orderRepo.giveFeedback(id, rating, review);
+      await _orderRepo.giveFeedback(id, rating, review,
+          photos: photo != null ? [photo] : null);
       ReviewedOrders.mark(id);
       await _reloadOrdersWithDedup();
     } on ApiException catch (e) {

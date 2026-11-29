@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:async';
 import 'dart:core';
 
@@ -273,9 +274,11 @@ class MyJobController extends GetxController {
   }
 
   // ── Feedback ───────────────────────────────────────────────────────────
-  Future<void> giveFeedback(int id, int rating, String review) async {
+  Future<void> giveFeedback(int id, int rating, String review,
+      {File? photo}) async {
     try {
-      await _orderRepo.giveProviderFeedback(id, rating, review);
+      await _orderRepo.giveProviderFeedback(id, rating, review,
+          photos: photo != null ? [photo] : null);
       ReviewedOrders.mark(id);
       await loadJobs();
     } on ApiException catch (e) {

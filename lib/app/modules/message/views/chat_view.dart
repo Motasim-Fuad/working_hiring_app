@@ -53,6 +53,88 @@ String _displayOrderEndTime(BuildContext context, MessageModel msg) {
   );
 }
 
+/// Optional photo picker used by the chat "Rate & Review" dialogs.
+class _ReviewPhotoPicker extends StatelessWidget {
+  final Rx<File?> photo;
+  const _ReviewPhotoPicker({required this.photo});
+
+  Future<void> _pick() async {
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+        maxWidth: 1600,
+      );
+      if (picked != null) photo.value = File(picked.path);
+    } catch (_) {
+      Get.snackbar('Error', 'Could not pick image. Please try again.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final file = photo.value;
+      if (file == null) {
+        return GestureDetector(
+          onTap: _pick,
+          child: Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(vertical: 14.h),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8.r),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.add_photo_alternate_outlined,
+                    color: AppColors.textSecondary, size: 20.sp),
+                SizedBox(width: 8.w),
+                Text(
+                  'Add a photo (optional)'.tr,
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13.sp,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8.r),
+              child: Image.file(file,
+                  width: 90.w, height: 90.w, fit: BoxFit.cover),
+            ),
+            Positioned(
+              top: -8.h,
+              right: -8.w,
+              child: GestureDetector(
+                onTap: () => photo.value = null,
+                child: Container(
+                  padding: EdgeInsets.all(4.r),
+                  decoration: const BoxDecoration(
+                    color: Colors.black87,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.close, color: Colors.white, size: 14.sp),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    });
+  }
+}
+
 class _OrderAttachmentsStrip extends StatelessWidget {
   final List<String> urls;
   const _OrderAttachmentsStrip({required this.urls});
@@ -74,36 +156,36 @@ class _OrderAttachmentsStrip extends StatelessWidget {
             onTap: isPdf
                 ? null
                 : () => Get.dialog(
-                      Dialog(
-                        backgroundColor: Colors.transparent,
-                        insetPadding: EdgeInsets.all(16.w),
-                        child: InteractiveViewer(
-                          child: Image.network(url, fit: BoxFit.contain),
-                        ),
-                      ),
-                    ),
+              Dialog(
+                backgroundColor: Colors.transparent,
+                insetPadding: EdgeInsets.all(16.w),
+                child: InteractiveViewer(
+                  child: Image.network(url, fit: BoxFit.contain),
+                ),
+              ),
+            ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8.r),
               child: isPdf
                   ? Container(
-                      width: 68.w,
-                      color: Colors.grey.shade100,
-                      alignment: Alignment.center,
-                      child: Icon(Icons.picture_as_pdf,
-                          color: Colors.red.shade400, size: 28.sp),
-                    )
+                width: 68.w,
+                color: Colors.grey.shade100,
+                alignment: Alignment.center,
+                child: Icon(Icons.picture_as_pdf,
+                    color: Colors.red.shade400, size: 28.sp),
+              )
                   : Image.network(
-                      url,
-                      width: 68.w,
-                      height: 68.h,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        width: 68.w,
-                        color: Colors.grey.shade200,
-                        alignment: Alignment.center,
-                        child: Icon(Icons.broken_image),
-                      ),
-                    ),
+                url,
+                width: 68.w,
+                height: 68.h,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  width: 68.w,
+                  color: Colors.grey.shade200,
+                  alignment: Alignment.center,
+                  child: Icon(Icons.broken_image),
+                ),
+              ),
             ),
           );
         },
@@ -116,12 +198,12 @@ class _OrderAttachmentsStrip extends StatelessWidget {
 // Counter-offer bottom sheet
 // ─────────────────────────────────────────────────────────────
 void showCounterOfferBottomSheet(
-  BuildContext context,
-  MessageModel msg,
-  MessageController controller,
-  ChatModel chat,
-  String currentRole,
-) {
+    BuildContext context,
+    MessageModel msg,
+    MessageController controller,
+    ChatModel chat,
+    String currentRole,
+    ) {
   final priceController = TextEditingController();
   final messageController = TextEditingController();
   final budgetAmount = 0.0.obs;
@@ -307,10 +389,10 @@ void showCounterOfferBottomSheet(
 // specific card represents. No scanning chat history, no guessing.
 // ─────────────────────────────────────────────────────────────
 void showProposeTimeBottomSheet(
-  BuildContext context,
-  int orderId,
-  MessageController controller,
-) {
+    BuildContext context,
+    int orderId,
+    MessageController controller,
+    ) {
   final selectedDate = Rxn<DateTime>();
   final selectedSlot = Rxn<String>();
   final descCtrl = TextEditingController();
@@ -343,330 +425,330 @@ void showProposeTimeBottomSheet(
   Get.bottomSheet(
     isScrollControlled: true,
     Obx(
-      () => Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(Get.context!).viewInsets.bottom,
+          () => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(Get.context!).viewInsets.bottom,
+        ),
+        child: Container(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(Get.context!).size.height * 0.85,
           ),
-          child: Container(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(Get.context!).size.height * 0.85,
-            ),
-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40.w,
-                      height: 4.h,
-                      margin: EdgeInsets.only(bottom: 16.h),
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade300,
-                        borderRadius: BorderRadius.circular(2.r),
-                      ),
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40.w,
+                    height: 4.h,
+                    margin: EdgeInsets.only(bottom: 16.h),
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(2.r),
                     ),
                   ),
-                  Text(
-                    'Propose New Time'.tr,
-                    style: TextStyle(
-                      fontSize: 20.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
+                ),
+                Text(
+                  'Propose New Time'.tr,
+                  style: TextStyle(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.bold,
                   ),
-                  SizedBox(height: 6.h),
-                  Text(
-                    'Select one of your available slots. Client will Accept or Decline.'.tr,
-                    style: TextStyle(fontSize: 13.sp, color: Colors.grey),
-                  ),
-                  SizedBox(height: 20.h),
+                ),
+                SizedBox(height: 6.h),
+                Text(
+                  'Select one of your available slots. Client will Accept or Decline.'.tr,
+                  style: TextStyle(fontSize: 13.sp, color: Colors.grey),
+                ),
+                SizedBox(height: 20.h),
 
+                Text(
+                  'Date'.tr,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                InkWell(
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: Get.context!,
+                      initialDate:
+                      selectedDate.value ??
+                          DateTime.now().add(Duration(days: 1)),
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime.now().add(Duration(days: 365)),
+                      builder: (c, child) => Theme(
+                        data: Theme.of(c).copyWith(
+                          colorScheme: ColorScheme.light(
+                            primary: Color(0xFF6CA34D),
+                            onPrimary: Colors.white,
+                            onSurface: Colors.black,
+                          ),
+                        ),
+                        child: child!,
+                      ),
+                    );
+                    if (picked != null) {
+                      selectedDate.value = picked;
+                      await loadSlots(picked);
+                    }
+                  },
+                  borderRadius: BorderRadius.circular(12.r),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 14.h,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey.shade300),
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          selectedDate.value != null
+                              ? '${selectedDate.value!.year}-${selectedDate.value!.month.toString().padLeft(2, '0')}-${selectedDate.value!.day.toString().padLeft(2, '0')}'
+                              : 'Tap to select a date'.tr,
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            color: selectedDate.value != null
+                                ? Colors.black
+                                : Colors.grey,
+                          ),
+                        ),
+                        Icon(
+                          Icons.calendar_today_outlined,
+                          size: 18.sp,
+                          color: Color(0xFF6CA34D),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(height: 16.h),
+
+                if (selectedDate.value != null) ...[
                   Text(
-                    'Date'.tr,
+                    'Available Time Slots'.tr,
                     style: TextStyle(
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   SizedBox(height: 8.h),
-                  InkWell(
-                    onTap: () async {
-                      final picked = await showDatePicker(
-                        context: Get.context!,
-                        initialDate:
-                            selectedDate.value ??
-                            DateTime.now().add(Duration(days: 1)),
-                        firstDate: DateTime.now(),
-                        lastDate: DateTime.now().add(Duration(days: 365)),
-                        builder: (c, child) => Theme(
-                          data: Theme.of(c).copyWith(
-                            colorScheme: ColorScheme.light(
-                              primary: Color(0xFF6CA34D),
-                              onPrimary: Colors.white,
-                              onSurface: Colors.black,
-                            ),
-                          ),
-                          child: child!,
-                        ),
-                      );
-                      if (picked != null) {
-                        selectedDate.value = picked;
-                        await loadSlots(picked);
-                      }
-                    },
-                    borderRadius: BorderRadius.circular(12.r),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                        vertical: 14.h,
-                      ),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey.shade300),
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            selectedDate.value != null
-                                ? '${selectedDate.value!.year}-${selectedDate.value!.month.toString().padLeft(2, '0')}-${selectedDate.value!.day.toString().padLeft(2, '0')}'
-                                : 'Tap to select a date'.tr,
-                            style: TextStyle(
-                              fontSize: 15.sp,
-                              color: selectedDate.value != null
-                                  ? Colors.black
-                                  : Colors.grey,
-                            ),
-                          ),
-                          Icon(
-                            Icons.calendar_today_outlined,
-                            size: 18.sp,
+
+                  Builder(builder: (_) {
+                    if (isLoadingSlots.value) {
+                      return Center(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 20.h),
+                          child: CircularProgressIndicator(
                             color: Color(0xFF6CA34D),
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 16.h),
-
-                  if (selectedDate.value != null) ...[
-                    Text(
-                      'Available Time Slots'.tr,
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    SizedBox(height: 8.h),
-
-                    Builder(builder: (_) {
-                      if (isLoadingSlots.value) {
-                        return Center(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 20.h),
-                            child: CircularProgressIndicator(
-                              color: Color(0xFF6CA34D),
+                        ),
+                      );
+                    }
+                    if (slotsError.value.isNotEmpty) {
+                      return Container(
+                        padding: EdgeInsets.all(12.w),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.shade50,
+                          borderRadius: BorderRadius.circular(10.r),
+                          border: Border.all(color: Colors.orange.shade200),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.info_outline,
+                              color: Colors.orange.shade700,
+                              size: 18.sp,
                             ),
-                          ),
-                        );
-                      }
-                      if (slotsError.value.isNotEmpty) {
-                        return Container(
-                          padding: EdgeInsets.all(12.w),
-                          decoration: BoxDecoration(
-                            color: Colors.orange.shade50,
-                            borderRadius: BorderRadius.circular(10.r),
-                            border: Border.all(color: Colors.orange.shade200),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(
-                                Icons.info_outline,
-                                color: Colors.orange.shade700,
-                                size: 18.sp,
-                              ),
-                              SizedBox(width: 8.w),
-                              Expanded(
-                                child: Text(
-                                  slotsError.value,
-                                  style: TextStyle(
-                                    fontSize: 13.sp,
-                                    color: Colors.orange.shade800,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }
-                      if (slots.isEmpty) return SizedBox.shrink();
-
-                      return Wrap(
-                        spacing: 8.w,
-                        runSpacing: 8.h,
-                        children: slots.map((s) {
-                          // ✅ DateSlot has no separate start_time field —
-                          // derive it from the label, e.g.
-                          // "09:00 AM - 10:00 AM" → "09:00 AM". Same
-                          // approach as MyJobView's slot picker.
-                          final startTime = s.slot.split('-').first.trim();
-                          final isSelected = selectedSlot.value == startTime;
-                          return GestureDetector(
-                            onTap: () => selectedSlot.value = startTime,
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 14.w,
-                                vertical: 10.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? Color(0xFF6CA34D)
-                                    : Colors.grey.shade100,
-                                borderRadius: BorderRadius.circular(10.r),
-                                border: Border.all(
-                                  color: isSelected
-                                      ? Color(0xFF6CA34D)
-                                      : Colors.grey.shade300,
-                                  width: isSelected ? 1.5 : 1,
-                                ),
-                              ),
+                            SizedBox(width: 8.w),
+                            Expanded(
                               child: Text(
-                                startTime,
+                                slotsError.value,
                                 style: TextStyle(
                                   fontSize: 13.sp,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w600
-                                      : FontWeight.normal,
-                                  color: isSelected
-                                      ? Colors.white
-                                      : Colors.black87,
+                                  color: Colors.orange.shade800,
                                 ),
                               ),
                             ),
-                          );
-                        }).toList(),
+                          ],
+                        ),
                       );
-                    }),
-                    SizedBox(height: 16.h),
-                  ],
+                    }
+                    if (slots.isEmpty) return SizedBox.shrink();
 
-                  Text(
-                    'Reason'.tr,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  TextField(
-                    controller: descCtrl,
-                    maxLines: 3,
-                    decoration: InputDecoration(
-                      hintText: 'Why do you need to change the time?'.tr,
-                      hintStyle: TextStyle(color: Colors.grey),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                        borderSide: BorderSide(color: Colors.grey.shade300),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                        borderSide: BorderSide(color: Colors.grey.shade300),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                        borderSide: BorderSide(
-                          color: Color(0xFF6CA34D),
-                          width: 1.5,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 24.h),
-
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        // ✅ async করুন
-                        // --- ভ্যালিডেশন চেক ---
-                        if (selectedDate.value == null) {
-                          Get.snackbar('Missing'.tr, 'Please select a date.'.tr,
-                            backgroundColor: Colors.red.shade100,
-                          );
-                          return; // শীট খোলা থাকবে
-                        }
-                        if (selectedSlot.value == null) {
-                          Get.snackbar('Missing'.tr, 'Please select an available time slot.'.tr,
-                            backgroundColor: Colors.red.shade100,
-                          );
-                          return;
-                        }
-                        if (descCtrl.text.trim().isEmpty) {
-                          Get.snackbar('Missing'.tr, 'Please provide a reason.'.tr,
-                            backgroundColor: Colors.red.shade100,
-                          );
-                          return;
-                        }
-
-                        // --- সব ঠিক থাকলে প্রথমে শীট বন্ধ করুন ---
-                        final dateStr =
-                            '${selectedDate.value!.year}-${selectedDate.value!.month.toString().padLeft(2, '0')}-${selectedDate.value!.day.toString().padLeft(2, '0')}';
-
-                        try {
-                          final success =
-                              await controller.proposeNewTimeFromOrder(
-                            orderId,
-                            dateStr,
-                            selectedSlot.value!,
-                            descCtrl.text.trim(),
-                          );
-                          if (success) {
-                            if (context.mounted) {
-                              Navigator.of(context, rootNavigator: true).pop();
-                            }
-                          }
-                        } catch (e) {
-                          // এরর হলে ইউজারকে জানান
-                          Get.snackbar(
-                            'Error'.tr,
-                            'Propose failed'.trParams({
-                              'error': e.toString(),
-                            }),
-                            backgroundColor: Colors.red.shade100,
-                            colorText: Colors.red.shade900,
-                          );
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xFF6CA34D),
-                        padding: EdgeInsets.symmetric(vertical: 14.h),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                        elevation: 0,
-                      ),
-                      child: Text(
-                        'Propose New Time'.tr,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16.sp,
-                        ),
-                      ),
-                    ),
-                  ),
+                    return Wrap(
+                      spacing: 8.w,
+                      runSpacing: 8.h,
+                      children: slots.map((s) {
+                        // ✅ DateSlot has no separate start_time field —
+                        // derive it from the label, e.g.
+                        // "09:00 AM - 10:00 AM" → "09:00 AM". Same
+                        // approach as MyJobView's slot picker.
+                        final startTime = s.slot.split('-').first.trim();
+                        final isSelected = selectedSlot.value == startTime;
+                        return GestureDetector(
+                          onTap: () => selectedSlot.value = startTime,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 14.w,
+                              vertical: 10.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? Color(0xFF6CA34D)
+                                  : Colors.grey.shade100,
+                              borderRadius: BorderRadius.circular(10.r),
+                              border: Border.all(
+                                color: isSelected
+                                    ? Color(0xFF6CA34D)
+                                    : Colors.grey.shade300,
+                                width: isSelected ? 1.5 : 1,
+                              ),
+                            ),
+                            child: Text(
+                              startTime,
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                fontWeight: isSelected
+                                    ? FontWeight.w600
+                                    : FontWeight.normal,
+                                color: isSelected
+                                    ? Colors.white
+                                    : Colors.black87,
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    );
+                  }),
                   SizedBox(height: 16.h),
                 ],
-              ),
+
+                Text(
+                  'Reason'.tr,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                TextField(
+                  controller: descCtrl,
+                  maxLines: 3,
+                  decoration: InputDecoration(
+                    hintText: 'Why do you need to change the time?'.tr,
+                    hintStyle: TextStyle(color: Colors.grey),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide(color: Colors.grey.shade300),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide(color: Colors.grey.shade300),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide(
+                        color: Color(0xFF6CA34D),
+                        width: 1.5,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 24.h),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      // ✅ async করুন
+                      // --- ভ্যালিডেশন চেক ---
+                      if (selectedDate.value == null) {
+                        Get.snackbar('Missing'.tr, 'Please select a date.'.tr,
+                          backgroundColor: Colors.red.shade100,
+                        );
+                        return; // শীট খোলা থাকবে
+                      }
+                      if (selectedSlot.value == null) {
+                        Get.snackbar('Missing'.tr, 'Please select an available time slot.'.tr,
+                          backgroundColor: Colors.red.shade100,
+                        );
+                        return;
+                      }
+                      if (descCtrl.text.trim().isEmpty) {
+                        Get.snackbar('Missing'.tr, 'Please provide a reason.'.tr,
+                          backgroundColor: Colors.red.shade100,
+                        );
+                        return;
+                      }
+
+                      // --- সব ঠিক থাকলে প্রথমে শীট বন্ধ করুন ---
+                      final dateStr =
+                          '${selectedDate.value!.year}-${selectedDate.value!.month.toString().padLeft(2, '0')}-${selectedDate.value!.day.toString().padLeft(2, '0')}';
+
+                      try {
+                        final success =
+                        await controller.proposeNewTimeFromOrder(
+                          orderId,
+                          dateStr,
+                          selectedSlot.value!,
+                          descCtrl.text.trim(),
+                        );
+                        if (success) {
+                          if (context.mounted) {
+                            Navigator.of(context, rootNavigator: true).pop();
+                          }
+                        }
+                      } catch (e) {
+                        // এরর হলে ইউজারকে জানান
+                        Get.snackbar(
+                          'Error'.tr,
+                          'Propose failed'.trParams({
+                            'error': e.toString(),
+                          }),
+                          backgroundColor: Colors.red.shade100,
+                          colorText: Colors.red.shade900,
+                        );
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Color(0xFF6CA34D),
+                      padding: EdgeInsets.symmetric(vertical: 14.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      elevation: 0,
+                    ),
+                    child: Text(
+                      'Propose New Time'.tr,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16.sp,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 16.h),
+              ],
             ),
           ),
         ),
+      ),
     ),
   );
 }
@@ -874,7 +956,7 @@ class _ChatViewState extends State<ChatView> {
   void _handleAttachmentTap(String url, String fileName, String? mime) {
     final isPdf =
         (mime?.contains('pdf') ?? false) ||
-        fileName.toLowerCase().endsWith('.pdf');
+            fileName.toLowerCase().endsWith('.pdf');
     Get.bottomSheet(
       Container(
         padding: EdgeInsets.all(20.w),
@@ -921,11 +1003,11 @@ class _ChatViewState extends State<ChatView> {
 
   // ────── ফাইল ডাউনলোড ও ওপেন / ডাউনলোড সেভ ──────
   Future<void> _downloadAndOpenFile(
-    String url,
-    String fileName,
-    String? mime, {
-    required bool openAfterDownload,
-  }) async {
+      String url,
+      String fileName,
+      String? mime, {
+        required bool openAfterDownload,
+      }) async {
     try {
       // ডাউনলোড
       final response = await http.get(Uri.parse(url));
@@ -991,33 +1073,33 @@ class _ChatViewState extends State<ChatView> {
         padding: EdgeInsets.zero,
         child: Column(
           children: [
-          _buildTopProfileSection(),
-          Expanded(
-            child: Obx(() {
-              final messageList = _collapseByOrder(_chat.messages.toList());
-              if (messageList.isEmpty) {
-                return Center(
-                  child: Text(
-                    "No messages yet. Say hello!".tr,
-                    style: TextStyle(color: Colors.grey),
+            _buildTopProfileSection(),
+            Expanded(
+              child: Obx(() {
+                final messageList = _collapseByOrder(_chat.messages.toList());
+                if (messageList.isEmpty) {
+                  return Center(
+                    child: Text(
+                      "No messages yet. Say hello!".tr,
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  );
+                }
+                return ListView.builder(
+                  controller: _scrollController,
+                  padding: EdgeInsets.only(
+                    left: 16.w,
+                    right: 16.w,
+                    top: 16.h,
+                    bottom: 0,
                   ),
+                  itemCount: messageList.length,
+                  itemBuilder: (context, index) =>
+                      _buildMessageBubble(context, messageList[index]),
                 );
-              }
-              return ListView.builder(
-                controller: _scrollController,
-                padding: EdgeInsets.only(
-                  left: 16.w,
-                  right: 16.w,
-                  top: 16.h,
-                  bottom: 0,
-                ),
-                itemCount: messageList.length,
-                itemBuilder: (context, index) =>
-                    _buildMessageBubble(context, messageList[index]),
-              );
-            }),
-          ),
-          _buildInputArea(),
+              }),
+            ),
+            _buildInputArea(),
           ],
         ),
       ),
@@ -1120,9 +1202,9 @@ class _ChatViewState extends State<ChatView> {
             if (!isClientMode) return SizedBox.shrink();
 
             final hasPendingRequest = _chat.messages.any(
-              (m) =>
-                  (m.type == MessageType.offer ||
-                      m.type == MessageType.quote) &&
+                  (m) =>
+              (m.type == MessageType.offer ||
+                  m.type == MessageType.quote) &&
                   m.senderRole == 'client' &&
                   (m.offerStatus == 'pending' || m.offerStatus == 'sent'),
             );
@@ -1176,8 +1258,8 @@ class _ChatViewState extends State<ChatView> {
 
     final cancellationIsPending =
         cancellationResponse.isEmpty ||
-        cancellationResponse == 'PENDING' ||
-        cancellationResponse == 'NO_RESPONSE';
+            cancellationResponse == 'PENDING' ||
+            cancellationResponse == 'NO_RESPONSE';
     if (msg.eventType == OrderEventType.orderCancel &&
         msg.offerStatus == 'cancellationRequested' &&
         cancellationIsPending) {
@@ -1271,12 +1353,12 @@ class _ChatViewState extends State<ChatView> {
             loadingBuilder: (c, child, progress) => progress == null
                 ? child
                 : Container(
-                    width: attachmentWidth,
-                    height: 160,
-                    alignment: Alignment.center,
-                    color: Colors.grey.shade100,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
+              width: attachmentWidth,
+              height: 160,
+              alignment: Alignment.center,
+              color: Colors.grey.shade100,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
             errorBuilder: (c, e, s) => Container(
               width: attachmentWidth,
               height: 120,
@@ -1295,7 +1377,7 @@ class _ChatViewState extends State<ChatView> {
       final name = msg.attachmentName ?? 'Attachment'.tr;
       final isPdf =
           name.toLowerCase().endsWith('.pdf') ||
-          (msg.attachmentMime ?? '').contains('pdf');
+              (msg.attachmentMime ?? '').contains('pdf');
       media = GestureDetector(
         // <-- নতুন GestureDetector
         onTap: hasUrl
@@ -1423,22 +1505,22 @@ class _ChatViewState extends State<ChatView> {
                       borderRadius: BorderRadius.circular(8.r),
                       child: _stagedIsPdf.value
                           ? Container(
-                              width: 48.w,
-                              height: 48.h,
-                              color: Colors.grey.shade100,
-                              alignment: Alignment.center,
-                              child: Icon(
-                                Icons.picture_as_pdf,
-                                color: Colors.red.shade400,
-                                size: 26.sp,
-                              ),
-                            )
+                        width: 48.w,
+                        height: 48.h,
+                        color: Colors.grey.shade100,
+                        alignment: Alignment.center,
+                        child: Icon(
+                          Icons.picture_as_pdf,
+                          color: Colors.red.shade400,
+                          size: 26.sp,
+                        ),
+                      )
                           : Image.file(
-                              f,
-                              width: 48.w,
-                              height: 48.h,
-                              fit: BoxFit.cover,
-                            ),
+                        f,
+                        width: 48.w,
+                        height: 48.h,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                     SizedBox(width: 10.w),
                     Expanded(
@@ -1488,8 +1570,8 @@ class _ChatViewState extends State<ChatView> {
                         onSubmitted: (_) => _sendMessage(),
                         decoration: InputDecoration(
                           hintText: (isDeclinedState
-                                  ? "Chat deactivated"
-                                  : "Type a message...")
+                              ? "Chat deactivated"
+                              : "Type a message...")
                               .tr,
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(
@@ -1583,7 +1665,7 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
     final isSender = widget.msg.senderRole == currentRole;
     final hasCounterMsg =
         widget.msg.counterMessage != null &&
-        widget.msg.counterMessage!.isNotEmpty;
+            widget.msg.counterMessage!.isNotEmpty;
     final isTimeChange = widget.msg.isRescheduleRequest;
     final double price = widget.msg.proposedBudget ?? widget.msg.budget ?? 0.0;
     final isPending =
@@ -1867,39 +1949,39 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                           final url = widget.msg.orderAttachments[i];
                           final isPdf =
                               Uri.tryParse(url)?.path.toLowerCase().endsWith('.pdf') ??
-                              url.toLowerCase().contains('.pdf');
+                                  url.toLowerCase().contains('.pdf');
                           return GestureDetector(
                             onTap: isPdf ? null : () => _openImage(url),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(8.r),
                               child: isPdf
                                   ? Container(
-                                      width: 64.w,
-                                      height: 64.h,
-                                      color: Colors.grey.shade100,
-                                      alignment: Alignment.center,
-                                      child: Icon(
-                                        Icons.picture_as_pdf,
-                                        color: Colors.red.shade400,
-                                        size: 26.sp,
-                                      ),
-                                    )
+                                width: 64.w,
+                                height: 64.h,
+                                color: Colors.grey.shade100,
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  Icons.picture_as_pdf,
+                                  color: Colors.red.shade400,
+                                  size: 26.sp,
+                                ),
+                              )
                                   : Image.network(
-                                      url,
-                                      width: 64.w,
-                                      height: 64.h,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (c, e, s) => Container(
-                                        width: 64.w,
-                                        height: 64.h,
-                                        color: Colors.grey.shade200,
-                                        child: Icon(
-                                          Icons.broken_image,
-                                          color: Colors.grey.shade400,
-                                          size: 22.sp,
-                                        ),
-                                      ),
-                                    ),
+                                url,
+                                width: 64.w,
+                                height: 64.h,
+                                fit: BoxFit.cover,
+                                errorBuilder: (c, e, s) => Container(
+                                  width: 64.w,
+                                  height: 64.h,
+                                  color: Colors.grey.shade200,
+                                  child: Icon(
+                                    Icons.broken_image,
+                                    color: Colors.grey.shade400,
+                                    size: 22.sp,
+                                  ),
+                                ),
+                              ),
                             ),
                           );
                         },
@@ -1934,8 +2016,8 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                         children: [
                           Text(
                             (isTimeChange
-                                    ? "Reason for Time Change:"
-                                    : "Message:")
+                                ? "Reason for Time Change:"
+                                : "Message:")
                                 .tr,
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
@@ -1965,61 +2047,61 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                   else if (isDeclined)
                     _statusBanner("OFFER DECLINED", Colors.red)
                   else if (isPending && myTurn) ...[
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _actionBtn(
-                            "Accept",
-                            Color(0xFF4CAF50),
-                            () => widget.controller.onAcceptQuote(
-                              widget.msg,
-                              widget.chat,
-                            ),
-                          ),
-                        ),
-                        if (canCounter) ...[
-                          SizedBox(width: 10.w),
+                      Row(
+                        children: [
                           Expanded(
                             child: _actionBtn(
-                              "Counter",
-                              Color(0xFF9E9E9E),
-                              () => showCounterOfferBottomSheet(
-                                context,
+                              "Accept",
+                              Color(0xFF4CAF50),
+                                  () => widget.controller.onAcceptQuote(
                                 widget.msg,
-                                widget.controller,
                                 widget.chat,
-                                currentRole,
                               ),
                             ),
                           ),
+                          if (canCounter) ...[
+                            SizedBox(width: 10.w),
+                            Expanded(
+                              child: _actionBtn(
+                                "Counter",
+                                Color(0xFF9E9E9E),
+                                    () => showCounterOfferBottomSheet(
+                                  context,
+                                  widget.msg,
+                                  widget.controller,
+                                  widget.chat,
+                                  currentRole,
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
-                    ),
-                    SizedBox(height: 8.h),
-                    _actionBtn(
-                      "Decline",
-                      Colors.white,
-                      () => widget.controller.onDeclineQuote(
-                        widget.msg,
-                        widget.chat,
                       ),
-                      isOutlined: true,
-                      textColor: Colors.red,
-                    ),
-                  ] else if (isPending &&
-                      isClientMode &&
-                      counterCount == 0) ...[
-                    _actionBtn(
-                      "Cancel Request",
-                      Colors.white,
-                      () => widget.controller.cancelRequest(
-                        widget.msg,
-                        widget.chat,
+                      SizedBox(height: 8.h),
+                      _actionBtn(
+                        "Decline",
+                        Colors.white,
+                            () => widget.controller.onDeclineQuote(
+                          widget.msg,
+                          widget.chat,
+                        ),
+                        isOutlined: true,
+                        textColor: Colors.red,
                       ),
-                      isOutlined: true,
-                      textColor: Colors.red,
-                    ),
-                  ],
+                    ] else if (isPending &&
+                        isClientMode &&
+                        counterCount == 0) ...[
+                      _actionBtn(
+                        "Cancel Request",
+                        Colors.white,
+                            () => widget.controller.cancelRequest(
+                          widget.msg,
+                          widget.chat,
+                        ),
+                        isOutlined: true,
+                        textColor: Colors.red,
+                      ),
+                    ],
                 ],
               ),
             ),
@@ -2050,12 +2132,12 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
   }
 
   Widget _actionBtn(
-    String label,
-    Color color,
-    VoidCallback onPressed, {
-    bool isOutlined = false,
-    Color? textColor,
-  }) {
+      String label,
+      Color color,
+      VoidCallback onPressed, {
+        bool isOutlined = false,
+        Color? textColor,
+      }) {
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
@@ -2084,11 +2166,11 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
   }
 
   Widget _infoRow(
-    IconData icon,
-    String text, {
-    bool isBold = false,
-    bool strike = false,
-  }) {
+      IconData icon,
+      String text, {
+        bool isBold = false,
+        bool strike = false,
+      }) {
     return Padding(
       padding: EdgeInsets.only(bottom: 6.h),
       child: Row(
@@ -2178,8 +2260,8 @@ class _QuoteAcceptedWidgetState extends State<QuoteAcceptedWidget> {
               ),
               child: Text(
                 (isPaid
-                        ? "STATUS: PAID SECURELY"
-                        : "STATUS: AWAITING PAYMENT")
+                    ? "STATUS: PAID SECURELY"
+                    : "STATUS: AWAITING PAYMENT")
                     .tr,
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -2613,9 +2695,9 @@ class _PaymentCompletedCardWidgetState
     final isClientMode = Get.find<MainController>().activePhase.value == 1;
     final isCompleted =
         widget.msg?.offerStatus == 'completed' ||
-        (widget.msg?.workCompleted ?? false) ||
-        (widget.msg?.feedbackGiven ?? false) ||
-        widget.msg?.eventType == OrderEventType.orderCompleted;
+            (widget.msg?.workCompleted ?? false) ||
+            (widget.msg?.feedbackGiven ?? false) ||
+            widget.msg?.eventType == OrderEventType.orderCompleted;
     final statusLabel = isCompleted
         ? 'STATUS: WORK COMPLETED'
         : widget.msg?.offerStatus == 'inProgress'
@@ -2736,7 +2818,7 @@ class _PaymentCompletedCardWidgetState
                         Icons.calendar_today_outlined,
                         "Date Value".trParams({
                           'date':
-                              widget.msg?.date?.toString().split(' ')[0] ?? "—",
+                          widget.msg?.date?.toString().split(' ')[0] ?? "—",
                         }),
                       ),
                       SizedBox(height: 8.h),
@@ -2985,7 +3067,7 @@ class _PaymentCompletedCardWidgetState
               ),
               SizedBox(height: 4.h),
               Text(
-                'Share this confirmation code with the provider.'.tr,
+                'Please share this confirmation code with the provider when work is completed.'.tr,
                 style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 12.sp,
@@ -3000,11 +3082,11 @@ class _PaymentCompletedCardWidgetState
                   color: AppColors.primary,
                   fontWeight: FontWeight.bold,
                   fontSize:
-                      RegExp(r'^\d{6}$').hasMatch(msg.confirmationOtp ?? '')
+                  RegExp(r'^\d{6}$').hasMatch(msg.confirmationOtp ?? '')
                       ? 22.sp
                       : 13.sp,
                   letterSpacing:
-                      RegExp(r'^\d{6}$').hasMatch(msg.confirmationOtp ?? '')
+                  RegExp(r'^\d{6}$').hasMatch(msg.confirmationOtp ?? '')
                       ? 4
                       : 0,
                 ),
@@ -3034,8 +3116,8 @@ class _PaymentCompletedCardWidgetState
           msg.proposedHour == null
               ? 'Estimated hours updated'.tr
               : 'Estimated hours updated to'.trParams({
-                  'hours': '${msg.proposedHour}',
-                }),
+            'hours': '${msg.proposedHour}',
+          }),
           style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w600),
         ),
       );
@@ -3069,6 +3151,7 @@ class _PaymentCompletedCardWidgetState
   void _openFeedbackDialog(int orderId) {
     final rating = 5.obs;
     final reviewController = TextEditingController();
+    final photo = Rx<File?>(null);
     Get.dialog(
       AlertDialog(
         insetPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
@@ -3083,7 +3166,7 @@ class _PaymentCompletedCardWidgetState
           mainAxisSize: MainAxisSize.min,
           children: [
             Obx(
-              () => Row(
+                  () => Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(5, (index) {
                   final value = index + 1;
@@ -3105,6 +3188,8 @@ class _PaymentCompletedCardWidgetState
                 border: OutlineInputBorder(),
               ),
             ),
+            SizedBox(height: 12.h),
+            _ReviewPhotoPicker(photo: photo),
           ],
         ),
         actions: [
@@ -3112,8 +3197,11 @@ class _PaymentCompletedCardWidgetState
           ElevatedButton(
             onPressed: () async {
               final success = await widget.controller.submitFeedback(
-
-                  orderId, rating.value, reviewController.text.trim());
+                orderId,
+                rating.value,
+                reviewController.text.trim(),
+                photo: photo.value,
+              );
 
               if (success) {
                 if (context.mounted) {
@@ -3136,10 +3224,10 @@ class _PaymentCompletedCardWidgetState
 // Set-hours dialogs
 // ─────────────────────────────────────────────────────────────
 void _showSetHoursDialog(
-  BuildContext context,
-  int orderId,
-  MessageController controller,
-) {
+    BuildContext context,
+    int orderId,
+    MessageController controller,
+    ) {
   final hoursCtrl = TextEditingController();
   Get.dialog(
     Dialog(
@@ -3221,156 +3309,156 @@ void _showSetHoursDialog(
 }
 
 void _showSetLogHoursBottomSheet(
-  BuildContext context,
-  int orderId,
-  MessageController controller,
-) {
+    BuildContext context,
+    int orderId,
+    MessageController controller,
+    ) {
   final selectedHours = Rxn<String>();
   final notesCtrl = TextEditingController();
 
   Get.bottomSheet(
     isScrollControlled: true,
     Obx(
-      () => Container(
-          padding: EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+          () => Container(
+        padding: EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+        ),
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(Get.context!).viewInsets.bottom,
           ),
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(Get.context!).viewInsets.bottom,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Text(
-                    "Set Logged Hours".tr,
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Text(
+                  "Set Logged Hours".tr,
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
-                SizedBox(height: 8),
-                Center(
-                  child: Text(
-                    "Set the work hours required for this task".tr,
-                    style: TextStyle(color: Color(0xFF757575), fontSize: 14),
-                    textAlign: TextAlign.center,
-                  ),
+              ),
+              SizedBox(height: 8),
+              Center(
+                child: Text(
+                  "Set the work hours required for this task".tr,
+                  style: TextStyle(color: Color(0xFF757575), fontSize: 14),
+                  textAlign: TextAlign.center,
                 ),
-                SizedBox(height: 32),
-                Text(
-                  "Select Hours".tr,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
+              ),
+              SizedBox(height: 32),
+              Text(
+                "Select Hours".tr,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
                 ),
-                SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  value: selectedHours.value,
-                  hint: Text(
-                    "Select hours".tr,
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
-                  ),
-                  items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']
-                      .map(
-                        (v) => DropdownMenuItem(
-                          value: v,
-                          child: Text(
-                            "Hours Count".trParams({'count': v}),
-                          ),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (v) => selectedHours.value = v,
-                  decoration: InputDecoration(
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    filled: true,
-                    fillColor: Color(0xFFF5F5F5),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
+              ),
+              SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                value: selectedHours.value,
+                hint: Text(
+                  "Select hours".tr,
+                  style: TextStyle(color: Colors.grey, fontSize: 14),
                 ),
-                SizedBox(height: 24),
-                Text(
-                  "Additional Notes (Optional)".tr,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                SizedBox(height: 8),
-                TextField(
-                  controller: notesCtrl,
-                  maxLines: 3,
-                  decoration: InputDecoration(
-                    hintText: "Enter details about the work performed...".tr,
-                    filled: true,
-                    fillColor: Color(0xFFF5F5F5),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
-                SizedBox(height: 32),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      final hours = int.tryParse(selectedHours.value ?? '');
-                      if (hours == null) {
-                        Get.snackbar("Error".tr, "Please select the hours worked.".tr,
-                          backgroundColor: Colors.redAccent,
-                          colorText: Colors.white,
-                        );
-                        return;
-                      }
-                      final success = await controller.setWorkHour(
-                        orderId,
-                        hours,
-                        message: notesCtrl.text.trim().isNotEmpty
-                            ? notesCtrl.text.trim()
-                            : null,
-                      );
-                      if (success) {
-                        if (context.mounted) {
-                          Navigator.of(context, rootNavigator: true).pop();
-                        }
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFF6DA54B),
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: 0,
-                    ),
+                items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']
+                    .map(
+                      (v) => DropdownMenuItem(
+                    value: v,
                     child: Text(
-                      "Confirm Hours".tr,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
+                      "Hours Count".trParams({'count': v}),
+                    ),
+                  ),
+                )
+                    .toList(),
+                onChanged: (v) => selectedHours.value = v,
+                decoration: InputDecoration(
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  filled: true,
+                  fillColor: Color(0xFFF5F5F5),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              SizedBox(height: 24),
+              Text(
+                "Additional Notes (Optional)".tr,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              SizedBox(height: 8),
+              TextField(
+                controller: notesCtrl,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  hintText: "Enter details about the work performed...".tr,
+                  filled: true,
+                  fillColor: Color(0xFFF5F5F5),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              SizedBox(height: 32),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () async {
+                    final hours = int.tryParse(selectedHours.value ?? '');
+                    if (hours == null) {
+                      Get.snackbar("Error".tr, "Please select the hours worked.".tr,
+                        backgroundColor: Colors.redAccent,
+                        colorText: Colors.white,
+                      );
+                      return;
+                    }
+                    final success = await controller.setWorkHour(
+                      orderId,
+                      hours,
+                      message: notesCtrl.text.trim().isNotEmpty
+                          ? notesCtrl.text.trim()
+                          : null,
+                    );
+                    if (success) {
+                      if (context.mounted) {
+                        Navigator.of(context, rootNavigator: true).pop();
+                      }
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Color(0xFF6DA54B),
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    "Confirm Hours".tr,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
                     ),
                   ),
                 ),
-                SizedBox(height: 16),
-              ],
-            ),
+              ),
+              SizedBox(height: 16),
+            ],
           ),
         ),
+      ),
     ),
   );
 }
@@ -3455,7 +3543,7 @@ class SystemEventCardWidget extends StatelessWidget {
                   _sub(
                     'Budget Value'.trParams({
                       'amount':
-                          '\$${(msg.proposedBudget ?? msg.budget ?? 0).toStringAsFixed(0)}',
+                      '\$${(msg.proposedBudget ?? msg.budget ?? 0).toStringAsFixed(0)}',
                     }),
                   ),
                 if ((msg.description ?? '').isNotEmpty) _sub(msg.description!),
@@ -3477,11 +3565,11 @@ class SystemEventCardWidget extends StatelessWidget {
         return _completedBody();
       case OrderEventType.orderCancel:
         return _cancelBody();
-      // ✅ NOTE: ORDER_CHANGE_REQUEST (time change) is now handled by the
-      // order card in OrderView, not here. We still render a lightweight
-      // informational summary in chat for context, but Accept/Decline
-      // buttons live only on the order card (single source of truth for
-      // which orderId the action applies to).
+    // ✅ NOTE: ORDER_CHANGE_REQUEST (time change) is now handled by the
+    // order card in OrderView, not here. We still render a lightweight
+    // informational summary in chat for context, but Accept/Decline
+    // buttons live only on the order card (single source of truth for
+    // which orderId the action applies to).
       case OrderEventType.orderChangeRequest:
         return _timeChangeBody();
       case OrderEventType.orderHourSet:
@@ -3540,7 +3628,7 @@ class SystemEventCardWidget extends StatelessWidget {
         children: [
           _title('Work started'.tr),
           _sub(
-            'Share this 6-digit code with the helper to confirm completion.'.tr,
+            'Please share this confirmation code with the provider when work is completed.'.tr,
           ),
           SizedBox(height: 12),
           if (otp != null && otp.isNotEmpty)
@@ -3627,8 +3715,8 @@ class SystemEventCardWidget extends StatelessWidget {
       children: [
         _title(
           (status == 'cancelled'
-                  ? 'Order cancelled'
-                  : 'Cancellation requested')
+              ? 'Order cancelled'
+              : 'Cancellation requested')
               .tr,
         ),
         if ((msg.proposedMessage ?? '').isNotEmpty)
@@ -3716,8 +3804,8 @@ class SystemEventCardWidget extends StatelessWidget {
                 SizedBox(width: 6),
                 Text(
                   (msg.offerStatus == 'accepted'
-                          ? 'Time change accepted'
-                          : 'Time change declined')
+                      ? 'Time change accepted'
+                      : 'Time change declined')
                       .tr,
                   style: TextStyle(
                     color: msg.offerStatus == 'accepted'
@@ -3798,6 +3886,7 @@ class SystemEventCardWidget extends StatelessWidget {
   void _openFeedbackDialog(int orderId) {
     final rating = 5.obs;
     final reviewCtrl = TextEditingController();
+    final photo = Rx<File?>(null);
     Get.dialog(
       AlertDialog(
         insetPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
@@ -3813,7 +3902,7 @@ class SystemEventCardWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Obx(
-              () => Row(
+                  () => Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(5, (i) {
                   final value = i + 1;
@@ -3836,6 +3925,8 @@ class SystemEventCardWidget extends StatelessWidget {
                 border: OutlineInputBorder(),
               ),
             ),
+            SizedBox(height: 12.h),
+            _ReviewPhotoPicker(photo: photo),
           ],
         ),
         actions: [
@@ -3846,6 +3937,7 @@ class SystemEventCardWidget extends StatelessWidget {
                 orderId,
                 rating.value,
                 reviewCtrl.text.trim(),
+                photo: photo.value,
               );
               if (success) {
                 final overlayContext = Get.overlayContext;
@@ -4011,8 +4103,8 @@ class _OtpEntryState extends State<_OtpEntry> {
             errorMaxLines: 2,
             enabledBorder: _errorText != null
                 ? OutlineInputBorder(
-                    borderSide: BorderSide(color: Colors.redAccent),
-                  )
+              borderSide: BorderSide(color: Colors.redAccent),
+            )
                 : null,
           ),
         ),
@@ -4030,13 +4122,13 @@ class _OtpEntryState extends State<_OtpEntry> {
             ),
             child: _submitting
                 ? SizedBox(
-                    height: 18,
-                    width: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
+              height: 18,
+              width: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
+            )
                 : Text('Complete Work'.tr),
           ),
         ),
