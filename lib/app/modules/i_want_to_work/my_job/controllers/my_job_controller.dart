@@ -16,6 +16,7 @@ import '../../../../../app/service/api_service.dart';
 import '../../../../../app/service/order_event_bus.dart';
 import '../../../../../app/service/reviewed_orders.dart';
 import '../../../../../app/service/notification_dispatcher.dart';
+import '../../../../core/widgets/cancel_booking_dialog.dart';
 
 class MyJobController extends GetxController {
   final OrderRepository _orderRepo;
@@ -164,6 +165,14 @@ class MyJobController extends GetxController {
 
   // ── Accept ─────────────────────────────────────────────────────────────
   Future<void> acceptJob(int id) async {
+    // A request cannot be accepted after its response deadline.
+    final known = allJobs.firstWhereOrNull((o) => o.id == id);
+    if (known != null && known.isExpired) {
+      Get.snackbar('Error'.tr,
+          'This request has expired and can no longer be accepted.'.tr);
+      await loadJobs();
+      return;
+    }
     try {
       await _orderRepo.acceptProviderOrder(id);
       await loadJobs();
@@ -193,6 +202,36 @@ class MyJobController extends GetxController {
       await loadJobs();
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
+    }
+  }
+
+  // ── Cancel with terms/refund breakdown ─────────────────────────────────
+  // Cancels immediately after confirming: the client is refunded in full
+  // (fees included) and the cancellation counts as a strike. No approval
+  // from the client is needed.
+  Future<void> cancelJobWithConfirmation(OrderModel job) async {
+    final decision = await showCancelBookingDialog(job, asProvider: true);
+    if (decision == null) return;
+    await cancelJob(job.id, decision.reason);
+  }
+
+  // ── Partial refund: approve | propose | dispute ────────────────────────
+  Future<void> respondToRefund(
+    OrderModel job,
+    String action, {
+    double? amount,
+    String? message,
+  }) async {
+    final c = job.partialRefund;
+    if (c == null) return;
+    try {
+      await _orderRepo.providerRespondToRefund(job.id,
+          caseId: c.id, action: action, amount: amount, message: message);
+      await loadJobs();
+    } on ApiException catch (e) {
+      Get.snackbar('Error', e.message);
+    } catch (_) {
+      Get.snackbar('Error'.tr, 'Failed to respond. Please try again.'.tr);
     }
   }
 

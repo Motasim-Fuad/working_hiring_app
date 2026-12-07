@@ -14,6 +14,8 @@ import '../controllers/my_job_controller.dart';
 import '../widgets/my_job_card.dart';
 import 'job_otp_verification_view.dart';
 import '../../../../core/widgets/responsive_layout.dart';
+import '../../../../core/widgets/order_expiry_chip.dart';
+import '../../../../core/widgets/partial_refund_card.dart';
 
 class MyJobView extends GetView<MyJobController> {
   MyJobView({super.key});
@@ -149,7 +151,7 @@ class MyJobView extends GetView<MyJobController> {
                       status == 'CANCELLATION_REQUEST' ||
                       status == 'IN_PROGRESS') &&
                       job.pendingCancellationRequest == null
-                      ? () => _showCancelJobDialog(context, job)
+                      ? () => controller.cancelJobWithConfirmation(job)
                       : null,
 
                   // Propose Time: CONFIRM only, once per order
@@ -161,8 +163,40 @@ class MyJobView extends GetView<MyJobController> {
                   // proposeTimeAlreadySent:
                   // status == 'CONFIRM' && controller.hasProposedTime(job.id),
                 ),
+                if (status == 'PENDING' && job.expiresAt != null)
+                  OrderExpiryChip(
+                    deadline: job.expiresAt!,
+                    label: 'Respond within',
+                    margin: EdgeInsets.only(bottom: 16.h),
+                  ),
+                if (status == 'EXPIRED')
+                  Container(
+                    width: double.infinity,
+                    margin: EdgeInsets.only(bottom: 16.h),
+                    padding: EdgeInsets.all(12.w),
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade200,
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    child: Text(
+                        'This request expired and can no longer be accepted.'
+                            .tr,
+                        style: TextStyle(fontSize: 13.sp)),
+                  ),
                 if (job.pendingCancellationRequest != null)
                   _buildCancellationRequestPanel(job),
+                if (job.partialRefund != null)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: 16.h),
+                    child: PartialRefundCard(
+                      order: job,
+                      refundCase: job.partialRefund!,
+                      isProvider: true,
+                      onWorkerRespond: (action, {amount, message}) =>
+                          controller.respondToRefund(job, action,
+                              amount: amount, message: message),
+                    ),
+                  ),
               ],
             );
           },
@@ -171,10 +205,9 @@ class MyJobView extends GetView<MyJobController> {
     });
   }
 
+  /// Cancellation needs no approval any more – informational only.
   Widget _buildCancellationRequestPanel(OrderModel job) {
     final request = job.pendingCancellationRequest!;
-    final requestedByCustomer =
-        (request.sender ?? '').toUpperCase() == 'CUSTOMER';
     return Container(
       width: double.infinity,
       margin: EdgeInsets.only(bottom: 16.h),
@@ -187,37 +220,13 @@ class MyJobView extends GetView<MyJobController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Cancellation requested'.tr,
+          Text('Cancellation is being processed'.tr,
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp)),
           if ((request.message ?? '').isNotEmpty) ...[
             SizedBox(height: 6.h),
             Text('${'Reason'.tr}: ${request.message}',
                 style: TextStyle(fontSize: 13.sp)),
           ],
-          SizedBox(height: 12.h),
-          if (requestedByCustomer)
-            Row(children: [
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () => controller.cancelAcceptJob(
-                      job.id, request.id, 'ACCEPT'),
-                  style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFF6CA34D)),
-                  child: Text('Accept'.tr,
-                      style: TextStyle(color: Colors.white)),
-                ),
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => controller.cancelAcceptJob(
-                      job.id, request.id, 'DECLINED'),
-                  child: Text('Decline'.tr),
-                ),
-              ),
-            ])
-          else
-            Text('Waiting for customer approval.'.tr),
         ],
       ),
     );
@@ -776,163 +785,6 @@ class MyJobView extends GetView<MyJobController> {
           },
         );
       },
-    );
-  }
-
-  // ── Cancel job dialog ───────────────────────────────────────────────────
-  void _showCancelJobDialog(BuildContext context, OrderModel job) {
-    final reasonCtrl = TextEditingController();
-    final isAgreed = false.obs;
-    final isPaid = (job.paymentStatus ?? '').toUpperCase() == 'PAID';
-
-    Get.dialog(
-      Dialog(
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20.r)),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding:
-            EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                    (isPaid ? 'Request Cancellation' : 'Cancel Job').tr,
-                    style: TextStyle(
-                        fontSize: 20.sp,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.redAccent)),
-                SizedBox(height: 10.h),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.warning_amber_rounded,
-                        color: Colors.redAccent, size: 20.sp),
-                    SizedBox(width: 8.w),
-                    Expanded(
-                      child: Text(
-                          isPaid
-                              ? 'The customer must approve this cancellation request.'
-                              : 'This cancellation will result in 1 strike.',
-                          style: TextStyle(
-                              fontSize: 14.sp,
-                              color: Colors.redAccent,
-                              height: 1.5)),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 13.h),
-                Text(
-                    isPaid
-                        ? 'The order will remain active until the customer accepts your request.'
-                        : 'Are you sure you want to cancel this job? Frequent cancellations may affect your profile rating.',
-                    style: TextStyle(
-                        fontSize: 14.sp,
-                        color: AppColors.textSecondary,
-                        height: 1.5)),
-                SizedBox(height: 20.h),
-                TextField(
-                  controller: reasonCtrl,
-                  maxLines: 4,
-                  decoration: InputDecoration(
-                    hintText: 'Please write your reason here...'.tr,
-                    hintStyle:
-                    TextStyle(color: Colors.grey, fontSize: 14.sp),
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                        borderSide:
-                        BorderSide(color: Colors.grey.shade300)),
-                    enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                        borderSide:
-                        BorderSide(color: Colors.grey.shade300)),
-                    focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                        borderSide: BorderSide(
-                            color: Colors.redAccent, width: 1.5)),
-                  ),
-                ),
-                SizedBox(height: 16.h),
-                if (!isPaid)
-                  Obx(() => Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        height: 24.h,
-                        width: 24.w,
-                        child: Checkbox(
-                          value: isAgreed.value,
-                          activeColor: Colors.redAccent,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(4.r)),
-                          onChanged: (v) => isAgreed.value = v ?? false,
-                        ),
-                      ),
-                      SizedBox(width: 12.w),
-                      Expanded(
-                        child: Text(
-                            'I acknowledge that canceling this job will result in 1 strike.'.tr,
-                            style: TextStyle(
-                                fontSize: 14.sp,
-                                color: AppColors.textSecondary,
-                                height: 1.4)),
-                      ),
-                    ],
-                  )),
-                SizedBox(height: 24.h),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextButton(
-                        onPressed: () => Get.back(),
-                        child: Text('Cancel'.tr,
-                            style: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () {
-                          if (reasonCtrl.text.trim().isEmpty) {
-                            Get.snackbar('Error'.tr, 'Please provide a reason'.tr,
-                                backgroundColor: Colors.redAccent,
-                                colorText: Colors.white,
-                                snackPosition: SnackPosition.BOTTOM);
-                            return;
-                          }
-                          if (!isPaid && !isAgreed.value) {
-                            Get.snackbar('Error'.tr, 'Please check the acknowledgment box'.tr,
-                                backgroundColor: Colors.redAccent,
-                                colorText: Colors.white,
-                                snackPosition: SnackPosition.BOTTOM);
-                            return;
-                          }
-                          controller.cancelJob(job.id, reasonCtrl.text);
-                          Get.back();
-                        },
-                        style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.redAccent,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.r)),
-                            elevation: 0,
-                            padding:
-                            EdgeInsets.symmetric(vertical: 12.h)),
-                        child: Text('OK'.tr,
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

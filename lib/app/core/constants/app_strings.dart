@@ -1313,6 +1313,218 @@ class AppStrings extends Translations {
       "You haven't submitted any reviews yet.":
       "You haven't submitted any reviews yet.",
       'See less': 'See less',
+      'Active':
+      'Active',
+      'Amount paid':
+      'Amount paid',
+      'Amount to be refunded':
+      'Amount to be refunded',
+      'An admin will review the case. The disputed part of your unpaid earnings is held until it is decided.':
+      'An admin will review the case. The disputed part of your unpaid earnings is held until it is decided.',
+      'Approve':
+      'Approve',
+      'Approve refund':
+      'Approve refund',
+      'Approved amount':
+      'Approved amount',
+      'Approved — refund is being processed':
+      'Approved — refund is being processed',
+      'Booking cancelled':
+      'Booking cancelled',
+      'Booking cancelled — payment hold released':
+      'Booking cancelled — payment hold released',
+      'Booking cancelled — refund failed':
+      'Booking cancelled — refund failed',
+      'Booking cancelled — refund processed':
+      'Booking cancelled — refund processed',
+      'Booking cancelled — refund processing':
+      'Booking cancelled — refund processing',
+      'By paying you agree to these terms. They are saved with your booking.':
+      'By paying you agree to these terms. They are saved with your booking.',
+      'Cancellation Dispute':
+      'Cancellation Dispute',
+      'Cancellation fee':
+      'Cancellation fee',
+      'Cancellation is being processed':
+      'Cancellation is being processed',
+      'Cancellation policy':
+      'Cancellation policy',
+      'Cancellation terms':
+      'Cancellation terms',
+      'Cancelled':
+      'Cancelled',
+      'Cancelled by user':
+      'Cancelled by user',
+      'Client refund (full)':
+      'Client refund (full)',
+      'Closed — no refund':
+      'Closed — no refund',
+      'Confirm Cancellation':
+      'Confirm Cancellation',
+      'Contact support':
+      'Contact support',
+      'Contact support about this refund':
+      'Contact support about this refund',
+      'Could not pick image. Please try again.':
+      'Could not pick image. Please try again.',
+      'Could not send the refund request.':
+      'Could not send the refund request.',
+      'Could not send the report. Please try again.':
+      'Could not send the report. Please try again.',
+      'Describe what was wrong (incomplete work, poor service...)':
+      'Describe what was wrong (incomplete work, poor service...)',
+      'Dispute':
+      'Dispute',
+      'Dispute refund request':
+      'Dispute refund request',
+      'Expected processing time':
+      'Expected processing time',
+      'Expired':
+      'Expired',
+      'Explain your proposal...':
+      'Explain your proposal...',
+      'Failed — needs attention':
+      'Failed — needs attention',
+      'Final amount is confirmed by the payment provider.':
+      'Final amount is confirmed by the payment provider.',
+      'Find another worker':
+      'Find another worker',
+      'Job status':
+      'Job status',
+      'Next: accept the proposal or reject it (an admin will then review).':
+      'Next: accept the proposal or reject it (an admin will then review).',
+      'Next: an admin will review both sides and decide. You will be notified.':
+      'Next: an admin will review both sides and decide. You will be notified.',
+      'Next: an admin will review both sides. The disputed part of your earnings is on hold meanwhile.':
+      'Next: an admin will review both sides. The disputed part of your earnings is on hold meanwhile.',
+      'Next: none. You can contact support if you disagree.':
+      'Next: none. You can contact support if you disagree.',
+      'Next: the client accepts or rejects. If rejected, an admin steps in.':
+      'Next: the client accepts or rejects. If rejected, an admin steps in.',
+      'Next: the refund shows up under your refund status.':
+      'Next: the refund shows up under your refund status.',
+      'Original payment method':
+      'Original payment method',
+      'Partial refund request':
+      'Partial refund request',
+      'Pay within':
+      'Pay within',
+      'Payment hold released':
+      'Payment hold released',
+      'Photos / evidence':
+      'Photos / evidence',
+      'Pick a later start time. The worker needs time to reply, you need time to pay, and the worker needs time to arrive.':
+      'Pick a later start time. The worker needs time to reply, you need time to pay, and the worker needs time to arrive.',
+      'Processed':
+      'Processed',
+      'Processing':
+      'Processing',
+      'Propose other amount':
+      'Propose other amount',
+      'REQUEST EXPIRED':
+      'REQUEST EXPIRED',
+      'Refund amount':
+      'Refund amount',
+      'Refund amount requested':
+      'Refund amount requested',
+      'Refund case':
+      'Refund case',
+      'Refund failed — needs attention. Support has been alerted.':
+      'Refund failed — needs attention. Support has been alerted.',
+      'Refund processed':
+      'Refund processed',
+      'Refund processing':
+      'Refund processing',
+      'Refund status':
+      'Refund status',
+      'Refund to':
+      'Refund to',
+      'Reject':
+      'Reject',
+      'Report a problem (no-show / cancellation dispute)':
+      'Report a problem (no-show / cancellation dispute)',
+      'Report sent. Our team will review it and you can follow it under Support.':
+      'Report sent. Our team will review it and you can follow it under Support.',
+      'Request expired':
+      'Request expired',
+      'Request partial refund':
+      'Request partial refund',
+      'Requested amount':
+      'Requested amount',
+      'Respond within':
+      'Respond within',
+      'Send':
+      'Send',
+      'Send refund request':
+      'Send refund request',
+      'Support has been alerted and will resolve your refund.':
+      'Support has been alerted and will resolve your refund.',
+      'The client will be refunded @amount automatically.':
+      'The client will be refunded @amount automatically.',
+      'The refund goes back to your original payment method.':
+      'The refund goes back to your original payment method.',
+      'The worker cancelled this booking. You get a full refund, including any platform/service fees.':
+      'The worker cancelled this booking. You get a full refund, including any platform/service fees.',
+      'The worker did not respond in time. No cancellation fee applies.':
+      'The worker did not respond in time. No cancellation fee applies.',
+      'This request expired and can no longer be accepted.':
+      'This request expired and can no longer be accepted.',
+      'This request has expired and can no longer be accepted.':
+      'This request has expired and can no longer be accepted.',
+      'Time too soon':
+      'Time too soon',
+      'Under admin review':
+      'Under admin review',
+      'Usually @days business days':
+      'Usually @days business days',
+      'Waiting for the client to accept your amount':
+      'Waiting for the client to accept your amount',
+      'Waiting for the worker':
+      'Waiting for the worker',
+      'Waiting for your response':
+      'Waiting for your response',
+      'We are starting your refund. You will see its status here.':
+      'We are starting your refund. You will see its status here.',
+      'We could not complete this refund. Our team has been alerted and will resolve it.':
+      'We could not complete this refund. Our team has been alerted and will resolve it.',
+      'Why do you dispute this request?':
+      'Why do you dispute this request?',
+      'Worker No-Show':
+      'Worker No-Show',
+      'Worker must respond within':
+      'Worker must respond within',
+      'Worker proposed':
+      'Worker proposed',
+      'Worker proposed another amount':
+      'Worker proposed another amount',
+      'You cannot request more than what you paid (@amount).':
+      'You cannot request more than what you paid (@amount).',
+      'You have not paid yet, so nothing will be charged or refunded.':
+      'You have not paid yet, so nothing will be charged or refunded.',
+      'Your card was only authorised, so the hold is released.':
+      'Your card was only authorised, so the hold is released.',
+      'Cancelling cancels the booking immediately. The client gets a full refund including all platform/service fees, and this counts as 1 strike on your record.':
+      'Cancelling cancels the booking immediately. The client gets a full refund including all platform/service fees, and this counts as 1 strike on your record.',
+      'Enter an amount greater than 0 and below the requested amount.':
+      'Enter an amount greater than 0 and below the requested amount.',
+      'Job completed · Refund case: waiting for worker':
+      'Job completed · Refund case: waiting for worker',
+      'Next: approve, propose another amount, or dispute within 48 hours. No response sends it to an admin.':
+      'Next: approve, propose another amount, or dispute within 48 hours. No response sends it to an admin.',
+      'Next: the worker has 48 hours to respond. If they do not, an admin reviews it.':
+      'Next: the worker has 48 hours to respond. If they do not, an admin reviews it.',
+      'Refund request sent. The worker has 48 hours to respond.':
+      'Refund request sent. The worker has 48 hours to respond.',
+      'Stage 1: waiting for the worker to accept or send a quote':
+      'Stage 1: waiting for the worker to accept or send a quote',
+      'Stage 2: worker accepted — waiting for your payment':
+      'Stage 2: worker accepted — waiting for your payment',
+      'Stage 3: booking confirmed':
+      'Stage 3: booking confirmed',
+      'Usually 5–10 business days':
+      'Usually 5–10 business days',
+      'Use this if the work was incomplete or the service was poor. To cancel a booking use "Cancel Booking" instead. The worker has 48 hours to approve, propose another amount or dispute. If there is a dispute or no response, an admin reviews it.':
+      'Use this if the work was incomplete or the service was poor. To cancel a booking use "Cancel Booking" instead. The worker has 48 hours to approve, propose another amount or dispute. If there is a dispute or no response, an admin reviews it.',
     },
     'zh_CN': {
       AppStrings.strikeLateCancellation: '您因临时取消而收到一次违规记录。',
@@ -2317,6 +2529,218 @@ class AppStrings extends Translations {
       'Sending...': '正在发送…',
       "You haven't submitted any reviews yet.": '您还没有提交任何评价。',
       'See less': '收起',
+      'Active':
+      '进行中',
+      'Amount paid':
+      '已支付金额',
+      'Amount to be refunded':
+      '应退款金额',
+      'An admin will review the case. The disputed part of your unpaid earnings is held until it is decided.':
+      '管理员将审核此案。在作出决定前，争议部分的未结收入将被冻结。',
+      'Approve':
+      '同意',
+      'Approve refund':
+      '同意退款',
+      'Approved amount':
+      '批准金额',
+      'Approved — refund is being processed':
+      '已批准 — 正在处理退款',
+      'Booking cancelled':
+      '预约已取消',
+      'Booking cancelled — payment hold released':
+      '预约已取消 — 预授权已释放',
+      'Booking cancelled — refund failed':
+      '预约已取消 — 退款失败',
+      'Booking cancelled — refund processed':
+      '预约已取消 — 退款已完成',
+      'Booking cancelled — refund processing':
+      '预约已取消 — 退款处理中',
+      'By paying you agree to these terms. They are saved with your booking.':
+      '付款即表示您同意这些条款，条款将随预约一并保存。',
+      'Cancellation Dispute':
+      '取消争议',
+      'Cancellation fee':
+      '取消费用',
+      'Cancellation is being processed':
+      '正在处理取消',
+      'Cancellation policy':
+      '取消政策',
+      'Cancellation terms':
+      '取消条款',
+      'Cancelled':
+      '已取消',
+      'Cancelled by user':
+      '用户已取消',
+      'Client refund (full)':
+      '客户退款（全额）',
+      'Closed — no refund':
+      '已关闭 — 无退款',
+      'Confirm Cancellation':
+      '确认取消',
+      'Contact support':
+      '联系客服',
+      'Contact support about this refund':
+      '就此退款联系客服',
+      'Could not pick image. Please try again.':
+      '无法选择图片，请重试。',
+      'Could not send the refund request.':
+      '无法发送退款申请。',
+      'Could not send the report. Please try again.':
+      '无法发送举报，请重试。',
+      'Describe what was wrong (incomplete work, poor service...)':
+      '请描述问题（工作未完成、服务不佳等）',
+      'Dispute':
+      '申诉',
+      'Dispute refund request':
+      '对退款申请提出异议',
+      'Expected processing time':
+      '预计处理时间',
+      'Expired':
+      '已过期',
+      'Explain your proposal...':
+      '请说明您的方案…',
+      'Failed — needs attention':
+      '失败 — 需要处理',
+      'Final amount is confirmed by the payment provider.':
+      '最终金额以支付服务商确认为准。',
+      'Find another worker':
+      '寻找其他服务者',
+      'Job status':
+      '工作状态',
+      'Next: accept the proposal or reject it (an admin will then review).':
+      '下一步：接受该方案或拒绝（拒绝后由管理员审核）。',
+      'Next: an admin will review both sides and decide. You will be notified.':
+      '下一步：管理员将审核双方并作出决定，您会收到通知。',
+      'Next: an admin will review both sides. The disputed part of your earnings is on hold meanwhile.':
+      '下一步：管理员将审核双方。期间争议部分的收入将被冻结。',
+      'Next: none. You can contact support if you disagree.':
+      '下一步：无。如有异议可联系客服。',
+      'Next: the client accepts or rejects. If rejected, an admin steps in.':
+      '下一步：客户接受或拒绝。若被拒绝，管理员将介入。',
+      'Next: the refund shows up under your refund status.':
+      '下一步：退款进度将显示在退款状态中。',
+      'Original payment method':
+      '原支付方式',
+      'Partial refund request':
+      '部分退款申请',
+      'Pay within':
+      '请在以下时间内付款',
+      'Payment hold released':
+      '预授权已释放',
+      'Photos / evidence':
+      '照片 / 证据',
+      'Pick a later start time. The worker needs time to reply, you need time to pay, and the worker needs time to arrive.':
+      '请选择更晚的开始时间。服务者需要时间回复，您需要时间付款，服务者也需要时间到达。',
+      'Processed':
+      '已完成',
+      'Processing':
+      '处理中',
+      'Propose other amount':
+      '提议其他金额',
+      'REQUEST EXPIRED':
+      '请求已过期',
+      'Refund amount':
+      '退款金额',
+      'Refund amount requested':
+      '申请退款金额',
+      'Refund case':
+      '退款案件',
+      'Refund failed — needs attention. Support has been alerted.':
+      '退款失败 — 需要处理。客服已收到提醒。',
+      'Refund processed':
+      '退款已完成',
+      'Refund processing':
+      '退款处理中',
+      'Refund status':
+      '退款状态',
+      'Refund to':
+      '退款至',
+      'Reject':
+      '拒绝',
+      'Report a problem (no-show / cancellation dispute)':
+      '报告问题（爽约 / 取消争议）',
+      'Report sent. Our team will review it and you can follow it under Support.':
+      '举报已发送。我们的团队将进行审核，您可在客服中查看进度。',
+      'Request expired':
+      '请求已过期',
+      'Request partial refund':
+      '申请部分退款',
+      'Requested amount':
+      '申请金额',
+      'Respond within':
+      '请在以下时间内回复',
+      'Send':
+      '发送',
+      'Send refund request':
+      '发送退款申请',
+      'Support has been alerted and will resolve your refund.':
+      '已通知客服，将为您处理退款。',
+      'The client will be refunded @amount automatically.':
+      '将自动向客户退款 @amount。',
+      'The refund goes back to your original payment method.':
+      '退款将退回到您的原支付方式。',
+      'The worker cancelled this booking. You get a full refund, including any platform/service fees.':
+      '服务者取消了此预约。您将获得全额退款，包括所有平台/服务费。',
+      'The worker did not respond in time. No cancellation fee applies.':
+      '服务者未及时回复。不收取取消费用。',
+      'This request expired and can no longer be accepted.':
+      '此请求已过期，无法再接受。',
+      'This request has expired and can no longer be accepted.':
+      '此请求已过期，无法再接受。',
+      'Time too soon':
+      '时间太近',
+      'Under admin review':
+      '管理员审核中',
+      'Usually @days business days':
+      '通常 @days 个工作日',
+      'Waiting for the client to accept your amount':
+      '等待客户接受您的金额',
+      'Waiting for the worker':
+      '等待服务者处理',
+      'Waiting for your response':
+      '等待您的回复',
+      'We are starting your refund. You will see its status here.':
+      '我们正在为您办理退款，进度将显示在此处。',
+      'We could not complete this refund. Our team has been alerted and will resolve it.':
+      '无法完成此退款。我们的团队已收到提醒并将处理。',
+      'Why do you dispute this request?':
+      '您为什么对此申请提出异议？',
+      'Worker No-Show':
+      '服务者爽约',
+      'Worker must respond within':
+      '服务者须在以下时间内回复',
+      'Worker proposed':
+      '服务者提议',
+      'Worker proposed another amount':
+      '服务者提议了其他金额',
+      'You cannot request more than what you paid (@amount).':
+      '申请金额不能超过您已支付的金额（@amount）。',
+      'You have not paid yet, so nothing will be charged or refunded.':
+      '您尚未付款，因此不会扣款或退款。',
+      'Your card was only authorised, so the hold is released.':
+      '您的银行卡仅被预授权，因此将释放冻结金额。',
+      'Cancelling cancels the booking immediately. The client gets a full refund including all platform/service fees, and this counts as 1 strike on your record.':
+      '取消将立即取消预约。客户将获得全额退款（含所有平台/服务费），且这将在您的记录中计 1 次违规。',
+      'Enter an amount greater than 0 and below the requested amount.':
+      '请输入大于 0 且低于申请金额的数额。',
+      'Job completed · Refund case: waiting for worker':
+      '工作已完成 · 退款案件：等待服务者',
+      'Next: approve, propose another amount, or dispute within 48 hours. No response sends it to an admin.':
+      '下一步：请在 48 小时内同意、提议其他金额或提出异议。未回复将转交管理员。',
+      'Next: the worker has 48 hours to respond. If they do not, an admin reviews it.':
+      '下一步：服务者有 48 小时回复。若未回复，将由管理员审核。',
+      'Refund request sent. The worker has 48 hours to respond.':
+      '退款申请已发送。服务者有 48 小时回复。',
+      'Stage 1: waiting for the worker to accept or send a quote':
+      '第 1 步：等待服务者接受或报价',
+      'Stage 2: worker accepted — waiting for your payment':
+      '第 2 步：服务者已接受 — 等待您付款',
+      'Stage 3: booking confirmed':
+      '第 3 步：预约已确认',
+      'Usually 5–10 business days':
+      '通常 5–10 个工作日',
+      'Use this if the work was incomplete or the service was poor. To cancel a booking use "Cancel Booking" instead. The worker has 48 hours to approve, propose another amount or dispute. If there is a dispute or no response, an admin reviews it.':
+      '如果工作未完成或服务不佳，请使用此功能。若要取消预约，请使用“取消预约”。服务者有 48 小时同意、提议其他金额或提出异议。若有争议或无回复，将由管理员审核。',
     },
   };
 }

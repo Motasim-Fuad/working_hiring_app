@@ -4,9 +4,16 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:working_hiring/app/core/widgets/custom_button.dart';
+import 'package:working_hiring/app/routes/app_pages.dart';
 import '../../../../core/constants/app_images.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/widgets/order_expiry_chip.dart';
+import '../../../../core/widgets/partial_refund_card.dart';
+import '../../../../core/widgets/refund_status_card.dart';
 import '../../../../data/models/order_model.dart';
+import '../../../../data/repositories/ticket_repository.dart';
+import '../../../../service/api_service.dart';
+import 'request_refund_view.dart';
 import '../controllers/order_controller.dart';
 import 'order_detail_view.dart';
 import 'review_view.dart';
@@ -18,9 +25,13 @@ import '../../../../core/widgets/responsive_layout.dart';
 //
 //  PENDING      → depending on who countered
 //  ACCEPT       → Pay  (provider accepted, awaiting payment)
-//  CONFIRM      → Cancel  (paid & confirmed — client can still cancel)
-//  IN_PROGRESS  → (no button — work is ongoing)
+//  CONFIRM      → Cancel  (paid & confirmed — shows terms + refund breakdown,
+//                 cancels immediately, no approval from the worker)
+//  IN_PROGRESS  → Cancel  (same flow)
 //  COMPLETED    → Give Feedback  (hidden once is_customer_review == true)
+//                 + "Request partial refund" (separate from cancellation)
+//  CANCELLED    → refund status card (amount / method / ETA / status)
+//  EXPIRED      → "Find another worker" (no cancellation fee)
 //
 // "Propose new time" is a PROVIDER action only. Removed from client view.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -30,53 +41,36 @@ class OrderView extends GetView<OrderController> {
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          toolbarHeight: 0,
-          backgroundColor: Colors.white,
-          elevation: 0,
-          bottom: TabBar(
-            labelColor: Color(0xFF6CA34D),
-            unselectedLabelColor: Color(0xFF999999),
-            indicatorColor: Color(0xFF6CA34D),
-            indicatorWeight: 3,
-            dividerHeight: 0,
-            labelStyle:
-            TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp),
-            tabs: [
-              Tab(text: AppStrings.allOrder.tr),
-              Tab(text: AppStrings.confirmed.tr),
-              Tab(text: AppStrings.completed.tr),
-            ],
-          ),
-        ),
-        body: ResponsiveCenter(
-          maxWidth: AppResponsive.contentMaxWidth,
-          padding: EdgeInsets.zero,
-          child: TabBarView(
-            children: [
-            Obx(() => _buildOrderList(
+    return _OrderTabs(
+      controller: controller,
+      tabs: [
+        Tab(text: AppStrings.allOrder.tr),
+        Tab(text: 'Active'.tr),
+        Tab(text: AppStrings.completed.tr),
+        Tab(text: 'Cancelled'.tr),
+      ],
+      children: [
+        Obx(() => _buildOrderList(
               context: context,
               orders: controller.allOrders.toList(),
               cardBuilder: _buildAllOrderCard,
             )),
-            Obx(() => _buildOrderList(
+        Obx(() => _buildOrderList(
               context: context,
               orders: controller.confirmOrders,
               cardBuilder: _buildConfirmOrderCard,
             )),
-            Obx(() => _buildOrderList(
+        Obx(() => _buildOrderList(
               context: context,
               orders: controller.completedOrders,
               cardBuilder: _buildCompletedOrderCard,
             )),
-            ],
-          ),
-        ),
-      ),
+        Obx(() => _buildOrderList(
+              context: context,
+              orders: controller.cancelledOrders,
+              cardBuilder: _buildCancelledOrderCard,
+            )),
+      ],
     );
   }
 
@@ -307,52 +301,19 @@ class OrderView extends GetView<OrderController> {
     );
   }
 
-  // ── Cancel dialog ─────────────────────────────────────────────────────────
+  // ── Cancel booking ────────────────────────────────────────────────────────
+  // Shows the cancellation terms and the exact outcome (amount paid,
+  // cancellation fee, refund) BEFORE confirming. Once confirmed the booking is
+  // cancelled right away – the worker does not have to approve it.
   void _showCancelOrderDialog(BuildContext context, OrderModel order) {
-    final TextEditingController reasonController = TextEditingController();
-    final isPaid = (order.paymentStatus ?? '').toUpperCase() == 'PAID';
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          (isPaid ? "Request Cancellation" : "Cancel Order").tr,
-        ),
-        content: TextField(
-          controller: reasonController,
-          maxLines: 3,
-          decoration: InputDecoration(
-              hintText: "Reason for cancellation".tr,
-              border: OutlineInputBorder()),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Get.back(),
-              child: Text("Back".tr)),
-          ElevatedButton(
-            onPressed: () {
-              controller.cancelOrder(order.id, reasonController.text);
-              //Navigator.pop(ctx);
-              Get.back();
-            },
-            style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                (isPaid ? "Send Request" : "Confirm Cancel").tr,
-                  style: TextStyle(color: Colors.white)),
-            ),
-          ),
-        ],
-      ),
-    );
+    controller.cancelOrderWithConfirmation(order);
   }
 
+  /// Legacy pending cancellation request. Cancellation no longer needs the
+  /// other side's approval, so there are NO Accept / Decline buttons here.
   Widget _buildCancellationRequestPanel(OrderModel order) {
     final request = order.pendingCancellationRequest;
     if (request == null) return SizedBox.shrink();
-    final requestedByProvider =
-        (request.sender ?? '').toUpperCase() == 'PROVIDER';
     return Container(
       width: double.infinity,
       margin: EdgeInsets.only(top: 16.h),
@@ -365,37 +326,13 @@ class OrderView extends GetView<OrderController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Cancellation requested'.tr,
+          Text('Cancellation is being processed'.tr,
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp)),
           if ((request.message ?? '').isNotEmpty) ...[
             SizedBox(height: 6.h),
             Text('${'Reason'.tr}: ${request.message}',
                 style: TextStyle(fontSize: 13.sp)),
           ],
-          SizedBox(height: 12.h),
-          if (requestedByProvider)
-            Row(children: [
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () => controller.cancelAcceptOrder(
-                      order.id, request.id, 'ACCEPT'),
-                  style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFF6CA34D)),
-                  child: Text('Accept'.tr,
-                      style: TextStyle(color: Colors.white)),
-                ),
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => controller.cancelAcceptOrder(
-                      order.id, request.id, 'DECLINED'),
-                  child: Text('Decline'.tr),
-                ),
-              ),
-            ])
-          else
-            Text('Waiting for provider approval.'.tr),
         ],
       ),
     );
@@ -443,6 +380,8 @@ class OrderView extends GetView<OrderController> {
                         style: TextStyle(
                             color: Colors.grey, fontSize: 14.sp)),
                     items: [
+                      'Worker No-Show',
+                      'Cancellation Dispute',
                       'Unprofessional Behavior',
                       'Service Not Completed',
                       'Payment Issue',
@@ -527,7 +466,17 @@ class OrderView extends GetView<OrderController> {
                               colorText: Colors.white);
                           return;
                         }
+                        if (descCtrl.text.trim().isEmpty) {
+                          Get.snackbar("Error".tr, "Describe the issue in detail".tr,
+                              backgroundColor: Colors.redAccent,
+                              colorText: Colors.white);
+                          return;
+                        }
+                        final category = selectedCategory!;
+                        final title = titleCtrl.text.trim();
+                        final desc = descCtrl.text.trim();
                         Navigator.pop(context);
+                        _submitIssueReport(order, category, title, desc);
                       },
                       style: ElevatedButton.styleFrom(
                           padding: EdgeInsets.symmetric(vertical: 14.h),
@@ -550,6 +499,31 @@ class OrderView extends GetView<OrderController> {
         });
       },
     );
+  }
+
+  /// No-show claims and disagreements about who caused a cancellation go
+  /// through the support-ticket (evidence / review) process, linked to the
+  /// order, so every report ends in an assigned admin case.
+  Future<void> _submitIssueReport(
+      OrderModel order, String category, String title, String desc) async {
+    try {
+      if (!Get.isRegistered<TicketRepository>()) {
+        Get.put(TicketRepository(Get.find<ApiClient>()));
+      }
+      await Get.find<TicketRepository>().createTicket(
+        subject: title.isEmpty ? category : '$category: $title',
+        summary: desc,
+        orderId: order.id,
+        profileType: 'CUSTOMER',
+      );
+      Get.snackbar('Success'.tr,
+          'Report sent. Our team will review it and you can follow it under Support.'.tr,
+          backgroundColor: Colors.green.shade100);
+    } on ApiException catch (e) {
+      Get.snackbar('Error'.tr, e.message);
+    } catch (_) {
+      Get.snackbar('Error'.tr, 'Could not send the report. Please try again.'.tr);
+    }
   }
 
   Widget _buildReportMenu(BuildContext context, OrderModel order) {
@@ -582,7 +556,7 @@ class OrderView extends GetView<OrderController> {
                       color: Colors.black)),
             ),
             SizedBox(width: 8.w),
-            _buildStatusBadge(order.status ?? ''),
+            _buildStatusBadge(order.effectiveStatus),
             if (showMenu) _buildReportMenu(context, order),
           ],
         ),
@@ -809,6 +783,7 @@ class OrderView extends GetView<OrderController> {
           ),
           SizedBox(height: 12.h),
           _buildScheduleRow(context, order),
+          _buildStageAndDeadline(order),
 
           // ── Action buttons (client side) ──────────────────────────────
           // PENDING → negotiation logic (using a helper method)
@@ -899,12 +874,20 @@ class OrderView extends GetView<OrderController> {
                 ),
               ],
             ]
-            // COMPLETED → Feedback (API-driven)
+            // COMPLETED → Feedback (API-driven) + partial refund
             else if (status == 'COMPLETED') ...[
                 SizedBox(height: 16.h),
                 _feedbackButton(order),
+                _buildPartialRefundSection(context, order),
+              ]
+            // EXPIRED → no response in time, no fee, pick another worker
+            else if (status == 'EXPIRED') ...[
+                _buildExpiredPanel(context, order),
+              ]
+            // CANCELLED → refund status (separate from booking status)
+            else if (status == 'CANCELLED') ...[
+                _buildCancelledPanel(context, order),
               ],
-          // IN_PROGRESS → no button (work is ongoing, provider is active)
         ],
       ),
     );
@@ -1036,6 +1019,7 @@ class OrderView extends GetView<OrderController> {
           ),
           SizedBox(height: 12.h),
           _buildScheduleRow(context, order),
+          _buildStageAndDeadline(order),
           _buildCountdownSection(order),
           SizedBox(height: 16.h),
 
@@ -1145,7 +1129,220 @@ class OrderView extends GetView<OrderController> {
           _buildScheduleRow(context, order),
           SizedBox(height: 16.h),
           _feedbackButton(order),
+          _buildPartialRefundSection(context, order),
         ],
+      ),
+    );
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // TAB 4 — CANCELLED / EXPIRED ORDERS (+ refund status)
+  // ─────────────────────────────────────────────────────────────────────────
+  Widget _buildCancelledOrderCard(BuildContext context, OrderModel order) {
+    return Container(
+      color: Colors.white,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            onTap: () => Get.to(() => OrderDetailView(order: order)),
+            child: _buildCardHeader(context, order, showMenu: true),
+          ),
+          SizedBox(height: 12.h),
+          _buildScheduleRow(context, order),
+          if (order.isExpired)
+            _buildExpiredPanel(context, order)
+          else
+            _buildCancelledPanel(context, order),
+        ],
+      ),
+    );
+  }
+
+  // ── Stage label + live deadline (worker reply / payment) ─────────────────
+  // Worker acceptance/quote, awaiting client payment and confirmed booking
+  // are separate stages; quotes and payment requests have their own expiry.
+  Widget _buildStageAndDeadline(OrderModel order) {
+    final status = order.effectiveStatus;
+    String? stage;
+    Widget? chip;
+    if (status == 'PENDING') {
+      stage = 'Stage 1: waiting for the worker to accept or send a quote';
+      if (order.expiresAt != null) {
+        chip = OrderExpiryChip(
+            deadline: order.expiresAt!, label: 'Worker must respond within');
+      }
+    } else if (status == 'ACCEPT') {
+      stage = 'Stage 2: worker accepted — waiting for your payment';
+      if (order.paymentExpiresAt != null) {
+        chip = OrderExpiryChip(
+            deadline: order.paymentExpiresAt!, label: 'Pay within');
+      }
+    } else if (status == 'CONFIRM') {
+      stage = 'Stage 3: booking confirmed';
+    }
+    if (stage == null) return SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: 10.h),
+        Text(stage.tr,
+            style: TextStyle(fontSize: 12.sp, color: Color(0xFF757575))),
+        if (chip != null) chip,
+      ],
+    );
+  }
+
+  void _findAnotherWorker(OrderModel order) {
+    Get.toNamed(Routes.HELPER_LIST, arguments: {
+      if ((order.categoryName ?? '').isNotEmpty) 'category': order.categoryName,
+      if (DateTime.tryParse(order.workingDate ?? '') != null)
+        'date': DateTime.tryParse(order.workingDate ?? ''),
+    });
+  }
+
+  Widget _buildExpiredPanel(BuildContext context, OrderModel order) {
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.only(top: 14.h),
+      padding: EdgeInsets.all(14.w),
+      decoration: BoxDecoration(
+        color: Color(0xFFF5F5F5),
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.timer_off_outlined,
+                  size: 18.sp, color: Color(0xFF666666)),
+              SizedBox(width: 8.w),
+              Expanded(
+                child: Text('Request expired'.tr,
+                    style: TextStyle(
+                        fontSize: 14.sp, fontWeight: FontWeight.bold)),
+              ),
+            ],
+          ),
+          SizedBox(height: 6.h),
+          Text(
+              'The worker did not respond in time. No cancellation fee applies.'
+                  .tr,
+              style: TextStyle(fontSize: 13.sp, color: Color(0xFF757575))),
+          if (order.isPaid) _refundOnly(order),
+          SizedBox(height: 12.h),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => _findAnotherWorker(order),
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: Color(0xFF6CA34D),
+                  elevation: 0,
+                  padding: EdgeInsets.symmetric(vertical: 12.h),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r))),
+              child: Text('Find another worker'.tr,
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.bold)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _refundOnly(OrderModel order) => RefundStatusCard(
+        order: order,
+        onNeedsAttention: () => controller.escalateRefund(order.id),
+      );
+
+  Widget _buildCancelledPanel(BuildContext context, OrderModel order) {
+    final byWorker = order.cancelledByWorker;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (byWorker) ...[
+          SizedBox(height: 12.h),
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(12.w),
+            decoration: BoxDecoration(
+              color: Color(0xFFFFE5E5),
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: Text(
+                'The worker cancelled this booking. You get a full refund, including any platform/service fees.'
+                    .tr,
+                style: TextStyle(fontSize: 13.sp, color: Colors.red.shade800)),
+          ),
+        ],
+        _refundOnly(order),
+        if (byWorker) ...[
+          SizedBox(height: 12.h),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => _findAnotherWorker(order),
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: Color(0xFF6CA34D),
+                  elevation: 0,
+                  padding: EdgeInsets.symmetric(vertical: 12.h),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r))),
+              child: Text('Find another worker'.tr,
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.bold)),
+            ),
+          ),
+        ],
+        SizedBox(height: 8.h),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: () => _showReportIssueSheet(context, order),
+            child: Text('Report a problem (no-show / cancellation dispute)'.tr,
+                style: TextStyle(fontSize: 12.5.sp, color: Colors.redAccent)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ── Partial refund (completed jobs) ──────────────────────────────────────
+  Widget _buildPartialRefundSection(BuildContext context, OrderModel order) {
+    final c = order.partialRefund;
+    if (c != null) {
+      return PartialRefundCard(
+        order: order,
+        refundCase: c,
+        isProvider: false,
+        onClientRespond: (action) =>
+            controller.respondToRefundProposal(order.id, c.id, action),
+      );
+    }
+    if (!order.isPaid) return SizedBox.shrink();
+    return Padding(
+      padding: EdgeInsets.only(top: 8.h),
+      child: SizedBox(
+        width: double.infinity,
+        child: OutlinedButton(
+          onPressed: () => Get.to(() => RequestRefundView(order: order)),
+          style: OutlinedButton.styleFrom(
+              padding: EdgeInsets.symmetric(vertical: 12.h),
+              side: BorderSide(color: Color(0xFFB26A00)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.r))),
+          child: Text('Request partial refund'.tr,
+              style: TextStyle(
+                  color: Color(0xFFB26A00),
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w600)),
+        ),
       ),
     );
   }
@@ -1233,7 +1430,11 @@ class OrderView extends GetView<OrderController> {
       case 'CANCELLED':
         bg = Color(0xFFFFE5E5);
         text = Color(0xFFFF3B30);
-        label = "Cancelled";
+        label = "Cancelled".tr;
+      case 'EXPIRED':
+        bg = Color(0xFFEDEDED);
+        text = Color(0xFF666666);
+        label = "Expired".tr;
       default:
         bg = Color(0xFFE5F0FF);
         text = Color(0xFF007AFF);
@@ -1249,6 +1450,82 @@ class OrderView extends GetView<OrderController> {
               color: text,
               fontWeight: FontWeight.w600,
               fontSize: 12.sp)),
+    );
+  }
+}
+
+
+/// Tab host that lets other screens (Home "Active Jobs" tile) jump to a tab.
+class _OrderTabs extends StatefulWidget {
+  final OrderController controller;
+  final List<Tab> tabs;
+  final List<Widget> children;
+
+  const _OrderTabs({
+    required this.controller,
+    required this.tabs,
+    required this.children,
+  });
+
+  @override
+  State<_OrderTabs> createState() => _OrderTabsState();
+}
+
+class _OrderTabsState extends State<_OrderTabs>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabController;
+  Worker? _worker;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: widget.tabs.length, vsync: this);
+    void jump(int i) {
+      if (i >= 0 && i < widget.tabs.length) {
+        _tabController.animateTo(i);
+        widget.controller.requestedTab.value = -1;
+      }
+    }
+
+    jump(widget.controller.requestedTab.value);
+    _worker = ever<int>(widget.controller.requestedTab, jump);
+  }
+
+  @override
+  void dispose() {
+    _worker?.dispose();
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        toolbarHeight: 0,
+        backgroundColor: Colors.white,
+        elevation: 0,
+        bottom: TabBar(
+          controller: _tabController,
+          labelColor: Color(0xFF6CA34D),
+          unselectedLabelColor: Color(0xFF999999),
+          indicatorColor: Color(0xFF6CA34D),
+          indicatorWeight: 3,
+          dividerHeight: 0,
+          labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.sp),
+          labelPadding: EdgeInsets.symmetric(horizontal: 4.w),
+          tabs: widget.tabs,
+        ),
+      ),
+      body: ResponsiveCenter(
+        maxWidth: AppResponsive.contentMaxWidth,
+        padding: EdgeInsets.zero,
+        child: TabBarView(
+          controller: _tabController,
+          children: widget.children,
+        ),
+      ),
     );
   }
 }

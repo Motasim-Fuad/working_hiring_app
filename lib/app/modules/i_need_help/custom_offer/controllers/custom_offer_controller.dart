@@ -16,6 +16,7 @@ import 'package:file_picker/file_picker.dart';
 
 import '../../../../data/models/category_model.dart';
 import '../../../../data/models/availability_model.dart';
+import '../../../../service/cancellation_policy.dart';
 import '../../../../data/repositories/category_repository.dart';
 import '../../../../data/models/order_event.dart';
 import '../../../../data/repositories/availability_repository.dart';
@@ -443,6 +444,25 @@ class CustomOfferController extends GetxController {
       final check = slotCheck.value;
       if (check == null || !check.isAvailable) {
         Get.snackbar("Slot unavailable".tr, "Please choose a start time and hours the helper is available for.".tr);
+        return;
+      }
+    }
+
+    // Don't offer a start time that can't fit worker reply + payment +
+    // arrival (same-day requests get a 30-minute response window).
+    final day = selectedDate.value;
+    final time = selectedTime.value;
+    if (day != null && time != null) {
+      final start = DateTime(day.year, day.month, day.day, time.hour, time.minute);
+      final minStart = DateTime.now().add(CancellationPolicy.minimumLeadTime(
+          sameDay: start.difference(DateTime.now()).inHours < 24));
+      if (start.isBefore(minStart)) {
+        Get.snackbar(
+          "Time too soon".tr,
+          "Pick a later start time. The worker needs time to reply, you need time to pay, and the worker needs time to arrive."
+              .tr,
+          colorText: Colors.red,
+        );
         return;
       }
     }

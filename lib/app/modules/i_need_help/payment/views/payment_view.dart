@@ -10,6 +10,7 @@ import '../../../../core/widgets/contextual_warning_banner.dart';
 import '../../../../data/models/order_model.dart';
 import '../../../../data/repositories/order_repository.dart';
 import '../../../../service/api_service.dart';
+import '../../../../service/cancellation_policy.dart';
 import '../../../i_need_help/order/controllers/order_controller.dart';
 import 'payment_success_view.dart';
 
@@ -22,12 +23,14 @@ class PaymentView extends StatelessWidget {
 
     // ── Parse arguments ───────────────────────────────────────────────────
     String amount = r'$0';
+    String? policyText;
     int? orderId;
     bool cameFromChat = false;
 
     if (args != null) {
       if (args is OrderModel) {
         orderId = args.id;
+        policyText = args.cancellationPolicy;
         amount = '\$${(args.amount ?? 0).toStringAsFixed(0)}';
       } else if (args is Map && args.containsKey('message')) {
         // Called from chat view — it handles payment itself
@@ -199,6 +202,42 @@ class PaymentView extends StatelessWidget {
                       ],
                     ),
                   ),
+                  SizedBox(height: 24.h),
+                  // Cancellation terms are shown BEFORE payment and are saved
+                  // with the booking (policy agreed for this order).
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.all(12.w),
+                    decoration: BoxDecoration(
+                      color: Color(0xFFFFF8E1),
+                      borderRadius: BorderRadius.circular(8.r),
+                      border: Border.all(color: Color(0xFFFFECB3)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Cancellation terms'.tr,
+                            style: TextStyle(
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF795548))),
+                        SizedBox(height: 4.h),
+                        Text(
+                          (policyText ?? CancellationPolicy.text).tr,
+                          style: TextStyle(
+                              fontSize: 12.sp, color: Color(0xFF795548)),
+                        ),
+                        SizedBox(height: 6.h),
+                        Text(
+                          'By paying you agree to these terms. They are saved with your booking.'
+                              .tr,
+                          style: TextStyle(
+                              fontSize: 11.5.sp, color: Color(0xFF795548)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 24.h),
                 ],
               ),
             ),

@@ -14,6 +14,7 @@ import 'package:http/http.dart' as http; // নতুন
 import 'package:path_provider/path_provider.dart'; // নতুন
 import 'package:open_filex/open_filex.dart'; // নতুন
 import '../../../core/widgets/responsive_layout.dart';
+import '../../../core/widgets/order_expiry_chip.dart';
 
 TimeOfDay? _parseOrderTime(String? raw) {
   if (raw == null || raw.trim().isEmpty) return null;
@@ -2041,9 +2042,22 @@ class _NegotiationCardWidgetState extends State<NegotiationCardWidget> {
                       ),
                     ),
 
+                  if (isPending && widget.msg.quoteExpiryTime != null)
+                    OrderExpiryChip(
+                      deadline: widget.msg.quoteExpiryTime!,
+                      label: isClientMode
+                          ? 'Worker must respond within'
+                          : 'Respond within',
+                      margin: EdgeInsets.only(bottom: 10.h),
+                    ),
+
                   // Status / Action buttons
-                  if (isCancelled)
-                    _statusBanner("REQUEST CANCELLED", Colors.grey)
+                  if (isCancelled) ...[
+                    _statusBanner("REQUEST CANCELLED", Colors.grey),
+                    if (!widget.controller.isProviderRole)
+                      _chatRefundNote(widget.msg),
+                  ] else if (widget.msg.offerStatus == 'expired')
+                    _statusBanner("REQUEST EXPIRED", Colors.grey)
                   else if (isDeclined)
                     _statusBanner("OFFER DECLINED", Colors.red)
                   else if (isPending && myTurn) ...[
@@ -3013,7 +3027,7 @@ class _PaymentCompletedCardWidgetState
                         padding: EdgeInsets.symmetric(vertical: 12.h),
                       ),
                       child: Text(
-                        'Request Cancellation'.tr,
+                        'Cancel Booking'.tr,
                         style: TextStyle(color: Colors.redAccent),
                       ),
                     ),
@@ -3707,35 +3721,24 @@ class SystemEventCardWidget extends StatelessWidget {
     );
   }
 
+  /// Cancellation is automatic: no Accept / Decline here. The card just
+  /// reports the cancelled booking and its refund progress.
   Widget _cancelBody() {
-    final status = msg.offerStatus;
-    final isPending = status == 'cancellationRequested' || status == 'pending';
+    final byWorker = (msg.cancelledBy ?? '').toUpperCase() == 'PROVIDER';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _title(
-          (status == 'cancelled'
-              ? 'Order cancelled'
-              : 'Cancellation requested')
-              .tr,
-        ),
+        _title('Booking cancelled'.tr),
+        if (byWorker && !controller.isProviderRole)
+          _sub('The worker cancelled this booking. You get a full refund, including any platform/service fees.'
+              .tr),
         if ((msg.proposedMessage ?? '').isNotEmpty)
           _sub(
             'Reason Value'.trParams({
               'reason': msg.proposedMessage ?? '',
             }),
           ),
-        if (isPending && !msg.isMe) ...[
-          SizedBox(height: 12),
-          _AcceptDeclineRow(
-            onAccept: () =>
-                controller.respondToCancellation(msg, chat, 'ACCEPT'),
-            // A worker/provider cannot decline a client's cancellation.
-            showDecline: !controller.isProviderRole,
-            onDecline: () =>
-                controller.respondToCancellation(msg, chat, 'DECLINED'),
-          ),
-        ],
+        if (!controller.isProviderRole) _chatRefundNote(msg),
       ],
     );
   }
@@ -4135,4 +4138,36 @@ class _OtpEntryState extends State<_OtpEntry> {
       ],
     );
   }
+}
+
+
+/// One-line refund progress for a cancelled booking (client side). Booking
+/// status and refund status are separate; "processed" only ever comes from
+/// the backend's confirmed refund status.
+Widget _chatRefundNote(MessageModel msg) {
+  final raw = (msg.refundStatus ?? '').toUpperCase();
+  if (raw.isEmpty && msg.refundAmount == null) return const SizedBox.shrink();
+  late final String label;
+  late final Color color;
+  if (raw == 'FAILED' || raw == 'NEEDS_ATTENTION') {
+    label = 'Refund failed — needs attention. Support has been alerted.'.tr;
+    color = Colors.red.shade700;
+  } else if (raw == 'PROCESSED' ||
+      raw == 'COMPLETED' ||
+      raw == 'SUCCEEDED' ||
+      raw == 'REFUNDED') {
+    label = 'Refund processed'.tr;
+    color = const Color(0xFF28A745);
+  } else {
+    label = 'Refund processing'.tr;
+    color = const Color(0xFFB26A00);
+  }
+  final amount = msg.refundAmount != null
+      ? ' · \$${msg.refundAmount!.toStringAsFixed(2)}'
+      : '';
+  return Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: Text('$label$amount',
+        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color)),
+  );
 }

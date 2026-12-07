@@ -4,6 +4,10 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:working_hiring/app/modules/i_need_help/order/controllers/order_controller.dart';
 import '../../../../../app/data/models/order_model.dart';
+import '../../../../core/widgets/order_expiry_chip.dart';
+import '../../../../core/widgets/partial_refund_card.dart';
+import '../../../../core/widgets/refund_status_card.dart';
+import '../../../../service/cancellation_policy.dart';
 
 class OrderDetailView extends StatefulWidget {
   final OrderModel order;
@@ -49,7 +53,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       }
 
       final order = controller.selectedOrder.value ?? widget.order;
-      final status = order.status ?? '';
+      final status = order.effectiveStatus;
       final createdAt = _parseDateTime(order.createdAt);
 
       return Scaffold(
@@ -116,6 +120,43 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                   SizedBox(height: 12.h),
                 ],
 
+                // ----- Deadline (worker reply / payment) -----
+                if (status == 'PENDING' && order.expiresAt != null)
+                  OrderExpiryChip(
+                      deadline: order.expiresAt!,
+                      label: 'Worker must respond within'),
+                if (status == 'ACCEPT' && order.paymentExpiresAt != null)
+                  OrderExpiryChip(
+                      deadline: order.paymentExpiresAt!, label: 'Pay within'),
+                if (status == 'EXPIRED')
+                  Padding(
+                    padding: EdgeInsets.only(top: 10.h),
+                    child: Text(
+                        'The worker did not respond in time. No cancellation fee applies.'
+                            .tr,
+                        style: TextStyle(
+                            fontSize: 13.sp, color: Colors.grey[700])),
+                  ),
+
+                // ----- Refund (cancelled bookings) — separate from status -----
+                if (status == 'CANCELLED')
+                  RefundStatusCard(
+                    order: order,
+                    onNeedsAttention: () => controller.escalateRefund(order.id),
+                  ),
+
+                // ----- Partial refund case -----
+                if (order.partialRefund != null)
+                  PartialRefundCard(
+                    order: order,
+                    refundCase: order.partialRefund!,
+                    isProvider: false,
+                    onClientRespond: (action) =>
+                        controller.respondToRefundProposal(
+                            order.id, order.partialRefund!.id, action),
+                  ),
+                SizedBox(height: 16.h),
+
                 // ----- Amount / Budget -----
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -178,6 +219,11 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                   _buildInfoTile('Sub-category', order.subCategoryName!),
                   SizedBox(height: 12.h),
                 ],
+
+                // ----- Cancellation policy agreed for this booking -----
+                _buildInfoTile('Cancellation policy',
+                    (order.cancellationPolicy ?? CancellationPolicy.text).tr),
+                SizedBox(height: 12.h),
 
                 // ----- Confirmation OTP -----
                 if (order.confirmationOtp != null && order.confirmationOtp!.isNotEmpty) ...[
@@ -496,6 +542,8 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         return Colors.green;
       case 'CANCELLED':
         return Colors.red;
+      case 'EXPIRED':
+        return Colors.grey;
       default:
         return Colors.grey;
     }

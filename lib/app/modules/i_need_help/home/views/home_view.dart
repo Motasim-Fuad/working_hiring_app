@@ -10,6 +10,8 @@ import '../../../../core/widgets/home_header.dart';
 import '../../../main/controllers/main_controller.dart';
 import '../../../../routes/app_pages.dart';
 import '../controllers/home_controller.dart';
+import '../../dashboard/controllers/dashboard_controller.dart';
+import '../../order/controllers/order_controller.dart';
 import '../inner_widget/home_baner/home_banner.dart';
 // ⬇️ নতুন ইমপোর্ট – CreateCustomOfferView
 import '../../custom_offer/views/custom_offer_view.dart';
@@ -187,8 +189,13 @@ class HomeMyActivitySection extends GetView<HomeController> {
             final activity = controller.activityData.value;
             final items = [
               _activityItem("Active Jobs".tr,
-                  (activity?.activeOrders ?? 0).toString(), Icons.work_outline,
-                  Colors.blue),
+                  (controller.localActiveJobs.value ??
+                          activity?.activeOrders ??
+                          0)
+                      .toString(),
+                  Icons.work_outline,
+                  Colors.blue,
+                  onTap: _openActiveJobs),
               _activityItem("Completed".tr,
                   (activity?.completedOrders ?? 0).toString(),
                   Icons.check_circle_outline, Colors.green),
@@ -217,8 +224,19 @@ class HomeMyActivitySection extends GetView<HomeController> {
     );
   }
 
-  Widget _activityItem(String title, String value, IconData icon, Color color) {
-    return Container(
+  /// Opens the Order tab on its "Active" list so the count is never a dead end.
+  void _openActiveJobs() {
+    if (Get.isRegistered<OrderController>()) {
+      Get.find<OrderController>().requestedTab.value = 1;
+    }
+    if (Get.isRegistered<DashboardController>()) {
+      Get.find<DashboardController>().changeTabIndex(1);
+    }
+  }
+
+  Widget _activityItem(String title, String value, IconData icon, Color color,
+      {VoidCallback? onTap}) {
+    final tile = Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -266,6 +284,12 @@ class HomeMyActivitySection extends GetView<HomeController> {
           ),
         ],
       ),
+    );
+    if (onTap == null) return tile;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: tile,
     );
   }
 }

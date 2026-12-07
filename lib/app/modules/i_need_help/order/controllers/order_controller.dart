@@ -10,6 +10,7 @@ import '../../../../../app/service/api_service.dart';
 import '../../../../../app/service/order_event_bus.dart';
 import '../../../../../app/service/reviewed_orders.dart';
 import '../../../../../app/service/notification_dispatcher.dart';
+import '../../../../core/widgets/cancel_booking_dialog.dart';
 
 class OrderController extends GetxController {
   final OrderRepository _orderRepo;
@@ -75,27 +76,31 @@ class OrderController extends GetxController {
     r.isCounter && (r.sender ?? '').toUpperCase() == 'CUSTOMER');
   }
 
+  /// Tab the Order screen should jump to (set from Home tiles). -1 = none.
+  final RxInt requestedTab = (-1).obs;
+
   List<OrderModel> get createdOrders =>
       allOrders.where((o) => o.effectiveStatus == 'PENDING').toList();
-  List<OrderModel> get inProgressOrders =>
-      allOrders
-          .where((o) =>
-      o.effectiveStatus == 'IN_PROGRESS' ||
-          o.effectiveStatus == 'ACCEPT' ||
-          o.effectiveStatus == 'CONFIRM' ||
-          o.effectiveStatus == 'CANCELLATION_REQUEST')
-          .toList();
+
+  /// Bookings the client still has something to do with
+  /// (awaiting payment, confirmed, in progress).
+  List<OrderModel> get activeOrders =>
+      allOrders.where((o) => o.isActive).toList();
+
+  List<OrderModel> get inProgressOrders => activeOrders;
   List<OrderModel> get completedOrders =>
       allOrders.where((o) => o.effectiveStatus == 'COMPLETED').toList();
-  List<OrderModel> get cancelledOrders =>
-      allOrders.where((o) => o.effectiveStatus == 'CANCELLED').toList();
-  List<OrderModel> get confirmOrders =>
-      allOrders
-          .where((o) =>
-      o.effectiveStatus == 'CONFIRM' ||
-          o.effectiveStatus == 'CANCELLATION_REQUEST' ||
-          o.effectiveStatus == 'ACCEPT')
-          .toList();
+
+  /// Cancelled (incl. REFUND_REQUEST / REFUND) and expired bookings. The
+  /// refund status is shown on the card, separate from the booking status.
+  List<OrderModel> get cancelledOrders => allOrders
+      .where((o) =>
+          o.effectiveStatus == 'CANCELLED' || o.effectiveStatus == 'EXPIRED')
+      .toList();
+
+  /// Active tab: everything in progress, incl. IN_PROGRESS (was missing, so
+  /// the Home "Active Jobs" count never matched this list).
+  List<OrderModel> get confirmOrders => activeOrders;
 
   final Rx<OrderModel?> selectedOrder = Rx<OrderModel?>(null);
   final RxBool isDetailLoading = false.obs;
@@ -265,12 +270,75 @@ class OrderController extends GetxController {
     }
   }
 
-  Future<void> cancelOrder(int id, String message) async {
+  /// Shows the cancellation terms + exact refund breakdown, and cancels
+  /// immediately once confirmed (no approval from the worker is needed).
+  Future<void> cancelOrderWithConfirmation(OrderModel order) async {
+    final decision = await showCancelBookingDialog(order, asProvider: false);
+    if (decision == null) return;
+    await cancelOrder(order.id, decision.reason, wasPaid: order.isPaid);
+  }
+
+  Future<void> cancelOrder(int id, String message, {bool wasPaid = false}) async {
     try {
       await _orderRepo.cancelOrder(id, message);
       await _reloadOrdersWithDedup();
+      if (wasPaid) {
+        Get.snackbar('Booking cancelled'.tr,
+            'Booking cancelled — refund processing'.tr,
+            backgroundColor: Colors.green.shade100);
+      }
     } on ApiException catch (e) {
       Get.snackbar('Error', e.message);
+    }
+  }
+
+  // ── Partial refund (not related to cancellation) ──────────────────────
+  Future<bool> requestPartialRefund(
+    int id, {
+    required double amount,
+    required String reason,
+    List<File>? photos,
+  }) async {
+    try {
+      await _orderRepo.requestPartialRefund(id,
+          amount: amount, reason: reason, photos: photos);
+      await _reloadOrdersWithDedup();
+      return true;
+    } on ApiException catch (e) {
+      Get.snackbar('Error', e.message);
+      return false;
+    } catch (_) {
+      Get.snackbar('Error'.tr, 'Could not send the refund request.'.tr);
+      return false;
+    }
+  }
+
+  /// Client accepts / rejects the worker's counter-proposed amount.
+  Future<void> respondToRefundProposal(
+      int orderId, int caseId, String action) async {
+    try {
+      await _orderRepo.customerRespondToRefund(orderId,
+          caseId: caseId, action: action);
+      await _reloadOrdersWithDedup();
+    } on ApiException catch (e) {
+      Get.snackbar('Error', e.message);
+    } catch (_) {
+      Get.snackbar('Error'.tr, 'Failed to respond. Please try again.'.tr);
+    }
+  }
+
+  /// Failed / stuck refund → opens an admin case.
+  Future<void> escalateRefund(int orderId) async {
+    try {
+      await _orderRepo.escalateRefund(orderId);
+      Get.snackbar('Success'.tr,
+          'Support has been alerted and will resolve your refund.'.tr,
+          backgroundColor: Colors.green.shade100);
+      await _reloadOrdersWithDedup();
+    } on ApiException catch (e) {
+      Get.snackbar('Error', e.message);
+    } catch (_) {
+      Get.snackbar('Error'.tr, 'Failed to respond. Please try again.'.tr);
     }
   }
 

@@ -6,6 +6,7 @@ import 'package:working_hiring/app/service/api_service.dart';
 import 'package:working_hiring/app/service/api_url.dart';
 import 'package:working_hiring/app/data/models/order_model.dart';
 import 'package:working_hiring/app/data/models/activity_model.dart';
+import 'package:working_hiring/app/service/cancellation_policy.dart';
 
 class OrderRepository {
   final ApiClient _client;
@@ -122,6 +123,102 @@ class OrderRepository {
       body: {'rating': '$rating', 'review': review},
       multipartBody: [for (final f in photos) MultipartBody('photo', f)],
     );
+  }
+
+  /// Cancellation preview (amount paid / cancellation fee / refund) shown
+  /// before the user confirms. Falls back to the local policy calculation if
+  /// the endpoint is not available, so the dialog never blocks cancelling.
+  Future<CancellationBreakdown> getCancelPreview(
+    OrderModel order, {
+    required bool asProvider,
+  }) async {
+    _client.profileType = asProvider ? 'provider' : 'customer';
+    try {
+      final response = await _client.get(
+        url: _fullUrl(asProvider
+            ? ApiUrl.providerOrderCancelPreview(order.id)
+            : ApiUrl.customerOrderCancelPreview(order.id)),
+      );
+      final data = parseApiResponse(response);
+      if (data is Map) {
+        final parsed = CancellationBreakdown.fromJson(
+            Map<String, dynamic>.from(data),
+            fallbackPolicy: order.cancellationPolicy);
+        if (parsed != null) return parsed;
+      }
+    } catch (e) {
+      debugPrint('cancel-preview unavailable, using local policy: $e');
+    }
+    return CancellationPolicy.estimate(order, byProvider: asProvider);
+  }
+
+  /// Customer asks for a partial refund (incomplete work / poor service).
+  Future<void> requestPartialRefund(
+    int id, {
+    required double amount,
+    required String reason,
+    List<File>? photos,
+  }) async {
+    _client.profileType = 'customer';
+    final url = _fullUrl(ApiUrl.customerOrderRefundRequest(id));
+    final fields = {'amount': amount.toStringAsFixed(2), 'reason': reason};
+    if (photos == null || photos.isEmpty) {
+      final r = await _client.post(url: url, body: fields);
+      parseApiResponse(r);
+      return;
+    }
+    final r = await _client.multipartRequest(
+      url: url,
+      reqType: 'POST',
+      body: fields,
+      multipartBody: [for (final f in photos) MultipartBody('photos', f)],
+    );
+    parseApiResponse(r);
+  }
+
+  /// Client answers the worker's counter-proposal: action = accept | decline.
+  Future<void> customerRespondToRefund(
+    int id, {
+    required int caseId,
+    required String action,
+  }) async {
+    _client.profileType = 'customer';
+    final r = await _client.post(
+      url: _fullUrl(ApiUrl.customerOrderRefundRespond(id)),
+      body: {'case_id': caseId, 'action': action},
+    );
+    parseApiResponse(r);
+  }
+
+  /// Worker answers a refund request: action = approve | propose | dispute.
+  Future<void> providerRespondToRefund(
+    int id, {
+    required int caseId,
+    required String action,
+    double? amount,
+    String? message,
+  }) async {
+    _client.profileType = 'provider';
+    final body = <String, dynamic>{'case_id': caseId, 'action': action};
+    if (amount != null) body['amount'] = amount.toStringAsFixed(2);
+    if (message != null && message.trim().isNotEmpty) {
+      body['message'] = message.trim();
+    }
+    final r = await _client.post(
+      url: _fullUrl(ApiUrl.providerOrderRefundRespond(id)),
+      body: body,
+    );
+    parseApiResponse(r);
+  }
+
+  /// Client flags a failed / stuck refund so an admin case is opened.
+  Future<void> escalateRefund(int id, {String? note}) async {
+    _client.profileType = 'customer';
+    final r = await _client.post(
+      url: _fullUrl(ApiUrl.customerOrderRefundEscalate(id)),
+      body: {if (note != null && note.trim().isNotEmpty) 'note': note.trim()},
+    );
+    parseApiResponse(r);
   }
 
   Future<void> cancelAcceptCustomer(

@@ -65,6 +65,12 @@ class HomeController extends GetxController {
   final Rx<ActivityModel?> activityData = Rx<ActivityModel?>(null);
   final RxBool isLoadingActivity = false.obs;
 
+  /// Active-jobs count computed from the SAME order list the Order tab shows
+  /// (awaiting payment / confirmed / in progress). Cancelled, refunded and
+  /// expired bookings never count. Falls back to the server value when the
+  /// list can't be loaded.
+  final RxnInt localActiveJobs = RxnInt();
+
   // Recommended helpers
   final RxList<HelperListModel> recommendedHelpers = <HelperListModel>[].obs;
   final RxBool isLoadingHelpers = false.obs;
@@ -164,6 +170,12 @@ class HomeController extends GetxController {
     isLoadingActivity.value = true;
     try {
       activityData.value = await _orderRepo.getActivity(profileType: 'customer');
+      try {
+        final orders = await _orderRepo.getCustomerOrders();
+        localActiveJobs.value = orders.where((o) => o.isActive).length;
+      } catch (_) {
+        localActiveJobs.value = null;
+      }
     } on ApiException catch (_) {
       Get.snackbar('Error'.tr, 'Could not load activity data'.tr);
     } catch (_) {

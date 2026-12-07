@@ -1,3 +1,5 @@
+import 'refund_model.dart';
+
 class ChangesRequestModel {
   final int id;
   final String? requestType;
@@ -110,6 +112,31 @@ class OrderModel {
   // ✅ NEW: latest action on the order from provider or customer
   final String? orderChangeAction;
 
+  // ── Cancellation / refund / expiry (Dec 4 2026 update) ────────────────────
+  /// Worker-response deadline (set by the backend, visible to both parties).
+  final DateTime? expiresAt;
+
+  /// Deadline for the client to pay after the worker accepted / quoted.
+  final DateTime? paymentExpiresAt;
+
+  /// Who cancelled: CUSTOMER | PROVIDER | SYSTEM (expired) | null.
+  final String? cancelledBy;
+
+  /// Amount the client actually paid (incl. platform/service fee).
+  final double? amountPaid;
+
+  /// Fee kept under the cancellation policy (0 for worker cancellations).
+  final double? cancellationFee;
+
+  /// Policy text snapshot that was agreed to for THIS booking.
+  final String? cancellationPolicy;
+
+  /// Refund state (separate from booking status). Null = no refund info.
+  final RefundInfo? refund;
+
+  /// Open / closed customer-requested partial refund case, if any.
+  final PartialRefundCase? partialRefund;
+
   OrderModel({
     required this.id,
     this.title,
@@ -145,6 +172,14 @@ class OrderModel {
     this.cancelRequestBy,
     this.cancelRequestAcceptBy,
     this.orderChangeAction,
+    this.expiresAt,
+    this.paymentExpiresAt,
+    this.cancelledBy,
+    this.amountPaid,
+    this.cancellationFee,
+    this.cancellationPolicy,
+    this.refund,
+    this.partialRefund,
   });
 
   /// How many COUNTER changes requests exist for this order.
@@ -189,42 +224,162 @@ class OrderModel {
     return pending.first;
   }
 
-  /// Backend keeps CANCELLATION_REQUEST after a request is declined. Once the
-  /// pending request is cleared, a paid order is functionally CONFIRM again.
+  /// True when the latest cancellation change-request was DECLINED. Only
+  /// legacy (pre-auto-cancel) backends produce this; the new flow has no
+  /// "decline cancellation" step.
+  bool get _legacyCancellationDeclined {
+    final list = (changesRequests ?? const <ChangesRequestModel>[])
+        .where((r) => r.isCancellation)
+        .toList();
+    if (list.isEmpty) return false;
+    list.sort((a, b) => b.id.compareTo(a.id));
+    final s = (list.first.status ?? '').toUpperCase();
+    return s == 'DECLINED' || s == 'DECLINE';
+  }
+
+  DateTime? get startDateTime {
+    final d = DateTime.tryParse(workingDate ?? '');
+    if (d == null) return null;
+    final t = (workingStartTime ?? '').trim();
+    var h = 0;
+    var m = 0;
+    final match = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(t);
+    if (match != null) {
+      h = int.parse(match.group(1)!);
+      m = int.parse(match.group(2)!);
+      final lower = t.toLowerCase();
+      if (lower.contains('pm') && h < 12) h += 12;
+      if (lower.contains('am') && h == 12) h = 0;
+    }
+    return DateTime(d.year, d.month, d.day, h, m);
+  }
+
+  /// Booking status as the user should see it. Booking status and refund
+  /// status are separate: a cancelled booking carries a [refund] on the side.
+  ///
+  /// Cancellation no longer needs the other party's approval, so
+  /// CANCELLATION_REQUEST / REFUND_REQUEST / REFUND all mean "booking
+  /// cancelled" (the refund progress is shown via [refund]).
   String get effectiveStatus {
     final raw = (status ?? '').toUpperCase();
 
-    // The current backend keeps REFUND_REQUEST/REFUND after an in-progress
-    // cancellation has been declined, while clearing both the requester and
-    // the pending change request.  In that state the cancellation is over and
-    // the order must remain in its pre-cancellation workflow state.
-    if (raw == 'REFUND_REQUEST' &&
-        isCancelRequest &&
-        pendingCancellationRequest == null &&
-        (cancelRequestBy ?? '').trim().isEmpty &&
-        (cancelRequestAcceptBy ?? '').trim().isEmpty) {
+    // Legacy backend: a DECLINED in-progress cancellation leaves
+    // REFUND_REQUEST/CANCELLATION_REQUEST behind. Restore the pre-cancel
+    // workflow state in that case only.
+    // (A backend that sends `cancelled_by` or a `refund` object is the new
+    // auto-cancel flow – there REFUND_REQUEST always means "cancelled".)
+    final legacyDeclined = (raw == 'REFUND_REQUEST' &&
+            (cancelledBy ?? '').trim().isEmpty &&
+            refund == null &&
+            isCancelRequest &&
+            pendingCancellationRequest == null &&
+            (cancelRequestBy ?? '').trim().isEmpty &&
+            (cancelRequestAcceptBy ?? '').trim().isEmpty) ||
+        (raw == 'CANCELLATION_REQUEST' &&
+            pendingCancellationRequest == null &&
+            _legacyCancellationDeclined &&
+            (paymentStatus ?? '').toUpperCase() == 'PAID');
+    if (legacyDeclined) {
       if ((completedAt ?? '').trim().isNotEmpty) return 'COMPLETED';
       if ((startedAt ?? '').trim().isNotEmpty) return 'IN_PROGRESS';
       return 'CONFIRM';
     }
 
-    if (raw == 'CANCELLATION_REQUEST' &&
-        pendingCancellationRequest == null &&
-        (paymentStatus ?? '').toUpperCase() == 'PAID') {
-      return 'CONFIRM';
+    if (raw == 'CANCELLATION_REQUEST' ||
+        raw == 'REFUND_REQUEST' ||
+        raw == 'REFUND') {
+      return 'CANCELLED';
+    }
+
+    // Backend is authoritative; this only covers the gap until the next
+    // refresh after the deadline passes.
+    final now = DateTime.now();
+    if (raw == 'PENDING' && expiresAt != null && now.isAfter(expiresAt!)) {
+      return 'EXPIRED';
+    }
+    if (raw == 'ACCEPT' &&
+        paymentExpiresAt != null &&
+        now.isAfter(paymentExpiresAt!)) {
+      return 'EXPIRED';
     }
     return raw;
   }
 
+  bool get isExpired => effectiveStatus == 'EXPIRED';
+  bool get isCancelled => effectiveStatus == 'CANCELLED';
+
+  /// Cancelled by the worker (→ full refund incl. fees, client may rebook).
+  bool get cancelledByWorker {
+    final by = (cancelledBy ?? '').toUpperCase();
+    if (by == 'PROVIDER') return true;
+    if (by.isNotEmpty) return false;
+    final reqs = <ChangesRequestModel>[
+      if (changesRequestPending != null &&
+          changesRequestPending!.isCancellation)
+        changesRequestPending!,
+      ...(changesRequests ?? const <ChangesRequestModel>[])
+          .where((c) => c.isCancellation),
+    ];
+    if (reqs.isEmpty) return false;
+    reqs.sort((a, b) => b.id.compareTo(a.id));
+    return (reqs.first.sender ?? '').toUpperCase() == 'PROVIDER';
+  }
+
+  bool get isPaid => (effectivePaymentStatus == 'PAID');
+
+  /// Refund state of this booking. When the backend sends no explicit refund
+  /// object but the order is REFUND_REQUEST / REFUND we derive a conservative
+  /// state: REFUND_REQUEST → processing (never "processed" on our own).
+  RefundInfo? get effectiveRefund {
+    if (refund != null && refund!.hasRefund) return refund;
+    final raw = (status ?? '').toUpperCase();
+    if (raw == 'REFUND_REQUEST') {
+      return RefundInfo(rawStatus: 'PROCESSING', amount: amountPaid ?? amount);
+    }
+    if (raw == 'REFUND') {
+      return RefundInfo(rawStatus: 'PROCESSED', amount: amountPaid ?? amount);
+    }
+    return null;
+  }
+
+  /// "Active" = a booking the client still has something to do with.
+  bool get isActive {
+    final s = effectiveStatus;
+    return s == 'ACCEPT' || s == 'CONFIRM' || s == 'IN_PROGRESS';
+  }
+
   String get effectivePaymentStatus {
     final raw = (paymentStatus ?? '').toUpperCase();
-    if ((status ?? '').toUpperCase() == 'REFUND_REQUEST' &&
-        effectiveStatus != 'REFUND_REQUEST' &&
-        isCancelRequest &&
+    final st = (status ?? '').toUpperCase();
+    if ((st == 'REFUND_REQUEST' || st == 'CANCELLATION_REQUEST') &&
+        effectiveStatus != 'CANCELLED' &&
         pendingCancellationRequest == null) {
       return 'PAID';
     }
     return raw;
+  }
+
+  static DateTime? _parseDt(dynamic v) {
+    if (v == null) return null;
+    final t = v.toString().trim();
+    if (t.isEmpty) return null;
+    return DateTime.tryParse(t)?.toLocal();
+  }
+
+  static double? _parseNum(dynamic v) {
+    if (v == null) return null;
+    if (v is num) return v.toDouble();
+    return double.tryParse(v.toString());
+  }
+
+  static String? _parsePolicy(dynamic v) {
+    if (v == null) return null;
+    if (v is Map) {
+      final t = v['text'] ?? v['description'] ?? v['title'];
+      return t?.toString();
+    }
+    final t = v.toString().trim();
+    return t.isEmpty ? null : t;
   }
 
   factory OrderModel.fromJson(Map<String, dynamic> json) {
@@ -310,6 +465,26 @@ class OrderModel {
       cancelRequestAcceptBy: json['cancel_request_accept_by']?.toString(),
       // ✅ Parse the new field
       orderChangeAction: json['order_change_action'] as String?,
+      expiresAt: _parseDt(json['expires_at'] ??
+          json['response_deadline'] ??
+          json['expiry_time']),
+      paymentExpiresAt: _parseDt(json['payment_expires_at'] ??
+          json['payment_deadline'] ??
+          json['payment_expiry_time']),
+      cancelledBy: (json['cancelled_by'] ?? json['cancel_by'])?.toString(),
+      amountPaid: _parseNum(json['amount_paid'] ?? json['paid_amount']),
+      cancellationFee:
+          _parseNum(json['cancellation_fee'] ?? json['cancel_fee']),
+      cancellationPolicy: _parsePolicy(
+          json['cancellation_policy'] ?? json['cancellation_policy_snapshot']),
+      refund: RefundInfo.fromOrderJson(json),
+      partialRefund: json['partial_refund'] is Map
+          ? PartialRefundCase.fromJson(
+              Map<String, dynamic>.from(json['partial_refund'] as Map))
+          : (json['partial_refund_case'] is Map
+              ? PartialRefundCase.fromJson(Map<String, dynamic>.from(
+                  json['partial_refund_case'] as Map))
+              : null),
     );
   }
 }

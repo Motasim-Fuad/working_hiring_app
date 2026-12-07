@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../data/models/order_event.dart';
+import '../../../data/models/order_model.dart';
+import '../../../core/widgets/cancel_booking_dialog.dart';
 import '../../../data/repositories/chat_repository.dart';
 import '../../../data/repositories/order_repository.dart';
 import '../../../data/repositories/availability_repository.dart';
@@ -105,6 +107,13 @@ class MessageModel {
   String? proposedMessage;
   String? confirmationOtp;
 
+  // Refund / expiry info carried by the order snapshot (separate from the
+  // booking status).
+  String? refundStatus; // PROCESSING | PROCESSED | FAILED
+  double? refundAmount;
+  String? cancelledBy; // CUSTOMER | PROVIDER | SYSTEM
+  DateTime? paymentExpiryTime;
+
   int counterCount;
 
   bool hoursSet;
@@ -157,6 +166,10 @@ class MessageModel {
     String? proposedTime,
     String? proposedMessage,
     String? confirmationOtp,
+    String? refundStatus,
+    double? refundAmount,
+    String? cancelledBy,
+    DateTime? paymentExpiryTime,
     int? counterCount,
     bool? hoursSet,
     bool? workCompleted,
@@ -207,6 +220,10 @@ class MessageModel {
       proposedTime: proposedTime ?? this.proposedTime,
       proposedMessage: proposedMessage ?? this.proposedMessage,
       confirmationOtp: confirmationOtp ?? this.confirmationOtp,
+      refundStatus: refundStatus ?? this.refundStatus,
+      refundAmount: refundAmount ?? this.refundAmount,
+      cancelledBy: cancelledBy ?? this.cancelledBy,
+      paymentExpiryTime: paymentExpiryTime ?? this.paymentExpiryTime,
       counterCount: counterCount ?? this.counterCount,
       hoursSet: hoursSet ?? this.hoursSet,
       workCompleted: workCompleted ?? this.workCompleted,
@@ -257,6 +274,10 @@ class MessageModel {
     this.proposedTime,
     this.proposedMessage,
     this.confirmationOtp,
+    this.refundStatus,
+    this.refundAmount,
+    this.cancelledBy,
+    this.paymentExpiryTime,
     this.counterCount = 0,
     this.hoursSet = false,
     this.workCompleted = false,
@@ -1350,14 +1371,16 @@ class MessageController extends GetxController {
         return 'inProgress';
       case 'COMPLETED':
         return 'completed';
+      // Cancellation needs no approval any more: all of these mean "booking
+      // cancelled". The refund progress is carried separately
+      // (refundStatus / refundAmount).
       case 'CANCELLATION_REQUEST':
-        return 'cancellationRequested';
       case 'CANCELLED':
-        return 'cancelled';
       case 'REFUND_REQUEST':
-        return 'refundPending';
       case 'REFUND':
-        return 'refunded';
+        return 'cancelled';
+      case 'EXPIRED':
+        return 'expired';
       default:
         return isMe ? 'sent' : 'pending';
     }
@@ -1411,10 +1434,9 @@ class MessageController extends GetxController {
               ? 'paid'
               : 'pending';
         }
-      } else if (cancelStatus.isEmpty ||
-          cancelStatus == 'PENDING' ||
-          cancelStatus == 'NO_RESPONSE') {
-        offerStatus = 'cancellationRequested';
+      } else {
+        // Auto-cancel: a cancel event never waits for the other side.
+        offerStatus = 'cancelled';
       }
     }
     DateTime? workingDate;
@@ -1463,6 +1485,17 @@ class MessageController extends GetxController {
           ref?.changesType == 'TIME_AND_DATE',
 
       duration: duration,   // ✅
+      quoteExpiryTime: order?.expiresAt,
+      paymentExpiryTime: order?.paymentExpiresAt,
+      cancelledBy: order?.cancelledBy,
+      refundAmount: order?.refundAmount,
+      refundStatus: (order?.refundStatus ?? '').isNotEmpty
+          ? order!.refundStatus
+          : (backendStatus.toUpperCase() == 'REFUND_REQUEST'
+              ? 'PROCESSING'
+              : backendStatus.toUpperCase() == 'REFUND'
+                  ? 'PROCESSED'
+                  : null),
       workCompleted: event.eventType == OrderEventType.orderCompleted,
       // category, clientRating purposely not set (will be null)
     );
@@ -1641,6 +1674,17 @@ class MessageController extends GetxController {
       Get.snackbar("Error".tr, "Order information missing.".tr);
       return;
     }
+    // A request cannot be accepted once it expired (or was withdrawn).
+    if (quote.offerStatus == 'expired' ||
+        (quote.quoteExpiryTime != null &&
+            quote.offerStatus == 'pending' &&
+            DateTime.now().isAfter(quote.quoteExpiryTime!))) {
+      quote.offerStatus = 'expired';
+      chat.messages.refresh();
+      Get.snackbar("Error".tr,
+          "This request has expired and can no longer be accepted.".tr);
+      return;
+    }
     try {
       if (_isProvider) {
         await _orderRepo.acceptProviderOrder(orderId);
@@ -1715,6 +1759,9 @@ class MessageController extends GetxController {
     }
   }
 
+  /// Cancel a booking from chat. Shows the cancellation terms and the exact
+  /// outcome (amount paid / fee / refund) BEFORE confirming. After confirming
+  /// the booking is cancelled immediately — no approval from the other side.
   Future<void> cancelRequest(MessageModel msg, ChatModel chat,
       {String reason = "Cancelled by user"}) async {
     final orderId = msg.orderId;
@@ -1729,13 +1776,42 @@ class MessageController extends GetxController {
         msg.offerStatus == 'completed' ||
         msg.hoursSet ||
         msg.workCompleted;
+
+    // Fetch the real order (payment status, amounts, agreed policy) so the
+    // breakdown is exact; fall back to what the chat card knows.
+    OrderModel order;
+    try {
+      order = _isProvider
+          ? await _orderRepo.getProviderOrderDetail(orderId)
+          : await _orderRepo.getCustomerOrderDetail(orderId);
+    } catch (_) {
+      order = OrderModel(
+        id: orderId,
+        title: msg.taskTitle,
+        status: wasPaid ? 'CONFIRM' : 'PENDING',
+        paymentStatus: wasPaid ? 'PAID' : null,
+        amount: msg.proposedBudget ?? msg.budget,
+        workingDate: msg.date?.toIso8601String(),
+        workingStartTime: msg.timeSlot,
+      );
+    }
+
+    final decision =
+        await showCancelBookingDialog(order, asProvider: _isProvider);
+    if (decision == null) return;
+
     try {
       if (_isProvider) {
-        await _orderRepo.cancelProviderOrder(orderId, reason);
+        await _orderRepo.cancelProviderOrder(orderId, decision.reason);
       } else {
-        await _orderRepo.cancelOrder(orderId, reason);
+        await _orderRepo.cancelOrder(orderId, decision.reason);
       }
       await loadMessages(chat);
+      if (order.isPaid) {
+        Get.snackbar('Booking cancelled'.tr,
+            'Booking cancelled — refund processing'.tr,
+            backgroundColor: Colors.green.shade100);
+      }
     } on ApiException catch (e) {
       Get.snackbar("Error", e.message);
     } catch (e) {

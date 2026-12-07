@@ -56,6 +56,14 @@ class ApiUrl {
   static String customerOrderCancel(int id) => "/order/customer/$id/cancel/";
   static String customerOrderCancelAccept(int id) => "/order/customer/$id/cancel-accept/";
   static String customerOrderGiveFeedback(int id) => "/order/customer/$id/give-feedback/";
+  // Cancellation preview (amount paid / fee / refund) shown BEFORE confirming.
+  static String customerOrderCancelPreview(int id) => "/order/customer/$id/cancel-preview/";
+  // Customer-requested partial refund (not related to cancellation).
+  static String customerOrderRefundRequest(int id) => "/order/customer/$id/refund-request/";
+  // Customer responds to the worker's counter-proposed refund amount.
+  static String customerOrderRefundRespond(int id) => "/order/customer/$id/refund-respond/";
+  // Customer asks the platform to look at a failed / stuck refund.
+  static String customerOrderRefundEscalate(int id) => "/order/customer/$id/refund-escalate/";
 
   static String providerOrderDetail(int id) => "/order/provider/$id/";
   static String providerOrderAccept(int id) => "/order/provider/$id/accept/";
@@ -67,6 +75,9 @@ class ApiUrl {
   static String providerOrderStartWork(int id) => "/order/provider/$id/start-work/";
   static String providerOrderComplete(int id) => "/order/provider/$id/complete/";
   static String providerOrderGiveFeedback(int id) => "/order/provider/$id/give-feedback/";
+  static String providerOrderCancelPreview(int id) => "/order/provider/$id/cancel-preview/";
+  // Worker: approve / propose another amount / dispute a partial refund.
+  static String providerOrderRefundRespond(int id) => "/order/provider/$id/refund-respond/";
 
   // ==================== Helpers / Search ====================
   static const helpers = "/helper/";

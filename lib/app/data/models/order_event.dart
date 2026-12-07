@@ -36,6 +36,13 @@ class OrderSnapshot {
   final String? endDatetime;
   final String? createdAt;
 
+  // Cancellation / refund / expiry (Dec 4 2026 update)
+  final DateTime? expiresAt;
+  final DateTime? paymentExpiresAt;
+  final String? refundStatus;
+  final double? refundAmount;
+  final String? cancelledBy;
+
   OrderSnapshot({
     required this.id,
     this.title,
@@ -50,6 +57,11 @@ class OrderSnapshot {
     this.endTime,
     this.endDatetime,
     this.createdAt,
+    this.expiresAt,
+    this.paymentExpiresAt,
+    this.refundStatus,
+    this.refundAmount,
+    this.cancelledBy,
   });
 
   factory OrderSnapshot.fromJson(Map<String, dynamic> j) => OrderSnapshot(
@@ -66,6 +78,23 @@ class OrderSnapshot {
     endTime: j['end_time'] as String?,
     endDatetime: j['end_datetime'] as String?,
     createdAt: j['created_at'] as String?,
+    expiresAt: DateTime.tryParse(
+            (j['expires_at'] ?? j['response_deadline'] ?? '').toString())
+        ?.toLocal(),
+    paymentExpiresAt: DateTime.tryParse(
+            (j['payment_expires_at'] ?? j['payment_deadline'] ?? '')
+                .toString())
+        ?.toLocal(),
+    refundStatus: (j['refund'] is Map
+            ? (j['refund'] as Map)['status']
+            : j['refund_status'])
+        ?.toString(),
+    refundAmount: double.tryParse((j['refund'] is Map
+                ? (j['refund'] as Map)['amount']
+                : j['refund_amount'])
+            ?.toString() ??
+        ''),
+    cancelledBy: (j['cancelled_by'] ?? j['cancel_by'])?.toString(),
   );
 }
 
