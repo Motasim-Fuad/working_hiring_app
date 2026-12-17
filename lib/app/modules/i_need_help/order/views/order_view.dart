@@ -13,7 +13,6 @@ import '../../../../core/widgets/refund_status_card.dart';
 import '../../../../data/models/order_model.dart';
 import '../../../../data/repositories/ticket_repository.dart';
 import '../../../../service/api_service.dart';
-import 'request_refund_view.dart';
 import '../controllers/order_controller.dart';
 import 'order_detail_view.dart';
 import 'review_view.dart';
@@ -29,7 +28,7 @@ import '../../../../core/widgets/responsive_layout.dart';
 //                 cancels immediately, no approval from the worker)
 //  IN_PROGRESS  → Cancel  (same flow)
 //  COMPLETED    → Give Feedback  (hidden once is_customer_review == true)
-//                 + "Request partial refund" (separate from cancellation)
+//                 + status of any existing partial refund
 //  CANCELLED    → refund status card (amount / method / ETA / status)
 //  EXPIRED      → "Find another worker" (no cancellation fee)
 //
@@ -874,11 +873,11 @@ class OrderView extends GetView<OrderController> {
                 ),
               ],
             ]
-            // COMPLETED → Feedback (API-driven) + partial refund
+            // COMPLETED → Feedback and any existing partial refund
             else if (status == 'COMPLETED') ...[
                 SizedBox(height: 16.h),
                 _feedbackButton(order),
-                _buildPartialRefundSection(context, order),
+                _buildPartialRefundStatus(order),
               ]
             // EXPIRED → no response in time, no fee, pick another worker
             else if (status == 'EXPIRED') ...[
@@ -1129,7 +1128,7 @@ class OrderView extends GetView<OrderController> {
           _buildScheduleRow(context, order),
           SizedBox(height: 16.h),
           _feedbackButton(order),
-          _buildPartialRefundSection(context, order),
+          _buildPartialRefundStatus(order),
         ],
       ),
     );
@@ -1313,37 +1312,15 @@ class OrderView extends GetView<OrderController> {
     );
   }
 
-  // ── Partial refund (completed jobs) ──────────────────────────────────────
-  Widget _buildPartialRefundSection(BuildContext context, OrderModel order) {
-    final c = order.partialRefund;
-    if (c != null) {
-      return PartialRefundCard(
-        order: order,
-        refundCase: c,
-        isProvider: false,
-        onClientRespond: (action) =>
-            controller.respondToRefundProposal(order.id, c.id, action),
-      );
-    }
-    if (!order.isPaid) return SizedBox.shrink();
-    return Padding(
-      padding: EdgeInsets.only(top: 8.h),
-      child: SizedBox(
-        width: double.infinity,
-        child: OutlinedButton(
-          onPressed: () => Get.to(() => RequestRefundView(order: order)),
-          style: OutlinedButton.styleFrom(
-              padding: EdgeInsets.symmetric(vertical: 12.h),
-              side: BorderSide(color: Color(0xFFB26A00)),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.r))),
-          child: Text('Request partial refund'.tr,
-              style: TextStyle(
-                  color: Color(0xFFB26A00),
-                  fontSize: 15.sp,
-                  fontWeight: FontWeight.w600)),
-        ),
-      ),
+  Widget _buildPartialRefundStatus(OrderModel order) {
+    final refundCase = order.partialRefund;
+    if (refundCase == null) return SizedBox.shrink();
+    return PartialRefundCard(
+      order: order,
+      refundCase: refundCase,
+      isProvider: false,
+      onClientRespond: (action) =>
+          controller.respondToRefundProposal(order.id, refundCase.id, action),
     );
   }
 

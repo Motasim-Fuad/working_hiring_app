@@ -9,11 +9,6 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../data/models/order_model.dart';
 import '../controllers/order_controller.dart';
 
-/// "Request partial refund" – for complaints such as incomplete work or poor
-/// service. Completely separate from cancelling a booking.
-///
-/// The client enters the requested amount, a reason and supporting photos.
-/// The worker then has 48 hours to approve, propose another amount or dispute.
 class RequestRefundView extends StatefulWidget {
   final OrderModel order;
   const RequestRefundView({super.key, required this.order});

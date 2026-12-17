@@ -12,7 +12,7 @@ class ChangeNameView extends GetView<ProfileController> {
 
   @override
   Widget build(BuildContext context) {
-    // Split existing full name into first and last (if any)
+
     final fullName = controller.displayName.value;
     final parts = fullName.split(' ');
     final firstName = parts.isNotEmpty ? parts.first : '';

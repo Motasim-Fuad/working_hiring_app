@@ -64,10 +64,7 @@ class _ReviewViewState extends State<ReviewView> {
     final rating = _selectedRating;
     final review = _feedbackController.text.trim();
 
-    // ✅ Decide which side is reviewing. In provider mode OrderController
-    // isn't registered (only MyJobController is) — calling it caused the
-    // "OrderController not found" crash. We talk to the repository directly
-    // and pick the endpoint by mode, so it never crashes either way.
+
     final isProvider = Get.isRegistered<MainController>() &&
         Get.find<MainController>().activePhase.value == 2;
 
